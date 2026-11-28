@@ -185,7 +185,7 @@
   .q .ab div{background:#f7f7f5;border-radius:12px;padding:8px 12px}
   .q .ab small{display:block;color:var(--muted);font-size:13px}
   .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.8em;margin:0 2px}
-  .fr span:last-child{border-top:1.5px solid currentColor;padding-top:1px}
+  .fr > span:last-child{border-top:1.5px solid currentColor;padding-top:1px}
   .dtable{border-collapse:collapse;font-size:14px;margin:0 auto}
   .dtable th,.dtable td{border:1px solid var(--line);padding:6px 9px;text-align:center}
   .dtable tr:first-child th{background:#f4f4f1;font-weight:600}
@@ -238,6 +238,11 @@
   .screen > .qref .q{background:#efefeb;box-shadow:none;transition:box-shadow .45s ease,background .45s ease}
   .screen > .qref.dim{opacity:.32}
   .screen > .qref.focus .q{background:#fff;box-shadow:0 0 0 2px var(--accent),0 6px 18px rgba(37,99,235,.15)}
+  .fr .fr{font-size:1em}
+  .fr > span{display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 4px}
+  .qtext .big-math{font-size:26px;line-height:1.3;padding:6px 0}
+  .prow.soon{opacity:.5;cursor:default}
+  .pn{width:26px;height:26px;border-radius:8px;background:var(--accentSoft);color:var(--accent);font-size:13px;font-weight:700;display:grid;place-items:center;flex:none}
   /* flash cards */
   .fc{background:var(--card);border-radius:22px;box-shadow:0 2px 12px rgba(0,0,0,.06);min-height:min(56vh,440px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 22px;animation:cardIn .3s ease;cursor:pointer}
   .fc.back{animation:flip .3s ease}
@@ -384,68 +389,140 @@ const PATTERNS=[
         traps:'خيار ينسخ كلمات من النص لكنه يغيّر معناها. النص قال «بعض الضرائب» ولم يقل «التي على أهل البلد».',
         gold:'لا تجب من معلوماتك. الإجابة في النص فقط.'}
 },
-/* ===== كمي ===== */
+/* ===== كمي: الأعداد والعمليات ===== */
 {
-  id:'cmp', kind:'math', sec:'كمي', name:'المقارنات', short:'من الأكبر؟ القيمة الأولى أم الثانية؟',
-  tryQ:{stem:'قارن بين:', a:m('x − '+fr(1,7)), b:m('−x − '+fr(1,8)), choices:CMP, ans:3},
-  rule:'يوجد حرف بلا شروط؟ جرّب قيمًا مختلفة مثل '+m('0')+' و'+m('1')+'. إذا تغيّر الفائز، فالجواب (د).',
-  demo:()=>`<table class="try">
-      <tr><th>نجرّب</th><th>الأولى</th><th>الثانية</th><th>الفائز</th></tr>
-      <tr><td>${m('x = 0')}</td><td>${m('−'+fr(1,7))}</td><td>${m('−'+fr(1,8))}</td><td>الثانية</td></tr>
-      <tr><td>${m('x = 1')}</td><td>${m(fr(6,7))}</td><td>${m('−'+fr(9,8))}</td><td>الأولى</td></tr></table>`,
-  demoNote:'الفائز تغيّر، إذن الجواب (د).',
-  card:{spot:'«القيمة الأولى» و«القيمة الثانية» مع أربعة خيارات ثابتة.',
-        traps:'تجربة قيمة واحدة فقط. مع '+m('x = 1')+' وحدها تبدو الأولى أكبر.',
-        gold:'حرف بلا شروط مع نتائج مختلفة = (د). أعداد فقط = (د) مستحيل.'}
+  id:'n1', kind:'math', sec:'كمي', area:'num', name:'الخانات العشرية', short:'ضرب أعداد عشرية كثيرة الأصفار.',
+  tryQ:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('0.002 × 0.03 × 0.5')+'</div>', choices:[m('0.0003'),m('0.00003'),m('0.003'),m('0.000003')], ans:1},
+  rule:'اضرب الأرقام كأنها أعداد صحيحة، ثم اجمع عدد الخانات العشرية كلها وضع الفاصلة.',
+  demo:()=>`<table class="try"><tr><th>الخطوة</th><th>الناتج</th></tr>
+    <tr><td>بدون فواصل</td><td>${m('2 × 3 × 5 = 30')}</td></tr>
+    <tr><td>عدد الخانات</td><td>${m('3 + 2 + 1 = 6')}</td></tr>
+    <tr><td>نضع الفاصلة</td><td>${m('0.000030 = 0.00003')}</td></tr></table>`,
+  demoNote:'الصفر الأخير في '+m('30')+' يُحذف بعد وضع الفاصلة.',
+  card:{spot:'ضرب أو جمع أعداد عشرية كثيرة الأصفار، أو كسور مقاماتها '+m('10')+' و'+m('100')+' و'+m('1000')+'.',
+        traps:'نسيان أن '+m('2 × 3 × 5')+' يساوي '+m('30')+' لا '+m('3')+'، فتضيع خانة.',
+        gold:'خانات الناتج = مجموع خانات الأعداد المضروبة.'},
+  vary:m('(0.2)<sup>3</sup>')+'، أو '+m(fr(3,100)+' + '+fr(30,10)+' + '+fr(300,1))+'، أو «اكتب '+m('0.06')+' في صورة كسر».'
 },
 {
-  id:'arith', kind:'math', sec:'كمي', name:'المسائل الحسابية', short:'مسألة كلامية فيها أجزاء أو نسب أو أمثال.',
-  tryQ:{text:'مزرعة بها '+m('63')+' رأسًا، وكان عدد البقر مثلَي عدد الإبل، وعدد الضأن مثلَي عدد البقر. فما عدد الإبل؟',
-        choices:[m('7'),m('10'),m('9'),m('8')], ans:2},
-  rule:'اجعل أصغر كمية «جزءًا واحدًا»، واكتب الباقي بالأجزاء، ثم اقسم المجموع على عدد الأجزاء.',
-  demo:()=>`<table class="try"><tr><th>الكمية</th><th>الأجزاء</th></tr>
-      <tr><td>الإبل</td><td>${m('1')}</td></tr><tr><td>البقر</td><td>${m('2')}</td></tr><tr><td>الضأن</td><td>${m('4')}</td></tr>
-      <tr><td><b>المجموع</b></td><td><b>${m('7')}</b> أجزاء = ${m('63')}</td></tr></table>`,
-  demoNote:'الجزء = '+m('63 ÷ 7 = 9')+'، والإبل جزء واحد.',
-  card:{spot:'كلمات مثل «مثلَي» أو «أمثال» أو «نسبة» تربط الكميات ببعضها.',
-        traps:'اختيار عدد الأجزاء ('+m('7')+') بدل قيمة الجزء ('+m('9')+').',
-        gold:'الأجزاء أولًا، ثم قيمة الجزء الواحد.'}
+  id:'n2', kind:'math', sec:'كمي', area:'num', name:'التقدير', short:'«تقريبًا» تعني: لا تحسب بدقة.',
+  tryQ:{stem:'ما قيمة المقدار تقريبًا؟', text:'<div style="text-align:center">'+m(fr('2.98 × 4.03','0.997'))+'</div>', choices:[m('1.2'),m('12'),m('120'),m('0.12')], ans:1},
+  rule:'قرّب كل عدد إلى أقرب عدد سهل، واحسب ذهنيًا. الخيارات متباعدة، فالتقريب يكفي.',
+  demo:()=>`<div class="steps-math">${m('2.98 ≈ 3')}، ${m('4.03 ≈ 4')}، ${m('0.997 ≈ 1')}<br>${m('3 × 4 ÷ 1 = 12')}</div>`,
+  demoNote:'نظرة على الخيارات تكفي: الفرق بينها في موضع الفاصلة فقط.',
+  card:{spot:'كلمة «تقريبًا»، أو أعداد قريبة جدًا من أعداد صحيحة مثل '+m('0.997')+' و'+m('1.004')+'.',
+        traps:'الحساب الدقيق الطويل، أو الخطأ في موضع الفاصلة.',
+        gold:'انظر إلى الخيارات أولًا: إذا كانت متباعدة فقرّب ولا تحسب.'},
+  vary:'«ما أقرب قيمة للعدد '+m('35')+'»، أو '+m(fr('3985 × 1.045','2011'))+'، أو «قيمة '+m('√213')+' تقريبًا».'
 },
 {
-  id:'alg', kind:'math', sec:'كمي', name:'الجبر', short:'معادلة فيها حرف. أوجد قيمته أو قيمة عبارة.',
-  tryQ:{text:'إذا كان '+m('x<sup>2</sup> − 2 = −1')+'، فما مجموع جذري المعادلة؟', choices:[m('1'),m('6'),m('0'),m('4')], ans:2},
-  rule:'اعزل الحرف خطوة بخطوة. وإذا كان مربّعًا، فله جذران: موجب وسالب.',
-  demo:()=>`<div class="steps-math">${m('x<sup>2</sup> − 2 = −1')}<br>${m('x<sup>2</sup> = 1')}<br>${m('x = 1')} أو ${m('x = −1')}<br>المجموع: ${m('1 + (−1) = 0')}</div>`,
-  demoNote:'لكل مربّع جذران، فلا تنسَ السالب.',
-  card:{spot:'«أوجد قيمة» أو «جذري المعادلة» مع معادلة فيها حرف.',
-        traps:'نسيان الجذر السالب، فتختار '+m('1')+' بدل '+m('0')+'.',
-        gold:'مربّع = جذران. واقرأ المطلوب: قيمة الحرف أم قيمة العبارة؟'}
+  id:'n3', kind:'math', sec:'كمي', area:'num', name:'الأعداد بين ٠ و١', short:'القوة تصغّرها والجذر يكبّرها.',
+  tryQ:{stem:'قارن بين:', a:m('(0.5)<sup>3</sup>'), b:m('√0.25'), choices:CMP, ans:1},
+  rule:'العدد بين '+m('0')+' و'+m('1')+': كلما رفعته لقوة صغُر، وكلما أخذت جذره كبُر.',
+  demo:()=>`<div class="steps-math">${m('(0.5)<sup>3</sup> = 0.125')}<br>${m('√0.25 = 0.5')}<br>${m('0.125 < 0.5')}</div>`,
+  demoNote:'القوة جعلت '+m('0.5')+' أصغر، والجذر أعاد '+m('0.25')+' أكبر.',
+  card:{spot:'كسور أو أعداد عشرية أقل من '+m('1')+' مع قوى أو جذور.',
+        traps:'الظن أن التربيع أو التكعيب يكبّر العدد دائمًا.',
+        gold:'بين '+m('0')+' و'+m('1')+': القوة تصغّر، والجذر يكبّر.'},
+  vary:m('1')+' مقابل '+m('0.9 × 0.9')+'، أو '+m(fr(1,4))+' مقابل '+m('√'+fr(1,4))+'، أو «إذا كان '+m('0 < x < 1')+'».'
 },
 {
-  id:'geo', kind:'math', sec:'كمي', name:'الهندسة', short:'شكل أو زوايا. استخدم خصائص الشكل قبل الحساب.',
-  tryQ:{text:'في المثلث المقابل، إذا كان أ ب = ب ج = '+m('9')+'، وقياس الزاوية أ = '+m('60°')+'، فما طول أ ج؟', fig:TRI, choices:[m('10'),m('9'),m('6'),m('7')], ans:1},
-  rule:'اكتب خصائص الشكل أولًا: الأضلاع المتساوية تقابلها زوايا متساوية، ومجموع زوايا المثلث '+m('180°')+'.',
-  demo:()=>`${sent(1,'أ ب = ب ج، إذن زاوية أ = زاوية ج = '+m('60°')+'.')}
-    ${sent(1,'الزاوية الثالثة = '+m('180 − 120 = 60°')+'.')}
-    ${sent(1,'كل الزوايا '+m('60°')+'، فالمثلث متساوي الأضلاع، وأ ج = '+m('9')+'.')}`,
-  demoNote:'خاصية واحدة حلّت السؤال بدون حساب طويل.',
-  card:{spot:'شكل مرسوم مع معطيات: أطوال متساوية، زوايا، أو توازٍ.',
-        traps:'البدء بالحساب قبل ملاحظة خاصية الشكل، مثل أن المثلث متساوي الأضلاع.',
-        gold:'الخصائص أولًا، ثم الحساب.'}
+  id:'n4', kind:'math', sec:'كمي', area:'num', name:'ترتيب العمليات', short:'أقواس وقوى وضرب وقسمة في عبارة واحدة.',
+  tryQ:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('24 ÷ 4 × 2 + 3<sup>2</sup> − (5 − 2)')+'</div>', choices:[m('18'),m('9'),m('12'),m('24')], ans:0},
+  rule:'الأقواس، ثم القوى، ثم الضرب والقسمة بترتيب ورودهما، ثم الجمع والطرح.',
+  demo:()=>`<table class="try"><tr><th>الخطوة</th><th>الناتج</th></tr>
+    <tr><td>القوس والقوة</td><td>${m('(5 − 2) = 3')}، ${m('3<sup>2</sup> = 9')}</td></tr>
+    <tr><td>القسمة ثم الضرب</td><td>${m('24 ÷ 4 = 6')}، ${m('6 × 2 = 12')}</td></tr>
+    <tr><td>الجمع والطرح</td><td>${m('12 + 9 − 3 = 18')}</td></tr></table>`,
+  demoNote:'القسمة جاءت أولًا في العبارة، فنفّذناها قبل الضرب.',
+  card:{spot:'عبارة واحدة تجمع أقواسًا وقوى وضربًا وقسمة.',
+        traps:'تنفيذ الضرب قبل القسمة دائمًا: '+m('24 ÷ (4 × 2)')+' يعطي '+m('9')+'.',
+        gold:'الضرب والقسمة متساويان: نفّذ الأسبق في العبارة.'},
+  vary:'مقارنة '+m('7(4 − 8) ÷ 2')+' مع '+m('7(4 + 4) ÷ 2')+'، أو كسر بسطه ومقامه عمليات متعددة.'
 },
 {
-  id:'data', kind:'math', sec:'كمي', name:'تحليل البيانات', short:'جدول أو رسم بياني. اقرأه قبل الخيارات.',
-  tryQ:{stem:'أي الآتي صحيح؟', fig:table(['النوع / العمر','دون 20 سنة','فوق 20 سنة','فوق 25 سنة'],[['الهواة','20','10','5'],['المحترفون','8','18','23']]),
-        choices:['عدد المحترفين لا يزيد','عدد الهواة لا يتناقص','عدد الهواة يتناقص تدريجيًا مع العمر، والمحترفون يزيدون','عدد الهواة يتزايد تدريجيًا مع العمر، والمحترفون يتناقصون'], ans:2},
-  rule:'اقرأ عنوان كل صف وعمود، ثم تتبّع الأرقام في اتجاه واحد: هل تزيد أم تنقص؟',
-  demo:()=>`${sent(1,'الهواة: '+m('20')+' ثم '+m('10')+' ثم '+m('5')+'، تتناقص.')}${sent(1,'المحترفون: '+m('8')+' ثم '+m('18')+' ثم '+m('23')+'، تزيد.')}`,
-  demoNote:'خيار واحد يصف الاتجاهين معًا بشكل صحيح.',
-  card:{spot:'جدول أو رسم بياني، والسؤال عن اتجاه أو مقارنة أو قيمة.',
-        traps:'خيار يصف اتجاهًا صحيحًا وآخر معكوسًا، مثل الخيار (د).',
-        gold:'اقرأ البيانات أولًا، ولا تخمّن من شكل الخيارات.'}
+  id:'n5', kind:'math', sec:'كمي', area:'num', name:'الكسور المتداخلة', short:'كسر داخل كسر داخل كسر.',
+  tryQ:{stem:'ما قيمة:', text:'<div class="big-math" style="text-align:center">'+m(fr(1,'1 + '+fr(1,'1 + '+fr(1,3))))+'</div>', choices:[m(fr(4,7)),m(fr(7,4)),m(fr(3,4)),m(fr(3,7))], ans:0},
+  rule:'ابدأ من أسفل الكسر واصعد خطوة خطوة. وتذكّر: '+m('1')+' ÷ كسر = مقلوب الكسر.',
+  demo:()=>`<div class="steps-math">${m('1 + '+fr(1,3)+' = '+fr(4,3))}<br>${m('1 ÷ '+fr(4,3)+' = '+fr(3,4))}<br>${m('1 + '+fr(3,4)+' = '+fr(7,4))}<br>${m('1 ÷ '+fr(7,4)+' = '+fr(4,7))}</div>`,
+  demoNote:'أربع خطوات صغيرة من الأسفل إلى الأعلى.',
+  card:{spot:'كسر في مقامه كسر، وفي مقامه كسر آخر.',
+        traps:'البدء من الأعلى، أو نسيان قلب الكسر عند القسمة عليه، فتختار '+m(fr(7,4))+'.',
+        gold:'من الأسفل إلى الأعلى، والقسمة على كسر = الضرب في مقلوبه.'},
+  vary:'قسمة كسرين متداخلين على بعضهما، أو '+m('('+fr(1,10)+' + '+fr(1,30)+') ÷ ('+fr(1,5)+' + '+fr(1,3)+')')+'.'
+},
+{
+  id:'n6', kind:'math', sec:'كمي', area:'num', name:'فرق مربعين', short:'أعداد كبيرة مربّعة ومطروحة.',
+  tryQ:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('101<sup>2</sup> − 99<sup>2</sup>')+'</div>', choices:[m('4'),m('40'),m('400'),m('4000')], ans:2},
+  rule:m('a<sup>2</sup> − b<sup>2</sup> = (a − b)(a + b)')+': لا تربّع الأعداد الكبيرة.',
+  demo:()=>`<div class="steps-math">${m('(101 − 99)(101 + 99)')}<br>${m('= 2 × 200 = 400')}</div>`,
+  demoNote:'عملية ضرب واحدة بدل تربيعين وطرح.',
+  card:{spot:'مربعان لعددين متقاربين بينهما طرح، أو أقواس مثل '+m('(2 + √3)(2 − √3)')+'.',
+        traps:'تربيع كل عدد ثم الطرح، فيضيع الوقت ويكثر الخطأ.',
+        gold:'فرق مربعين = الفرق × المجموع.'},
+  vary:m('999<sup>2</sup> = (1000 − 1)<sup>2</sup>')+'، أو '+m('(2 + √3)(2 − √3) = 1')+'، أو '+m('18<sup>2</sup> − 17<sup>2</sup>')+'.'
+},
+{
+  id:'n7', kind:'math', sec:'كمي', area:'num', name:'قابلية القسمة والباقي', short:'هل يقبل القسمة؟ وما الباقي؟',
+  tryQ:{text:'ما أصغر عدد يُطرح من '+m('2350')+' ليصبح الناتج قابلًا للقسمة على '+m('9')+'؟', choices:[m('1'),m('2'),m('4'),m('10')], ans:0},
+  rule:'قواعد القسمة: على '+m('3')+' و'+m('9')+' من مجموع الأرقام، على '+m('4')+' من آخر رقمين، على '+m('5')+' و'+m('10')+' من آخر رقم.',
+  demo:()=>`<div class="steps-math">مجموع الأرقام: ${m('2 + 3 + 5 + 0 = 10')}<br>باقي قسمة ${m('10')} على ${m('9')} = ${m('1')}<br>${m('2350 − 1 = 2349')}</div>`,
+  demoNote:'مجموع أرقام '+m('2349')+' هو '+m('18')+'، فيقبل القسمة على '+m('9')+'.',
+  card:{spot:'«يقبل القسمة على»، أو «ما الباقي»، أو رقم مفقود في عدد.',
+        traps:'طرح مجموع الأرقام كله ('+m('10')+') بدل باقي قسمته ('+m('1')+').',
+        gold:'الباقي يكفي: لا تقسم العدد الكبير كله.'},
+  vary:'رقم مفقود يجعل العدد يقبل القسمة، أو باقي قسمة حاصل ضرب، أو عدد يبقى منه '+m('1')+' عند قسمته على '+m('3')+' وعلى '+m('4')+'.'
+},
+{
+  id:'n8', kind:'math', sec:'كمي', area:'num', name:'الأعداد الأولية والزوجية والفردية', short:'أي العبارات زوجية دائمًا؟ أيها أولي؟',
+  tryQ:{text:'إذا كان '+m('n')+' عددًا فرديًا، فأي العبارات التالية زوجية دائمًا؟', choices:[m('n + 2'),m('3n'),m('n<sup>2</sup> + 1'),m('2n + 1')], ans:2},
+  rule:'جرّب عددين فرديين صغيرين مثل '+m('1')+' و'+m('3')+' بدل التفكير المجرد.',
+  demo:()=>`<table class="try"><tr><th></th><th>${m('n + 2')}</th><th>${m('3n')}</th><th>${m('n<sup>2</sup> + 1')}</th><th>${m('2n + 1')}</th></tr>
+    <tr><td>${m('n = 1')}</td><td>${m('3')}</td><td>${m('3')}</td><td>${m('2')}</td><td>${m('3')}</td></tr>
+    <tr><td>${m('n = 3')}</td><td>${m('5')}</td><td>${m('9')}</td><td>${m('10')}</td><td>${m('7')}</td></tr></table>`,
+  demoNote:'فردي × فردي = فردي، ثم فردي + '+m('1')+' = زوجي.',
+  card:{spot:'كلمات «فردي» أو «زوجي» أو «أولي» في السؤال.',
+        traps:'اختيار '+m('2n + 1')+' لأن فيه '+m('2')+'. ونسيان أن '+m('1')+' ليس أوليًا، وأن '+m('2')+' هو الأولي الزوجي الوحيد.',
+        gold:'عوّض بأعداد صغيرة، فالقاعدة تظهر وحدها.'},
+  vary:'«أيها أولي: '+m('51')+'، '+m('57')+'، '+m('61')+'، '+m('91')+'»، أو مجموع الأعداد الأولية في مدى، أو العوامل الأولية لعدد.'
+},
+{
+  id:'n9', kind:'math', sec:'كمي', area:'num', name:'الأعداد المتتالية', short:'أعداد متتالية ومجموعها معروف.',
+  tryQ:{text:'خمسة أعداد زوجية متتالية مجموعها '+m('130')+'، فما أكبرها؟', choices:[m('26'),m('28'),m('30'),m('32')], ans:2},
+  rule:'مجموع أعداد متتالية = العدد الأوسط × عددها. فالأوسط = المجموع ÷ العدد.',
+  demo:()=>`<div class="steps-math">الأوسط: ${m('130 ÷ 5 = 26')}<br>${m('22')}، ${m('24')}، <b>${m('26')}</b>، ${m('28')}، ${m('30')}</div>`,
+  demoNote:'الأعداد زوجية، فالخطوة بينها '+m('2')+'.',
+  card:{spot:'«أعداد متتالية» أو «زوجية متتالية» مع مجموعها أو متوسطها.',
+        traps:'اختيار الأوسط '+m('26')+' والسؤال عن الأكبر.',
+        gold:'المجموع ÷ العدد = الأوسط، ثم امشِ بالخطوة ('+m('1')+' أو '+m('2')+').'},
+  vary:'«عددان متتاليان مجموعهما '+m('91')+'»، أو مجموع '+m('2 + 3 + … + 41')+'، أو «متوسط أول '+m('10')+' أعداد فردية».'
+},
+{
+  id:'n10', kind:'math', sec:'كمي', area:'num', name:'القسمة على سعة', short:'كم مرة؟ كم وعاءً؟ والناتج ليس صحيحًا.',
+  tryQ:{text:'إبريق سعته '+m('2')+' لتر، ونريد ملء خزان سعته '+m('15.5')+' لتر. كم مرة نملأ الإبريق لنملأ الخزان؟', choices:[m('7'),m('7.75'),m('8'),m('9')], ans:2},
+  rule:'اقسم، ثم اقرأ السؤال: لنملأ الشيء الكبير نقرّب لأعلى، ولنعرف كم وعاءً نملأ من كمية نقرّب لأسفل.',
+  demo:()=>`<div class="steps-math">${m('15.5 ÷ 2 = 7.75')}<br>${m('7')} مرات تعطي ${m('14')} لترًا فقط<br>نحتاج مرة ثامنة</div>`,
+  demoNote:'لو سأل «كم إبريقًا نملأ من '+m('15.5')+' لتر» لكان الجواب '+m('7')+'.',
+  card:{spot:'قسمة كمية على سعة وعاء، والناتج فيه كسر.',
+        traps:'حذف الكسر دائمًا فتختار '+m('7')+'، أو اختيار '+m('7.75')+' مع أن عدد المرات لا يكون كسرًا.',
+        gold:'العدد لا يكون كسرًا: قرّر لأعلى أم لأسفل من معنى السؤال.'},
+  vary:'«كم كأسًا نملأ من '+m('900')+' مل والكأس '+m('75')+' مل»، أو «كم حافلة تكفي '+m('130')+' طالبًا والحافلة تتسع لـ'+m('40')+'».'
 }];
 
 const PAT=Object.fromEntries(PATTERNS.map(p=>[p.id,p]));
+/* math areas: each area holds patterns that never repeat a solving idea */
+const AREAS=[
+  {id:'num',  name:'الأعداد والعمليات', n:10},
+  {id:'root', name:'الجذور والأسس', n:6},
+  {id:'alg',  name:'الجبر', n:5},
+  {id:'ratio',name:'النسبة والتناسب والنسب المئوية', n:8},
+  {id:'speed',name:'السرعة والمسافة والزمن', n:3},
+  {id:'stat', name:'الإحصاء والاحتمالات', n:4},
+  {id:'cmpx', name:'المقارنات بالحروف', n:2},
+  {id:'geo',  name:'الهندسة', n:14},
+  {id:'data', name:'تحليل البيانات', n:1}
+];
+const inArea=id=>PATTERNS.filter(p=>p.area===id);
 
 /* ---------- shared ---------- */
 const app=document.getElementById('app');
@@ -482,7 +559,7 @@ function wireChoices(q,cb){
 }
 function render(){
   document.body.classList.toggle('ar',S.digits==='ar');
-  ({home,lesson})[view.name]();
+  ({home,lesson,area})[view.name]();
 }
 
 /* ---------- home: one clear next step ---------- */
@@ -510,12 +587,29 @@ function home(){
       <button class="icon-btn" id="set" aria-label="الإعدادات">${gear}</button></div>
     ${card?`<div class="next-card"><small>${card.small}</small><h2>${card.title}</h2><button class="btn" id="go">${card.btn}</button></div>`
           :`<div class="next-card"><small>أحسنت</small><h2>أكملت كل الأنماط المتاحة</h2><div class="sub" style="margin:0">يمكنك إعادة أي نمط من القائمة.</div></div>`}
-    ${['لفظي','كمي'].map(sec=>`<div class="seclabel" style="margin-top:14px">القسم ال${sec}</div>
-    <div class="plist">${PATTERNS.filter(p=>p.sec===sec).map(p=>`<button class="prow" data-open="${p.id}">
-      <div><div class="t">${p.name}</div><div class="s">${status(p)}</div></div><span class="chev">‹</span></button>`).join('')}</div>`).join('')}`;
+    <div class="seclabel" style="margin-top:14px">القسم اللفظي</div>
+    <div class="plist">${PATTERNS.filter(p=>p.sec==='لفظي').map(p=>`<button class="prow" data-open="${p.id}">
+      <div><div class="t">${p.name}</div><div class="s">${status(p)}</div></div><span class="chev">‹</span></button>`).join('')}</div>
+    <div class="seclabel" style="margin-top:22px">القسم الكمي</div>
+    <div class="plist">${AREAS.map(ar=>{const ps=inArea(ar.id), done=ps.filter(p=>S.learned[p.id]).length;
+      return ps.length?`<button class="prow" data-area="${ar.id}"><div><div class="t">${ar.name}</div>
+          <div class="s">${nAr(ps.length)} أنماط، أكملت ${nAr(done)}</div>${done?`<div class="mini"><i style="width:${done/ps.length*100}%"></i></div>`:''}</div><span class="chev">‹</span></button>`
+        :`<div class="prow soon"><div><div class="t">${ar.name}</div><div class="s">${nAr(ar.n)} أنماط، قريبًا</div></div></div>`;}).join('')}</div>`;
   const g=document.getElementById('go'); if(g) g.onclick=()=>openPattern(nextP.id);
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPattern(b.dataset.open));
+  app.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>go({name:'area',id:b.dataset.area}));
   document.getElementById('set').onclick=settings;
+}
+
+function area(){
+  const ar=AREAS.find(a=>a.id===view.id), ps=inArea(ar.id);
+  const st=p=>{ if(S.learned[p.id]) return 'مكتمل'; const r=S.resume[p.id]; return r&&r.k>0?'بدأته':'لم يبدأ'; };
+  app.innerHTML=`<div class="top"><button class="x" id="x" aria-label="رجوع">→</button><div style="font-weight:700">${ar.name}</div></div>
+    <p class="sub">كل نمط سؤال واحد وشرحه. لا يتكرر نمط مرتين.</p>
+    <div class="plist">${ps.map((p,i)=>`<button class="prow" data-open="${p.id}"><span class="pn">${nAr(i+1)}</span>
+      <div><div class="t">${p.name}</div><div class="s">${st(p)}</div></div><span class="chev">‹</span></button>`).join('')}</div>`;
+  document.getElementById('x').onclick=()=>go({name:'home'});
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPattern(b.dataset.open));
 }
 
 function settings(){
@@ -570,6 +664,7 @@ function lesson(){
       {ref:0,h:`<div class="vline"><b>الطريقة:</b> ${p.rule}</div>`},
       {ref:1,h:`<div class="vdemo">${p.demo()}</div><div class="vline soft">${p.demoNote}</div>`},
       {ref:0,h:`<div class="vline"><b>الفخ:</b> ${p.card.traps}</div>`},
+      ...(p.vary?[{ref:0,h:`<div class="vline"><b>كيف يأتي بشكل مختلف:</b> ${p.vary}</div>`}]:[]),
       {ref:0,h:`<div class="vgold"><b>القاعدة:</b> ${p.card.gold}</div>`}
     ].map(x=>({ref:x.ref,h:fx(p,x.h)}));
     html=`${qRef(p)}
@@ -578,10 +673,10 @@ function lesson(){
       <div class="taphint" id="taphint">اضغط على البطاقة للانتقال أسرع</div>
       <div class="vctl"><button class="vbtn" id="vplay">إيقاف</button><button class="link" id="vall">عرض الكل</button></div>
       <div class="bottom">${btn('تم')}</div>`;
-    wire=()=>{document.getElementById('next').onclick=()=>{clearTimeout(timer); S.learned[p.id]=true; delete S.resume[p.id]; save(); snd('done'); go({name:'home'});}; playExplain(scenes);};
+    wire=()=>{document.getElementById('next').onclick=()=>{clearTimeout(timer); S.learned[p.id]=true; delete S.resume[p.id]; save(); snd('done'); go(p.area?{name:'area',id:p.area}:{name:'home'});}; playExplain(scenes);};
   }
   app.innerHTML=topbar((view.k+1)/seq.length,SECTION(sc.t))+`<div class="screen">${html}</div>`;
-  document.getElementById('x').onclick=()=>go({name:'home'});
+  document.getElementById('x').onclick=()=>go(p.area?{name:'area',id:p.area}:{name:'home'});
   wire();
 }
 
