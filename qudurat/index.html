@@ -200,29 +200,44 @@
   .legend + .figcap{margin-top:4px}
   .quote{background:#f7f7f5;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.9;text-align:right;margin-bottom:6px}
   .steps-math{font-size:18px;line-height:2.2;text-align:center}
-  /* explanation video */
+  /* explanation video: spotlight */
   .player{background:var(--card);border-radius:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;margin-top:4px}
-  .vbar{height:4px;background:var(--line)}
-  .vbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .12s linear}
-  .vid{padding:18px 18px 22px;height:min(50vh,430px);overflow:auto;text-align:right;cursor:pointer;scroll-behavior:smooth}
-  .vid .sc{display:none;margin-bottom:14px}
-  .vid .sc.on{display:block;animation:scIn .35s ease}
-  @keyframes scIn{from{opacity:0;transform:translateY(8px)}}
-  .vid .lab{font-size:14px;color:var(--muted);text-align:center}
-  .vtitle{font-size:28px;font-weight:700;text-align:center;line-height:1.5;margin-bottom:4px}
-  .vline{font-size:17px;line-height:1.85}
-  .vline.soft{color:var(--muted);font-size:15px}
-  .vgold{font-size:17px;line-height:1.85;background:#fff8e6;border-radius:12px;padding:10px 12px}
+  .vid{height:min(46vh,400px);overflow:auto;cursor:pointer;padding:20px}
+  .vid.stage{display:flex;flex-direction:column;justify-content:center}
+  .vid .sc{display:none}
+  .vid .sc.on{display:block;animation:scIn .4s ease}
+  .vid .sc.out{animation:scOut .32s ease forwards}
+  @keyframes scIn{from{opacity:0;transform:translateY(14px)}}
+  @keyframes scOut{to{opacity:0;transform:translateY(-14px)}}
+  .vid .lab{font-size:15px;color:var(--muted);text-align:center;margin-bottom:4px}
+  .vtitle{font-size:32px;font-weight:700;text-align:center;line-height:1.5}
+  .vline{font-size:21px;line-height:1.9;text-align:right}
+  .vline.soft{color:var(--muted);font-size:17px;margin-top:10px;text-align:center}
+  .vgold{font-size:21px;line-height:1.9;background:#fff8e6;border-radius:14px;padding:14px 16px;text-align:right}
+  .vdemo{font-size:16px}
   .vid b{font-weight:700;background:linear-gradient(var(--accentSoft),var(--accentSoft)) no-repeat right/0% 100%;transition:background-size .6s ease;border-radius:3px}
   .vid .sc.done b{background-size:100% 100%}
-  .vdemo{font-size:15px}
   .caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);vertical-align:-3px;margin:0 1px;animation:blink .8s steps(1) infinite}
   .vid.paused .caret{animation:none}
   @keyframes blink{50%{opacity:0}}
-  .vctl{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px}
+  .vid.recap{display:block;cursor:default}
+  .vid.recap .sc{margin-bottom:14px;animation:none}
+  .vid.recap .vtitle{font-size:22px}
+  .vid.recap .vline,.vid.recap .vgold{font-size:16px}
+  .vid.recap .vline.soft{font-size:14px}
+  .recap-h{font-size:13px;color:var(--faint);text-align:center;margin-bottom:8px}
+  .taphint{text-align:center;font-size:13px;color:var(--faint);margin-top:6px}
+  .sdots{display:flex;justify-content:center;gap:7px;margin-top:12px}
+  .sdots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:all .3s}
+  .sdots i.done{background:#9fb8f3}
+  .sdots i.now{background:var(--accent);width:22px;border-radius:5px}
+  .vctl{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px}
   .vbtn{min-height:40px;padding:0 18px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);font-weight:600;font-size:15px}
   .fc .qref,.screen > .qref{width:100%;margin-bottom:12px}
-  .screen > .qref .q{background:#efefeb;box-shadow:none}
+  .screen > .qref{transition:opacity .45s ease}
+  .screen > .qref .q{background:#efefeb;box-shadow:none;transition:box-shadow .45s ease,background .45s ease}
+  .screen > .qref.dim{opacity:.32}
+  .screen > .qref.focus .q{background:#fff;box-shadow:0 0 0 2px var(--accent),0 6px 18px rgba(37,99,235,.15)}
   /* flash cards */
   .fc{background:var(--card);border-radius:22px;box-shadow:0 2px 12px rgba(0,0,0,.06);min-height:min(56vh,440px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 22px;animation:cardIn .3s ease;cursor:pointer}
   .fc.back{animation:flip .3s ease}
@@ -628,16 +643,17 @@ function lesson(){
   if(sc.t==='try') quiz(p.tryQ,'جرّب بدون مساعدة',ok=>`<div class="fb ${ok?'ok':'bad'} pop"><b>${ok?'صحيح':'غير صحيح'}</b><div class="why">${ok?'صحيح. الآن لنعرف النمط الذي يجعلك تجيب بثقة في كل مرة.':'لا بأس. لنعرف النمط الذي يكشف الإجابة.'}</div></div>`);
   else if(sc.t==='explain'){
     const scenes=[
-      `<div class="lab">هذا السؤال من نمط</div><div class="vtitle">${p.name}</div>`,
-      `<div class="vline"><b>تعرفه من:</b> ${p.card.spot}</div>`,
-      `<div class="vline"><b>الطريقة:</b> ${p.rule}</div>`,
-      `<div class="vdemo">${p.demo()}</div>`,
-      `<div class="vline soft">${p.demoNote}</div>`,
-      `<div class="vline"><b>الفخ:</b> ${p.card.traps}</div>`,
-      `<div class="vgold"><b>القاعدة:</b> ${p.card.gold}</div>`
-    ].map(h=>fx(p,h));
+      {ref:1,h:`<div class="lab">هذا السؤال من نمط</div><div class="vtitle">${p.name}</div>`},
+      {ref:1,h:`<div class="vline"><b>تعرفه من:</b> ${p.card.spot}</div>`},
+      {ref:0,h:`<div class="vline"><b>الطريقة:</b> ${p.rule}</div>`},
+      {ref:1,h:`<div class="vdemo">${p.demo()}</div><div class="vline soft">${p.demoNote}</div>`},
+      {ref:0,h:`<div class="vline"><b>الفخ:</b> ${p.card.traps}</div>`},
+      {ref:0,h:`<div class="vgold"><b>القاعدة:</b> ${p.card.gold}</div>`}
+    ].map(x=>({ref:x.ref,h:fx(p,x.h)}));
     html=`${qRef(p)}
-      <div class="player"><div class="vbar"><i id="vbar"></i></div><div class="vid" id="vid"></div></div>
+      <div class="player"><div class="vid stage" id="vid"></div></div>
+      <div class="sdots" id="sdots"></div>
+      <div class="taphint" id="taphint">اضغط على البطاقة للانتقال أسرع</div>
       <div class="vctl"><button class="vbtn" id="vplay">إيقاف</button><button class="link" id="vall">عرض الكل</button></div>
       <div class="bottom">${btn('التالي')}</div>`;
     wire=()=>{document.getElementById('next').onclick=next; playExplain(scenes);};
@@ -662,47 +678,67 @@ function lesson(){
 }
 
 
-/* ---------- explanation "video": text is typed live, scene by scene ---------- */
+/* ---------- explanation "video": one idea at a time, in a fixed spotlight ---------- */
 function playExplain(scenes){
-  const vid=document.getElementById('vid'), bar=document.getElementById('vbar'),
-        playBtn=document.getElementById('vplay'), allBtn=document.getElementById('vall');
+  const stage=document.getElementById('vid'), dotsEl=document.getElementById('sdots'),
+        playBtn=document.getElementById('vplay'), allBtn=document.getElementById('vall'),
+        ref=document.querySelector('.screen > .qref');
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  vid.innerHTML=scenes.map(h=>`<div class="sc">${h}</div>`).join('');
-  const scs=[...vid.querySelectorAll('.sc')];
-  // remember each text node's full text, then empty it
-  const nodes=scs.map(sc=>{const w=document.createTreeWalker(sc,NodeFilter.SHOW_TEXT); const out=[]; let n;
-    while((n=w.nextNode())){ if(n.data.trim()==='' ) continue; out.push({n,full:n.data}); n.data=''; } return out;});
-  const total=nodes.flat().reduce((a,x)=>a+x.full.length,0)||1;
   const caret=document.createElement('span'); caret.className='caret';
-  let si=0, ni=0, ci=0, typed=0, paused=false, finished=false;
-  const setBar=()=>{bar.style.width=(typed/total*100)+'%';};
-  const finishScene=sc=>sc.classList.add('done');
-  const showAll=()=>{clearTimeout(timer);
-    nodes.flat().forEach(x=>x.n.data=x.full); scs.forEach(sc=>{sc.classList.add('on','done');});
-    caret.remove(); typed=total; setBar(); finished=true; playBtn.textContent='إعادة'; allBtn.hidden=true;};
-  const tick=()=>{
-    if(paused||finished) return;
-    if(si>=scs.length){ caret.remove(); finished=true; playBtn.textContent='إعادة'; allBtn.hidden=true; return; }
-    const sc=scs[si];
-    if(!sc.classList.contains('on')){ sc.classList.add('on'); vid.scrollTop=vid.scrollHeight; timer=setTimeout(tick,si===0?350:550); return; }
-    const list=nodes[si];
-    if(ni>=list.length){ finishScene(sc); si++; ni=0; ci=0; timer=setTimeout(tick,1100); return; }
-    const x=list[ni];
+  let i=0, state='typing', paused=false, nodes=[], ni=0, ci=0, sceneLen=0;
+  const setRef=on=>{ ref.classList.toggle('focus',!!on); ref.classList.toggle('dim',!on); };
+  const drawDots=()=>{ dotsEl.innerHTML=scenes.map((_,k)=>`<i class="${k<i?'done':k===i?'now':''}"></i>`).join(''); };
+  const startScene=()=>{
+    clearTimeout(timer);
+    if(i>=scenes.length) return recap();
+    state='typing'; setRef(scenes[i].ref); drawDots();
+    stage.innerHTML=`<div class="sc on">${scenes[i].h}</div>`;
+    const w=document.createTreeWalker(stage,NodeFilter.SHOW_TEXT); nodes=[]; let n;
+    while((n=w.nextNode())){ if(n.data.trim()==='') continue; nodes.push({n,full:n.data}); n.data=''; }
+    sceneLen=nodes.reduce((a,x)=>a+x.full.length,0); ni=0; ci=0;
+    timer=setTimeout(type,450);
+  };
+  const type=()=>{
+    if(paused||state!=='typing') return;
+    if(ni>=nodes.length) return endScene();
+    const x=nodes[ni];
     if(ci===0) x.n.parentNode.insertBefore(caret,x.n.nextSibling);
-    const step=1;
-    ci=Math.min(ci+step,x.full.length); x.n.data=x.full.slice(0,ci); typed+=step; setBar();
+    ci++; x.n.data=x.full.slice(0,ci);
     if(ci>=x.full.length){ ni++; ci=0; }
-    vid.scrollTop=vid.scrollHeight;
-    const ch=x.full[ci-1]||'';
-    timer=setTimeout(tick, /[.،:؟!]/.test(ch)?480:(si===0?90:42));
+    const ch=x.full[ci-1]||x.full[x.full.length-1];
+    timer=setTimeout(type, /[.،:؟!]/.test(ch)?480:(i===0?90:42));
+  };
+  const endScene=()=>{
+    clearTimeout(timer); caret.remove(); state='hold';
+    const el=stage.querySelector('.sc'); if(el) el.classList.add('done');
+    if(!paused) timer=setTimeout(nextScene, Math.min(5000,1800+sceneLen*28));   // time to read, then move on
+  };
+  const nextScene=()=>{
+    clearTimeout(timer); state='leaving';
+    const el=stage.querySelector('.sc'); if(el) el.classList.add('out');
+    timer=setTimeout(()=>{ i++; startScene(); },320);
+  };
+  const finishTyping=()=>{ clearTimeout(timer); nodes.forEach(x=>x.n.data=x.full); endScene(); };
+  const recap=()=>{
+    clearTimeout(timer); state='recap'; i=scenes.length; drawDots();
+    ref.classList.remove('dim','focus');
+    stage.classList.add('recap');
+    stage.innerHTML=`<div class="recap-h">ملخص الشرح</div>`+scenes.map(sc=>`<div class="sc on done">${sc.h}</div>`).join('');
+    playBtn.textContent='إعادة'; allBtn.hidden=true; document.getElementById('taphint').hidden=true;
+  };
+  stage.onclick=()=>{
+    if(state==='typing') finishTyping();
+    else if(state==='hold') nextScene();
   };
   playBtn.onclick=()=>{
-    if(finished){ go(Object.assign({},view)); return; }       // replay from the start
-    paused=!paused; playBtn.textContent=paused?'تشغيل':'إيقاف'; vid.classList.toggle('paused',paused); if(!paused) tick();
+    if(state==='recap'){ go(Object.assign({},view)); return; }       // replay from the start
+    paused=!paused; playBtn.textContent=paused?'تشغيل':'إيقاف'; stage.classList.toggle('paused',paused);
+    if(paused) clearTimeout(timer);
+    else if(state==='typing') type();
+    else if(state==='hold') timer=setTimeout(nextScene,1200);
   };
-  allBtn.onclick=showAll;
-  vid.onclick=()=>{ if(!finished) showAll(); };
-  if(reduce) showAll(); else tick();
+  allBtn.onclick=recap;
+  if(reduce) recap(); else startScene();
 }
 
 render();
