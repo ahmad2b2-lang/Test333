@@ -5,88 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light only">
 <meta name="theme-color" content="#f6f3ff">
-<title>Sana's AI Quest · Puzzles</title>
+<title>Sana's AI Quest · Arcade</title>
 <style>
-:root{color-scheme:light only;--ink:#2b2340;--mut:#6f6688;--accent:#7b5cff;--accent2:#5a3df0;--soft:#f1ecf9;--line:#e6e0f5;--ok:#2e9e5b;--bad:#e5484d;--warn:#f08c2e}
+:root{color-scheme:light only;--ink:#2b2340;--mut:#6f6688;--accent:#7b5cff;--accent2:#5a3df0;--soft:#f1ecf9;--line:#e6e0f5;--ok:#2e9e5b;--bad:#e5484d}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#f6f3ff;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:#f6f3ff;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
 body{font-family:"Trebuchet MS",ui-rounded,system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
-  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-input,textarea{-webkit-user-select:text;user-select:text}
-img{-webkit-user-drag:none}
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 button{font-family:inherit;color:var(--ink);cursor:pointer;-webkit-user-select:none;user-select:none}
 .hidden{display:none!important}
-.wrap{max-width:560px;margin:0 auto}
+.wrap{max-width:520px;margin:0 auto}
 .card{background:#fff;border-radius:20px;box-shadow:0 6px 22px rgba(43,35,64,.08);padding:16px;margin-bottom:12px}
-h1{font-size:28px;margin:6px 0 4px}h2{font-size:20px;margin:0 0 6px}
+h1{font-size:28px;margin:6px 0 4px}h2{font-size:20px;margin:0}
 p{line-height:1.45;margin:6px 0}
 .mut{color:var(--mut);font-size:14px}
 .big{min-height:48px;padding:0 20px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:16px;font-weight:800;box-shadow:0 4px 0 var(--accent2)}
 .big:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent2)}
-.big:disabled{background:#cbc3e6;box-shadow:0 4px 0 #b3a9d6;cursor:default}
 .ghost{min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:15px;font-weight:700}
-.ghost:disabled{opacity:.45}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .spread{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pill{display:inline-block;background:var(--soft);color:var(--accent2);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;letter-spacing:.5px}
 canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 .hero{text-align:center;padding:22px 16px}
-.hero .art{display:flex;justify-content:center;gap:14px;align-items:flex-end;margin-bottom:6px}
 .lv{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px;min-height:64px}
-.lv .n{width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px}
-.lv.locked{opacity:.55}
-.lv.locked .n{background:#cbc3e6}
-.lv .t{font-weight:800}
-.lv .s{font-size:13px;color:var(--mut)}
-.lv .st{margin-left:auto;font-size:15px;white-space:nowrap;color:#d89c00;font-weight:800}
-.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.top .ttl{font-weight:800;font-size:16px;flex:1;min-width:0}
-.top .ttl small{display:block;font-weight:700;color:var(--mut);font-size:12px}
-.dots{display:flex;gap:5px}
-.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
-.dots i.on{background:var(--accent)}.dots i.done{background:var(--ok)}
-.talk{display:flex;gap:10px;align-items:flex-start}
-.talk canvas{width:44px;height:44px;flex:none;background:var(--soft);border-radius:12px;padding:4px}
-.bub{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.4;flex:1}
-.bub b{color:var(--accent2)}
-.bub.ok{background:#e4f6ea}.bub.bad{background:#fdeaea}.bub.warn{background:#fff1e0}
-.letters{display:flex;flex-wrap:wrap;gap:0;row-gap:10px;margin:8px 0 4px}
-.lt{position:relative;width:30px;height:44px;border:0;background:transparent;font-size:22px;font-weight:800;padding:0;font-family:ui-monospace,Menlo,Consolas,monospace}
-.lt .ch{display:flex;align-items:center;justify-content:center;height:100%;border-radius:8px;margin:0 1px}
-.lt.cut::before{content:"";position:absolute;left:-2px;top:2px;bottom:2px;width:4px;border-radius:2px;background:var(--accent)}
-.lt.sp .ch{color:#9f95c2}
-.toks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tok{border-radius:10px;padding:6px 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:15px;line-height:1.1;text-align:center}
-.tok small{display:block;font-size:10px;font-weight:700;opacity:.7;margin-top:2px}
-.tok.badt{background:#fdeaea;color:var(--bad);border:2px dashed #f3a5a7}
-.vocab{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.vocab span{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:3px 7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:700}
-.vocab span.used{background:#e4f6ea;border-color:#a9dcbc}
-.meter{display:flex;gap:8px;flex-wrap:wrap;font-weight:800;font-size:14px;margin-top:8px}
-.meter span{background:var(--soft);border-radius:10px;padding:5px 9px}
-.meter .over{background:#fdeaea;color:var(--bad)}
-.gen{display:flex;flex-wrap:wrap;gap:5px;min-height:40px;align-items:center}
-.gen span{border-radius:8px;padding:5px 7px;font-weight:800;font-size:15px}
-.gen .p{background:#eeeaf6;color:var(--mut)}
-.gen .g{background:#e7e0ff;color:var(--accent2)}
-.gen .g.junk{background:#ffe6cc;color:#b05a0a}
-.gen .g.new{animation:pop .35s ease}
-@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
-.bars{margin-top:6px}
-.bar{display:grid;grid-template-columns:92px 1fr 48px;gap:8px;align-items:center;margin:5px 0;font-weight:800;font-size:14px}
-.bar .lab{font-family:ui-monospace,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar .trk{height:18px;background:#f0edf8;border-radius:6px;overflow:hidden}
-.bar .fil{height:100%;background:linear-gradient(90deg,#9f8bff,#7b5cff);border-radius:6px;transition:width .25s}
-.bar.junk .fil{background:linear-gradient(90deg,#ffc27a,#f08c2e)}
-.bar.hit .trk{outline:3px solid #ffcc4d}
-.bar .pc{text-align:right;color:var(--mut);font-size:13px}
-.temp{margin-top:10px}
-.temp input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
-.formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--mut)}
-.ov{position:fixed;inset:0;background:rgba(246,243,255,.82);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;overflow:auto}
-.ov .card{max-width:440px;width:100%;text-align:center;margin:auto}
-.stars{font-size:34px;letter-spacing:4px;color:#f2b316;margin:4px 0}
-.stars .off{color:#e3ddf2}
+.lv .n{width:44px;height:44px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:20px}
+.lv.locked{opacity:.55}.lv.locked .n{background:#cbc3e6}
+.lv .t{font-weight:800}.lv .s{font-size:13px;color:var(--mut)}
+.lv .st{margin-left:auto;font-size:16px;white-space:nowrap;color:#e0a400;font-weight:800}
+#vGame{display:flex;flex-direction:column;align-items:center}
+.gtop{width:100%;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.gtop .ttl{flex:1;font-weight:800;font-size:15px}
+#cv{display:block;border-radius:18px;box-shadow:0 8px 26px rgba(43,35,64,.14);touch-action:none;background:#fff}
+.ctl{width:100%;margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.ctl .big,.ctl .ghost{flex:1;min-width:110px}
+.tempbox{width:100%;margin-top:8px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:6px 12px;box-shadow:0 3px 12px rgba(43,35,64,.06)}
+.tempbox b{white-space:nowrap;font-size:14px}
+.tempbox input{flex:1;height:36px;accent-color:#ff7a3d}
+.ov{position:fixed;inset:0;background:rgba(246,243,255,.85);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;overflow:auto}
+.ov .card{max-width:430px;width:100%;text-align:center;margin:auto}
+.stars{font-size:36px;letter-spacing:4px;color:#f2b316;margin:4px 0}.stars .off{color:#e3ddf2}
 .concept{background:var(--soft);border-radius:14px;padding:10px 12px;text-align:left;font-size:15px;margin:10px 0;line-height:1.45}
 .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;max-width:92vw;text-align:center}
 .toast.show{opacity:.95}
@@ -96,35 +53,25 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 <div class="wrap">
 <section id="vTitle">
   <div class="card hero">
-    <div class="art"><canvas class="px" id="artSana" width="12" height="16" style="width:48px;height:64px"></canvas><canvas class="px" id="artPixel" width="10" height="10" style="width:40px;height:40px"></canvas></div>
+    <div class="row" style="justify-content:center;align-items:flex-end;gap:14px"><canvas class="px" id="artSana" width="12" height="16" style="width:48px;height:64px"></canvas><canvas class="px" id="artPixel" width="10" height="10" style="width:44px;height:44px"></canvas></div>
     <h1>Sana's AI Quest</h1>
-    <p class="mut">Puzzles where you do the model's job: tokenize, sample, attend, descend, retrieve.</p>
-    <div class="row" style="justify-content:center;margin-top:12px">
-      <button class="big" id="bPlay">Play</button>
-      <button class="ghost" id="bSound">Sound: on</button>
-    </div>
+    <p class="mut">Arcade games where you do the model's job.</p>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="big" id="bPlay">Play</button><button class="ghost" id="bSound">Sound: on</button></div>
   </div>
-  <p class="mut" style="text-align:center">Sana is a PhD student. Pixel is her model. You are the training loop.</p>
 </section>
 
 <section id="vLevels" class="hidden">
-  <div class="spread" style="margin-bottom:10px"><h2 style="margin:0">Levels</h2><button class="ghost" id="bHome">Title</button></div>
+  <div class="spread" style="margin-bottom:10px"><h2>Levels</h2><button class="ghost" id="bHome">Title</button></div>
   <div id="lvList"></div>
 </section>
 
-<section id="vPlay" class="hidden">
-  <div class="top">
-    <button class="ghost" id="bBack" aria-label="Back">←</button>
-    <div class="ttl" id="pTitle">Level</div>
-    <div class="dots" id="pDots"></div>
-  </div>
-  <div class="card">
-    <div class="talk"><canvas class="px" id="talkPx" width="10" height="10"></canvas><div class="bub" id="bub"></div></div>
-  </div>
-  <div id="pBody"></div>
+<section id="vGame" class="hidden">
+  <div class="gtop"><button class="ghost" id="bBack" aria-label="Back">←</button><div class="ttl" id="gTitle"></div><button class="ghost" id="bHelp">?</button></div>
+  <canvas id="cv"></canvas>
+  <div class="tempbox hidden" id="tempBox"><b>🔥 T = <span id="tVal">1.0</span></b><input type="range" id="tRange" min="0.1" max="2.5" step="0.1" value="1.0" aria-label="Temperature"></div>
+  <div class="ctl" id="ctl"></div>
 </section>
 </div>
-
 <div class="ov hidden" id="ov"><div class="card" id="ovCard"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -132,357 +79,437 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges}
 'use strict';
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
-
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rand=(a,b)=>a+Math.random()*(b-a);
 
 /* ---------- save ---------- */
-const KEY='sanaAIQuestPuzzles_v1';
-const save={stars:{},muted:false};
+const KEY='sanaAIQuestArcade_v1';
+const save={stars:{},best:{},muted:false};
 try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
-const starsOf=(l,r)=>save.stars[l+'-'+r]||0;
 
 /* ---------- sound ---------- */
 let AC=null;
 function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});}
-function tone(f,d,type='sine',vol=0.06,delay=0){if(save.muted||!AC)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02);}
-const sfx={tap:()=>tone(660,0.05,'triangle',0.04),cut:()=>tone(520,0.06,'triangle',0.05),
-  sample:()=>{tone(440,0.06,'triangle',0.05);tone(700,0.08,'triangle',0.05,0.05);},
-  ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,0.16,'triangle',0.06,i*0.08)),
-  bad:()=>{tone(300,0.15,'square',0.03);tone(220,0.25,'square',0.03,0.12);},
-  junk:()=>tone(180,0.18,'sawtooth',0.03)};
+function tone(f,d,type='triangle',vol=0.06,delay=0,slide=0){if(save.muted||!AC)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02);}
+const sfx={cut:()=>tone(900,0.05,'square',0.03,0,0.6),eat:()=>{tone(300,0.08,'square',0.04);tone(220,0.1,'square',0.04,0.08);},
+  good:()=>[659,784,988].forEach((f,i)=>tone(f,0.12,'triangle',0.06,i*0.06)),combo:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,0.12,'square',0.04,i*0.05)),
+  bad:()=>{tone(200,0.25,'sawtooth',0.05,0,0.5)},shoot:()=>tone(500,0.12,'square',0.04,0,2.2),hit:()=>tone(160,0.15,'square',0.06,0,0.4),
+  win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,0.16,'triangle',0.07,i*0.08))};
 document.addEventListener('pointerdown',audio,{passive:true});
 function updSound(){$('bSound').textContent='Sound: '+(save.muted?'off':'on');}
 $('bSound').onclick=()=>{save.muted=!save.muted;persist();updSound();};
 
 /* ---------- sprites ---------- */
-function drawSprite(cv,rows,pal){const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);rows.forEach((r,y)=>{for(let i=0;i<r.length;i++){const c=pal[r[i]];if(c){x.fillStyle=c;x.fillRect(i,y,1,1);}}});}
-const PIXEL=[".....r....",".....a....","..gggggg..",".gddddddg.",".gdcddcdg.",".gddddddg.","..gggggg..","...gyyg...","..gggggg..","..k....k.."];
-const PIXEL_PAL={r:'#ff5d73',a:'#8a8fa3',g:'#c9d2e3',d:'#2b2f45',c:'#57e3ff',y:'#ffcf4a',k:'#2b2340'};
-const SANA=["....hhhh....","..hhhhhhhh..",".hhhhhhhhhh.","hhhhhsssssh.","hh.hssssess.","h..hsskssss.","h...ssssms..",".....ssss...","...pppppp...","..pplllppp..","..sppppppps.","...pppppp...","...jjjjjj...","...jj..jj...","...jj..jj...","..bbb..bbb.."];
+function mkSprite(rows,pal){const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const x=c.getContext('2d');rows.forEach((r,y)=>{for(let i=0;i<r.length;i++){const k=pal[r[i]];if(k){x.fillStyle=k;x.fillRect(i,y,1,1);}}});return c;}
+const PIX_PAL={r:'#ff5d73',a:'#8a8fa3',g:'#c9d2e3',d:'#2b2f45',c:'#57e3ff',y:'#ffcf4a',k:'#2b2340',m:'#ff8fa8'};
+const PIXEL=mkSprite([".....r....",".....a....","..gggggg..",".gddddddg.",".gdcddcdg.",".gddddddg.","..gggggg..","...gyyg...","..gggggg..","..k....k.."],PIX_PAL);
+const PIXEL_OPEN=mkSprite([".....r....",".....a....","..gggggg..",".gddddddg.",".gdcddcdg.",".gdmmmmdg.","..gmmmmg..","...gyyg...","..gggggg..","..k....k.."],PIX_PAL);
+const PIXEL_SAD=mkSprite([".....r....",".....a....","..gggggg..",".gddddddg.",".gdcddcdg.",".gddccddg.","..gggggg..","...gyyg...","..gggggg..","..k....k.."],PIX_PAL);
 const SANA_PAL={h:'#4a2c1d',s:'#f4c7a1',e:'#2b2340',m:'#d9776b',k:'#f59a8f',p:'#7b5cff',l:'#a996ff',j:'#3a5ba0',b:'#2b2340'};
-drawSprite($('artSana'),SANA,SANA_PAL);drawSprite($('artPixel'),PIXEL,PIXEL_PAL);drawSprite($('talkPx'),PIXEL,PIXEL_PAL);
+const SANA_ROWS=["....hhhh....","..hhhhhhhh..",".hhhhhhhhhh.","hhhhhsssssh.","hh.hssssess.","h..hsskssss.","h...ssssms..",".....ssss...","...pppppp...","..pplllppp..","..sppppppps.","...pppppp...","...jjjjjj...","...jj..jj...","...jj..jj...","..bbb..bbb.."];
+const SANA=mkSprite(SANA_ROWS,SANA_PAL);
+const SANA_CHEER=mkSprite([...SANA_ROWS.slice(0,8),"s..pppppp..s",".spplllppps.","...pppppp...","...pppppp...",...SANA_ROWS.slice(12)],SANA_PAL);
+$('artSana').getContext('2d').drawImage(SANA,0,0);$('artPixel').getContext('2d').drawImage(PIXEL,0,0);
 
-/* ---------- ui helpers ---------- */
+/* ---------- ui ---------- */
 let toastT=null;
 function toast(m,ms=2400){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms);}
-function say(html,kind=''){const b=$('bub');b.className='bub'+(kind?' '+kind:'');b.innerHTML=html;}
-function show(v){['vTitle','vLevels','vPlay'].forEach(id=>$(id).classList.toggle('hidden',id!==v));window.scrollTo(0,0);}
-function starStr(n){return '★'.repeat(n)+'<span class="off">'+'★'.repeat(3-n)+'</span>';}
+function show(v){['vTitle','vLevels','vGame'].forEach(id=>$(id).classList.toggle('hidden',id!==v));window.scrollTo(0,0);}
 function overlay(html){$('ovCard').innerHTML=html;$('ov').classList.remove('hidden');}
 function closeOv(){$('ov').classList.add('hidden');}
+const starStr=n=>'★'.repeat(n)+'<span class="off">'+'★'.repeat(3-n)+'</span>';
 
-/* ======================================================
-   LEVELS
-   ====================================================== */
+/* ---------- canvas ---------- */
+const GW=360,GH=560;
+const cv=$('cv'),ctx=cv.getContext('2d');let DPR=1,SC=1;
+function resize(){
+  const availW=Math.min(document.querySelector('.wrap').clientWidth,500);
+  const used=(game&&game.kind==='samp')?190:140;
+  const availH=Math.max(320,innerHeight-used);
+  SC=Math.min(availW/GW,availH/GH);
+  cv.style.width=Math.floor(GW*SC)+'px';cv.style.height=Math.floor(GH*SC)+'px';
+  DPR=Math.min(3,window.devicePixelRatio||1);
+  cv.width=Math.floor(GW*SC*DPR);cv.height=Math.floor(GH*SC*DPR);
+}
+addEventListener('resize',()=>{if(game)resize();});
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function txt(s,x,y,size=14,col='#2b2340',align='center',weight='800'){ctx.font=`${weight} ${size}px "Trebuchet MS",system-ui,sans-serif`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function mono(s,x,y,size=18,col='#2b2340'){ctx.font=`800 ${size}px ui-monospace,Menlo,Consolas,monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=col;ctx.fillText(s,x,y);}
+function sprite(img,x,y,sc){ctx.imageSmoothingEnabled=false;ctx.drawImage(img,Math.round(x),Math.round(y),img.width*sc,img.height*sc);}
+
+let parts=[],floats=[],shake=0;
+function burst(x,y,col,n=12,sp=3){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=rand(1,sp);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:rand(0.5,0.9),max:0.9,col,sz:rand(2,5)});}}
+function floatText(s,x,y,col='#5a3df0',size=16,life=1.2){floats.push({s,x,y,col,size,life,max:life});}
+function updFx(dt){for(const p of parts){p.x+=p.vx*60*dt;p.y+=p.vy*60*dt;p.vy+=0.15*60*dt;p.life-=dt;}parts=parts.filter(p=>p.life>0);for(const f of floats){f.y-=30*dt;f.life-=dt;}floats=floats.filter(f=>f.life>0);if(shake>0)shake=Math.max(0,shake-dt*30);}
+function drawFx(){for(const p of parts){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,p.sz,p.sz);}for(const f of floats){ctx.globalAlpha=Math.min(1,f.life/(f.max*0.4));txt(f.s,f.x,f.y,f.size,f.col);}ctx.globalAlpha=1;}
+function bg(c1,c2){const g=ctx.createLinearGradient(0,0,0,GH);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,GW,GH);
+  ctx.strokeStyle='rgba(123,92,255,0.06)';ctx.lineWidth=1;for(let x=0;x<=GW;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,GH);ctx.stroke();}for(let y=0;y<=GH;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(GW,y);ctx.stroke();}}
+
+/* ---------- levels ---------- */
 const LEVELS=[
- {id:1,title:'Tokenization',sub:'Pixel reads tokens, not letters',ready:true,kind:'tok',
-  concept:'Models never see letters or words. Text is cut into tokens from a fixed vocabulary (built with BPE), and the model only receives their ID numbers. Fewer tokens means cheaper runs and more text in the context. Letters inside a token are invisible, which is why spelling, letter counting and rhymes go weirdly wrong.',
-  punch:'Pixel can write a sonnet about strawberries but cannot tell you how many r\'s are in one.'},
- {id:2,title:'Next token + temperature',sub:'Sample Pixel\'s reply, one token at a time',ready:true,kind:'samp',
-  concept:'At every step the model gives a score (logit) to each possible next token. Dividing the logits by the temperature T before softmax reshapes the odds: low T sharpens them (greedy, safe, repetition loops), high T flattens them (creative, then nonsense). One token is sampled, added to the text, and the whole thing repeats.',
-  punch:'Same prompt, same model, different random seed. Welcome to reproducibility.'},
- {id:3,title:'Attention',sub:'Link “it” to the word it means',ready:false},
- {id:4,title:'Gradient descent',sub:'Find the bottom of a foggy loss landscape',ready:false},
- {id:5,title:'Overfitting',sub:'Fit the training points, survive the test points',ready:false},
- {id:6,title:'Context window',sub:'Choose what Pixel gets to remember',ready:false},
- {id:7,title:'Hallucination + RAG',sub:'Ground Pixel\'s answers in documents',ready:false}
+ {id:1,title:'Token Slicer',sub:'Tokenization · slice falling words into tokens',ready:true,kind:'tok',
+  concept:'Models never see letters or words. Text is cut into tokens from a fixed vocabulary (built with BPE), and the model receives only their ID numbers. Fewer tokens = cheaper and more text fits in the context. Letters inside a token are invisible, which is why letter counting and spelling go weirdly wrong.',
+  punch:'Pixel can write a sonnet about strawberries but cannot tell you how many r\'s are in one.',
+  help:'Words fall toward Pixel. Tap between two letters to slice there (tap again to un-slice). Every piece must be a token Pixel knows (chips at the top) or a single letter (allowed, but costly). Fewest tokens = PERFECT and combos. Press FEED early for a speed bonus. Unknown pieces cost a heart.'},
+ {id:2,title:'Token Shooter',sub:'Next-token sampling · temperature',ready:true,kind:'samp',
+  concept:'At every step the model scores every possible next token. Dividing those scores (logits) by the temperature T before softmax reshapes the odds: low T makes the top token dominate (greedy, repetitive loops), high T evens everything out (creative, then nonsense). One token is sampled, added, and it repeats.',
+  punch:'Same prompt, same model, different random seed. Welcome to reproducibility.',
+  help:'The moving strip is Pixel\'s next-token odds: each block is as wide as its probability. It moves too fast to aim, so firing is random sampling: wide blocks get hit more often. The 🔥 temperature slider reshapes the blocks. ⌫ removes the last token. Finish each sentence before time runs out.'},
+ {id:3,title:'Attention',sub:'Coming next',ready:false},
+ {id:4,title:'Gradient descent',sub:'Coming next',ready:false},
+ {id:5,title:'Overfitting',sub:'Coming next',ready:false},
+ {id:6,title:'Context window',sub:'Coming next',ready:false},
+ {id:7,title:'Hallucination + RAG',sub:'Coming next',ready:false}
 ];
 
-const TOK_ROUNDS=[
- {text:'unbelievable',budget:6,goal:'min',
-  vocab:['un','believ','able','be','lie','li','ev','va','ble','ab','le','u','n','b','e','l','i','v','a'],
-  intro:'Cut <b>unbelievable</b> into tokens I know. Tap a letter to start a new token there. Every piece must be in my vocabulary (below). Fewer tokens = more stars.'},
- {text:'I love tokenization',budget:8,goal:'min',
-  vocab:['I','␣love','␣lo','ve','␣to','ken','␣token','ization','iz','ation','iza','tion','␣','o','v','e','l','t','k','n','i','z','a'],
-  intro:'Real tokenizers glue the <b>space onto the next word</b> (␣love, not love). Tokenize the sentence with as few tokens as you can.'},
- {text:'strawberry',budget:10,goal:'count',
-  vocab:['straw','berry','st','raw','ber','ry','r','y','s','t','a','w','b','e'],
-  init:[5],
-  intro:'A real tokenizer gives me <b>[straw][berry]</b>. I can only see the letters inside short tokens (3 letters or fewer). For long ones I go by memory. Press <b>Feed to Pixel</b> to ask me how many r\'s there are, then re-tokenize until I count right, using as few tokens as possible.'}
-];
-const MEMORY={straw:1,berry:1}; // Pixel's memory of long tokens ("berry" is wrong: it has 2)
-
-const JUNK=new Set(['quantum','asdf','🫠','banana']);
-const SAMP_ROUNDS=[
- {prompt:['The','cat','sat','on','the'],goal:{type:'end'},maxLen:6,budget:10,par:3,
-  intro:'I write by <b>sampling</b> one token at a time from these odds. Make me finish the sentence with a full stop, without nonsense. Try <b>Greedy</b> a few times first and watch what happens.',
-  model:{
-   the:[['cat',.46],['mat',.24],['sofa',.12],['keyboard',.08],['banana',.03],['quantum',.02],['asdf',.01]],
-   cat:[['sat',.6],['.',.18],['purred',.14],['🫠',.03],['quantum',.02]],
-   sat:[['on',.72],['.',.12],['quietly',.1],['banana',.03],['asdf',.02]],
-   on:[['the',.82],['a',.1],['quantum',.03],['🫠',.02]],
-   a:[['mat',.45],['cat',.3],['banana',.1],['asdf',.05]],
-   mat:[['.',.72],['and',.16],['quantum',.03],['🫠',.02]],
-   sofa:[['.',.68],['and',.2],['banana',.04],['asdf',.02]],
-   keyboard:[['.',.6],['again',.25],['quantum',.05],['🫠',.03]],
-   again:[['.',.8],['banana',.05]],
-   purred:[['.',.8],['on',.1],['asdf',.03]],
-   quietly:[['.',.75],['on',.15],['quantum',.03]],
-   and:[['the',.55],['sat',.25],['banana',.06],['asdf',.04]],
-   banana:[['quantum',.28],['banana',.24],['asdf',.2],['.',.16],['🫠',.1]],
-   quantum:[['asdf',.3],['banana',.28],['🫠',.2],['.',.14]],
-   asdf:[['asdf',.36],['quantum',.24],['🫠',.2],['.',.12]],
-   '🫠':[['🫠',.4],['asdf',.25],['.',.15],['banana',.1]]
-  }},
- {prompt:['Reviewer','2','says','the','paper','is'],goal:{type:'contains',word:'accepted'},maxLen:4,budget:20,par:5,
-  intro:'The paper must come out <b>accepted</b>. At T = 1 that has only 10% odds. Raise T to give unlikely tokens a chance, but not so high that I start speaking in bananas. Undo is free; every sample costs one.',
-  model:{
-   is:[['rejected',.5],['incremental',.18],['unclear',.11],['accepted',.1],['fine',.05],['banana',.03],['quantum',.02],['asdf',.02]],
-   rejected:[['.',.82],['again',.12],['🫠',.03]],
-   again:[['.',.85],['banana',.05]],
-   incremental:[['.',.8],['🫠',.05],['asdf',.05]],
-   unclear:[['.',.8],['quantum',.06]],
-   fine:[['.',.6],['actually',.3],['asdf',.04]],
-   actually:[['.',.85],['banana',.05]],
-   accepted:[['.',.65],['!',.28],['🫠',.03]],
-   '!':[['.',.9]],
-   banana:[['quantum',.3],['banana',.25],['.',.2],['asdf',.15]],
-   quantum:[['asdf',.3],['banana',.3],['.',.2],['🫠',.1]],
-   asdf:[['asdf',.4],['quantum',.25],['.',.15]],
-   '🫠':[['🫠',.4],['.',.25],['asdf',.2]]
-  }},
- {prompt:['I','will','finish','my','thesis','after'],goal:{type:'end'},maxLen:5,budget:14,par:3,
-  intro:'Finish Sana\'s sentence with a full stop in <b>5 tokens or fewer</b>. Greedy decoding has a favourite loop here. Find a temperature that escapes it without nonsense.',
-  model:{
-   after:[['one',.62],['the',.18],['lunch',.1],['quantum',.03],['asdf',.02]],
-   one:[['more',.86],['last',.1],['banana',.02]],
-   more:[['experiment',.8],['coffee',.12],['🫠',.03]],
-   last:[['experiment',.6],['coffee',.3],['asdf',.04]],
-   experiment:[['and',.58],['.',.3],['quantum',.04],['🫠',.03]],
-   coffee:[['.',.6],['and',.32],['banana',.04]],
-   and:[['one',.72],['then',.18],['asdf',.04]],
-   then:[['.',.45],['one',.4],['banana',.05]],
-   lunch:[['.',.7],['and',.22],['🫠',.03]],
-   the:[['deadline',.5],['weekend',.32],['quantum',.05]],
-   deadline:[['.',.62],['and',.3],['asdf',.03]],
-   weekend:[['.',.6],['and',.32],['banana',.03]],
-   banana:[['quantum',.3],['banana',.25],['.',.2],['asdf',.15]],
-   quantum:[['asdf',.3],['banana',.3],['.',.2],['🫠',.1]],
-   asdf:[['asdf',.4],['quantum',.25],['.',.15]],
-   '🫠':[['🫠',.4],['.',.25],['asdf',.2]]
-  }}
-];
-
-/* ======================================================
-   NAVIGATION
-   ====================================================== */
-let cur={lv:0,round:0};
-function goTitle(){closeOv();show('vTitle');}
+let game=null,raf=null,lastTs=0;
+function goTitle(){stopGame();closeOv();show('vTitle');}
 function goLevels(){
-  closeOv();
-  $('lvList').innerHTML=LEVELS.map((l,i)=>{
-    const st=[0,1,2].reduce((a,r)=>a+starsOf(l.id,r),0);
-    return `<button class="lv ${l.ready?'':'locked'}" data-i="${i}">
-      <div class="n">${l.ready?l.id:'🔒'}</div>
-      <div><div class="t">${esc(l.title)}</div><div class="s">${l.ready?esc(l.sub):'Coming next, after your feedback on levels 1–2'}</div></div>
-      <div class="st">${l.ready?('★ '+st+'/9'):''}</div></button>`;}).join('');
-  $('lvList').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{sfx.tap();const l=LEVELS[+b.dataset.i];
-    if(!l.ready){toast('Not built yet. Play levels 1 and 2 first and tell me what you think.');return;}
-    startLevel(+b.dataset.i,firstUnfinished(l.id));});
+  stopGame();closeOv();
+  $('lvList').innerHTML=LEVELS.map((l,i)=>`<button class="lv ${l.ready?'':'locked'}" data-i="${i}"><div class="n">${l.ready?l.id:'🔒'}</div>
+    <div><div class="t">${esc(l.title)}</div><div class="s">${esc(l.sub)}</div></div><div class="st">${l.ready?('★'.repeat(save.stars[l.id]||0)||'·'):''}</div></button>`).join('');
+  $('lvList').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{const l=LEVELS[+b.dataset.i];if(!l.ready){toast('Not built yet. Tell me what you think of levels 1 and 2 first.');return;}startGame(l);});
   show('vLevels');
 }
-function firstUnfinished(id){for(let r=0;r<3;r++)if(!starsOf(id,r))return r;return 0;}
-function startLevel(i,round=0){cur={lv:i,round};show('vPlay');renderRound();}
-function setHeader(){
-  const l=LEVELS[cur.lv];
-  $('pTitle').innerHTML=`L${l.id} · ${esc(l.title)}<small>Round ${cur.round+1} of 3</small>`;
-  $('pDots').innerHTML=[0,1,2].map(r=>`<i class="${r===cur.round?'on':(starsOf(l.id,r)?'done':'')}"></i>`).join('');
-}
-function renderRound(){setHeader();const l=LEVELS[cur.lv];if(l.kind==='tok')tokRound();else sampRound();}
 $('bPlay').onclick=()=>{audio();goLevels();};
-$('bHome').onclick=goTitle;
-$('bBack').onclick=goLevels;
+$('bHome').onclick=goTitle;$('bBack').onclick=goLevels;
+$('bHelp').onclick=()=>{if(!game||game.over)return;game.paused=true;overlay(`<h2>How to play</h2><p style="text-align:left">${esc(game.def.help)}</p><button class="big" id="oGo">Resume</button>`);$('oGo').onclick=()=>{closeOv();game.paused=false;lastTs=0;};};
 
-function roundWon(stars,note){
-  const l=LEVELS[cur.lv],k=l.id+'-'+cur.round;
-  save.stars[k]=Math.max(save.stars[k]||0,stars);persist();
-  sfx.ok();setHeader();
-  const last=cur.round===2;
-  overlay(`<div class="pill">ROUND ${cur.round+1} CLEAR</div>
-    <div class="stars">${starStr(stars)}</div>
-    <p>${note}</p>
-    ${last?`<div class="concept"><b>What you just did:</b> ${esc(l.concept)}</div><p class="mut"><i>${esc(l.punch)}</i></p>`:''}
-    <div class="row" style="justify-content:center;margin-top:10px">
-      ${stars<3?'<button class="ghost" id="oRetry">Retry for ★★★</button>':''}
-      <button class="big" id="oNext">${last?'Back to levels':'Next round'}</button>
-    </div>`);
-  $('oNext').onclick=()=>{closeOv();if(last)goLevels();else{cur.round++;renderRound();}};
-  const rt=$('oRetry');if(rt)rt.onclick=()=>{closeOv();renderRound();};
+function startGame(def){
+  stopGame();closeOv();show('vGame');parts=[];floats=[];
+  $('gTitle').textContent=`L${def.id} · ${def.title}`;
+  game=def.kind==='tok'?new TokGame(def):new SampGame(def);
+  resize();
+  game.paused=true;
+  overlay(`<div class="pill">LEVEL ${def.id}</div><h2 style="margin:8px 0">${esc(def.title)}</h2><p style="text-align:left">${esc(def.help)}</p><button class="big" id="oGo">Start</button>`);
+  $('oGo').onclick=()=>{audio();closeOv();game.paused=false;lastTs=0;};
+  lastTs=0;raf=requestAnimationFrame(loop);
 }
-function roundLost(msg){
-  sfx.bad();
-  overlay(`<div class="pill" style="background:#fdeaea;color:#e5484d">OUT OF SAMPLES</div><p style="margin-top:10px">${msg}</p>
-   <div class="row" style="justify-content:center;margin-top:10px"><button class="big" id="oRetry">Try again</button></div>`);
-  $('oRetry').onclick=()=>{closeOv();renderRound();};
+function stopGame(){cancelAnimationFrame(raf);game=null;$('tempBox').classList.add('hidden');$('ctl').innerHTML='';}
+function loop(ts){
+  raf=requestAnimationFrame(loop);
+  if(!game)return;
+  let dt=lastTs?(ts-lastTs)/1000:0;lastTs=ts;dt=Math.min(dt,0.05);
+  if(!game.paused&&!window.__freeze){game.update(dt);updFx(dt);}
+  ctx.setTransform(SC*DPR,0,0,SC*DPR,0,0);
+  ctx.save();if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));
+  game.draw();drawFx();ctx.restore();
+}
+cv.addEventListener('pointerdown',e=>{if(!game||game.paused)return;const r=cv.getBoundingClientRect();game.tap((e.clientX-r.left)/r.width*GW,(e.clientY-r.top)/r.height*GH);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!game.paused)$('bHelp').click();});
+
+function finish(def,stars,lines){
+  save.stars[def.id]=Math.max(save.stars[def.id]||0,stars);persist();sfx.win();
+  game.paused=true;game.over=true;
+  overlay(`<div class="pill">LEVEL CLEAR</div><div class="stars">${starStr(stars)}</div>${lines}
+    <div class="concept"><b>What you just did:</b> ${esc(def.concept)}</div><p class="mut"><i>${esc(def.punch)}</i></p>
+    <div class="row" style="justify-content:center"><button class="ghost" id="oAgain">Play again</button><button class="big" id="oLv">Levels</button></div>`);
+  $('oAgain').onclick=()=>startGame(def);$('oLv').onclick=goLevels;
+}
+function failed(def,title,msg){
+  sfx.bad();game.paused=true;game.over=true;
+  overlay(`<div class="pill" style="background:#fdeaea;color:#e5484d">${esc(title)}</div><p style="margin-top:10px">${msg}</p>
+   <div class="row" style="justify-content:center"><button class="ghost" id="oLv">Levels</button><button class="big" id="oAgain">Try again</button></div>`);
+  $('oAgain').onclick=()=>startGame(def);$('oLv').onclick=goLevels;
 }
 
 /* ======================================================
-   LEVEL 1 — TOKENIZER
+   LEVEL 1 — TOKEN SLICER
    ====================================================== */
-const TOKCOL=['#e7e0ff','#d9f3ff','#ffe9c7','#e2f7e4','#ffe0ec','#fff6bf'];
+const WORDS=[
+ {w:'unbelievable',v:['un','believ','able','be','lie','ev','ble','ab']},
+ {w:'tokenization',v:['token','ization','tok','en','iz','ation']},
+ {w:'transformer',v:['transform','er','trans','form','or']},
+ {w:'I love AI',v:['I','␣love','␣AI','␣lo','ve','␣A']},
+ {w:'overfitting',v:['over','fitting','fit','ting','ov','er']},
+ {w:'backpropagation',v:['back','propagation','prop','agation','ba','ation']},
+ {w:'hallucination',v:['halluc','ination','hall','uc','in','ation']},
+ {w:'strawberry',v:['straw','berry','ber','ry','st','raw'],straw:true}
+];
+const TOKCOL=['#d9ceff','#c8ecff','#ffe2b3','#cdeed3','#ffd3e3','#fff0a6'];
 function tokId(s){let h=7;for(const c of s)h=(h*131+c.codePointAt(0))%49999;return 100+h;}
-function minTokens(text,vocab){
-  const n=text.length,dp=Array(n+1).fill(Infinity),from=Array(n+1).fill(-1);dp[0]=0;
-  for(let i=0;i<n;i++){if(dp[i]===Infinity)continue;for(const v of vocab)if(text.startsWith(v,i)&&dp[i]+1<dp[i+v.length]){dp[i+v.length]=dp[i]+1;from[i+v.length]=i;}}
-  const out=[];let j=n;while(j>0&&from[j]>=0){out.unshift(text.slice(from[j],j));j=from[j];}
-  return {n:dp[n],toks:out};
-}
-function greedyBPE(text,vocab){const out=[];let i=0;const vs=[...vocab].sort((a,b)=>b.length-a.length);while(i<text.length){const v=vs.find(v=>text.startsWith(v,i));if(!v){out.push(text[i]);i++;}else{out.push(v);i+=v.length;}}return out;}
-function rCount(tokens){let n=0;for(const t of tokens){if(t.length<=3)n+=[...t].filter(c=>c==='r').length;else n+=MEMORY[t]??0;}return n;}
+function minTok(text,vocab){const n=text.length,dp=Array(n+1).fill(1e9);dp[0]=0;for(let i=0;i<n;i++){if(dp[i]>=1e9)continue;for(const v of vocab)if(text.startsWith(v,i))dp[i+v.length]=Math.min(dp[i+v.length],dp[i]+1);dp[i+1]=Math.min(dp[i+1],dp[i]+1);}return dp[n];}
+const FLOOR=420,START_Y=124;
 
-let TS=null;
-function tokRound(){
-  const R=TOK_ROUNDS[cur.round];
-  TS={R,text:R.text.replace(/ /g,'␣'),cuts:new Set(R.init||[]),vocab:new Set(R.vocab),asked:false};
-  say(R.intro);
-  $('pBody').innerHTML=`
-   <div class="card">
-     <div class="spread"><b>Text</b><span class="mut">tap a letter = new token starts there</span></div>
-     <div class="letters" id="letters"></div>
-     <div class="meter" id="meter"></div>
-   </div>
-   <div class="card">
-     <div class="spread"><b>What Pixel receives</b><span class="mut">token · ID</span></div>
-     <div class="toks" id="toks"></div>
-     <div class="row" style="margin-top:12px">
-       <button class="big" id="tFeed">Feed to Pixel</button>
-       <button class="ghost" id="tClear">Clear cuts</button>
-     </div>
-   </div>
-   <div class="card"><b>Pixel's vocabulary</b> <span class="mut">(${R.vocab.length} tokens)</span><div class="vocab" id="vocab"></div></div>`;
-  $('tClear').onclick=()=>{sfx.tap();TS.cuts=new Set();tokDraw();};
-  $('tFeed').onclick=tokFeed;
-  tokDraw();
-}
-function tokSplit(){const out=[];let s=0;for(let i=1;i<=TS.text.length;i++){if(i===TS.text.length||TS.cuts.has(i)){out.push(TS.text.slice(s,i));s=i;}}return out;}
-function tokDraw(){
-  const toks=tokSplit(),colOf=[];let k=0,idx=0;
-  for(const tk of toks){for(let j=0;j<tk.length;j++)colOf[idx++]=TS.vocab.has(tk)?TOKCOL[k%TOKCOL.length]:'#fdeaea';k++;}
-  $('letters').innerHTML=[...TS.text].map((c,i)=>`<button class="lt ${TS.cuts.has(i)?'cut':''} ${c==='␣'?'sp':''}" data-i="${i}" aria-label="letter ${i+1}"><span class="ch" style="background:${colOf[i]}">${esc(c)}</span></button>`).join('');
-  $('letters').querySelectorAll('.lt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===0){toast('The first letter always starts a token.');return;}
-    sfx.cut();TS.cuts.has(i)?TS.cuts.delete(i):TS.cuts.add(i);tokDraw();
-    if(TS.R.goal==='count'&&TS.asked)say('Tokens changed. Press <b>Feed to Pixel</b> to ask me again.');});
-  let ki=0;
-  $('toks').innerHTML=toks.map(tk=>{const ok=TS.vocab.has(tk),col=TOKCOL[(ki++)%TOKCOL.length];
-    const sub=TS.R.goal==='count'&&ok?(tk.length<=3?'sees: '+[...tk].join(' '):'🙈 letters hidden'):'#'+tokId(tk);
-    return ok?`<div class="tok" style="background:${col}">${esc(tk)}<small>${sub}</small></div>`:`<div class="tok badt">${esc(tk)}<small>UNK · not in vocab</small></div>`;}).join('');
-  const used=new Set(toks);
-  $('vocab').innerHTML=TS.R.vocab.map(v=>`<span class="${used.has(v)?'used':''}">${esc(v)}</span>`).join('');
-  const bad=toks.filter(x=>!TS.vocab.has(x)).length;
-  $('meter').innerHTML=`<span class="${toks.length>TS.R.budget?'over':''}">Tokens: ${toks.length} / budget ${TS.R.budget}</span>${bad?`<span class="over">Unknown pieces: ${bad}</span>`:'<span>All pieces known ✓</span>'}`;
-}
-function tokFeed(){
-  const R=TS.R,toks=tokSplit(),bad=toks.filter(x=>!TS.vocab.has(x));
-  if(bad.length){sfx.bad();say(`I don't have <b>${esc(bad[0])}</b> in my vocabulary. A real model would turn it into an unknown token or raw bytes. Cut it into pieces I know.`,'bad');return;}
-  const ids=toks.map(t=>'#'+tokId(t)).join(' ');
-  if(R.goal==='min'){
-    if(toks.length>R.budget){sfx.bad();say(`That is ${toks.length} tokens and the budget is ${R.budget}. Every token costs compute and context space. Use longer pieces.`,'warn');return;}
-    const best=minTokens(TS.text,R.vocab),bpe=greedyBPE(TS.text,R.vocab);
-    const stars=toks.length<=best.n?3:toks.length<=best.n+1?2:1;
-    say(`I received <b>${ids}</b>. Just numbers. I have no idea which letters are inside them.`,'ok');
-    roundWon(stars,`You used <b>${toks.length}</b> tokens. Fewest possible: <b>${best.n}</b>.<br><span class="mut">A greedy longest-match tokenizer gives: ${bpe.map(x=>'['+esc(x)+']').join('')}</span>`);
-  }else{
-    TS.asked=true;
-    const n=rCount(toks),guessed=toks.filter(t=>t.length>3);
-    const why=guessed.length?`<br><span class="mut">I can't see inside ${guessed.map(g=>'['+esc(g)+']').join('')}, so I used what I remember about ${guessed.length>1?'them':'it'}.</span>`:'<br><span class="mut">Every token is short enough for me to see its letters.</span>';
-    if(n!==3){sfx.bad();say(`I received <b>${ids}</b>.<br>There are <b>${n}</b> r's in strawberry. I am very confident.${why}`,'bad');return;}
-    const stars=toks.length<=3?3:toks.length<=5?2:1;
-    say(`I received <b>${ids}</b>.<br>There are <b>3</b> r's in strawberry.${why}`,'ok');
-    roundWon(stars,`Pixel counted correctly with <b>${toks.length}</b> tokens (best is 3, e.g. [straw][ber][ry]). Single letters also work, but cost ${TS.text.length} tokens.`);
+class TokGame{
+  constructor(def){
+    this.def=def;this.kind='tok';this.idx=0;this.hearts=3;this.score=0;this.combo=0;this.perfect=0;this.t=0;this.pix='idle';
+    $('ctl').innerHTML='<button class="ghost" id="cClear">Clear cuts</button><button class="big" id="cFeed">FEED ⬇</button>';
+    $('cClear').onclick=()=>{if(this.phase==='fall'){this.word.cuts.clear();sfx.cut();}};
+    $('cFeed').onclick=()=>{if(this.phase==='fall'&&!this.paused)this.land(true);};
+    this.next();
+  }
+  next(){
+    if(this.idx>=WORDS.length)return this.end();
+    const W=WORDS[this.idx],text=W.w.replace(/ /g,'␣');
+    const lw=Math.min(28,(GW-24)/text.length);
+    this.word={def:W,text,lw,x0:(GW-lw*text.length)/2,y:START_Y,cuts:new Set(W.straw?[5]:[]),vocab:new Set(W.v),opt:minTok(text,W.v)};
+    this.speed=22+this.idx*5;this.phase='fall';this.eat=null;this.strawMsg=null;
+  }
+  pieces(){const w=this.word,out=[];let s=0;for(let i=1;i<=w.text.length;i++)if(i===w.text.length||w.cuts.has(i)){out.push({t:w.text.slice(s,i),s,e:i});s=i;}return out;}
+  valid(p){return this.word.vocab.has(p)||p.length===1;}
+  tap(x,y){
+    if(this.phase!=='fall')return;
+    const w=this.word;if(y<w.y-30||y>w.y+74)return;
+    const g=Math.round((x-w.x0)/w.lw);if(g<1||g>=w.text.length)return;
+    w.cuts.has(g)?w.cuts.delete(g):w.cuts.add(g);sfx.cut();
+    burst(w.x0+g*w.lw,w.y+20,'#7b5cff',5,2);
+  }
+  land(early){
+    const w=this.word,ps=this.pieces(),bad=ps.filter(p=>!this.valid(p.t));
+    this.phase='eat';this.eatT=0;
+    const remain=early?Math.max(0,(FLOOR-(w.y+44))/(FLOOR-START_Y-44)):0;
+    if(bad.length){
+      this.hearts--;this.combo=0;sfx.bad();shake=8;this.pix='sad';
+      floatText('UNK: “'+bad[0].t.replace(/␣/g,' ')+'” ?!',GW/2,FLOOR-60,'#e5484d',18,1.6);
+      floatText('not in Pixel\'s vocabulary',GW/2,FLOOR-36,'#e5484d',12,1.6);
+      this.eat={ps,bad:true};burst(GW/2,FLOOR,'#e5484d',20,4);
+      if(this.hearts<=0)setTimeout(()=>{if(game===this)failed(this.def,'OUT OF HEARTS','Pixel choked on unknown tokens. Every piece must be a token Pixel knows, or a single letter.');},1000);
+      return;
+    }
+    const n=ps.length,opt=w.opt;let isPerfect=n===opt;
+    if(w.def.straw){
+      const rc=ps.reduce((a,p)=>a+(p.t.length<=3?[...p.t].filter(c=>c==='r').length:1),0);
+      const hidden=ps.filter(p=>p.t.length>3).map(p=>'['+p.t+']').join('');
+      this.strawOk=rc===3;
+      this.strawMsg=rc===3?`Pixel: “3 r's!” ✓`:`Pixel: “${rc} r's.” ✗  Can't see inside ${hidden}`;
+      isPerfect=rc===3&&n===3;
+    }
+    let pts=Math.round(100*Math.min(1,opt/n))+Math.round(remain*60);
+    if(w.def.straw&&this.strawOk)pts+=150;
+    if(isPerfect){this.combo++;this.perfect++;pts+=50+25*(this.combo-1);}else this.combo=0;
+    this.score+=pts;this.pix='eat';
+    sfx.eat();if(isPerfect)setTimeout(()=>this.combo>1?sfx.combo():sfx.good(),150);
+    floatText(`+${pts}`,GW/2,FLOOR-70,'#2e9e5b',22);
+    if(isPerfect)floatText(this.combo>1?`PERFECT ×${this.combo} COMBO`:'PERFECT: fewest tokens',GW/2,FLOOR-96,'#5a3df0',16,1.5);
+    else if(!w.def.straw)floatText(`${n} tokens (best possible: ${opt})`,GW/2,FLOOR-96,'#6f6688',14,1.6);
+    this.eat={ps,bad:false};
+  }
+  update(dt){
+    this.t+=dt;
+    if(this.phase==='fall'){this.word.y+=this.speed*dt;if(this.word.y+44>=FLOOR)this.land(false);}
+    else if(this.phase==='eat'){this.eatT+=dt;if(this.eatT>(this.word.def.straw?3:1.7)&&this.hearts>0){this.idx++;this.pix='idle';this.next();}}
+  }
+  end(){
+    this.phase='done';
+    const stars=this.perfect>=7?3:this.perfect>=4?2:1;
+    save.best[1]=Math.max(save.best[1]||0,this.score);
+    finish(this.def,stars,`<p>Score <b>${this.score}</b> · Perfect words <b>${this.perfect}/${WORDS.length}</b> · Hearts ${'❤'.repeat(this.hearts)}</p><p class="mut">Best: ${save.best[1]}</p>`);
+  }
+  draw(){
+    bg('#f3efff','#fff8ef');
+    txt('❤'.repeat(this.hearts)+'♡'.repeat(3-this.hearts),14,20,18,'#e5484d','left');
+    txt(`Word ${Math.min(this.idx+1,WORDS.length)}/${WORDS.length}`,GW/2,20,14,'#6f6688');
+    txt(`${this.score}`,GW-14,20,20,'#2b2340','right');
+    if(this.combo>1)txt(`combo ×${this.combo}`,GW-14,40,12,'#5a3df0','right');
+    const w=this.word;if(!w)return;
+    // vocab chips
+    txt("Pixel's vocabulary for this word:",GW/2,44,11,'#6f6688','center','700');
+    ctx.font='800 13px ui-monospace,Menlo,monospace';
+    const used=new Set(this.pieces().map(p=>p.t));
+    const lines=[[]];let cx=0;
+    for(const v of w.def.v){const cw=ctx.measureText(v).width+12;if(cx+cw>GW-20){lines.push([]);cx=0;}lines[lines.length-1].push({v,w:cw});cx+=cw+6;}
+    lines.forEach((ln,ri)=>{const yy=62+ri*24,tot=ln.reduce((a,c)=>a+c.w+6,-6);let x=(GW-tot)/2;
+      for(const c of ln){const u=used.has(c.v);ctx.fillStyle=u?'#cdeed3':'#fff';rr(x,yy-10,c.w,20,6);ctx.fill();ctx.strokeStyle=u?'#7cc895':'#e0d8f3';ctx.lineWidth=1.5;ctx.stroke();mono(c.v,x+c.w/2,yy+1,13);x+=c.w+6;}});
+    txt('+ any single letter (allowed, but costly)',GW/2,62+lines.length*24-6,10,'#9a90b8','center','700');
+    // floor + characters
+    ctx.fillStyle='rgba(229,72,77,0.14)';ctx.fillRect(0,FLOOR-2,GW,4);
+    const img=this.pix==='eat'?PIXEL_OPEN:this.pix==='sad'?PIXEL_SAD:PIXEL;
+    sprite(img,GW/2-35,FLOOR+12+Math.sin(this.t*4)*2,7);
+    sprite(this.strawOk&&this.phase==='eat'?SANA_CHEER:SANA,22,FLOOR+44,4);
+    if(this.phase==='fall'&&(FLOOR-(w.y+44))<70)txt('Pixel is hungry!',GW/2,FLOOR+100,12,'#e5484d');
+    if(this.strawMsg&&this.phase==='eat')txt(this.strawMsg,GW/2,FLOOR-124,13,this.strawOk?'#2e9e5b':'#e5484d');
+    const ps=this.pieces();
+    if(this.phase==='fall'){
+      let k=0;
+      for(const p of ps){
+        const ok=this.valid(p.t),single=p.t.length===1&&!w.vocab.has(p.t);
+        const col=!ok?'#ffd0d2':single?'#ece8f4':TOKCOL[(k++)%TOKCOL.length];
+        const x=w.x0+p.s*w.lw+1,wd=(p.e-p.s)*w.lw-2;
+        ctx.fillStyle='rgba(43,35,64,0.12)';rr(x,w.y+4,wd,44,8);ctx.fill();
+        ctx.fillStyle=col;rr(x,w.y,wd,44,8);ctx.fill();
+        if(!ok){ctx.strokeStyle='#e5484d';ctx.setLineDash([4,3]);ctx.lineWidth=2;rr(x,w.y,wd,44,8);ctx.stroke();ctx.setLineDash([]);}
+        for(let i=p.s;i<p.e;i++)mono(w.text[i],w.x0+i*w.lw+w.lw/2,w.y+18,Math.min(22,w.lw*0.85),w.text[i]==='␣'?'#9a90b8':'#2b2340');
+        if(wd>20)txt(ok?(single?'letter':'#'+tokId(p.t)):'UNK',x+wd/2,w.y+37,9,ok?'#6f6688':'#e5484d','center','700');
+      }
+      for(const g of w.cuts){ctx.fillStyle='#7b5cff';rr(w.x0+g*w.lw-2,w.y-6,4,56,2);ctx.fill();}
+      if(w.def.straw)txt("Pixel must count the r's in this one!",GW/2,w.y-18,12,'#e5484d');
+    }else if(this.eat){
+      const k=Math.min(1,this.eatT/0.6);
+      this.eat.ps.forEach((p,i)=>{
+        const sx=w.x0+p.s*w.lw,ex=GW/2-12,x=sx+(ex-sx)*k,y=w.y+(FLOOR+30-w.y)*k*k,wd=(p.e-p.s)*w.lw-2;
+        ctx.globalAlpha=Math.max(0,1-Math.max(0,(this.eatT-0.5)/0.3));
+        ctx.fillStyle=this.eat.bad&&!this.valid(p.t)?'#ffd0d2':TOKCOL[i%TOKCOL.length];rr(x,y,Math.max(16,wd*(1-k*0.6)),30,7);ctx.fill();
+        ctx.globalAlpha=1;
+      });
+      if(!this.eat.bad&&this.eatT>0.5)txt('Pixel receives: '+this.eat.ps.map(p=>'#'+(p.t.length===1&&!w.vocab.has(p.t)?p.t.charCodeAt(0):tokId(p.t))).join(' '),GW/2,FLOOR-30,11,'#5a3df0','center','700');
+    }
   }
 }
 
 /* ======================================================
-   LEVEL 2 — SAMPLER
+   LEVEL 2 — TOKEN SHOOTER
    ====================================================== */
-let SS=null;
-function sampRound(){
-  const R=SAMP_ROUNDS[cur.round];
-  SS={R,gen:[],used:0,T:1.0,done:false,lastPick:null};
-  say(R.intro);
-  $('pBody').innerHTML=`
-   <div class="card">
-     <div class="spread"><b>Text so far</b><span class="mut" id="sLen"></span></div>
-     <div class="gen" id="gen"></div>
-   </div>
-   <div class="card">
-     <div class="spread"><b>Next-token odds</b><span class="formula">p = softmax(logits / T)</span></div>
-     <div class="bars" id="bars"></div>
-     <div class="temp">
-       <div class="spread"><b>Temperature T = <span id="tVal">1.0</span></b><span class="mut" id="tVibe"></span></div>
-       <input type="range" id="tRange" min="0.1" max="2.5" step="0.1" value="1.0" aria-label="Temperature">
-     </div>
-     <div class="row" style="margin-top:8px">
-       <button class="big" id="sSample">Sample</button>
-       <button class="ghost" id="sGreedy">Greedy</button>
-       <button class="ghost" id="sUndo">Undo</button>
-       <button class="ghost" id="sReset">Reset</button>
-     </div>
-     <div class="meter" id="sMeter"></div>
-   </div>`;
-  $('tRange').oninput=e=>{SS.T=+e.target.value;SS.lastPick=null;sampDraw();};
-  $('sSample').onclick=()=>sampPick(false);
-  $('sGreedy').onclick=()=>sampPick(true);
-  $('sUndo').onclick=()=>{if(!SS.gen.length||SS.done||SS.used>=SS.R.budget)return;SS.gen.pop();sfx.tap();SS.lastPick=null;say('Undone. The odds below are for this step again.');sampDraw();};
-  $('sReset').onclick=()=>{sfx.tap();sampRound();};
-  sampDraw();
-}
-function lastTok(){return SS.gen.length?SS.gen[SS.gen.length-1]:SS.R.prompt[SS.R.prompt.length-1];}
-function dist(T){
-  const m=SS.R.model[lastTok()]||[['.',1]];
-  const lg=m.map(([,p])=>Math.log(p)/T),mx=Math.max(...lg),ex=lg.map(v=>Math.exp(v-mx)),s=ex.reduce((a,b)=>a+b,0);
-  return m.map(([t],i)=>({t,p:ex[i]/s})).sort((a,b)=>b.p-a.p);
-}
-function vibe(T){return T<0.35?'near-greedy: top token wins':T<1.25?'balanced':T<1.8?'creative':'chaos: bananas incoming';}
-function sampDraw(){
-  const R=SS.R;
-  $('gen').innerHTML=R.prompt.map(t=>`<span class="p">${esc(t)}</span>`).join('')+SS.gen.map((t,i)=>`<span class="g ${JUNK.has(t)?'junk':''} ${i===SS.gen.length-1&&SS.lastPick?'new':''}">${esc(t)}</span>`).join('');
-  $('sLen').textContent=`generated ${SS.gen.length} / max ${R.maxLen}`;
-  const d=dist(SS.T);
-  $('bars').innerHTML=d.map(x=>`<div class="bar ${JUNK.has(x.t)?'junk':''} ${SS.lastPick===x.t?'hit':''}"><div class="lab">${x.t==='.'?'⟨ . ⟩':esc(x.t)}</div><div class="trk"><div class="fil" style="width:${(x.p*100).toFixed(1)}%"></div></div><div class="pc">${(x.p*100).toFixed(x.p<0.1?1:0)}%</div></div>`).join('');
-  $('tVal').textContent=SS.T.toFixed(1);$('tVibe').textContent=vibe(SS.T);
-  const left=R.budget-SS.used;
-  $('sMeter').innerHTML=`<span class="${left<=2?'over':''}">Samples left: ${left}</span><span>Goal: ${R.goal.type==='contains'?'say “'+esc(R.goal.word)+'”, then end with .':'end with . in ≤ '+R.maxLen+' tokens'}</span>`;
-  const dis=SS.done||left<=0;
-  $('sSample').disabled=dis;$('sGreedy').disabled=dis;$('sUndo').disabled=dis||!SS.gen.length;
-}
-function sampPick(greedy){
-  if(SS.done||SS.used>=SS.R.budget)return;
-  const d=dist(SS.T);let pick;
-  if(greedy)pick=d[0].t;else{const r=Math.random();let acc=0;pick=d[d.length-1].t;for(const x of d){acc+=x.p;if(r<acc){pick=x.t;break;}}}
-  SS.gen.push(pick);SS.used++;SS.lastPick=pick;
-  JUNK.has(pick)?sfx.junk():sfx.sample();
-  sampDraw();sampJudge(greedy,d.find(x=>x.t===pick).p);
-}
-function hasLoop(){const full=[...SS.R.prompt,...SS.gen].map(t=>t.toLowerCase());if(full.length<6)return false;const tail=full.slice(-3).join(' ');for(let i=0;i+3<=full.length-3;i++)if(full.slice(i,i+3).join(' ')===tail)return true;return false;}
-function sampJudge(greedy,p){
-  const R=SS.R,g=SS.gen,t=g[g.length-1];
-  const pct=(p*100).toFixed(p<0.1?1:0)+'%';
-  const junk=g.filter(x=>JUNK.has(x));
-  if(t==='.'){
-    if(junk.length){say(`Finished, but it contains <b>${esc(junk[0])}</b>. High temperature gave nonsense real odds. Undo back past it.`,'bad');sfx.bad();return checkBudget();}
-    if(R.goal.type==='contains'&&!g.includes(R.goal.word)){say(`A sensible sentence, but the paper is not <b>${esc(R.goal.word)}</b>. Undo and resample. (In real life you would resubmit.)`,'warn');return checkBudget();}
-    SS.done=true;sampDraw();
-    const stars=SS.used<=R.par?3:SS.used<=R.par+3?2:1;
-    say(`“${esc([...R.prompt,...g].join(' ').replace(' .','.').replace(' !','!'))}”<br>Finished. That last token had ${pct} odds.`,'ok');
-    return setTimeout(()=>roundWon(stars,`Done in <b>${SS.used}</b> samples (par ${R.par}). Final temperature: <b>${SS.T.toFixed(1)}</b>.`),700);
+const JUNK=new Set(['quantum','asdf','🫠','banana']);
+const ROUNDS=[
+ {prompt:['The','cat','sat','on','the'],goal:{type:'end'},maxLen:6,time:45,
+  hint:'End the sentence with a full stop. First slide T near 0 and fire a few times: watch the loop.',
+  model:{the:[['cat',.46],['mat',.24],['sofa',.12],['keyboard',.08],['banana',.03],['quantum',.02],['asdf',.01]],
+   cat:[['sat',.6],['.',.18],['purred',.14],['🫠',.03],['quantum',.02]],sat:[['on',.72],['.',.12],['quietly',.1],['banana',.03],['asdf',.02]],
+   on:[['the',.82],['a',.1],['quantum',.03],['🫠',.02]],a:[['mat',.45],['cat',.3],['banana',.1],['asdf',.05]],
+   mat:[['.',.72],['and',.16],['quantum',.03],['🫠',.02]],sofa:[['.',.68],['and',.2],['banana',.04],['asdf',.02]],
+   keyboard:[['.',.6],['again',.25],['quantum',.05],['🫠',.03]],again:[['.',.8],['banana',.05]],purred:[['.',.8],['on',.1],['asdf',.03]],
+   quietly:[['.',.75],['on',.15],['quantum',.03]],and:[['the',.55],['sat',.25],['banana',.06],['asdf',.04]],
+   banana:[['quantum',.28],['banana',.24],['asdf',.2],['.',.16],['🫠',.1]],quantum:[['asdf',.3],['banana',.28],['🫠',.2],['.',.14]],
+   asdf:[['asdf',.36],['quantum',.24],['🫠',.2],['.',.12]],'🫠':[['🫠',.4],['asdf',.25],['.',.15],['banana',.1]]}},
+ {prompt:['Reviewer','2','says','the','paper','is'],goal:{type:'contains',word:'accepted'},maxLen:4,time:45,
+  hint:'Get the paper ACCEPTED. Only 10% odds. Heat it up… carefully.',
+  model:{is:[['rejected',.5],['incremental',.18],['unclear',.11],['accepted',.1],['fine',.05],['banana',.03],['quantum',.02],['asdf',.02]],
+   rejected:[['.',.82],['again',.12],['🫠',.03]],again:[['.',.85],['banana',.05]],incremental:[['.',.8],['🫠',.05],['asdf',.05]],
+   unclear:[['.',.8],['quantum',.06]],fine:[['.',.6],['actually',.3],['asdf',.04]],actually:[['.',.85],['banana',.05]],
+   accepted:[['.',.65],['!',.28],['🫠',.03]],'!':[['.',.9]],
+   banana:[['quantum',.3],['banana',.25],['.',.2],['asdf',.15]],quantum:[['asdf',.3],['banana',.3],['.',.2],['🫠',.1]],
+   asdf:[['asdf',.4],['quantum',.25],['.',.15]],'🫠':[['🫠',.4],['.',.25],['asdf',.2]]}},
+ {prompt:['I','will','finish','my','thesis','after'],goal:{type:'end'},maxLen:5,time:45,
+  hint:'End it in 5 tokens or fewer. Greedy has a favourite loop here.',
+  model:{after:[['one',.62],['the',.18],['lunch',.1],['quantum',.03],['asdf',.02]],one:[['more',.86],['last',.1],['banana',.02]],
+   more:[['experiment',.8],['coffee',.12],['🫠',.03]],last:[['experiment',.6],['coffee',.3],['asdf',.04]],
+   experiment:[['and',.58],['.',.3],['quantum',.04],['🫠',.03]],coffee:[['.',.6],['and',.32],['banana',.04]],
+   and:[['one',.72],['then',.18],['asdf',.04]],then:[['.',.45],['one',.4],['banana',.05]],lunch:[['.',.7],['and',.22],['🫠',.03]],
+   the:[['deadline',.5],['weekend',.32],['quantum',.05]],deadline:[['.',.62],['and',.3],['asdf',.03]],weekend:[['.',.6],['and',.32],['banana',.03]],
+   banana:[['quantum',.3],['banana',.25],['.',.2],['asdf',.15]],quantum:[['asdf',.3],['banana',.3],['.',.2],['🫠',.1]],
+   asdf:[['asdf',.4],['quantum',.25],['.',.15]],'🫠':[['🫠',.4],['.',.25],['asdf',.2]]}}
+];
+const BLOCKCOL=['#9f8bff','#4fbfe0','#6cc77e','#5f8df5','#f57fac','#a693ff','#4fc9b4','#c88cf0'];
+const STRIP_Y=230,STRIP_H=62,GUN_Y=468;
+
+class SampGame{
+  constructor(def){
+    this.def=def;this.kind='samp';this.r=0;this.score=0;this.timeLeftTotal=0;this.t=0;this.T=1;
+    $('ctl').innerHTML='<button class="ghost" id="cBack">⌫ Undo</button><button class="big" id="cFire">FIRE ▲</button>';
+    $('cBack').onclick=()=>this.undo();$('cFire').onclick=()=>this.fire();
+    $('tempBox').classList.remove('hidden');
+    const tr=$('tRange');tr.value='1.0';$('tVal').textContent='1.0';
+    tr.oninput=e=>{this.T=+e.target.value;$('tVal').textContent=this.T.toFixed(1);};
+    this.startRound();
   }
-  if(JUNK.has(t)){say(`I sampled <b>${esc(t)}</b>. It had ${pct} odds at T = ${SS.T.toFixed(1)}. At high temperature nonsense stops being rare. Undo it.`,'bad');return checkBudget();}
-  if(g.length>=R.maxLen){say(`Max length reached without a full stop. A real API would report “finish_reason: length”. Undo a few tokens and steer differently.`,'warn');return checkBudget();}
-  if(hasLoop()){say(`Repetition loop: <b>${esc(g.slice(-3).join(' '))}</b> again. ${greedy||SS.T<0.5?'Greedy decoding always takes the top token, so it cycles forever.':'The top tokens keep leading back to each other.'} Undo and try a higher T at the step where it goes wrong.`,'warn');return checkBudget();}
-  if(R.goal.type==='contains'&&t===R.goal.word)say(`<b>${esc(t)}</b>! It had only ${pct} odds at T = ${SS.T.toFixed(1)}. Now end with a full stop. Lower T so nothing silly happens.`,'ok');
-  else say(`Sampled <b>${esc(t)}</b> (${pct}${greedy?', greedy = always the top token':''}). ${SS.T<0.5?'Low T: the top token dominates.':SS.T>1.6?'High T: the odds are flat, anything can happen.':'The odds below are for the next step.'}`);
-  checkBudget();
-}
-function checkBudget(){
-  sampDraw();
-  if(!SS.done&&SS.used>=SS.R.budget)setTimeout(()=>roundLost('Pixel ran out of samples (your GPU budget). Strategy: low T where the top token is good, higher T only at the step where you need a rarer token.'),600);
+  startRound(){const R=ROUNDS[this.r];this.R=R;this.gen=[];this.timer=R.time;this.off=Math.random()*GW;this.ball=null;this.done=false;this.say(R.hint);this.pix='idle';this.cheer=0;this.lastHit=null;}
+  dist(){
+    const last=this.gen.length?this.gen[this.gen.length-1]:this.R.prompt[this.R.prompt.length-1];
+    const m=this.R.model[last]||[['.',1]],T=this.T;
+    const lg=m.map(([,p])=>Math.log(p)/T),mx=Math.max(...lg),ex=lg.map(v=>Math.exp(v-mx)),s=ex.reduce((a,b)=>a+b,0);
+    return m.map(([t],i)=>({t,p:ex[i]/s}));
+  }
+  tap(){this.fire();}
+  fire(){if(this.done||this.ball||this.paused)return;sfx.shoot();this.ball={x:GW/2,y:GUN_Y-24};this.pix='eat';}
+  undo(){if(this.done||this.paused||!this.gen.length)return;this.gen.pop();sfx.cut();this.say('Undone. Fire again.','#6f6688');this.pix='idle';}
+  say(m,c='#5a3df0'){this.msg=m;this.msgCol=c;}
+  hit(){
+    const d=this.dist(),u=((GW/2+this.off)%GW+GW)%GW/GW;let acc=0,pick=d[d.length-1];
+    for(const x of d){acc+=x.p;if(u<acc){pick=x;break;}}
+    this.lastHit={t:pick.t,time:0.45};
+    this.gen.push(pick.t);sfx.hit();shake=JUNK.has(pick.t)?7:3;
+    burst(GW/2,STRIP_Y+STRIP_H/2,JUNK.has(pick.t)?'#ff8c2e':'#7b5cff',16,4);
+    floatText(pick.t,GW/2,STRIP_Y-6,JUNK.has(pick.t)?'#b05a0a':'#5a3df0',18,0.9);
+    this.judge(pick);
+  }
+  isLoop(){const f=[...this.R.prompt,...this.gen].map(t=>t.toLowerCase());if(f.length<6)return false;const tail=f.slice(-3).join(' ');for(let i=0;i+3<=f.length-3;i++)if(f.slice(i,i+3).join(' ')===tail)return true;return false;}
+  judge(pick){
+    const R=this.R,g=this.gen,t=pick.t,pct=(pick.p*100).toFixed(pick.p<0.1?1:0)+'%';
+    if(JUNK.has(t)){this.pix='sad';sfx.bad();return this.say(`“${t}” had ${pct} odds! Hot temperature makes nonsense likely. ⌫ it.`,'#e5484d');}
+    if(t==='.'){
+      if(R.goal.type==='contains'&&!g.includes(R.goal.word)){this.pix='sad';return this.say('Sentence ended, but the paper is not accepted. ⌫ and retry.','#c2410c');}
+      this.done=true;this.pix='eat';this.cheer=1.6;sfx.good();
+      const bonus=Math.round(this.timer*10)+100;this.score+=bonus;this.timeLeftTotal+=this.timer;
+      floatText(`+${bonus}`,GW/2,150,'#2e9e5b',24,1.4);
+      this.say(`Done! The full stop had ${pct} odds.`,'#2e9e5b');
+      setTimeout(()=>{if(game!==this)return;this.r++;if(this.r>=ROUNDS.length)this.end();else{this.startRound();floatText(`Round ${this.r+1}`,GW/2,STRIP_Y-40,'#5a3df0',24,1.5);}},1700);
+      return;
+    }
+    if(g.length>=R.maxLen){this.pix='sad';return this.say('Too long, no full stop (finish_reason: length). ⌫ a few.','#c2410c');}
+    if(this.isLoop()){this.pix='sad';return this.say(`Loop: “${g.slice(-3).join(' ')}” again. Low T = greedy = same top token forever. ⌫ and heat up.`,'#c2410c');}
+    if(R.goal.type==='contains'&&t===R.goal.word){sfx.combo();floatText('ACCEPTED?!',GW/2,STRIP_Y-34,'#2e9e5b',24,1.4);return this.say(`“${t}” at ${pct} odds! Now cool down (low T) and end it.`,'#2e9e5b');}
+    this.say(`Sampled “${t}” (${pct}).`,'#5a3df0');
+  }
+  update(dt){
+    this.t+=dt;
+    if(!this.done){this.timer-=dt;if(this.timer<=0){this.timer=0;this.done=true;failed(this.def,"TIME'S UP",'The deadline passed (Anywhere on Earth). Tip: low temperature where the top token is good, heat up only at the step where you need a rare token.');return;}}
+    this.off+=dt*430;
+    if(this.ball){this.ball.y-=dt*950;if(this.ball.y<=STRIP_Y+STRIP_H){this.ball=null;this.hit();setTimeout(()=>{if(this.pix==='eat'&&!this.done)this.pix='idle';},250);}}
+    if(this.lastHit)this.lastHit.time-=dt;
+    if(this.cheer>0)this.cheer-=dt;
+  }
+  end(){
+    const avg=this.timeLeftTotal/ROUNDS.length/45,stars=avg>=0.55?3:avg>=0.3?2:1;
+    save.best[2]=Math.max(save.best[2]||0,this.score);
+    finish(this.def,stars,`<p>Score <b>${this.score}</b> · average time left <b>${Math.round(this.timeLeftTotal/ROUNDS.length)} s</b></p><p class="mut">Best: ${save.best[2]}</p>`);
+  }
+  draw(){
+    bg('#fff3ea','#f3efff');
+    txt(`Round ${this.r+1}/3`,14,20,14,'#6f6688','left');
+    txt(`${this.score}`,GW-14,20,20,'#2b2340','right');
+    const tf=Math.max(0,this.timer/this.R.time);
+    ctx.fillStyle='#ece6fb';rr(90,13,180,14,7);ctx.fill();ctx.fillStyle=tf<0.25?'#e5484d':'#7b5cff';rr(90,13,Math.max(14,180*tf),14,7);ctx.fill();
+    txt(`⏰ ${Math.ceil(this.timer)}s AoE`,GW/2,36,11,'#6f6688','center','700');
+    // sentence chips
+    ctx.font='800 15px "Trebuchet MS",sans-serif';
+    let x=14,y=66;
+    const all=[...this.R.prompt.map(t=>({t,p:1})),...this.gen.map(t=>({t,p:0}))];
+    for(const a of all){const w=ctx.measureText(a.t).width+14;if(x+w>GW-14){x=14;y+=30;}
+      ctx.fillStyle=a.p?'#ece8f4':JUNK.has(a.t)?'#ffe0c2':'#ded5ff';rr(x,y-12,w,24,7);ctx.fill();
+      txt(a.t,x+w/2,y,15,a.p?'#6f6688':JUNK.has(a.t)?'#b05a0a':'#5a3df0');x+=w+5;}
+    if(!this.done&&(this.t*2|0)%2){ctx.fillStyle='#7b5cff';ctx.fillRect(x+2,y-10,3,20);}
+    const goal=this.R.goal.type==='contains'?`Goal: say “${this.R.goal.word}”, then end with “.”`:`Goal: end with “.” within ${this.R.maxLen} tokens`;
+    txt(goal,GW/2,STRIP_Y-46,13,'#2b2340');
+    txt(`Next-token odds · p = softmax(logits / T) · T = ${this.T.toFixed(1)}`,GW/2,STRIP_Y-24,10,'#6f6688','center','700');
+    if(this.done){ctx.fillStyle='#e4f6ea';ctx.fillRect(0,STRIP_Y,GW,STRIP_H);txt('✓ Sentence complete',GW/2,STRIP_Y+STRIP_H/2,18,'#2e9e5b');}
+    else{
+    // strip
+    const d=this.dist();
+    ctx.save();ctx.beginPath();ctx.rect(0,STRIP_Y,GW,STRIP_H);ctx.clip();
+    for(let rep=-1;rep<=1;rep++){
+      let cum=0;d.forEach((b,i)=>{
+        const bx=cum*GW-(this.off%GW)+rep*GW,bw=b.p*GW;cum+=b.p;
+        const junk=JUNK.has(b.t);
+        ctx.fillStyle=junk?'#ffab52':BLOCKCOL[i%BLOCKCOL.length];ctx.fillRect(bx,STRIP_Y,bw,STRIP_H);
+        ctx.fillStyle='rgba(255,255,255,0.35)';ctx.fillRect(bx,STRIP_Y,bw,6);
+        ctx.fillStyle='rgba(43,35,64,0.3)';ctx.fillRect(bx+bw-1.5,STRIP_Y,1.5,STRIP_H);
+        const lab=b.t==='.'?'“.”':b.t;ctx.font='800 14px "Trebuchet MS",sans-serif';const tw=ctx.measureText(lab).width;
+        if(bw>tw+8){txt(lab,bx+bw/2,STRIP_Y+STRIP_H/2-7,14,'#fff');if(bw>34)txt(Math.round(b.p*100)+'%',bx+bw/2,STRIP_Y+STRIP_H/2+12,11,'rgba(255,255,255,0.92)');}
+        else if(bw>10)txt(junk?'!':'·',bx+bw/2,STRIP_Y+STRIP_H/2,12,'#fff');
+      });
+    }
+    ctx.restore();
+    ctx.strokeStyle='#2b2340';ctx.lineWidth=2;ctx.strokeRect(1,STRIP_Y,GW-2,STRIP_H);
+    // legend sorted
+    const sorted=[...d].sort((a,b)=>b.p-a.p);
+    ctx.font='700 11px "Trebuchet MS",sans-serif';let lx=10,ly=STRIP_Y+STRIP_H+18;
+    for(const b of sorted){const s=`${b.t==='.'?'“.”':b.t} ${(b.p*100).toFixed(b.p<0.1?1:0)}%`;const w=ctx.measureText(s).width+12;if(lx+w>GW-10){lx=10;ly+=21;}
+      ctx.fillStyle=JUNK.has(b.t)?'#ffe0c2':'#fff';rr(lx,ly-9,w,18,6);ctx.fill();txt(s,lx+w/2,ly+1,11,JUNK.has(b.t)?'#b05a0a':'#2b2340','center','700');lx+=w+5;}
+    }
+    // aim line + hit marker
+    ctx.setLineDash([5,6]);ctx.strokeStyle='rgba(43,35,64,0.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(GW/2,STRIP_Y+STRIP_H);ctx.lineTo(GW/2,GUN_Y-26);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#2b2340';ctx.beginPath();ctx.moveTo(GW/2-7,STRIP_Y-2);ctx.lineTo(GW/2+7,STRIP_Y-2);ctx.lineTo(GW/2,STRIP_Y+8);ctx.fill();
+    if(this.lastHit&&this.lastHit.time>0){ctx.globalAlpha=this.lastHit.time/0.45;ctx.strokeStyle='#ffcc4d';ctx.lineWidth=5;ctx.strokeRect(GW/2-22,STRIP_Y-3,44,STRIP_H+6);ctx.globalAlpha=1;}
+    if(this.ball){ctx.fillStyle='#ffcc4d';ctx.beginPath();ctx.arc(this.ball.x,this.ball.y,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(255,204,77,0.35)';ctx.beginPath();ctx.arc(this.ball.x,this.ball.y+16,6,0,Math.PI*2);ctx.fill();}
+    const heat=Math.max(0,(this.T-1)/1.5);if(heat>0){ctx.fillStyle=`rgba(255,122,61,${heat*0.2})`;ctx.fillRect(0,STRIP_Y-8,GW,STRIP_H+16);}
+    // Pixel cannon + Sana + bubble
+    const img=this.pix==='eat'?PIXEL_OPEN:this.pix==='sad'?PIXEL_SAD:PIXEL;
+    ctx.fillStyle='#8a8fa3';rr(GW/2-6,GUN_Y-30,12,22,4);ctx.fill();
+    sprite(img,GW/2-30,GUN_Y-12+Math.sin(this.t*5)*2,6);
+    sprite(this.cheer>0?SANA_CHEER:SANA,20,GUN_Y-(this.cheer>0?Math.abs(Math.sin(this.t*10))*8:0),4);
+    ctx.font='700 13px "Trebuchet MS",sans-serif';
+    const words=this.msg.split(' '),lines=[''];for(const w of words){const t=(lines[lines.length-1]+' '+w).trim();if(ctx.measureText(t).width>GW/2-70)lines.push(w);else lines[lines.length-1]=t;}
+    const bh=lines.length*17+12,bx=GW/2+40,by=GUN_Y-bh/2+16;
+    ctx.fillStyle='#fff';rr(bx,by,GW-bx-8,bh,10);ctx.fill();ctx.strokeStyle='#e0d8f3';ctx.lineWidth=1.5;ctx.stroke();
+    lines.forEach((l,i)=>txt(l,bx+8,by+14+i*17,13,this.msgCol,'left','700'));
+  }
 }
 
 updSound();show('vTitle');
-window.__q={LEVELS,TOK_ROUNDS,SAMP_ROUNDS,minTokens,greedyBPE,rCount,startLevel,get TS(){return TS;},get SS(){return SS;},tokSplit,save,dist:T=>dist(T)};
+window.__q={get game(){return game;},LEVELS,startGame,WORDS,ROUNDS,minTok};
 </script>
 </body>
 </html>
