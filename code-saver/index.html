@@ -65,23 +65,6 @@ label.lbl{font-size:13px;color:var(--muted);font-weight:600}
 .primary{flex:2;background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-height:54px;font-size:17px}
 .secondary{background:var(--soft);color:var(--accent);border-color:transparent;min-height:54px}
 
-.screen{display:flex;flex-direction:column;gap:14px;flex:1}
-.screen[hidden]{display:none}
-.hl{display:flex;align-items:center;gap:8px;min-width:0}
-.back{border:1px solid var(--line);background:var(--card);color:var(--ink);width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
-.back svg{width:20px;height:20px}
-[hidden]{display:none!important}
-[dir=rtl] .back svg{transform:scaleX(-1)}
-.intro{color:var(--muted);font-size:15px;margin:4px 2px 0;line-height:1.5}
-.choice{display:flex;align-items:center;gap:14px;text-align:start;width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;cursor:pointer;color:var(--ink);font-family:var(--sans)}
-.choice:active{transform:scale(.99)}
-.choice .ic{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
-.choice .ic svg{width:28px;height:28px}
-.choice b{display:block;font-size:18px;margin-bottom:4px}
-.choice span{color:var(--muted);font-size:14px;line-height:1.45}
-.steps{margin:0;padding-inline-start:20px;color:var(--muted);font-size:14px;line-height:1.7}
-.ask{min-height:22dvh;white-space:pre-wrap;font-family:var(--sans);direction:auto;text-align:start;unicode-bidi:plaintext}
-.seg.sans button{font-family:var(--sans);font-size:15px}
 .overlay{position:fixed;inset:0;background:rgba(20,28,45,.45);display:none;z-index:20}
 .overlay.show{display:flex}
 .sheet{background:var(--card);margin:auto;width:calc(100% - 24px);max-width:600px;border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -107,67 +90,13 @@ label.lbl{font-size:13px;color:var(--muted);font-weight:600}
 <body>
 <div class="app">
   <header>
-    <div class="hl">
-      <button class="back" id="backBtn" type="button" aria-label="Back" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
-      <h1 data-t="title">Code Saver</h1>
-    </div>
+    <h1 data-t="title">Code Saver</h1>
     <div class="lang" role="group" aria-label="Language">
       <button id="lang-en" type="button">EN</button>
       <button id="lang-ar" type="button">عربي</button>
     </div>
   </header>
 
-  <!-- Home -->
-  <div class="screen" id="scrHome">
-    <p class="intro" data-t="homeIntro">What would you like to do?</p>
-    <button class="choice" id="goPaste" type="button">
-      <div class="ic" style="background:#eef3ff;color:#2f6bff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></div>
-      <div><b data-t="homePaste">I have the code</b><span data-t="homePasteD">Paste your code and save it as a file.</span></div>
-    </button>
-    <button class="choice" id="goAi" type="button">
-      <div class="ic" style="background:#f1ecf9;color:#7a4fd6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
-      <div><b data-t="homeAi">Ask AI to make it</b><span data-t="homeAiD">Describe what you want, get code from a free AI, then save it.</span></div>
-    </button>
-  </div>
-
-  <!-- Ask AI -->
-  <div class="screen" id="scrAi" hidden>
-    <section class="card">
-      <label class="lbl" for="ask" data-t="askLbl">What do you want to make?</label>
-      <textarea id="ask" class="ask" spellcheck="true" data-tp="askPh"></textarea>
-      <label class="lbl" data-t="kindLbl">What kind of code?</label>
-      <div class="seg sans" role="group">
-        <button type="button" id="k-html" class="on" data-t="kindHtml">Web page (.html)</button>
-        <button type="button" id="k-txt" data-t="kindTxt">Other code (.txt)</button>
-      </div>
-      <label class="lbl" data-t="aiLbl">Which AI?</label>
-      <div class="seg sans" role="group">
-        <button type="button" id="ai-gemini" class="on">Gemini</button>
-        <button type="button" id="ai-chatgpt">ChatGPT</button>
-      </div>
-    </section>
-    <button class="btn primary" id="askGo" type="button" style="flex:none">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>
-      <span id="askGoTxt"></span>
-    </button>
-    <section class="card">
-      <b data-t="howTitle" style="font-size:15px">How it works</b>
-      <ol class="steps">
-        <li data-t="step1">Tap the button above. Your request is copied and the AI opens.</li>
-        <li data-t="step2">Long-press in the AI's message box, tap Paste, then send.</li>
-        <li data-t="step3">Copy the code it gives you (use the copy icon on the code).</li>
-        <li data-t="step4">Come back here and tap "I have the code".</li>
-      </ol>
-      <button class="btn secondary" id="haveCode" type="button" style="min-height:50px">
-        <span data-t="haveCode">I have the code → Paste it</span>
-      </button>
-    </section>
-  </div>
-
-  <!-- Paste & save -->
-  <div class="screen" id="scrPaste" hidden>
   <section class="card" style="flex:1">
     <div class="row">
       <button class="btn" id="pasteBtn" type="button">
@@ -210,7 +139,6 @@ label.lbl{font-size:13px;color:var(--muted);font-weight:600}
       <span data-t="save">Save file</span>
     </button>
   </div>
-  </div>
 </div>
 
 <div class="overlay" id="pasteSheet">
@@ -246,29 +174,11 @@ const T={
   en:{title:'Code Saver',paste:'Paste',clear:'Clear',fileName:'File name',saveAs:'Save as',share:'Share',save:'Save file',
       placeholder:'Paste your code here…',empty:'Paste some code first',saved:'Saved',cleared:'Cleared',undo:'Undo',
       autoHtml:'Looks like HTML, so .html was picked',pasteFail:'Long-press in the box and choose Paste',
-      shareFail:'Sharing isn’t supported here, so the file was saved instead',pasted:'Pasted',preview:'Preview',close:'Close',cancel:'Cancel',pasteTitle:'Paste here',pasteHelp:'Your browser blocked the Paste button. Long-press in the box below and tap Paste.',
-      homeIntro:'What would you like to do?',homePaste:'I have the code',homePasteD:'Paste your code and save it as a file.',
-      homeAi:'Ask AI to make it',homeAiD:'Describe what you want, get code from a free AI, then save it.',
-      askLbl:'What do you want to make?',askPh:'e.g. A tip calculator with big buttons',kindLbl:'What kind of code?',
-      kindHtml:'Web page (.html)',kindTxt:'Other code (.txt)',aiLbl:'Which AI?',askGo:'Copy request & open {ai}',
-      howTitle:'How it works',step1:'Tap the button above. Your request is copied and the AI opens.',
-      step2:'Long-press in the AI\u2019s message box, tap Paste, then send.',step3:'Copy the code it gives you (use the copy icon on the code).',
-      step4:'Come back here and tap \u201cI have the code\u201d.',haveCode:'I have the code \u2192 Paste it',
-      askEmpty:'Write what you want to make first',copied:'Request copied. Paste it in {ai}',
-      popup:'Couldn\u2019t open {ai}. Tap to open',open:'Open',copyFail:'Couldn\u2019t copy. Long-press the text and copy it'},
+      shareFail:'Sharing isn’t supported here, so the file was saved instead',pasted:'Pasted',preview:'Preview',close:'Close',cancel:'Cancel',pasteTitle:'Paste here',pasteHelp:'Your browser blocked the Paste button. Long-press in the box below and tap Paste.'},
   ar:{title:'حافظ الكود',paste:'لصق',clear:'مسح',fileName:'اسم الملف',saveAs:'الحفظ بصيغة',share:'مشاركة',save:'حفظ الملف',
       placeholder:'الصق الكود هنا…',empty:'الصق بعض الكود أولاً',saved:'تم الحفظ',cleared:'تم المسح',undo:'تراجع',
       autoHtml:'يبدو أنه HTML، لذلك تم اختيار ‎.html',pasteFail:'اضغط مطولاً داخل المربع واختر لصق',
-      shareFail:'المشاركة غير مدعومة هنا، لذلك تم حفظ الملف بدلاً منها',pasted:'تم اللصق',preview:'معاينة',close:'إغلاق',cancel:'إلغاء',pasteTitle:'الصق هنا',pasteHelp:'المتصفح منع زر اللصق. اضغط مطولاً داخل المربع بالأسفل واختر لصق.',
-      homeIntro:'ماذا تريد أن تفعل؟',homePaste:'لدي الكود',homePasteD:'الصق الكود واحفظه كملف.',
-      homeAi:'اطلب من الذكاء الاصطناعي',homeAiD:'صف ما تريد، واحصل على الكود من ذكاء اصطناعي مجاني، ثم احفظه.',
-      askLbl:'ماذا تريد أن تصنع؟',askPh:'مثال: حاسبة إكرامية بأزرار كبيرة',kindLbl:'نوع الكود؟',
-      kindHtml:'صفحة ويب (.html)',kindTxt:'كود آخر (.txt)',aiLbl:'أي ذكاء اصطناعي؟',askGo:'انسخ الطلب وافتح {ai}',
-      howTitle:'طريقة الاستخدام',step1:'اضغط الزر بالأعلى. سيُنسخ طلبك ويُفتح الذكاء الاصطناعي.',
-      step2:'اضغط مطولاً في مربع الرسالة، اختر لصق، ثم أرسل.',step3:'انسخ الكود الذي يعطيك إياه (استخدم أيقونة النسخ على الكود).',
-      step4:'ارجع هنا واضغط \u201cلدي الكود\u201d.',haveCode:'لدي الكود \u2190 الصقه',
-      askEmpty:'اكتب ما تريد صنعه أولاً',copied:'تم نسخ الطلب. الصقه في {ai}',
-      popup:'تعذّر فتح {ai}. اضغط للفتح',open:'فتح',copyFail:'تعذّر النسخ. اضغط مطولاً على النص وانسخه'}
+      shareFail:'المشاركة غير مدعومة هنا، لذلك تم حفظ الملف بدلاً منها',pasted:'تم اللصق',preview:'معاينة',close:'إغلاق',cancel:'إلغاء',pasteTitle:'الصق هنا',pasteHelp:'المتصفح منع زر اللصق. اضغط مطولاً داخل المربع بالأسفل واختر لصق.'}
 };
 let lang=store.get('cs_lang')||((navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en');
 const t=k=>T[lang][k];
@@ -277,8 +187,7 @@ function applyLang(){
   document.documentElement.lang=lang;
   document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
-  document.querySelectorAll('[data-tp]').forEach(el=>el.placeholder=t(el.dataset.tp));
-  updateAskBtn();
+  code.placeholder=t('placeholder');
   document.title=t('title');
   document.getElementById('lang-en').classList.toggle('on',lang==='en');
   document.getElementById('lang-ar').classList.toggle('on',lang==='ar');
@@ -345,13 +254,7 @@ function showToast(msg,actionLabel,action){
 function hideToast(){toast.classList.remove('show');}
 
 // ---- paste / clear
-function stripFences(x){const m=x.match(/^\s*```[\w+-]*[^\n]*\n([\s\S]*?)\n?```\s*$/);return m?m[1]:x;}
-code.addEventListener('paste',e=>{
-  const txt=(e.clipboardData||window.clipboardData)?.getData('text');
-  if(!txt) return; const clean=stripFences(txt);
-  if(clean!==txt){e.preventDefault();code.setRangeText(clean,code.selectionStart,code.selectionEnd,'end');code.dispatchEvent(new Event('input'));}
-});
-function putCode(txt){txt=stripFences(txt);code.value=txt;userPicked=false;hint.textContent='';delete hint.dataset.k;autoPick();remember();showToast(t('pasted'));}
+function putCode(txt){code.value=txt;userPicked=false;hint.textContent='';delete hint.dataset.k;autoPick();remember();showToast(t('pasted'));}
 const pasteSheet=document.getElementById('pasteSheet'),pasteBox=document.getElementById('pasteBox');
 function openPasteSheet(){pasteBox.value='';pasteSheet.classList.add('show');setTimeout(()=>pasteBox.focus(),50);}
 function closePasteSheet(){pasteSheet.classList.remove('show');pasteBox.blur();}
@@ -423,68 +326,7 @@ document.getElementById('shareBtn').onclick=async()=>{
 document.getElementById('lang-en').onclick=()=>setLang('en');
 document.getElementById('lang-ar').onclick=()=>setLang('ar');
 
-// ---- screens (phone Back button returns home)
-const screens={home:document.getElementById('scrHome'),ai:document.getElementById('scrAi'),paste:document.getElementById('scrPaste')};
-const backBtn=document.getElementById('backBtn');
-function show(name){
-  Object.entries(screens).forEach(([k,el])=>el.hidden=k!==name);
-  backBtn.hidden=name==='home';
-  window.scrollTo(0,0);
-}
-function go(name){history.pushState({s:name},'');show(name);}
-window.addEventListener('popstate',e=>show((e.state&&e.state.s)||'home'));
-backBtn.onclick=()=>{ if(history.state&&history.state.s) history.back(); else show('home'); };
-document.getElementById('goPaste').onclick=()=>go('paste');
-document.getElementById('goAi').onclick=()=>go('ai');
-
-// ---- Ask AI
-const ask=document.getElementById('ask');
-const AIS={gemini:{name:'Gemini',url:'https://gemini.google.com/app'},chatgpt:{name:'ChatGPT',url:'https://chatgpt.com/'}};
-let ai=store.get('cs_ai')||'gemini', kind=store.get('cs_kind')||'html';
-function updateAskBtn(){const el=document.getElementById('askGoTxt'); if(el) el.textContent=t('askGo').replace('{ai}',AIS[ai].name);}
-function setAi(v){ai=v;store.set('cs_ai',v);
-  document.getElementById('ai-gemini').classList.toggle('on',v==='gemini');
-  document.getElementById('ai-chatgpt').classList.toggle('on',v==='chatgpt');updateAskBtn();}
-function setKind(v){kind=v;store.set('cs_kind',v);
-  document.getElementById('k-html').classList.toggle('on',v==='html');
-  document.getElementById('k-txt').classList.toggle('on',v==='txt');}
-document.getElementById('ai-gemini').onclick=()=>setAi('gemini');
-document.getElementById('ai-chatgpt').onclick=()=>setAi('chatgpt');
-document.getElementById('k-html').onclick=()=>setKind('html');
-document.getElementById('k-txt').onclick=()=>setKind('txt');
-ask.value=store.get('cs_ask')||'';
-ask.addEventListener('input',()=>store.set('cs_ask',ask.value));
-
-function buildPrompt(req){
-  if(kind==='html'){
-    return 'Write a complete, working single-file web page (HTML, CSS and JavaScript all in one .html file) for this request:\n\n'+req+
-      '\n\nRules:\n- Everything must be inside this one file. Do not link to any outside files, fonts, libraries or CDNs.'+
-      '\n- Mobile friendly, light theme only, no pinch zoom, button text not selectable.'+
-      (lang==='ar'?'\n- Write the page text in Arabic with a right-to-left layout.':'')+
-      '\n- Reply with the full code only, in one code block, with no explanation.';
-  }
-  return 'Write the complete code for this request:\n\n'+req+
-    '\n\nReply with the full code only, in one code block, with no explanation.';
-}
-async function copyText(txt){
-  try{await navigator.clipboard.writeText(txt);return true;}catch(e){}
-  try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
-    document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}
-}
-document.getElementById('askGo').onclick=async()=>{
-  const req=ask.value.trim();
-  if(!req){showToast(t('askEmpty'));ask.focus();return;}
-  const target=AIS[ai];
-  const ok=await copyText(buildPrompt(req));
-  if(!ok){showToast(t('copyFail'));return;}
-  setType(kind,true); hint.textContent=''; delete hint.dataset.k;
-  window.open(target.url,'_blank','noopener');
-  showToast(t('copied').replace('{ai}',target.name),t('open'),()=>window.open(target.url,'_blank','noopener'));
-};
-document.getElementById('haveCode').onclick=()=>{go('paste');document.getElementById('pasteBtn').click();};
-
 // ---- start
-setAi(ai); setKind(kind);
 code.value=store.get('cs_code')||'';
 fname.value=store.get('cs_name')||'my-code';
 setType(type,false);
