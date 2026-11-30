@@ -95,7 +95,8 @@ select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12p
 /* Prompt tab */
 details{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
 summary{font-weight:700;cursor:pointer;min-height:24px}
-details ol{margin:10px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.6;color:#3a4256}
+details .tiph{display:block;margin-top:12px;font-size:14px;color:var(--accent)}
+details ol{margin:6px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.6;color:#3a4256}
 details li{margin-bottom:6px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;padding:0 12px;color:var(--ink);font-family:var(--sans)}
@@ -247,7 +248,10 @@ details li{margin-bottom:6px}
   <div class="screen" id="scrPrompt" hidden>
     <details>
       <summary data-t="tipsTitle">Tips for good app requests</summary>
-      <ol id="tips"></ol>
+      <b class="tiph" data-t="tipsAh">Before you ask</b>
+      <ol id="tipsA"></ol>
+      <b class="tiph" data-t="tipsBh">When improving the app</b>
+      <ol id="tipsB"></ol>
     </details>
 
     <section class="card">
@@ -259,30 +263,51 @@ details li{margin-bottom:6px}
         <textarea id="pScreens" data-tp="pScreensPh"></textarea></div>
       <div class="field"><label class="lbl" for="pWho" data-t="pWho">Who will use it? (optional)</label>
         <input type="text" id="pWho" data-tp="pWhoPh"></div>
+    </section>
+
+    <section class="card">
+      <div class="field"><span class="lbl" data-t="pDevice">Made for</span>
+        <div class="seg sans wide" id="pDevice">
+          <button type="button" data-v="phone" data-t="devPhone">Phones</button>
+          <button type="button" data-v="computer" data-t="devPc">Computers</button>
+          <button type="button" data-v="both" data-t="both">Both</button>
+        </div></div>
       <div class="field"><span class="lbl" data-t="pLang">App language</span>
         <div class="seg sans wide" id="pLang">
-          <button type="button" data-v="en" class="on">English</button>
+          <button type="button" data-v="en">English</button>
           <button type="button" data-v="ar">عربي</button>
           <button type="button" data-v="both" data-t="both">Both</button>
         </div></div>
       <div class="field"><span class="lbl" data-t="pData">Saving data</span>
         <div class="seg sans wide" id="pData">
           <button type="button" data-v="none" data-t="dNone">None</button>
-          <button type="button" data-v="local" class="on" data-t="dLocal">On phone</button>
+          <button type="button" data-v="local" data-t="dLocal">On device</button>
           <button type="button" data-v="online" data-t="dOnline">Online</button>
         </div></div>
-      <div class="field"><span class="lbl" data-t="pColor">Main color</span>
-        <div class="colorpick"><input type="color" id="pColor" value="#2f6bff"><span class="note" id="pColorTxt">#2f6bff</span></div></div>
+    </section>
+
+    <section class="card">
+      <div class="field"><span class="lbl" data-t="pTheme">Theme</span>
+        <div class="seg sans wide" id="pTheme">
+          <button type="button" data-v="any" data-t="thAny">Any</button>
+          <button type="button" data-v="light" data-t="thLight">Light</button>
+          <button type="button" data-v="dark" data-t="thDark">Dark</button>
+          <button type="button" data-v="auto" data-t="thAuto">Auto</button>
+        </div></div>
+      <div class="field"><label class="lbl" for="pLook" data-t="pLook">Look and feel (optional)</label>
+        <input type="text" id="pLook" data-tp="pLookPh"></div>
+      <div class="checks"><label><input type="checkbox" id="pUseColor"><span data-t="pUseColor">Choose a main color</span></label></div>
+      <div class="colorpick" id="pColorRow"><input type="color" id="pColor" value="#2f6bff"><span class="note" id="pColorTxt">#2f6bff</span></div>
     </section>
 
     <section class="card checks">
-      <span class="lbl" data-t="rules">House rules</span>
-      <label><input type="checkbox" data-r="single" checked><span data-t="rSingle">One single HTML file</span></label>
-      <label><input type="checkbox" data-r="noext" checked><span data-t="rNoext">No outside links, fonts or libraries</span></label>
-      <label><input type="checkbox" data-r="mobile" checked><span data-t="rMobile">Feels like a mobile app (no zoom, button text not selectable)</span></label>
-      <label><input type="checkbox" data-r="light" checked><span data-t="rLight">Light theme only</span></label>
+      <span class="lbl" data-t="rules">Extra instructions</span>
+      <label><input type="checkbox" data-r="single" checked><span><span data-t="rSingle">One complete HTML file</span><br><small class="note" data-t="rSingleN">Needed to save it as one file here</small></span></label>
       <label><input type="checkbox" data-r="ask" checked><span data-t="rAsk">Ask me up to 3 questions first if anything is unclear</span></label>
-      <label><input type="checkbox" data-r="full" checked><span data-t="rFull">Full code in one block, no explanations</span></label>
+      <label><input type="checkbox" data-r="full" checked><span data-t="rFull">Give the full code, not only the changed parts</span></label>
+      <label><input type="checkbox" data-r="beginner"><span data-t="rBeginner">I'm a beginner: explain how to open and use it</span></label>
+      <label><input type="checkbox" data-r="noext"><span data-t="rNoext">Works without internet (no outside links, fonts or libraries)</span></label>
+      <label><input type="checkbox" data-r="mobile"><span data-t="rMobile">Feels like a phone app (no zoom, button text not selectable)</span></label>
     </section>
 
     <section class="card">
@@ -372,19 +397,28 @@ en:{title:'Code Saver',paste:'Paste',clear:'Clear',preview:'Preview',share:'Shar
   fArabic:'Arabic-friendly',fMono:'Typewriter (mono)',
   styleNote:'Colors change reliably. Size, corners and font may not affect every part, because every app is built differently.',
   reset:'Reset',apply:'Apply to code',applied:'Applied to your code',nothingToApply:'No changes to apply',
-  tipsTitle:'Tips for good app requests',pName:'App name',pNamePh:'e.g. Tip Calculator',pWhat:'What should it do?',
+  tipsTitle:'Tips for good app requests',tipsAh:'Before you ask',tipsBh:'When improving the app',
+  pName:'App name',pNamePh:'e.g. Tip Calculator',pWhat:'What should it do?',
   pWhatPh:'e.g. Split a restaurant bill between friends and add a tip',pScreens:'Screens and features (one per line)',
   pScreensPh:'Bill amount box\nTip buttons: 10%, 15%, 20%\nNumber of people\nResult: amount per person',
-  pWho:'Who will use it? (optional)',pWhoPh:'e.g. Me and my friends, on our phones',pLang:'App language',both:'Both',
-  pData:'Saving data',dNone:'None',dLocal:'On phone',dOnline:'Online',pColor:'Main color',rules:'House rules',
-  rSingle:'One single HTML file',rNoext:'No outside links, fonts or libraries',rMobile:'Feels like a mobile app (no zoom, button text not selectable)',
-  rLight:'Light theme only',rAsk:'Ask me up to 3 questions first if anything is unclear',rFull:'Full code in one block, no explanations',
-  yourPrompt:'Your prompt',pClear:'Clear form',copy:'Copy prompt',copied:'Prompt copied',copyFail:'Couldn’t copy. Long-press the prompt and copy it',
+  pWho:'Who will use it? (optional)',pWhoPh:'e.g. Friends splitting a bill at a restaurant',
+  pDevice:'Made for',devPhone:'Phones',devPc:'Computers',pLang:'App language',both:'Both',
+  pData:'Saving data',dNone:'None',dLocal:'On device',dOnline:'Online',
+  pTheme:'Theme',thAny:'Any',thLight:'Light',thDark:'Dark',thAuto:'Auto',pLook:'Look and feel (optional)',
+  pLookPh:'e.g. Clean and simple / Playful for kids',pUseColor:'Choose a main color',rules:'Extra instructions',
+  rSingle:'One complete HTML file',rSingleN:'Needed to save it as one file here',
+  rAsk:'Ask me up to 3 questions first if anything is unclear',rFull:'Give the full code, not only the changed parts',
+  rBeginner:'I\u2019m a beginner: explain how to open and use it',
+  rNoext:'Works without internet (no outside links, fonts or libraries)',rMobile:'Feels like a phone app (no zoom, button text not selectable)',
+  yourPrompt:'Your prompt',pClear:'Clear form',copy:'Copy prompt',copied:'Prompt copied',copyFail:'Couldn\u2019t copy. Long-press the prompt and copy it',
   needWhat:'Write what the app should do first',formCleared:'Form cleared',
-  tips:['Start with the one main job of the app and who it is for.','List the screens and buttons you want, one per line.',
-   'Give real examples of your data (e.g. 3 sample products with prices).','Say where data is saved and whether it must work offline.',
-   'Ask for one complete file with the full code, not pieces.','When asking for a fix, change one thing at a time.',
-   'Describe what you see vs. what you expected, and copy any error message.','Keep a copy of the last working version before big changes.']},
+  tipsA:['Start with the main job of the app in one sentence, and who will use it.','List the screens and buttons you want, one per line.',
+   'Give a few real examples of your data (e.g. 3 products with prices).','Say if it is for phones, computers or both, and if it must work without internet.',
+   'Say whether anything should be saved, and where (on the device or online).','Say how experienced you are, so the AI explains at the right level.',
+   'Ask for the complete file, not pieces you have to put together.'],
+  tipsB:['Ask for one change at a time.','Describe what you see and what you expected instead. Copy any error message.',
+   'Keep a copy of the last version that worked before big changes.','If the AI stops mid-way, ask it to continue from where it stopped.',
+   'Never put passwords or secret keys in an app other people can open.']},
 ar:{title:'حافظ الكود',paste:'لصق',clear:'مسح',preview:'معاينة',share:'مشاركة',save:'حفظ الملف',
   empty:'الصق بعض الكود أولاً',cleared:'تم المسح',undo:'تراجع',pasted:'تم اللصق',close:'إغلاق',cancel:'إلغاء',
   autoHtml:'يبدو أنه HTML، لذلك تم اختيار ‎.html',shareFail:'المشاركة غير مدعومة هنا، لذلك تم حفظ الملف بدلاً منها',
@@ -400,19 +434,28 @@ ar:{title:'حافظ الكود',paste:'لصق',clear:'مسح',preview:'معاي�
   fArabic:'مناسب للعربية',fMono:'آلة كاتبة',
   styleNote:'تغيير الألوان دقيق. أما الحجم والزوايا والخط فقد لا تؤثر على كل الأجزاء، لأن كل تطبيق مبني بطريقة مختلفة.',
   reset:'إعادة',apply:'طبّق على الكود',applied:'تم التطبيق على الكود',nothingToApply:'لا توجد تغييرات للتطبيق',
-  tipsTitle:'نصائح لطلب تطبيق جيد',pName:'اسم التطبيق',pNamePh:'مثال: حاسبة الإكرامية',pWhat:'ماذا يفعل التطبيق؟',
+  tipsTitle:'نصائح لطلب تطبيق جيد',tipsAh:'قبل أن تطلب',tipsBh:'عند تحسين التطبيق',
+  pName:'اسم التطبيق',pNamePh:'مثال: حاسبة الإكرامية',pWhat:'ماذا يفعل التطبيق؟',
   pWhatPh:'مثال: تقسيم فاتورة المطعم بين الأصدقاء مع إضافة إكرامية',pScreens:'الشاشات والميزات (كل واحدة في سطر)',
   pScreensPh:'مربع مبلغ الفاتورة\nأزرار الإكرامية: 10٪، 15٪، 20٪\nعدد الأشخاص\nالنتيجة: المبلغ لكل شخص',
-  pWho:'من سيستخدمه؟ (اختياري)',pWhoPh:'مثال: أنا وأصدقائي على هواتفنا',pLang:'لغة التطبيق',both:'كلاهما',
-  pData:'حفظ البيانات',dNone:'بدون',dLocal:'على الهاتف',dOnline:'أونلاين',pColor:'اللون الرئيسي',rules:'القواعد الأساسية',
-  rSingle:'ملف HTML واحد فقط',rNoext:'بدون روابط أو خطوط أو مكتبات خارجية',rMobile:'يشبه تطبيق الهاتف (بدون تكبير، ونص الأزرار غير قابل للتحديد)',
-  rLight:'ثيم فاتح فقط',rAsk:'اسألني حتى 3 أسئلة أولاً إذا كان هناك شيء غير واضح',rFull:'الكود كاملاً في كتلة واحدة بدون شرح',
+  pWho:'من سيستخدمه؟ (اختياري)',pWhoPh:'مثال: أصدقاء يقسمون فاتورة في مطعم',
+  pDevice:'مخصص لـ',devPhone:'الهواتف',devPc:'الحاسوب',pLang:'لغة التطبيق',both:'كلاهما',
+  pData:'حفظ البيانات',dNone:'بدون',dLocal:'على الجهاز',dOnline:'أونلاين',
+  pTheme:'الثيم',thAny:'أي ثيم',thLight:'فاتح',thDark:'داكن',thAuto:'تلقائي',pLook:'الشكل والطابع (اختياري)',
+  pLookPh:'مثال: بسيط ونظيف / مرح للأطفال',pUseColor:'اختر لوناً رئيسياً',rules:'تعليمات إضافية',
+  rSingle:'ملف HTML واحد كامل',rSingleN:'ضروري لحفظه كملف واحد هنا',
+  rAsk:'اسألني حتى 3 أسئلة أولاً إذا كان هناك شيء غير واضح',rFull:'أعطني الكود كاملاً، وليس الأجزاء المعدلة فقط',
+  rBeginner:'أنا مبتدئ: اشرح لي كيف أفتحه وأستخدمه',
+  rNoext:'يعمل بدون إنترنت (بدون روابط أو خطوط أو مكتبات خارجية)',rMobile:'يشبه تطبيق الهاتف (بدون تكبير، ونص الأزرار غير قابل للتحديد)',
   yourPrompt:'طلبك',pClear:'مسح النموذج',copy:'نسخ الطلب',copied:'تم نسخ الطلب',copyFail:'تعذّر النسخ. اضغط مطولاً على الطلب وانسخه',
   needWhat:'اكتب ماذا يفعل التطبيق أولاً',formCleared:'تم مسح النموذج',
-  tips:['ابدأ بالمهمة الرئيسية للتطبيق ولمن هو.','اذكر الشاشات والأزرار التي تريدها، كل واحدة في سطر.',
-   'أعطِ أمثلة حقيقية من بياناتك (مثل 3 منتجات بأسعارها).','حدّد أين تُحفظ البيانات وهل يجب أن يعمل بدون إنترنت.',
-   'اطلب ملفاً واحداً كاملاً بالكود كله، وليس أجزاء.','عند طلب إصلاح، غيّر شيئاً واحداً في كل مرة.',
-   'صف ما تراه مقابل ما كنت تتوقعه، وانسخ أي رسالة خطأ.','احتفظ بنسخة من آخر إصدار يعمل قبل التغييرات الكبيرة.']}
+  tipsA:['ابدأ بالمهمة الرئيسية للتطبيق في جملة واحدة، ومن سيستخدمه.','اذكر الشاشات والأزرار التي تريدها، كل واحدة في سطر.',
+   'أعطِ أمثلة حقيقية قليلة من بياناتك (مثل 3 منتجات بأسعارها).','حدّد هل هو للهواتف أم للحاسوب أم لكليهما، وهل يجب أن يعمل بدون إنترنت.',
+   'حدّد هل يجب حفظ أي بيانات، وأين (على الجهاز أم أونلاين).','اذكر مستوى خبرتك، ليشرح الذكاء الاصطناعي بالمستوى المناسب.',
+   'اطلب الملف كاملاً، وليس أجزاء عليك تجميعها.'],
+  tipsB:['اطلب تغييراً واحداً في كل مرة.','صف ما تراه وما كنت تتوقعه بدلاً منه. انسخ أي رسالة خطأ.',
+   'احتفظ بنسخة من آخر إصدار يعمل قبل التغييرات الكبيرة.','إذا توقف الذكاء الاصطناعي في المنتصف، اطلب منه المتابعة من حيث توقف.',
+   'لا تضع أبداً كلمات مرور أو مفاتيح سرية في تطبيق يمكن للآخرين فتحه.']}
 };
 let lang=store.get('cs_lang')||((navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en');
 const t=k=>T[lang][k];
@@ -429,7 +472,7 @@ function applyLang(){
   $('hTitle').textContent=t('title'); document.title=t('title');
   $('lang-en').classList.toggle('on',lang==='en');
   $('lang-ar').classList.toggle('on',lang==='ar');
-  $('tips').innerHTML=''; t('tips').forEach(x=>{const li=document.createElement('li');li.textContent=x;$('tips').appendChild(li);});
+  ['tipsA','tipsB'].forEach(id=>{$(id).innerHTML='';t(id).forEach(x=>{const li=document.createElement('li');li.textContent=x;$(id).appendChild(li);});});
   if(hint.dataset.k) hint.textContent=t(hint.dataset.k);
   refresh(); buildPrompt();
 }
@@ -710,49 +753,53 @@ $('stApply').onclick=()=>{
   showToast(t('applied'),t('undo'),()=>{code.value=old;refresh();remember();openStyle();});
 };
 
-// ===== PROMPT builder
-const pf={name:$('pName'),what:$('pWhat'),screens:$('pScreens'),who:$('pWho'),color:$('pColor')};
-let pLang=store.get('cs_p_lang')||'en', pData=store.get('cs_p_data')||'local';
+// ===== PROMPT builder (general: works for anyone)
+const pf={name:$('pName'),what:$('pWhat'),screens:$('pScreens'),who:$('pWho'),look:$('pLook'),color:$('pColor')};
+const segs={pDevice:'both',pLang:lang==='ar'?'ar':'en',pData:'none',pTheme:'any'};
+const pv2={}; Object.keys(segs).forEach(k=>pv2[k]=store.get('cs_p2_'+k)||segs[k]);
 function segSet(id,val){[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.v===val));}
-[...$('pLang').children].forEach(b=>b.onclick=()=>{pLang=b.dataset.v;store.set('cs_p_lang',pLang);segSet('pLang',pLang);buildPrompt();});
-[...$('pData').children].forEach(b=>b.onclick=()=>{pData=b.dataset.v;store.set('cs_p_data',pData);segSet('pData',pData);buildPrompt();});
+Object.keys(segs).forEach(id=>[...$(id).children].forEach(b=>b.onclick=()=>{pv2[id]=b.dataset.v;store.set('cs_p2_'+id,b.dataset.v);segSet(id,b.dataset.v);buildPrompt();}));
 const rules=[...document.querySelectorAll('[data-r]')];
+const useColor=$('pUseColor');
+function colorRow(){$('pColorRow').hidden=!useColor.checked;$('pColorTxt').textContent=pf.color.value;}
 function loadPromptForm(){
-  Object.entries(pf).forEach(([k,el])=>{const v=store.get('cs_p_'+k);if(v!==null)el.value=v;});
-  const r=store.get('cs_p_rules'); if(r){try{const o=JSON.parse(r);rules.forEach(c=>{if(c.dataset.r in o)c.checked=o[c.dataset.r];});}catch(e){}}
-  segSet('pLang',pLang); segSet('pData',pData); $('pColorTxt').textContent=pf.color.value;
+  Object.entries(pf).forEach(([k,el])=>{const v=store.get('cs_p2_'+k);if(v!==null)el.value=v;});
+  const r=store.get('cs_p2_rules'); if(r){try{const o=JSON.parse(r);rules.forEach(c=>{if(c.dataset.r in o)c.checked=o[c.dataset.r];});}catch(e){}}
+  useColor.checked=store.get('cs_p2_useColor')==='1';
+  Object.keys(segs).forEach(id=>segSet(id,pv2[id])); colorRow();
 }
 function savePromptForm(){
-  Object.entries(pf).forEach(([k,el])=>store.set('cs_p_'+k,el.value));
-  const o={}; rules.forEach(c=>o[c.dataset.r]=c.checked); store.set('cs_p_rules',JSON.stringify(o));
+  Object.entries(pf).forEach(([k,el])=>store.set('cs_p2_'+k,el.value));
+  const o={}; rules.forEach(c=>o[c.dataset.r]=c.checked); store.set('cs_p2_rules',JSON.stringify(o));
+  store.set('cs_p2_useColor',useColor.checked?'1':'0');
 }
-Object.values(pf).forEach(el=>el.addEventListener('input',()=>{$('pColorTxt').textContent=pf.color.value;savePromptForm();buildPrompt();}));
+Object.values(pf).forEach(el=>el.addEventListener('input',()=>{colorRow();savePromptForm();buildPrompt();}));
 rules.forEach(c=>c.addEventListener('change',()=>{savePromptForm();buildPrompt();}));
+useColor.addEventListener('change',()=>{colorRow();savePromptForm();buildPrompt();});
 function buildPrompt(){
-  const name=pf.name.value.trim(), what=pf.what.value.trim(), who=pf.who.value.trim();
-  const screens=pf.screens.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const v=k=>pf[k].value.trim();
+  const screens=pf.screens.value.split('\n').map(x=>x.trim()).filter(Boolean);
   const on=k=>rules.find(c=>c.dataset.r===k).checked;
-  let p='Build a web app'+(name?' called "'+name+'"':'')+'.\n\n';
-  p+='What it does:\n'+(what||'[describe what the app should do]')+'\n';
-  if(screens.length) p+='\nScreens and features:\n'+screens.map(s=>'- '+s).join('\n')+'\n';
-  if(who) p+='\nWho will use it: '+who+'\n';
-  p+='\nLanguage: '+({en:'English only.',ar:'Arabic only, with a right-to-left layout.',both:'Both English and Arabic, with a language switch. Arabic uses a right-to-left layout.'})[pLang]+'\n';
-  p+='Saving data: '+({none:'No saving needed.',local:'Save data on the user’s device only (localStorage). Nothing is sent online.',online:'Save data online in a database so it is shared between devices. Tell me what I need to set up.'})[pData]+'\n';
-  p+='Main color: '+pf.color.value+'\n';
+  let p='Build a web app'+(v('name')?' called "'+v('name')+'"':'')+'.\n\n';
+  p+='What it does:\n'+(v('what')||'[describe what the app should do]')+'\n';
+  if(screens.length) p+='\nScreens and features:\n'+screens.map(x=>'- '+x).join('\n')+'\n';
+  if(v('who')) p+='\nWho will use it: '+v('who')+'\n';
+  p+='\nMade for: '+({phone:'phones (mobile-first, easy to tap).',computer:'computers (mouse and keyboard).',both:'both phones and computers (responsive layout).'})[pv2.pDevice]+'\n';
+  p+='Language: '+({en:'English.',ar:'Arabic, with a right-to-left layout.',both:'English and Arabic, with a language switch. Arabic uses a right-to-left layout.'})[pv2.pLang]+'\n';
+  p+='Saving data: '+({none:'Nothing needs to be saved.',local:'Save data on the user’s device only (e.g. localStorage).',online:'Save data online so it is shared between devices. Tell me exactly what I need to set up.'})[pv2.pData]+'\n';
+  const th={light:'Light theme.',dark:'Dark theme.',auto:'Follow the device’s light/dark setting.'}[pv2.pTheme];
+  if(th) p+='Theme: '+th+'\n';
+  if(v('look')) p+='Look and feel: '+v('look')+'\n';
+  if(useColor.checked) p+='Main color: '+pf.color.value+'\n';
   const r=[];
-  if(on('single')) r.push('Everything in one single HTML file (HTML, CSS and JavaScript together).');
-  if(on('noext')) r.push('No outside links: no CDNs, web fonts or libraries.');
-  if(on('mobile')) r.push('Must feel like a mobile app: no pinch or double-tap zoom, button text not selectable, big tap targets.');
-  if(on('light')) r.push('Light theme only, no dark mode (even if the phone is in dark mode).');
+  if(on('single')) r.push('Put everything in one complete HTML file (HTML, CSS and JavaScript together).');
+  if(on('noext')) r.push('It must work without internet: no outside links, CDNs, web fonts or libraries.');
+  if(on('mobile')) r.push('Make it feel like a phone app: no pinch or double-tap zoom, button text not selectable, big tap targets.');
   if(on('ask')) r.push('If anything is unclear, ask me up to 3 short questions before writing code.');
-  if(on('full')) r.push('Give me the full code in one code block, with no explanations.');
-  if(r.length) p+='\nRules:\n'+r.map(x=>'- '+x).join('\n');
+  if(on('full')) r.push('Always give me the full code, not only the parts that changed.');
+  if(on('beginner')) r.push('I’m a beginner: after the code, explain in simple steps how to open and use it.');
+  if(r.length) p+='\nInstructions:\n'+r.map(x=>'- '+x).join('\n');
   $('promptOut').value=p;
-}
-async function copyText(txt){
-  try{await navigator.clipboard.writeText(txt);return true;}catch(e){}
-  try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
-    document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}
 }
 $('pCopy').onclick=async()=>{
   if(!pf.what.value.trim()){showToast(t('needWhat'));pf.what.focus();return;}
@@ -761,10 +808,14 @@ $('pCopy').onclick=async()=>{
 };
 $('pClear').onclick=()=>{
   const snap={}; Object.entries(pf).forEach(([k,el])=>snap[k]=el.value);
-  ['name','what','screens','who'].forEach(k=>pf[k].value=''); savePromptForm(); buildPrompt();
-  showToast(t('formCleared'),t('undo'),()=>{Object.entries(snap).forEach(([k,v])=>pf[k].value=v);savePromptForm();buildPrompt();});
+  ['name','what','screens','who','look'].forEach(k=>pf[k].value=''); savePromptForm(); buildPrompt();
+  showToast(t('formCleared'),t('undo'),()=>{Object.entries(snap).forEach(([k,val])=>pf[k].value=val);savePromptForm();buildPrompt();});
 };
-
+async function copyText(txt){
+  try{await navigator.clipboard.writeText(txt);return true;}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}
+}
 // ===== start
 code.value=store.get('cs_code')||'';
 fname.value=store.get('cs_name')||'my-code';
