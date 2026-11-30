@@ -65,6 +65,19 @@ label.lbl{font-size:13px;color:var(--muted);font-weight:600}
 .primary{flex:2;background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-height:54px;font-size:17px}
 .secondary{background:var(--soft);color:var(--accent);border-color:transparent;min-height:54px}
 
+.overlay{position:fixed;inset:0;background:rgba(20,28,45,.45);display:none;z-index:20}
+.overlay.show{display:flex}
+.sheet{background:var(--card);margin:auto;width:calc(100% - 24px);max-width:600px;border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px}
+.sheet h2{margin:0;font-size:17px}
+.sheet p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.sheet textarea{min-height:140px;flex:none;white-space:pre-wrap}
+.pv{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:30;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.pv.show{display:flex}
+.pvbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.pvbar b{font-size:16px}
+.pvbar .btn{flex:none;padding:0 18px}
+.pv iframe{flex:1;width:100%;border:0;background:#fff}
+.pv pre{flex:1;margin:0;padding:12px;overflow:auto;font:14px/1.5 var(--mono);white-space:pre-wrap;direction:ltr;text-align:left;-webkit-user-select:text;user-select:text;background:#fff}
 .toast{
   position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
   background:#1d2433;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;
@@ -93,6 +106,10 @@ label.lbl{font-size:13px;color:var(--muted);font-weight:600}
       <button class="btn" id="clearBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
         <span data-t="clear">Clear</span>
+      </button>
+      <button class="btn" id="previewBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span data-t="preview">Preview</span>
       </button>
     </div>
     <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-tp="placeholder"></textarea>
@@ -124,6 +141,21 @@ label.lbl{font-size:13px;color:var(--muted);font-weight:600}
   </div>
 </div>
 
+<div class="overlay" id="pasteSheet">
+  <div class="sheet">
+    <h2 data-t="pasteTitle">Paste here</h2>
+    <p data-t="pasteHelp">Your browser blocked the Paste button. Long-press in the box below and tap Paste.</p>
+    <textarea id="pasteBox" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <button class="btn" id="pasteCancel" type="button" data-t="cancel">Cancel</button>
+  </div>
+</div>
+
+<div class="pv" id="pv">
+  <div class="pvbar"><b data-t="preview">Preview</b><button class="btn" id="pvClose" type="button" data-t="close">Close</button></div>
+  <iframe id="pvFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Preview"></iframe>
+  <pre id="pvText" hidden></pre>
+</div>
+
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastBtn" type="button" hidden></button></div>
 
 <script>
@@ -142,11 +174,11 @@ const T={
   en:{title:'Code Saver',paste:'Paste',clear:'Clear',fileName:'File name',saveAs:'Save as',share:'Share',save:'Save file',
       placeholder:'Paste your code here…',empty:'Paste some code first',saved:'Saved',cleared:'Cleared',undo:'Undo',
       autoHtml:'Looks like HTML, so .html was picked',pasteFail:'Long-press in the box and choose Paste',
-      shareFail:'Sharing isn’t supported here, so the file was saved instead',pasted:'Pasted'},
+      shareFail:'Sharing isn’t supported here, so the file was saved instead',pasted:'Pasted',preview:'Preview',close:'Close',cancel:'Cancel',pasteTitle:'Paste here',pasteHelp:'Your browser blocked the Paste button. Long-press in the box below and tap Paste.'},
   ar:{title:'حافظ الكود',paste:'لصق',clear:'مسح',fileName:'اسم الملف',saveAs:'الحفظ بصيغة',share:'مشاركة',save:'حفظ الملف',
       placeholder:'الصق الكود هنا…',empty:'الصق بعض الكود أولاً',saved:'تم الحفظ',cleared:'تم المسح',undo:'تراجع',
       autoHtml:'يبدو أنه HTML، لذلك تم اختيار ‎.html',pasteFail:'اضغط مطولاً داخل المربع واختر لصق',
-      shareFail:'المشاركة غير مدعومة هنا، لذلك تم حفظ الملف بدلاً منها',pasted:'تم اللصق'}
+      shareFail:'المشاركة غير مدعومة هنا، لذلك تم حفظ الملف بدلاً منها',pasted:'تم اللصق',preview:'معاينة',close:'إغلاق',cancel:'إلغاء',pasteTitle:'الصق هنا',pasteHelp:'المتصفح منع زر اللصق. اضغط مطولاً داخل المربع بالأسفل واختر لصق.'}
 };
 let lang=store.get('cs_lang')||((navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en');
 const t=k=>T[lang][k];
@@ -222,13 +254,33 @@ function showToast(msg,actionLabel,action){
 function hideToast(){toast.classList.remove('show');}
 
 // ---- paste / clear
+function putCode(txt){code.value=txt;userPicked=false;hint.textContent='';delete hint.dataset.k;autoPick();remember();showToast(t('pasted'));}
+const pasteSheet=document.getElementById('pasteSheet'),pasteBox=document.getElementById('pasteBox');
+function openPasteSheet(){pasteBox.value='';pasteSheet.classList.add('show');setTimeout(()=>pasteBox.focus(),50);}
+function closePasteSheet(){pasteSheet.classList.remove('show');pasteBox.blur();}
+pasteBox.addEventListener('paste',e=>{
+  const txt=(e.clipboardData||window.clipboardData)?.getData('text');
+  if(txt){e.preventDefault();closePasteSheet();putCode(txt);}
+});
+pasteBox.addEventListener('input',()=>{ if(pasteBox.value){const v=pasteBox.value;closePasteSheet();putCode(v);} });
+document.getElementById('pasteCancel').onclick=closePasteSheet;
+pasteSheet.addEventListener('click',e=>{if(e.target===pasteSheet)closePasteSheet();});
 document.getElementById('pasteBtn').onclick=async()=>{
+  if(!(navigator.clipboard&&navigator.clipboard.readText)){openPasteSheet();return;}
   try{
     const txt=await navigator.clipboard.readText();
-    if(!txt){showToast(t('pasteFail'));return;}
-    code.value=txt;userPicked=false;autoPick();remember();showToast(t('pasted'));
-  }catch(e){showToast(t('pasteFail'));code.focus();}
+    if(txt) putCode(txt); else openPasteSheet();
+  }catch(e){openPasteSheet();}
 };
+// preview
+const pv=document.getElementById('pv'),pvFrame=document.getElementById('pvFrame'),pvText=document.getElementById('pvText');
+document.getElementById('previewBtn').onclick=()=>{
+  if(!code.value.trim()){showToast(t('empty'));return;}
+  if(type==='html'){pvText.hidden=true;pvFrame.hidden=false;pvFrame.srcdoc=code.value;}
+  else{pvFrame.hidden=true;pvText.hidden=false;pvText.textContent=code.value;}
+  pv.classList.add('show');
+};
+document.getElementById('pvClose').onclick=()=>{pv.classList.remove('show');pvFrame.srcdoc='';};
 document.getElementById('clearBtn').onclick=()=>{
   if(!code.value) return;
   const old=code.value;
