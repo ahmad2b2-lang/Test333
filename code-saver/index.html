@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#f6f7fb">
+<title>Code Saver</title>
+<style>
+:root{
+  color-scheme:light only;
+  --bg:#f6f7fb; --card:#ffffff; --ink:#1d2433; --muted:#6b7385; --line:#e3e6ee;
+  --accent:#2f6bff; --accent-ink:#ffffff; --soft:#eef3ff; --ok:#1f9d55;
+  --radius:16px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;font-size:16px}
+
+.app{
+  min-height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;
+  padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.2px}
+.lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;color:var(--muted);font:600 14px var(--sans);min-width:56px;min-height:38px;border-radius:999px;cursor:pointer}
+.lang button.on{background:var(--accent);color:var(--accent-ink)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px}
+.btn{
+  flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font:600 15px var(--sans);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:scale(.98)}
+.btn svg{width:18px;height:18px;flex:none}
+
+textarea{
+  width:100%;flex:1;min-height:42dvh;resize:none;border:1px solid var(--line);border-radius:12px;
+  padding:12px;font-family:var(--mono);font-size:16px;line-height:1.5;color:var(--ink);background:#fbfcfe;
+  direction:ltr;text-align:left;unicode-bidi:plaintext;white-space:pre;overflow:auto;tab-size:2;
+}
+textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+
+label.lbl{font-size:13px;color:var(--muted);font-weight:600}
+.name{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fbfcfe;direction:ltr}
+.name input{flex:1;min-width:0;border:0;background:transparent;padding:0 12px;min-height:46px;color:var(--ink);font-family:var(--sans)}
+.name input:focus{outline:none}
+.name:focus-within{outline:2px solid var(--accent);outline-offset:-1px}
+.name .ext{display:flex;align-items:center;padding:0 12px;color:var(--muted);font:600 15px var(--mono);background:var(--bg);border-left:1px solid var(--line)}
+
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;direction:ltr}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:700 16px var(--mono);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(20,30,60,.12)}
+.hint{font-size:12px;color:var(--muted);min-height:16px}
+
+.actions{display:flex;gap:10px}
+.primary{flex:2;background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-height:54px;font-size:17px}
+.secondary{background:var(--soft);color:var(--accent);border-color:transparent;min-height:54px}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:#1d2433;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;
+  transition:opacity .2s, transform .2s;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast button{background:transparent;border:0;color:#9db8ff;font:700 14px var(--sans);min-height:36px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 data-t="title">Code Saver</h1>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lang-en" type="button">EN</button>
+      <button id="lang-ar" type="button">عربي</button>
+    </div>
+  </header>
+
+  <section class="card" style="flex:1">
+    <div class="row">
+      <button class="btn" id="pasteBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+        <span data-t="paste">Paste</span>
+      </button>
+      <button class="btn" id="clearBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+        <span data-t="clear">Clear</span>
+      </button>
+    </div>
+    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-tp="placeholder"></textarea>
+  </section>
+
+  <section class="card">
+    <label class="lbl" for="fname" data-t="fileName">File name</label>
+    <div class="name">
+      <input id="fname" type="text" value="my-code" autocapitalize="off" autocomplete="off" spellcheck="false">
+      <span class="ext" id="extLabel">.html</span>
+    </div>
+    <label class="lbl" data-t="saveAs">Save as</label>
+    <div class="seg" role="group">
+      <button type="button" id="t-html" class="on">.html</button>
+      <button type="button" id="t-txt">.txt</button>
+    </div>
+    <div class="hint" id="hint"></div>
+  </section>
+
+  <div class="actions">
+    <button class="btn secondary" id="shareBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      <span data-t="share">Share</span>
+    </button>
+    <button class="btn primary" id="saveBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+      <span data-t="save">Save file</span>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastBtn" type="button" hidden></button></div>
+
+<script>
+// ---- mobile-app feel: block pinch zoom (iPhone ignores user-scalable=no)
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+
+// ---- safe storage (kept on this phone only)
+const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+};
+
+// ---- text in both languages
+const T={
+  en:{title:'Code Saver',paste:'Paste',clear:'Clear',fileName:'File name',saveAs:'Save as',share:'Share',save:'Save file',
+      placeholder:'Paste your code here…',empty:'Paste some code first',saved:'Saved',cleared:'Cleared',undo:'Undo',
+      autoHtml:'Looks like HTML, so .html was picked',pasteFail:'Long-press in the box and choose Paste',
+      shareFail:'Sharing isn’t supported here, so the file was saved instead',pasted:'Pasted'},
+  ar:{title:'حافظ الكود',paste:'لصق',clear:'مسح',fileName:'اسم الملف',saveAs:'الحفظ بصيغة',share:'مشاركة',save:'حفظ الملف',
+      placeholder:'الصق الكود هنا…',empty:'الصق بعض الكود أولاً',saved:'تم الحفظ',cleared:'تم المسح',undo:'تراجع',
+      autoHtml:'يبدو أنه HTML، لذلك تم اختيار ‎.html',pasteFail:'اضغط مطولاً داخل المربع واختر لصق',
+      shareFail:'المشاركة غير مدعومة هنا، لذلك تم حفظ الملف بدلاً منها',pasted:'تم اللصق'}
+};
+let lang=store.get('cs_lang')||((navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en');
+const t=k=>T[lang][k];
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  code.placeholder=t('placeholder');
+  document.title=t('title');
+  document.getElementById('lang-en').classList.toggle('on',lang==='en');
+  document.getElementById('lang-ar').classList.toggle('on',lang==='ar');
+  if(hint.dataset.k) hint.textContent=t(hint.dataset.k);
+}
+function setLang(l){lang=l;store.set('cs_lang',l);applyLang();}
+
+// ---- elements
+const code=document.getElementById('code');
+const fname=document.getElementById('fname');
+const extLabel=document.getElementById('extLabel');
+const hint=document.getElementById('hint');
+const btnHtml=document.getElementById('t-html');
+const btnTxt=document.getElementById('t-txt');
+
+// ---- file type
+let type=store.get('cs_type')||'html';
+let userPicked=false;
+function setType(v,byUser){
+  type=v;
+  btnHtml.classList.toggle('on',v==='html');
+  btnTxt.classList.toggle('on',v==='txt');
+  extLabel.textContent='.'+v;
+  store.set('cs_type',v);
+  if(byUser){userPicked=true;hint.textContent='';delete hint.dataset.k;}
+}
+btnHtml.onclick=()=>setType('html',true);
+btnTxt.onclick=()=>setType('txt',true);
+
+// auto-pick .html when code looks like HTML
+function looksLikeHtml(s){
+  const head=s.trimStart().slice(0,500);
+  return /^<!doctype\s+html/i.test(head)||/^<(html|head|body|div|section|main|header|style|script|meta|p|span|table|svg|h[1-6]|ul|form)\b/i.test(head)||/<\/(html|body|div)>/i.test(s);
+}
+function autoPick(){
+  if(userPicked) return;
+  if(code.value.trim() && looksLikeHtml(code.value) && type!=='html'){
+    setType('html',false);
+    hint.dataset.k='autoHtml';hint.textContent=t('autoHtml');
+  }
+}
+
+// ---- remember last code + name
+let saveTimer;
+function remember(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{store.set('cs_code',code.value);store.set('cs_name',fname.value);},300);
+}
+code.addEventListener('input',()=>{autoPick();remember();});
+fname.addEventListener('input',remember);
+window.addEventListener('pagehide',()=>{store.set('cs_code',code.value);store.set('cs_name',fname.value);});
+
+// ---- toast
+const toast=document.getElementById('toast'),toastMsg=document.getElementById('toastMsg'),toastBtn=document.getElementById('toastBtn');
+let toastTimer;
+function showToast(msg,actionLabel,action){
+  toastMsg.textContent=msg;
+  if(actionLabel){toastBtn.hidden=false;toastBtn.textContent=actionLabel;toastBtn.onclick=()=>{action();hideToast();};}
+  else toastBtn.hidden=true;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(hideToast,actionLabel?5000:2200);
+}
+function hideToast(){toast.classList.remove('show');}
+
+// ---- paste / clear
+document.getElementById('pasteBtn').onclick=async()=>{
+  try{
+    const txt=await navigator.clipboard.readText();
+    if(!txt){showToast(t('pasteFail'));return;}
+    code.value=txt;userPicked=false;autoPick();remember();showToast(t('pasted'));
+  }catch(e){showToast(t('pasteFail'));code.focus();}
+};
+document.getElementById('clearBtn').onclick=()=>{
+  if(!code.value) return;
+  const old=code.value;
+  code.value='';userPicked=false;hint.textContent='';delete hint.dataset.k;remember();
+  showToast(t('cleared'),t('undo'),()=>{code.value=old;autoPick();remember();});
+};
+
+// ---- build file
+function cleanName(){
+  let n=(fname.value||'').trim().replace(/\.(html?|txt)$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').trim();
+  return (n||'my-code')+'.'+type;
+}
+function makeFile(){
+  const mime=type==='html'?'text/html':'text/plain';
+  const name=cleanName();
+  return {name,blob:new Blob([code.value],{type:mime+';charset=utf-8'}),mime};
+}
+function download(f){
+  const url=URL.createObjectURL(f.blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+
+document.getElementById('saveBtn').onclick=()=>{
+  if(!code.value.trim()){showToast(t('empty'));return;}
+  const f=makeFile();download(f);showToast(t('saved')+': '+f.name);
+};
+document.getElementById('shareBtn').onclick=async()=>{
+  if(!code.value.trim()){showToast(t('empty'));return;}
+  const f=makeFile();
+  let file;
+  try{file=new File([f.blob],f.name,{type:f.mime});}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:f.name});}
+    catch(e){/* user closed the share menu */}
+  }else{
+    download(f);showToast(t('shareFail'));
+  }
+};
+
+// ---- language buttons
+document.getElementById('lang-en').onclick=()=>setLang('en');
+document.getElementById('lang-ar').onclick=()=>setLang('ar');
+
+// ---- start
+code.value=store.get('cs_code')||'';
+fname.value=store.get('cs_name')||'my-code';
+setType(type,false);
+applyLang();
+</script>
+</body>
+</html>
