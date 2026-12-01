@@ -303,7 +303,6 @@ details li{margin-bottom:6px}
     <section class="card checks">
       <span class="lbl" data-t="rules">Extra instructions</span>
       <label><input type="checkbox" data-r="single" checked><span><span data-t="rSingle">One complete HTML file</span><br><small class="note" data-t="rSingleN">Needed to save it as one file here</small></span></label>
-      <label><input type="checkbox" data-r="ask" checked><span data-t="rAsk">Ask me up to 3 questions first if anything is unclear</span></label>
       <label><input type="checkbox" data-r="full" checked><span data-t="rFull">Give the full code, not only the changed parts</span></label>
       <label><input type="checkbox" data-r="beginner"><span data-t="rBeginner">I'm a beginner: explain how to open and use it</span></label>
       <label><input type="checkbox" data-r="noext"><span data-t="rNoext">Works without internet (no outside links, fonts or libraries)</span></label>
@@ -407,7 +406,7 @@ en:{title:'Code Saver',paste:'Paste',clear:'Clear',preview:'Preview',share:'Shar
   pTheme:'Theme',thAny:'Any',thLight:'Light',thDark:'Dark',thAuto:'Auto',pLook:'Look and feel (optional)',
   pLookPh:'e.g. Clean and simple / Playful for kids',pUseColor:'Choose a main color',rules:'Extra instructions',
   rSingle:'One complete HTML file',rSingleN:'Needed to save it as one file here',
-  rAsk:'Ask me up to 3 questions first if anything is unclear',rFull:'Give the full code, not only the changed parts',
+  rFull:'Give the full code, not only the changed parts',
   rBeginner:'I\u2019m a beginner: explain how to open and use it',
   rNoext:'Works without internet (no outside links, fonts or libraries)',rMobile:'Feels like a phone app (no zoom, button text not selectable)',
   yourPrompt:'Your prompt',pClear:'Clear form',copy:'Copy prompt',copied:'Prompt copied',copyFail:'Couldn\u2019t copy. Long-press the prompt and copy it',
@@ -444,7 +443,7 @@ ar:{title:'حافظ الكود',paste:'لصق',clear:'مسح',preview:'معاي�
   pTheme:'الثيم',thAny:'أي ثيم',thLight:'فاتح',thDark:'داكن',thAuto:'تلقائي',pLook:'الشكل والطابع (اختياري)',
   pLookPh:'مثال: بسيط ونظيف / مرح للأطفال',pUseColor:'اختر لوناً رئيسياً',rules:'تعليمات إضافية',
   rSingle:'ملف HTML واحد كامل',rSingleN:'ضروري لحفظه كملف واحد هنا',
-  rAsk:'اسألني حتى 3 أسئلة أولاً إذا كان هناك شيء غير واضح',rFull:'أعطني الكود كاملاً، وليس الأجزاء المعدلة فقط',
+  rFull:'أعطني الكود كاملاً، وليس الأجزاء المعدلة فقط',
   rBeginner:'أنا مبتدئ: اشرح لي كيف أفتحه وأستخدمه',
   rNoext:'يعمل بدون إنترنت (بدون روابط أو خطوط أو مكتبات خارجية)',rMobile:'يشبه تطبيق الهاتف (بدون تكبير، ونص الأزرار غير قابل للتحديد)',
   yourPrompt:'طلبك',pClear:'مسح النموذج',copy:'نسخ الطلب',copied:'تم نسخ الطلب',copyFail:'تعذّر النسخ. اضغط مطولاً على الطلب وانسخه',
@@ -795,7 +794,6 @@ function buildPrompt(){
   if(on('single')) r.push('Put everything in one complete HTML file (HTML, CSS and JavaScript together).');
   if(on('noext')) r.push('It must work without internet: no outside links, CDNs, web fonts or libraries.');
   if(on('mobile')) r.push('Make it feel like a phone app: no pinch or double-tap zoom, button text not selectable, big tap targets.');
-  if(on('ask')) r.push('If anything is unclear, ask me up to 3 short questions before writing code.');
   if(on('full')) r.push('Always give me the full code, not only the parts that changed.');
   if(on('beginner')) r.push('I’m a beginner: after the code, explain in simple steps how to open and use it.');
   if(r.length) p+='\nInstructions:\n'+r.map(x=>'- '+x).join('\n');
