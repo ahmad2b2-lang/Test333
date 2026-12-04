@@ -93,9 +93,14 @@ h2{margin:0 0 6px;font-size:18px}
 #hudMode button{border:none;background:transparent;min-height:36px;padding:0 10px;border-radius:7px;font:600 13px 'IBM Plex Sans',sans-serif;cursor:pointer;color:var(--mut)}
 #hudMode button.on{background:var(--ac);color:#fff}
 #hudCam{right:10px;top:62px;display:flex;flex-direction:column;gap:6px}
-#hudCam button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.95);cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:0}
-#hudCam button.on{background:var(--ac);border-color:var(--ac);color:#fff}
-#hudCam button svg{width:22px;height:22px}
+#cv2{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#FBFCFD}
+#hud2{right:10px;display:flex;flex-direction:column;gap:6px}
+.vseg{display:flex;background:#F1F3F5;border-radius:10px;padding:3px;gap:2px;flex:none}
+.vseg button{border:none;background:transparent;min-height:36px;min-width:38px;padding:0 8px;border-radius:7px;font:700 13px 'IBM Plex Sans',sans-serif;color:var(--mut);cursor:pointer}
+.vseg button.on{background:#fff;color:var(--ac2);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#hudCam button,#hud2 button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.95);cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:0}
+#hudCam button.on,#hud2 button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#hudCam button svg,#hud2 button svg{width:22px;height:22px}
 #legend{left:10px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--mut);max-width:calc(100% - 20px)}
 #legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 #play{background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);display:flex;flex-direction:column;gap:6px;z-index:5}
@@ -117,8 +122,8 @@ h2{margin:0 0 6px;font-size:18px}
 /* panel */
 #panel{position:absolute;z-index:6;background:#fff;display:flex;flex-direction:column;box-shadow:0 -4px 24px rgba(0,0,0,.12);
   left:0;right:0;bottom:0;height:58%;border-radius:16px 16px 0 0}
-@media(min-width:900px){#stage:has(#panel:not(.hidden)) #hudMode,#stage:has(#panel:not(.hidden)) #hudCam{right:390px}
-  #stage:has(#panel:not(.hidden)) #cv,#stage:has(#panel:not(.hidden)) #labels{width:calc(100% - 380px);right:auto}}
+@media(min-width:900px){#stage:has(#panel:not(.hidden)) #hudMode,#stage:has(#panel:not(.hidden)) #hudCam,#stage:has(#panel:not(.hidden)) #hud2{right:390px}
+  #stage:has(#panel:not(.hidden)) #cv,#stage:has(#panel:not(.hidden)) #cv2,#stage:has(#panel:not(.hidden)) #labels{width:calc(100% - 380px);right:auto}}
 @media(min-width:900px){#panel{left:auto;top:0;bottom:0;right:0;width:380px;height:auto;border-radius:0;box-shadow:-4px 0 20px rgba(0,0,0,.08)}}
 .phead{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
 .tabs{display:flex;gap:4px;flex:1;overflow-x:auto}
@@ -259,19 +264,26 @@ h2{margin:0 0 6px;font-size:18px}
   <header class="top">
     <button class="ibtn" id="twBack" aria-label="Back">‹</button>
     <div class="ttl"><div class="t1" id="twName"></div><div class="t2" id="twSub"></div></div>
+    <div class="vseg" id="viewSeg" role="group" aria-label="View"><button data-v="2d" class="on">2D</button><button data-v="3d">3D</button></div>
     <button class="btn sm" id="twList">List</button>
     <button class="ibtn" id="twMenuBtn" aria-label="Menu">⋯</button>
   </header>
   <div id="stage">
-    <canvas id="cv"></canvas>
+    <canvas id="cv" class="hidden"></canvas>
+    <canvas id="cv2"></canvas>
     <div id="labels"></div>
-    <div id="loading">Building the 3D scene…</div>
+    <div id="loading">Preparing…</div>
     <div class="hud" id="hudInfo"><div id="hudDate">—</div><div id="hudPct"></div><div id="hudVar"></div></div>
     <div class="hud" id="hudMode"><button data-m="p">Planned</button><button data-m="a">Actual</button><button data-m="b" class="on">Both</button></div>
     <div class="hud" id="hudCam">
       <button id="camOver" title="Overview" aria-label="Overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3"/><path d="M7 14l3-3 3 2 4-4"/></svg></button>
       <button id="camFollow" title="Follow work front" aria-label="Follow work front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
       <button id="camKP" title="Jump to KP" aria-label="Jump to KP" style="font:700 12px 'IBM Plex Sans',sans-serif">KP</button>
+    </div>
+    <div class="hud hidden" id="hud2">
+      <button id="z2In" title="Zoom in on time" aria-label="Zoom in" style="font:700 22px 'IBM Plex Sans',sans-serif">+</button>
+      <button id="z2Out" title="Zoom out" aria-label="Zoom out" style="font:700 22px 'IBM Plex Sans',sans-serif">−</button>
+      <button id="z2Fit" title="Whole schedule" aria-label="Whole schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></button>
     </div>
     <div class="hud" id="legend"><span><i style="background:var(--grey)"></i>Not started</span><span><i style="background:var(--blue)"></i>In progress</span><span><i style="background:var(--green)"></i>Done</span><span id="lgLate"><i style="background:var(--red)"></i>Late</span><span id="lgGhost"><i style="background:#8DB3E8;opacity:.7"></i>Planned (ghost)</span></div>
     <aside id="panel" class="hidden">
@@ -329,7 +341,7 @@ const short=(t,n=26)=>t.length>n?t.slice(0,n-1)+'…':t;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),2600); }
-function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); if(id!=='scrTwin') stopLoop(); else startLoop(); }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); if(id!=='scrTwin') stopLoop(); }
 
 function dialog(title,html,buttons){
   return new Promise(res=>{
@@ -781,6 +793,7 @@ function makeCrew(st,k,ghost){
 
 /* ---------- per-frame / per-date update ---------- */
 function updateScene(){
+  updateHud(); S.dirty=true; if(S.view!=='3d'||!S.built3d) return;
   const d=S.day, m=S.mode==='p'?'p':'a', D=G.dim, n=G.n, cl=G.cell, k=G.k;
   const A=masks(m,d), Mp=S.mode==='p'?A:masks('p',d);
   const M=A.M;
@@ -840,7 +853,11 @@ function updateScene(){
       pool.forEach((g,i)=>{ const a=live[i]; if(!a){ g.visible=false; if(g.userData.lbl) g.userData.lbl.style.display='none'; return; }
         const x=front(a,use,d); g.visible=true; g.position.set(x,0,ST[st].z*k); if(mm==='a'){ lead=Math.max(lead,x); } }); } }
   G.lead=isFinite(lead)?lead:null;
-  // HUD
+  S.dirty=true;
+}
+
+function updateHud(){
+  const d=S.day;
   $('#hudDate').textContent=fmtDL(d);
   const pp=curveAt(G.cP,d)*100, ap=curveAt(G.cA,d)*100;
   if(S.mode==='p'){ $('#hudPct').textContent='Planned '+pp.toFixed(0)+'% complete'; $('#hudVar').textContent=''; }
@@ -851,9 +868,9 @@ function updateScene(){
     else if(v>=1){ el.textContent='Behind plan by '+v+' day'+(v>1?'s':''); el.style.color=COL.red; }
     else if(v<=-1){ el.textContent='Ahead of plan by '+(-v)+' day'+(v<-1?'s':''); el.style.color=COL.green; }
     else { el.textContent='On plan'; el.style.color=COL.green; } }
-  $('#lgLate').style.display=S.mode==='p'?'none':''; $('#lgGhost').style.display=S.mode==='b'?'':'none';
-  S.dirty=true;
+  const lgL=$('#lgLate'), lgG=$('#lgGhost'); if(lgL) lgL.style.display=S.mode==='p'?'none':''; if(lgG) lgG.style.display=S.mode==='b'?'':'none';
 }
+
 
 /* ---------- labels ---------- */
 function updateLabels(){
@@ -921,7 +938,7 @@ function showKPCard(x,isEnd){
   $('#card').classList.remove('hidden'); S.cardX={x,isEnd};
 }
 function showActCard(a){ S.cardX=null; $('#cTitle').textContent=a.code; $('#cBody').innerHTML=actHtml(a,S.day); $('#card').classList.remove('hidden'); S.cardAct=a; }
-$('#cClose').onclick=()=>{ $('#card').classList.add('hidden'); S.cardX=null; S.cardAct=null; };
+$('#cClose').onclick=()=>{ $('#card').classList.add('hidden'); S.cardX=null; S.cardAct=null; S.sel=null; S.dirty=true; };
 
 /* ---------- list panel ---------- */
 function renderPanel(){
@@ -941,7 +958,7 @@ function renderPanel(){
   S.panelDay=Math.floor(d);
 }
 $('#pList').addEventListener('click',e=>{ const r=e.target.closest('.arow'); if(!r) return; const a=G.by[r.dataset.id]; if(!a) return;
-  if(a.kp0!=null) flyToX((a.kp0+a.kp1)/2); showActCard(a); if(window.innerWidth<900) $('#panel').classList.add('hidden'); });
+  if(S.view==='3d'){ if(a.kp0!=null) flyToX((a.kp0+a.kp1)/2); } else { S.sel=a; focus2D(a); } showActCard(a); if(window.innerWidth<900) $('#panel').classList.add('hidden'); });
 $('#pTabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.panelTab=b.dataset.t; document.querySelectorAll('#pTabs button').forEach(x=>x.classList.toggle('on',x===b)); renderPanel(); });
 $('#pQ').addEventListener('input',renderPanel);
 $('#twList').onclick=()=>{ $('#panel').classList.toggle('hidden'); renderPanel(); };
@@ -958,15 +975,17 @@ document.querySelectorAll('.spd button').forEach(b=>b.onclick=()=>{ S.speed=+b.d
 $('#hudMode').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.mode=b.dataset.m; document.querySelectorAll('#hudMode button').forEach(x=>x.classList.toggle('on',x===b)); S.needUpdate=true; S.panelDay=null; });
 
 let raf=null, last=0, panelT=0;
-function startLoop(){ if(raf||!R) return; last=performance.now(); raf=requestAnimationFrame(loop); }
+function startLoop(){ if(raf) return; last=performance.now(); raf=requestAnimationFrame(loop); }
 function stopLoop(){ if(raf) cancelAnimationFrame(raf); raf=null; setPlaying&&S.playing&&setPlaying(false); }
 function loop(now){
-  raf=requestAnimationFrame(loop); const dt=Math.min(0.1,(now-last)/1000); last=now;
+  raf=requestAnimationFrame(loop); if(!S.ready) return; const dt=Math.min(0.1,(now-last)/1000); last=now;
   if(S.playing){ S.day+=dt*S.speed; if(S.day>=S.D1){ S.day=S.D1; setPlaying(false); } $('#slider').value=Math.floor(S.day); S.needUpdate=true; }
   if(S.needUpdate){ S.needUpdate=false; updateScene();
     if(S.cardX&&!$('#card').classList.contains('hidden')&&Math.floor(S.day)!==S.cardDay){ S.cardDay=Math.floor(S.day); showKPCard(S.cardX.x,S.cardX.isEnd); }
     else if(S.cardAct&&!$('#card').classList.contains('hidden')&&Math.floor(S.day)!==S.cardDay){ S.cardDay=Math.floor(S.day); $('#cBody').innerHTML=actHtml(S.cardAct,S.day); }
     if(Math.floor(S.day)!==S.panelDay&&now-panelT>300){ panelT=now; renderPanel(); } }
+  if(S.view!=='3d'){ if(S.dirty){ draw2D(); S.dirty=false; } return; }
+  if(!S.built3d) return;
   if(S._fly){ const f=S._fly, u=clamp((now-f.st)/f.ms,0,1), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
     controls.target.lerpVectors(f.t0,f.t,e); camera.position.lerpVectors(f.p0,f.p,e); if(u>=1) S._fly=null; S.dirty=true; }
   else if(S.follow&&G.lead!=null){ const dx=(G.lead-controls.target.x)*Math.min(1,dt*3); controls.target.x+=dx; camera.position.x+=dx; S.dirty=true; }
@@ -977,19 +996,165 @@ function loop(now){
   if(S.dirty){ R.render(scene,camera); updateLabels(); S.dirty=false; }
 }
 
+/* ======================================================================
+   2D VIEW: stage status strip + time–distance (march) chart
+====================================================================== */
+const SHORT={clear:'CLR',string:'STR',weld:'WLD',ndt:'NDT',coat:'CTG',trench:'TRN',lower:'LOW',backfill:'BFL',reinstate:'RNS'};
+const PT_COL={crossing:'#5A6472',valve:'#C0392B',tiein:'#0B6E6E'};
+const LEG3=$('#legend').innerHTML;
+const LEG2=`<span><i style="background:#C9D0D7"></i>Not started</span><span><i style="background:var(--blue)"></i>In progress</span><span><i style="background:var(--green)"></i>Done</span><span class="l2late"><i style="background:var(--red)"></i>Late</span><span class="l2line" style="color:var(--ink)">┄ planned &nbsp;━ actual &nbsp;<span style="opacity:.5">━ forecast</span></span>`;
+S.view=(()=>{ try{ return localStorage.getItem('twinView'); }catch(e){ return null; } })()||'2d';
+function hexA(h,a){ const n=parseInt(h.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+function setView(v){
+  S.view=v; try{ localStorage.setItem('twinView',v); }catch(e){}
+  document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  const is3=v==='3d';
+  $('#cv').classList.toggle('hidden',!is3); $('#labels').classList.toggle('hidden',!is3);
+  $('#cv2').classList.toggle('hidden',is3); $('#hudCam').classList.toggle('hidden',!is3); $('#hud2').classList.toggle('hidden',is3);
+  $('#legend').innerHTML=is3?LEG3:LEG2;
+  if(is3&&!S.built3d){
+    try{ initRenderer(); buildScene(); S.built3d=true; }
+    catch(e){ console.error(e); toast('3D is not available on this device'); return setView('2d'); }
+  }
+  if(is3) resize();
+  S.needUpdate=true; S.dirty=true; placeHud2();
+}
+$('#viewSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.dataset.v===S.view) return; $('#card').classList.add('hidden'); S.sel=null; setView(b.dataset.v); });
+function placeHud2(){ const lg=$('#legend'); $('#hud2').style.bottom=(lg.offsetHeight+20)+'px'; }
+
+function lay2(){
+  const cv=$('#cv2'), W=cv.clientWidth, H=cv.clientHeight, hi=$('#hudInfo'), lg=$('#legend');
+  const top0=hi.offsetTop+hi.offsetHeight+22, bot=H-lg.offsetHeight-22;
+  const ML=50, MR=14, rowH=W<500?11:13, stripTop=top0, stripBot=stripTop+9*rowH;
+  return {W,H,ML,MR,rowH,stripTop,stripBot,chartTop:stripBot+30,chartBot:Math.max(stripBot+120,bot),pw:W-ML-MR};
+}
+function win2(){ return S.win||[S.D0,S.D1]; }
+function niceStep(L,pw){ for(const st of [50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000]) if(st/L*pw>=46) return st; return 100000; }
+function draw2D(){
+  const cv=$('#cv2'); if(!cv.clientWidth||!G.n) return;
+  const dpr=Math.min(window.devicePixelRatio||1,2), Wd=cv.clientWidth, Hd=cv.clientHeight;
+  if(cv.width!==Math.round(Wd*dpr)||cv.height!==Math.round(Hd*dpr)){ cv.width=Math.round(Wd*dpr); cv.height=Math.round(Hd*dpr); }
+  const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+  const g=lay2(); G.l2=g; const L=G.L, d=S.day, m=S.mode==='p'?'p':'a';
+  if(S.win&&S.playing){ const span=S.win[1]-S.win[0]; if(d>S.win[1]-span*0.1||d<S.win[0]){ const w0=clamp(d-span*0.3,S.D0,S.D1-span); S.win=[w0,w0+span]; } }
+  const [w0,w1]=win2();
+  const X=k=>g.ML+k/L*g.pw, Y=t=>g.chartTop+(t-w0)/(w1-w0)*(g.chartBot-g.chartTop);
+  const F=(w,sz,fam)=>`${w} ${sz}px ${fam==='m'?"'IBM Plex Mono',ui-monospace,monospace":"'IBM Plex Sans',system-ui,sans-serif"}`;
+  c.clearRect(0,0,Wd,Hd); c.fillStyle='#FBFCFD'; c.fillRect(0,0,Wd,Hd);
+  c.textBaseline='middle';
+  // ---- ends
+  c.font=F(600,11); c.fillStyle='#3B4350'; c.textAlign='left'; c.fillText('◀ '+(P.ends?.a||'Start'),g.ML,g.stripTop-10);
+  c.textAlign='right'; c.fillText((P.ends?.b||'End')+' ▶',g.ML+g.pw,g.stripTop-10);
+  // ---- status strip
+  const n=G.n, cl=G.cell;
+  for(let si=0;si<9;si++){
+    const st=LIN[si], cvs=G.cov[st], y0=g.stripTop+si*g.rowH;
+    c.fillStyle=ST[st].c; c.fillRect(4,y0+2,4,g.rowH-4);
+    c.fillStyle='#3B4350'; c.textAlign='left'; c.font=F(600,9,'m'); c.fillText(SHORT[st],12,y0+g.rowH/2+0.5);
+    for(let ci=0;ci<n;ci++){
+      const lst=cvs&&cvs[ci]; let col='#EEF1F4';
+      if(lst){ const x=(ci+.5)*cl; let ad=false,pd=false,act=false;
+        for(const a of lst){ if(front(a,m,d)>=x-0.01) ad=true; else if(d>=sF(a,m)&&d<fF(a,m)) act=true; if(m!=='p'&&front(a,'p',d)>=x-0.01) pd=true; }
+        col=ad?COL.green:(m!=='p'&&pd)?COL.red:act?COL.blue:'#C9D0D7'; }
+      const xa=X(ci*cl), xb=X(Math.min(L,(ci+1)*cl)); c.fillStyle=col; c.fillRect(xa,y0+1,Math.max(0.8,xb-xa-0.5),g.rowH-2);
+    }
+  }
+  // ---- feature markers on strip
+  for(const f of G.feat){ const x=X(f.kp); c.fillStyle=f.type==='valve'?'#C0392B':f.type==='wadi'?'#B89A55':'#4A525E'; c.beginPath(); c.moveTo(x,g.stripBot+3); c.lineTo(x-4,g.stripBot+9); c.lineTo(x+4,g.stripBot+9); c.fill(); }
+  // ---- chart frame + grid
+  const ct=g.chartTop, cb=g.chartBot;
+  c.fillStyle='#FFFFFF'; c.fillRect(g.ML,ct,g.pw,cb-ct); c.strokeStyle='#DDE2E7'; c.lineWidth=1; c.strokeRect(g.ML+0.5,ct+0.5,g.pw-1,cb-ct-1);
+  const step=niceStep(L,g.pw); c.font=F(500,10); c.textAlign='center';
+  for(let k=0;k<=L+0.5;k+=step){ const x=Math.round(X(k))+0.5; c.strokeStyle='#EEF1F4'; c.beginPath(); c.moveTo(x,ct); c.lineTo(x,cb); c.stroke(); c.fillStyle='#5A6472'; c.fillText(String(+(k/1000).toFixed(3)),x,ct-8); }
+  c.textAlign='left'; c.fillStyle='#8A939E'; c.font=F(600,9); c.fillText('KP km',4,ct-8);
+  // months (or weeks when zoomed in)
+  const span=w1-w0; c.font=F(500,10);
+  if(span<75){ let t=Math.ceil(w0); while(t<=w1){ const wd=new Date(t*DAYMS).getUTCDay(); if(wd===0){ const y=Math.round(Y(t))+0.5; c.strokeStyle='#F2F4F6'; c.beginPath(); c.moveTo(g.ML,y); c.lineTo(g.ML+g.pw,y); c.stroke(); c.fillStyle='#8A939E'; c.fillText(fmtD(t).slice(0,6),4,y); } t++; } }
+  { const md=new Date(Math.floor(w0)*DAYMS); let yy=md.getUTCFullYear(), mo=md.getUTCMonth();
+    for(let i=0;i<400;i++){ const t=Math.round(Date.UTC(yy,mo,1)/DAYMS); if(t>w1) break;
+      if(t>=w0){ const y=Math.round(Y(t))+0.5; c.strokeStyle='#E3E7EC'; c.beginPath(); c.moveTo(g.ML,y); c.lineTo(g.ML+g.pw,y); c.stroke(); c.fillStyle='#3B4350'; c.font=F(600,10); c.fillText(MON[mo]+' '+String(yy).slice(2),4,y); }
+      mo++; if(mo>11){ mo=0; yy++; } } }
+  c.save(); c.beginPath(); c.rect(g.ML,ct,g.pw,cb-ct); c.clip();
+  // features as vertical bands
+  for(const f of G.feat){ const half=f.type==='wadi'?45:f.type==='road'?18:22; const xa=X(f.kp-half), xb=X(f.kp+half), w=Math.max(4,xb-xa);
+    c.fillStyle=f.type==='wadi'?'rgba(201,176,110,.18)':f.type==='road'?'rgba(90,100,114,.10)':'rgba(192,57,43,.06)'; c.fillRect((xa+xb)/2-w/2,ct,w,cb-ct);
+    c.save(); c.translate((xa+xb)/2+3,ct+6); c.rotate(Math.PI/2); c.fillStyle='rgba(59,67,80,.55)'; c.font=F(600,9); c.textAlign='left'; c.fillText(short(f.name||f.type,22),0,0); c.restore(); }
+  // line-wide bands (testing, first gas)
+  const modes=S.mode==='b'?['p','a']:[m];
+  for(const a of G.line){ for(const mm of modes){ const y0=Y(sF(a,mm)), y1=Y(Math.max(fF(a,mm),sF(a,mm)+0.6)); const gas=a.stage==='gas';
+      c.fillStyle=gas?hexA('#F2A33A',mm==='p'&&S.mode==='b'?0.12:0.28):hexA('#39A0EE',mm==='p'&&S.mode==='b'?0.06:0.14); c.fillRect(g.ML,y0,g.pw,Math.max(2,y1-y0));
+      if(mm===modes[modes.length-1]&&y1-y0>=10){ c.fillStyle=gas?'#9A5A00':'#1C5E94'; c.font=F(600,10); c.textAlign='center'; c.fillText(short(a.name,34),g.ML+g.pw/2,(y0+y1)/2); } } }
+  // point activities as boxes
+  for(const a of G.pts){ const col=PT_COL[a.stage]||'#5A6472'; const xa=X(a.kp0), xb=X(a.kp1), w=Math.max(7,xb-xa), cx=(xa+xb)/2;
+    for(const mm of modes){ const y0=Y(sF(a,mm)), y1=Y(Math.max(fF(a,mm),sF(a,mm)+0.6));
+      if(mm==='p'&&S.mode==='b'){ c.setLineDash([3,2]); c.strokeStyle=col; c.lineWidth=1.2; c.strokeRect(cx-w/2,y0,w,y1-y0); c.setLineDash([]); }
+      else { c.fillStyle=hexA(col,mm==='a'&&sF(a,mm)>=P.dataDate?0.4:0.85); c.fillRect(cx-w/2,y0,w,y1-y0); } } }
+  // linear activities: planned (dashed) then actual (solid, faded after data date)
+  c.lineCap='round';
+  const seg=(a,mm)=>{ const s0=sF(a,mm), f0=Math.max(fF(a,mm),s0+0.3); c.beginPath(); c.moveTo(X(a.kp0),Y(s0)); c.lineTo(X(a.kp1),Y(f0)); c.stroke(); };
+  if(S.mode!=='a'){ c.setLineDash(S.mode==='b'?[5,4]:[]); c.lineWidth=S.mode==='b'?1.5:2.6;
+    for(const a of G.lin){ c.strokeStyle=hexA(ST[a.stage].c,S.mode==='b'?0.75:1); seg(a,'p'); } c.setLineDash([]); }
+  if(S.mode!=='p'){ const yDD=Y(P.dataDate); c.lineWidth=2.8;
+    c.save(); c.beginPath(); c.rect(0,0,Wd,yDD); c.clip(); for(const a of G.lin){ c.strokeStyle=ST[a.stage].c; seg(a,'a'); } c.restore();
+    c.save(); c.beginPath(); c.rect(0,yDD,Wd,Hd); c.clip(); for(const a of G.lin){ c.strokeStyle=hexA(ST[a.stage].c,0.38); seg(a,'a'); } c.restore(); }
+  // selected activity
+  if(S.sel&&S.sel.kp0!=null){ const a=S.sel; for(const mm of modes){ c.strokeStyle='#1B2430'; c.lineWidth=6; c.globalAlpha=0.25;
+      if(LIN.includes(a.stage)) seg(a,mm); else { const xa=X(a.kp0), xb=X(a.kp1), w=Math.max(11,xb-xa); c.strokeRect((xa+xb)/2-w/2,Y(sF(a,mm))-2,w,Y(fF(a,mm))-Y(sF(a,mm))+4); } c.globalAlpha=1; } }
+  // today (data date)
+  { const y=Math.round(Y(P.dataDate))+0.5; if(y>=ct&&y<=cb){ c.strokeStyle=COL.red; c.lineWidth=1.2; c.setLineDash([6,4]); c.beginPath(); c.moveTo(g.ML,y); c.lineTo(g.ML+g.pw,y); c.stroke(); c.setLineDash([]);
+    c.fillStyle=COL.red; c.font=F(700,10); c.textAlign='right'; c.fillText('today',g.ML+g.pw-4,y-7); } }
+  // current playback date + crew positions
+  { const y=Y(d); if(y>=ct-1&&y<=cb+1){ c.strokeStyle='#0B6E6E'; c.lineWidth=2; c.beginPath(); c.moveTo(g.ML,y); c.lineTo(g.ML+g.pw,y); c.stroke();
+      for(const a of G.lin){ const s0=sF(a,m), f0=fF(a,m); if(d>=s0&&d<f0){ const x=X(front(a,m,d)); c.fillStyle=ST[a.stage].c; c.strokeStyle='#fff'; c.lineWidth=2; c.beginPath(); c.arc(x,y,5.5,0,7); c.fill(); c.stroke(); } } } }
+  c.restore();
+  // date tag in left margin
+  { const y=Y(d); if(y>=ct&&y<=cb){ c.fillStyle='#0B6E6E'; const t=fmtD(d).slice(0,6); c.font=F(700,10); const w=c.measureText(t).width+8; c.beginPath(); c.roundRect?c.roundRect(2,y-8,w,16,4):c.rect(2,y-8,w,16); c.fill(); c.fillStyle='#fff'; c.textAlign='left'; c.fillText(t,6,y+0.5); } }
+  const l2=document.querySelector('.l2late'); if(l2) l2.style.display=S.mode==='p'?'none':'';
+}
+function segDist(px,py,x0,y0,x1,y1){ const dx=x1-x0, dy=y1-y0, L2=dx*dx+dy*dy; let t=L2?((px-x0)*dx+(py-y0)*dy)/L2:0; t=clamp(t,0,1); const qx=x0+t*dx-px, qy=y0+t*dy-py; return Math.sqrt(qx*qx+qy*qy); }
+function pick2D(e){
+  const g=G.l2; if(!g) return; const r=$('#cv2').getBoundingClientRect(), px=e.clientX-r.left, py=e.clientY-r.top;
+  const L=G.L, [w0,w1]=win2(), X=k=>g.ML+k/L*g.pw, Y=t=>g.chartTop+(t-w0)/(w1-w0)*(g.chartBot-g.chartTop);
+  if(py>=g.stripTop-4&&py<=g.stripBot+10){ if(px>=g.ML-4){ S.sel=null; showKPCard(clamp((px-g.ML)/g.pw*L,0,L),false); S.dirty=true; } return; }
+  if(py<g.chartTop||py>g.chartBot||px<g.ML) return;
+  const modes=S.mode==='b'?['a','p']:[S.mode==='p'?'p':'a']; let best=null, bd=14;
+  for(const mm of modes){
+    for(const a of G.pts){ const xa=X(a.kp0), xb=X(a.kp1), w=Math.max(11,xb-xa), cx=(xa+xb)/2; if(Math.abs(px-cx)<=w/2+3&&py>=Y(sF(a,mm))-3&&py<=Y(fF(a,mm))+3){ best=a; bd=0; } }
+    for(const a of G.lin){ const dd=segDist(px,py,X(a.kp0),Y(sF(a,mm)),X(a.kp1),Y(Math.max(fF(a,mm),sF(a,mm)+0.3))); if(dd<bd){ bd=dd; best=a; } } }
+  if(!best){ const t=w0+(py-g.chartTop)/(g.chartBot-g.chartTop)*(w1-w0); for(const a of G.line){ for(const mm of modes) if(t>=sF(a,mm)&&t<=fF(a,mm)+0.6) best=a; } }
+  if(best){ S.sel=best; showActCard(best); S.dirty=true; return; }
+  setPlaying(false); setDay(w0+(py-g.chartTop)/(g.chartBot-g.chartTop)*(w1-w0));
+}
+function zoom2(f,center){
+  const full=S.D1-S.D0; const [w0,w1]=win2(); const span=clamp((w1-w0)*f,10,full);
+  if(span>=full-0.5){ S.win=null; } else { const c0=center!=null?center:clamp(S.day,w0,w1); const n0=clamp(c0-span/2,S.D0,S.D1-span); S.win=[n0,n0+span]; }
+  S.dirty=true;
+}
+function focus2D(a){ if(!S.win) { S.dirty=true; return; } const span=S.win[1]-S.win[0], mid=(sF(a,'a')+fF(a,'a'))/2; const n0=clamp(mid-span/2,S.D0,S.D1-span); S.win=[n0,n0+span]; S.dirty=true; }
+$('#z2In').onclick=()=>zoom2(0.5); $('#z2Out').onclick=()=>zoom2(2); $('#z2Fit').onclick=()=>{ S.win=null; S.dirty=true; };
+(()=>{ const cv=$('#cv2'); let dn=null;
+  cv.addEventListener('pointerdown',e=>{ dn={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,win:S.win?[...S.win]:null}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
+  cv.addEventListener('pointermove',e=>{ if(!dn) return; const dy=e.clientY-dn.y; if(Math.abs(dy)+Math.abs(e.clientX-dn.x)>8) dn.moved=true;
+    if(dn.moved&&dn.win&&G.l2){ const g=G.l2, span=dn.win[1]-dn.win[0]; const n0=clamp(dn.win[0]-dy/(g.chartBot-g.chartTop)*span,S.D0,S.D1-span); S.win=[n0,n0+span]; S.dirty=true; } });
+  cv.addEventListener('pointerup',e=>{ if(dn&&!dn.moved) pick2D(e); dn=null; });
+  cv.addEventListener('pointercancel',()=>{ dn=null; });
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); const g=G.l2; let ctr=null; if(g){ const r=cv.getBoundingClientRect(), py=e.clientY-r.top, [w0,w1]=win2(); ctr=w0+(py-g.chartTop)/(g.chartBot-g.chartTop)*(w1-w0); } zoom2(e.deltaY>0?1.25:0.8,ctr); },{passive:false});
+  new ResizeObserver(()=>{ S.dirty=true; placeHud2(); }).observe(cv);
+})();
+
 /* ---------- open twin ---------- */
 function openTwin(p){
-  P=p; show('scrTwin'); $('#loading').classList.remove('hidden');
+  P=p; S.ready=false; S.built3d=false; S.win=null; S.sel=null; show('scrTwin'); $('#loading').classList.remove('hidden');
   $('#twName').textContent=P.name; $('#card').classList.add('hidden'); $('#menu').classList.add('hidden'); S.cardX=null; S.cardAct=null;
   setTimeout(()=>{
-    try{ initRenderer(); }catch(e){ $('#loading').textContent='3D is not available on this device/browser.'; return; }
     if(window.innerWidth>=900) $('#panel').classList.remove('hidden');
-    derive(); buildScene();
+    derive();
     $('#twSub').textContent=(G.L/1000).toFixed(1)+' km · '+G.located.length+' placed · '+G.off.length+' other · data date '+fmtD(P.dataDate);
     const sl=$('#slider'); sl.min=S.D0; sl.max=S.D1;
     $('#todayTick').style.left=`calc(13px + (100% - 26px) * ${clamp((P.dataDate-S.D0)/(S.D1-S.D0),0,1)})`;
     $('#rng').textContent=fmtD(S.D0)+' – '+fmtD(S.D1);
-    setPlaying(false); setDay(P.dataDate);
+    S.ready=true; setPlaying(false); setDay(P.dataDate);
+    setView(S.view||'2d');
     $('#loading').classList.add('hidden'); startLoop(); renderPanel();
     if(!G.lin.length) dialog('Nothing to draw yet','No build activities have a KP location, so the line stays empty. Use <b>Fix locations</b> from the ⋯ menu.',[{t:'Fix locations',v:'map',pri:true},{t:'Close',v:0}]).then(v=>{ if(v==='map') openMap('scrTwin'); });
   },30);
@@ -1005,7 +1170,11 @@ $('#menu').addEventListener('click',async e=>{ const b=e.target.closest('button'
   if(a==='view') saveView();
   if(a==='views') listViews();
   if(a==='map'){ setPlaying(false); openMap('scrTwin'); }
-  if(a==='help') dialog('How to read this',`<p><b>Play</b> moves the date forward. Each ${G.cell} m piece of the line changes as work is done: the ROW is cleared, pipe joints are laid out, welded, coated, the trench opens, the pipe goes in, and the soil closes over it.</p>
+  if(a==='help') dialog('How to read this',S.view!=='3d'?`<p><b>The chart</b>: left to right is the line (KP), top to bottom is time. Each crew is a sloped line: it starts at one KP on one date and ends at another KP on a later date. A <b>steeper</b> line means slower progress. A gap between two lines of the same stage is a crew standing idle or moving.</p>
+    <p><b>Dashed</b> lines are the plan, <b>solid</b> lines are actual, and the solid line turns <b>faded</b> after the data date (forecast). When the solid line sits <i>below</i> its dashed twin, that stretch is late.</p>
+    <p><b>Boxes</b> are work at one spot (crossings, valve station, tie-ins). Shaded bands across the whole width are testing and first gas.</p>
+    <p>The <b>strip at the top</b> shows every stage along the line on the current date: grey not started, blue in progress, green done, <b style="color:${COL.red}">red = behind the plan</b>.</p>
+    <p>Tap a line for its details, tap the strip for everything at that KP, or tap empty chart space to jump to that date. Use + / − to zoom in on time and drag to scroll.</p>`:`<p><b>Play</b> moves the date forward. Each ${G.cell} m piece of the line changes as work is done: the ROW is cleared, pipe joints are laid out, welded, coated, the trench opens, the pipe goes in, and the soil closes over it.</p>
     <p>The <b>coloured strip</b> beside the line shows status: grey not started, blue in progress, green done, <b style="color:${COL.red}">red = behind the plan</b> at that spot.</p>
     <p><b>Both</b> mode shows a faint floating pipe over every stretch where the plan says more work should be done than really is. The longer the ghost, the bigger the gap.</p>
     <p>Tap anywhere on the line to see the activities there, their dates, float and what they are waiting on. Tap a plant to see its tie-in.</p>
@@ -1031,18 +1200,19 @@ async function saveCloud(){
 }
 async function persistViews(){ if(P.id&&sb){ const {error}=await sb.from('twin_projects').update({views:P.views}).eq('id',P.id); if(error) toast('View kept on this page only'); } }
 async function saveView(){
-  const v=await dialog('Save this view','Saves the camera, date and mode so you can come back to it (e.g. for a presentation).<input type="text" id="vwName" placeholder="e.g. Wadi crossing delay" maxlength="60">',[{t:'Cancel',v:null},{t:'Save',v:'ok',pri:true}]);
+  const v=await dialog('Save this view','Saves the view, date and mode so you can come back to it (e.g. for a presentation).<input type="text" id="vwName" placeholder="e.g. Wadi crossing delay" maxlength="60">',[{t:'Cancel',v:null},{t:'Save',v:'ok',pri:true}]);
   if(!v) return; const n=$('#vwName').value.trim()||('View '+((P.views||[]).length+1));
-  P.views=P.views||[]; P.views.push({n,p:camera.position.toArray().map(x=>+x.toFixed(1)),t:controls.target.toArray().map(x=>+x.toFixed(1)),d:Math.floor(S.day),m:S.mode});
+  P.views=P.views||[]; if(S.view==='3d') P.views.push({n,v:'3d',p:camera.position.toArray().map(x=>+x.toFixed(1)),t:controls.target.toArray().map(x=>+x.toFixed(1)),d:Math.floor(S.day),m:S.mode});
+  else P.views.push({n,v:'2d',w:S.win?S.win.map(x=>Math.round(x)):null,d:Math.floor(S.day),m:S.mode});
   await persistViews(); toast(P.id?'View saved':'View kept until you save the project');
 }
 async function listViews(){
   const vs=P.views||[]; if(!vs.length) return dialog('Saved views','No views yet. Use <b>Save this view</b> from the ⋯ menu.',[{t:'OK',v:1,pri:true}]);
-  const v=await dialog('Saved views','<div class="plist">'+vs.map((x,i)=>`<div class="pitem"><div class="nm"><b>${esc(x.n)}</b><span>${fmtD(x.d)} · ${({p:'Planned',a:'Actual',b:'Both'})[x.m]}</span></div><button class="btn sm pri" data-vi="${i}">Go</button><button class="ibtn" data-vd="${i}" aria-label="Delete">🗑</button></div>`).join('')+'</div>',[{t:'Close',v:null}]);
+  const v=await dialog('Saved views','<div class="plist">'+vs.map((x,i)=>`<div class="pitem"><div class="nm"><b>${esc(x.n)}</b><span>${x.v==='2d'?'2D':'3D'} · ${fmtD(x.d)} · ${({p:'Planned',a:'Actual',b:'Both'})[x.m]}</span></div><button class="btn sm pri" data-vi="${i}">Go</button><button class="ibtn" data-vd="${i}" aria-label="Delete">🗑</button></div>`).join('')+'</div>',[{t:'Close',v:null}]);
 }
 $('#dlgBody').addEventListener('click',async e=>{
   const g=e.target.closest('[data-vi]'), dl=e.target.closest('[data-vd]');
-  if(g){ const x=P.views[+g.dataset.vi]; $('#dlg').classList.add('hidden'); S.mode=x.m; document.querySelectorAll('#hudMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===x.m)); setPlaying(false); setDay(x.d); fly(new THREE.Vector3(...x.t),new THREE.Vector3(...x.p),900); }
+  if(g){ const x=P.views[+g.dataset.vi]; $('#dlg').classList.add('hidden'); S.mode=x.m; document.querySelectorAll('#hudMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===x.m)); setPlaying(false); setDay(x.d); if(x.v==='2d'){ setView('2d'); S.win=x.w; S.dirty=true; } else { setView('3d'); if(S.built3d) fly(new THREE.Vector3(...x.t),new THREE.Vector3(...x.p),900); } }
   if(dl){ P.views.splice(+dl.dataset.vd,1); dl.closest('.pitem').remove(); await persistViews(); }
 });
 
