@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#3d2c00">
+<title>Weekly Highlights – Development</title>
+<link rel="stylesheet" href="style.css">
+<style>
+header.top{background:#3d2c00}
+main{padding-bottom:calc(30px + var(--safe-b))}
+.segw{display:flex;flex-wrap:wrap;gap:6px}
+.segw button{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:6px 12px;font-weight:600;font-size:14px}
+.segw button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.run{border-top:1px solid var(--line);padding:8px 0}
+.run summary{cursor:pointer;font-size:14px;min-height:32px;display:flex;align-items:center;gap:8px;list-style:none}
+.run summary::-webkit-details-marker{display:none}
+.mini textarea.field{min-height:50px}
+.warn{background:#fff7e0;border:1px solid #f1d58a;color:#6b4e00;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1>🛠️ Development page</h1>
+    <a class="chip" href="./">← App</a>
+  </header>
+  <main id="main"></main>
+</div>
+<script src="shared.js"></script>
+<script>
+'use strict';
+const D = { boot:null, sim:'', simRes:null, log:null, busy:{} };
+const CATS = ['Cost','Schedule','Safety','Quality','Milestone reached','Decision needed','Other'];
+
+async function load(){
+  const r = await Store.boot(currentWeek());
+  if(r.ok) D.boot = r;
+  draw();
+  loadLog();
+}
+async function loadLog(){ const r=await Store.devLog(); if(r.ok){ D.log=r; drawLog(); } }
+
+function draw(){
+  const b = D.boot || {people:[],projects:[],highlights:[],week:{status:'open'}};
+  const rl = role(), off = weekOffset();
+  const opt=(list,ph)=>'<option value="">'+ph+'</option>'+list.filter(p=>p.active).map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');
+  $('main').innerHTML = `
+  <div class="warn">⚠️ Use sample or made-up highlights only. Real company information should not go on this development site.</div>
+
+  <div class="card"><h2>Role</h2><p class="hint">Which view the app shows. On SharePoint this will come from the signed-in user.</p>
+    <div class="segw" id="roles">${Object.entries(ROLES).map(([k,v])=>'<button data-r="'+k+'" class="'+(k===rl?'on':'')+'">'+v.icon+' '+v.label+'</button>').join('')}</div></div>
+
+  <div class="card"><h2>Week</h2><p class="hint">Now testing: <b>${esc(weekLabel(currentWeek()))}</b> · ${b.highlights.length} entries · ${b.week.status==='sent'?'sent to AI':'open'}</p>
+    <div class="segw" id="weeks">${[[-2,'2 weeks ago'],[-1,'Last week'],[0,'This week'],[1,'Next week']].map(([o,l])=>'<button data-o="'+o+'" class="'+(o===off?'on':'')+'">'+l+'</button>').join('')}</div></div>
+
+  <div class="card"><h2>Sample highlights</h2>
+    <p class="hint">Adds 12 made-up highlights to the week you're testing: 5 good, 3 weak and 4 that should be dropped. Also adds sample people and projects. One sample contributor is left out on purpose, so "Not submitted yet" has someone in it.</p>
+    <button class="btn block" id="samples">➕ Add 12 sample highlights</button></div>
+
+  <div class="card mini"><h2>Quick test highlight</h2>
+    <p class="hint">A fast way to add your own test entry. Empty boxes are saved as N/A. To try the live coach, use the Write tab in the app instead.</p>
+    <div class="two">
+      <select class="field" id="q_person">${opt(b.people,'Submitted by')}</select>
+      <select class="field" id="q_project">${opt(b.projects,'Project')}</select>
+    </div>
+    <div class="two" style="margin-top:8px">
+      <input class="field" id="q_title" placeholder="Short title">
+      <select class="field" id="q_category"><option value="">Category</option>${CATS.map(c=>'<option>'+c+'</option>').join('')}</select>
+    </div>
+    <textarea class="field" style="margin-top:8px" id="q_what_happened" placeholder="What happened (required)"></textarea>
+    <textarea class="field" style="margin-top:8px" id="q_why_care" placeholder="Why management should care"></textarea>
+    <textarea class="field" style="margin-top:8px" id="q_key_numbers" placeholder="Key numbers"></textarea>
+    <textarea class="field" style="margin-top:8px" id="q_decision_needed" placeholder="Decision or help needed"></textarea>
+    <textarea class="field" style="margin-top:8px" id="q_next_step" placeholder="Next step and by when"></textarea>
+    <textarea class="field" style="margin-top:8px" id="q_own_text" placeholder="Own version (optional, stays empty if blank)"></textarea>
+    <div class="btns"><button class="btn block" id="quickAdd">Add test highlight</button></div></div>
+
+  <div class="card"><h2>Pretend company AI</h2>
+    <p class="hint">Sends the exact "Copy for AI" text to Claude, as a stand-in for your company chatbot. Then read the reply into the app, just like the secretary would.</p>
+    <button class="btn block" id="sim" ${b.highlights.length?'':'disabled'}>${D.busy.sim?'<span class="dots">Waiting for the AI</span>':'🤖 Run the weekly AI review'}</button>
+    ${D.sim?`<label class="f">AI reply</label><textarea class="field" id="simText" rows="10">${esc(D.sim)}</textarea>
+      <div class="btns"><button class="btn sec" id="simCopy">Copy reply</button><button class="btn" id="simRead">Read into the app</button></div>`:''}
+    ${D.simRes?'<div class="result '+(D.simRes.failed.length?'bad':'good')+'">Read '+D.simRes.saved.length+' of '+(D.simRes.saved.length+D.simRes.failed.length)+'.'+(D.simRes.failed.length?' Could not read: '+D.simRes.failed.map(x=>'H'+x).join(', '):' Open Review in the app to see the result.')+'</div>':''}
+  </div>
+
+  <div class="card"><h2>AI log</h2><div id="log"><p class="hint">Loading…</p></div>
+    <div class="btns"><button class="btn small ghost" id="refreshLog">Refresh</button></div></div>
+
+  <div class="card"><h2>Clear test data</h2>
+    <p class="hint">Deletes every highlight, every week's status and the AI log.</p>
+    <label class="set-row" style="border:0"><span class="grow">Also remove sample people and projects</span><span class="switch"><input type="checkbox" id="clearLists" checked><i></i></span></label>
+    <button class="btn danger block" id="clear">🗑️ Clear all test data</button></div>
+  `;
+  $('roles').querySelectorAll('button').forEach(x=>x.onclick=()=>{ LS.set('wh_role',x.dataset.r); draw(); toast('Role: '+ROLES[x.dataset.r].label); });
+  $('weeks').querySelectorAll('button').forEach(x=>x.onclick=()=>{ LS.set('wh_week_offset',Number(x.dataset.o)); D.sim=''; D.simRes=null; load(); });
+  $('samples').onclick=async()=>{ $('samples').disabled=true; const r=await Store.devSamples(currentWeek()); if(r.ok){ toast(r.added+' sample highlights added'); await load(); } else $('samples').disabled=false; };
+  $('quickAdd').onclick=quickAdd;
+  $('sim').onclick=simulate;
+  $('simCopy')?.addEventListener('click',()=>copyText($('simText').value,'Reply'));
+  $('simRead')?.addEventListener('click',async()=>{ const r=await Store.pasteReply(currentWeek(),$('simText').value); if(r.ok){ D.simRes=r; D.sim=$('simText').value; await load(); } });
+  $('refreshLog').onclick=loadLog;
+  $('clear').onclick=async()=>{
+    if(!await confirmDlg('Clear all test data?','Every highlight, week status and AI log entry will be deleted. This cannot be undone.','Clear everything',true)) return;
+    const r=await Store.devClear($('clearLists').checked); if(r.ok){ toast('Test data cleared'); D.sim=''; D.simRes=null; await load(); }
+  };
+  drawLog();
+}
+async function quickAdd(){
+  const g=k=>$('q_'+k).value.trim();
+  if(!g('what_happened')){ toast('"What happened" is required.'); return; }
+  const h={person_id:g('person'),project_id:g('project'),title:g('title')||'Test highlight',category:g('category')||'Other',own_text:g('own_text')};
+  ['what_happened','why_care','key_numbers','decision_needed','next_step'].forEach(k=>h[k]=g(k)||'N/A');
+  const r=await Store.saveHighlight(currentWeek(),h);
+  if(r.ok){ toast('Test highlight added (H'+r.h.ref+')'); await load(); }
+}
+async function simulate(){
+  D.busy.sim=true; D.simRes=null; draw();
+  const r=await Store.devSimulate(currentWeek());
+  D.busy.sim=false;
+  if(r.ok){ D.sim=r.reply; if(r.stop==='max_tokens') toast('The AI reply was cut short. Try fewer entries.'); }
+  draw(); loadLog();
+}
+function drawLog(){
+  const el=$('log'); if(!el||!D.log) return;
+  const runs=D.log.runs;
+  const kind={coach:'🤖 Coach','review-simulated':'🧪 Pretend AI review','review-paste':'📋 Reply pasted'};
+  el.innerHTML='<p class="hint">AI calls today: '+D.log.used_today+' of '+D.log.limit+'</p>'+
+    (runs.length?runs.map(r=>'<details class="run"><summary><b>'+(kind[r.kind]||esc(r.kind))+'</b><span class="hint" style="margin:0">'+new Date(r.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</span></summary>'+
+      '<div class="hint" style="margin:6px 0 0">What was sent</div><pre class="log sel">'+esc(r.input)+'</pre><div class="hint" style="margin:6px 0 0">What came back</div><pre class="log sel">'+esc(r.output)+'</pre></details>').join('')
+      :'<p class="hint">No AI calls yet.</p>');
+}
+startApp(load);
+</script>
+</body>
+</html>
