@@ -177,11 +177,9 @@ let coachT=null, coachBusy=false;
 const coachInput = f => ({id:f.id,project_id:f.project_id,title:f.title,category:f.category||'Other',what_happened:f.what_happened,why_care:f.why_care,
   key_numbers:f.key_numbers,decision_needed:f.decision_needed,next_step:f.next_step,own_text:f.own_text});
 const ready = f => String(f.what_happened||'').trim().length>=15;
-function coachSoon(){
-  clearTimeout(coachT); drawCoach();
-  if(!ready(S.edit)) return;
-  coachT=setTimeout(()=>runCoach(false),2500); // checks after a short pause in typing
-}
+// The coach only runs when the user taps "Check with coach" (no automatic checks, to save AI tokens).
+// Typing just refreshes the coach card so it can say the last check is out of date.
+function coachSoon(){ drawCoach(); }
 async function runCoach(force){
   const f=S.edit; if(!f) return;
   if(!ready(f)){ toast('Write "What happened" first (a sentence or two).'); return; }
@@ -199,10 +197,10 @@ function drawCoach(){
   const el=$('coach'); if(!el) return;
   const f=S.edit, c=S.coach;
   const changed = c && c.rating && S.coachKey!==JSON.stringify(coachInput(f));
-  let st = coachBusy ? '<span class="dots">Reading</span>' : changed ? 'Changed since last check' : c&&c.rating ? 'Up to date' : '';
+  let st = coachBusy ? '<span class="dots">Reading</span>' : changed ? 'Changed since last check – tap Check again' : c&&c.rating ? 'Up to date' : '';
   el.className='coach'+(c&&c.rating?' '+c.rating:'');
   let body='';
-  if(!c && !coachBusy) body = '<p class="hint" style="margin:6px 0 0">'+(ready(f)?'I\'ll check your highlight when you pause typing.':'Start with "What happened" and I\'ll check it as you type.')+'</p>';
+  if(!c && !coachBusy) body = '<p class="hint" style="margin:6px 0 0">'+(ready(f)?'When you\'re ready, tap <b>Check with coach</b> and I\'ll review this highlight.':'Fill in "What happened" first, then tap <b>Check with coach</b>.')+'</p>';
   else if(c && c.error) body = '<div class="result bad">'+esc(c.error)+'</div>';
   else if(c && c.rating){
     body = '<div style="margin-top:8px">Likely rating: <span class="badge b-'+c.rating+'">'+c.rating+'</span></div>'+
@@ -211,7 +209,7 @@ function drawCoach(){
       (c.suggestion?'<div class="sugg"><b style="font-size:12px;color:var(--brand)">SUGGESTED WORDING</b><div class="sel" style="margin-top:4px">'+esc(c.suggestion)+'</div><div class="btns" style="margin-top:8px"><button class="btn small sec" id="copySugg">Copy</button></div></div>':'');
   }
   el.innerHTML='<div class="hd">🤖 Highlight coach<span class="st">'+st+'</span></div>'+body+
-    '<div class="btns" style="margin-top:10px"><button class="btn small ghost" id="coachBtn" '+(coachBusy?'disabled':'')+'>Check now</button></div>';
+    '<div class="btns" style="margin-top:10px"><button class="btn small'+(c&&c.rating&&!changed?' ghost':'')+'" id="coachBtn" '+(coachBusy||!ready(f)?'disabled':'')+'>🤖 '+(c&&c.rating?'Check again':'Check with coach')+'</button></div>';
   $('coachBtn').onclick=()=>runCoach(true);
   drawPill();
   $('copySugg')?.addEventListener('click',()=>copyText(c.suggestion,'Suggestion'));
