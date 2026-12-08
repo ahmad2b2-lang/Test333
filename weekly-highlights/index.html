@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#1f5fbf">
+<title>Weekly Highlights</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1>Weekly Highlights</h1>
+    <button class="chip" id="roleChip"></button>
+    <a class="chip dev" href="dev.html">DEV</a>
+  </header>
+  <div class="weekbar"><span>Week of</span><b id="weekLbl"></b><span id="weekState"></span></div>
+  <main id="main"></main>
+  <nav class="tabs"><div class="in" id="tabs"></div></nav>
+</div>
+
+<script src="shared.js"></script>
+<script>
+'use strict';
+/* ---------- state ---------- */
+const S = { week: currentWeek(), people:[], projects:[], highlights:[], weekInfo:{status:'open'}, criteria:'', criteriaDefault:true,
+  categories:[], tab:null, edit:null, coach:null, coachKey:'', exportCache:null, pasteResult:null, open:{} };
+
+const TABS = {
+  write:   {label:'Write',   icon:'✍️'},
+  mine:    {label:'Mine',    icon:'📄'},
+  week:    {label:'Week',    icon:'🗂️'},
+  review:  {label:'Review',  icon:'✅'},
+  settings:{label:'Settings',icon:'⚙️'},
+};
+const ROLE_TABS = {
+  contributor:['write','mine'],
+  secretary:['week','review','write'],
+  approver:['review','week'],
+  it:['write','week','review','settings'],
+};
+const FIELDS = [
+  {k:'what_happened',  label:'What happened',                         ph:'The fact, in one or two sentences. e.g. Section 3 hydrotest passed on 2 Dec.', na:false},
+  {k:'why_care',       label:'Why management should care',            ph:'Impact on cost, schedule, safety, quality or reputation.', na:true},
+  {k:'key_numbers',    label:'Key numbers',                           ph:'Amount, percent or date. e.g. SAR 1.4 million saved; 3 weeks late.', na:true},
+  {k:'decision_needed',label:'Decision or help needed from management',ph:'What you need from them, and by when.', na:true},
+  {k:'next_step',      label:'Next step and by when',                 ph:'e.g. Issue PO revision by 10 Dec.', na:true},
+];
+const FIELD_NAMES = {title:'Title',what_happened:'What happened',why_care:'Why management should care',key_numbers:'Key numbers',
+  decision_needed:'Decision needed',next_step:'Next step',own_text:'Your own version',general:'Overall'};
+const personName = id => S.people.find(p=>p.id===id)?.name || 'Unknown';
+const projectName = id => S.projects.find(p=>p.id===id)?.name || 'No project';
+const rating = h => h.final_rating || h.ai_rating || null;
+const isNA = v => String(v||'').trim().toUpperCase()==='N/A';
+
+/* ---------- boot ---------- */
+async function load(){
+  S.week = currentWeek();
+  const r = await Store.boot(S.week);
+  if(!r.ok) return;
+  Object.assign(S,{people:r.people,projects:r.projects,highlights:r.highlights,weekInfo:r.week,criteria:r.criteria,
+    criteriaDefault:r.criteria_is_default,categories:r.categories});
+  S.exportCache=null;
+  drawChrome(); draw();
+}
+function drawChrome(){
+  const rl=role();
+  $('roleChip').innerHTML = ROLES[rl].icon+' '+esc(ROLES[rl].label)+' ▾';
+  $('weekLbl').textContent = weekLabel(S.week);
+  $('weekState').innerHTML = (weekOffset()?'<span class="tag">test week</span>':'') +
+    (S.weekInfo.status==='sent' ? '<span class="badge b-Maybe">Sent to AI</span>' : '<span class="badge b-Include">Open</span>');
+  const tabs = ROLE_TABS[rl];
+  if(!tabs.includes(S.tab)) S.tab = tabs[0];
+  $('tabs').innerHTML = tabs.map(t=>'<button data-t="'+t+'" class="'+(t===S.tab?'on':'')+'"><span>'+TABS[t].icon+'</span>'+TABS[t].label+'</button>').join('');
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.t; drawChrome(); draw(); window.scrollTo(0,0); });
+}
+$('roleChip').onclick = ()=>{
+  const rl=role();
+  dialog('<h2>Switch role</h2><p class="hint">Development only. On SharePoint the role comes from the signed-in user.</p>'+
+    Object.entries(ROLES).map(([k,v])=>'<button class="opt '+(k===rl?'on':'')+'" data-r="'+k+'">'+v.icon+' '+esc(v.label)+'<small>'+esc(v.desc)+'</small></button>').join(''),
+    d=>d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ LS.set('wh_role',b.dataset.r); closeDlg(); S.tab=null; drawChrome(); draw(); }));
+};
+function draw(){
+  ({write:drawWrite,mine:drawMine,week:drawWeek,review:drawReview,settings:drawSettings})[S.tab]();
+}
+
+/* ================= WRITE ================= */
+function blankForm(){
+  return {id:null,person_id:LS.get('wh_me',null),project_id:'',title:'',category:'',what_happened:'',why_care:'',key_numbers:'',decision_needed:'',next_step:'',own_text:''};
+}
+function drawWrite(){
+  if(!S.edit) S.edit = blankForm();
+  const f = S.edit, locked = S.weekInfo.status==='sent' && role()==='contributor';
+  const activePeople = S.people.filter(p=>p.active||p.id===f.person_id);
+  const activeProjects = S.projects.filter(p=>p.active||p.id===f.project_id);
+  const opt = (list,sel,ph)=>'<option value="">'+ph+'</option>'+list.map(p=>'<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc(p.name)+'</option>').join('');
+  $('main').innerHTML = `
+  ${locked?'<div class="banner sent">🔒 This week was sent to the AI. Ask the secretary to reopen it to add or change entries.</div>':''}
+  <div class="card">
+    <h2>${f.id?'Edit highlight H'+esc(f.ref):'New highlight'}</h2>
+    <p class="hint">Fill each box. If something doesn't apply, tap <b>N/A</b> instead of making it up.</p>
+    ${!S.people.length||!S.projects.length?'<div class="result bad">No people or projects yet. Add them in Settings, or add sample data on the DEV page.</div>':''}
+    <div class="two">
+      <div><label class="f">Submitted by <span class="req">*</span></label><select class="field" id="f_person">${opt(activePeople,f.person_id,'Choose your name')}</select></div>
+      <div><label class="f">Project / area <span class="req">*</span></label><select class="field" id="f_project">${opt(activeProjects,f.project_id,'Choose project')}</select></div>
+    </div>
+    <label class="f">Short title <span class="req">*</span></label>
+    <input class="field" id="f_title" maxlength="120" placeholder="e.g. Hydrotest of Section 3 passed" value="${esc(f.title)}">
+    <label class="f">Category <span class="req">*</span></label>
+    <select class="field" id="f_category"><option value="">Choose category</option>${S.categories.map(c=>'<option'+(c===f.category?' selected':'')+'>'+esc(c)+'</option>').join('')}</select>
+    ${FIELDS.map(x=>`
+      <label class="f">${esc(x.label)} <span class="req">*</span></label>
+      <div class="row"><div class="grow"><textarea class="field${isNA(f[x.k])?' na':''}" id="f_${x.k}" rows="2" placeholder="${esc(x.ph)}" ${isNA(f[x.k])?'readonly':''}>${esc(f[x.k])}</textarea></div>
+      ${x.na?`<button class="nabtn${isNA(f[x.k])?' on':''}" data-na="${x.k}">N/A</button>`:''}</div>`).join('')}
+    <details class="own" ${f.own_text?'open':''}><summary>✏️ Write it in your own words (optional)</summary>
+      <p class="hint">The boxes above are still required. The AI keeps your wording and only tidies it.</p>
+      <textarea class="field" id="f_own_text" rows="4" placeholder="Your own version of the highlight">${esc(f.own_text)}</textarea>
+    </details>
+    <div id="formErr" class="err-msg"></div>
+    <div class="btns">
+      <button class="btn grow" id="saveBtn" ${locked?'disabled':''} style="flex:1">${f.id?'Save changes':'Submit highlight'}</button>
+      ${f.id?'<button class="btn ghost" id="cancelBtn">Cancel</button><button class="btn danger" id="delBtn" '+(locked?'disabled':'')+'>Delete</button>':''}
+    </div>
+  </div>
+  <div class="coach" id="coach"></div>
+  <button id="coachPill" class="hidden"></button>`;
+  // wire
+  const bind=(id,k)=>{ const el=$(id); el.addEventListener('input',()=>{ f[k]=el.value; el.classList.remove('err'); coachSoon(); }); el.addEventListener('change',()=>{ f[k]=el.value; if(k==='person_id') LS.set('wh_me',el.value); coachSoon(); }); };
+  bind('f_person','person_id'); bind('f_project','project_id'); bind('f_title','title'); bind('f_category','category');
+  FIELDS.forEach(x=>bind('f_'+x.k,x.k)); bind('f_own_text','own_text');
+  document.querySelectorAll('[data-na]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.na, el=$('f_'+k);
+    if(isNA(f[k])){ f[k]=''; el.value=''; el.readOnly=false; el.classList.remove('na'); b.classList.remove('on'); el.focus(); }
+    else { f[k]='N/A'; el.value='N/A'; el.readOnly=true; el.classList.add('na'); el.classList.remove('err'); b.classList.add('on'); }
+    coachSoon();
+  });
+  $('saveBtn').onclick=saveHighlight;
+  if(f.id){ $('cancelBtn').onclick=()=>{ S.edit=null; S.coach=null; S.coachKey=''; S.tab=ROLE_TABS[role()].includes('mine')?'mine':'week'; drawChrome(); draw(); };
+    $('delBtn').onclick=async()=>{ if(!await confirmDlg('Delete this highlight?','It will be removed from this week.','Delete',true)) return;
+      const r=await Store.deleteHighlight(f.id); if(r.ok){ toast('Deleted'); S.edit=null; S.coach=null; S.coachKey=''; await load(); } }; }
+  $('coachPill').onclick=()=>$('coach').scrollIntoView({behavior:'smooth',block:'center'});
+  try{ new IntersectionObserver(es=>{ S.coachSeen=es[0].isIntersecting; drawPill(); }).observe($('coach')); }catch{}
+  drawCoach();
+}
+function drawPill(){
+  const p=$('coachPill'); if(!p) return;
+  const c=S.coach, show=!S.coachSeen && (coachBusy || (c&&c.rating));
+  p.classList.toggle('hidden',!show);
+  if(!show) return;
+  p.innerHTML = coachBusy ? '🤖 <span class="dots">Checking</span>' :
+    '🤖 Coach <span class="badge b-'+c.rating+'">'+c.rating+'</span>'+(c.tips&&c.tips.length?' · '+c.tips.length+' tip'+(c.tips.length>1?'s':''):'');
+}
+function validate(f){
+  const miss=[];
+  const need=[['f_person','person_id'],['f_project','project_id'],['f_title','title'],['f_category','category'],...FIELDS.map(x=>['f_'+x.k,x.k])];
+  need.forEach(([id,k])=>{ if(!String(f[k]||'').trim()){ miss.push(k); $(id)?.classList.add('err'); } });
+  return miss;
+}
+async function saveHighlight(){
+  const f=S.edit; const miss=validate(f);
+  if(miss.length){ $('formErr').textContent='Please fill the boxes marked in red (or tap N/A where it does not apply).'; document.querySelector('.field.err')?.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  $('formErr').textContent='';
+  $('saveBtn').disabled=true;
+  const r=await Store.saveHighlight(S.week,{...f,coach:S.coach&&S.coach.rating?S.coach:null});
+  $('saveBtn').disabled=false;
+  if(!r.ok) return;
+  toast(f.id?'Saved':'Highlight submitted ✓');
+  LS.set('wh_me',f.person_id);
+  S.edit=null; S.coach=null; S.coachKey='';
+  await load();
+  if(ROLE_TABS[role()].includes('mine')){ S.tab='mine'; drawChrome(); draw(); }
+}
+
+/* ---------- live coach ---------- */
+let coachT=null, coachBusy=false;
+const coachInput = f => ({id:f.id,project_id:f.project_id,title:f.title,category:f.category||'Other',what_happened:f.what_happened,why_care:f.why_care,
+  key_numbers:f.key_numbers,decision_needed:f.decision_needed,next_step:f.next_step,own_text:f.own_text});
+const ready = f => String(f.what_happened||'').trim().length>=15;
+// The coach only runs when the user taps "Check with coach" (no automatic checks, to save AI tokens).
+// Typing just refreshes the coach card so it can say the last check is out of date.
+function coachSoon(){ drawCoach(); }
+async function runCoach(force){
+  const f=S.edit; if(!f) return;
+  if(!ready(f)){ toast('Write "What happened" first (a sentence or two).'); return; }
+  const key=JSON.stringify(coachInput(f));
+  if(!force && key===S.coachKey) return;   // nothing changed since the last check
+  if(coachBusy){ coachT=setTimeout(()=>runCoach(force),1200); return; }
+  coachBusy=true; S.coachKey=key; drawCoach();
+  const r=await Store.coach(coachInput(f));
+  coachBusy=false;
+  if(S.edit!==f) return;
+  if(r.ok) S.coach=r.coach; else { S.coach={error:errText(r.error)}; S.coachKey=''; }
+  drawCoach();
+}
+function drawCoach(){
+  const el=$('coach'); if(!el) return;
+  const f=S.edit, c=S.coach;
+  const changed = c && c.rating && S.coachKey!==JSON.stringify(coachInput(f));
+  let st = coachBusy ? '<span class="dots">Reading</span>' : changed ? 'Changed since last check – tap Check again' : c&&c.rating ? 'Up to date' : '';
+  el.className='coach'+(c&&c.rating?' '+c.rating:'');
+  let body='';
+  if(!c && !coachBusy) body = '<p class="hint" style="margin:6px 0 0">'+(ready(f)?'When you\'re ready, tap <b>Check with coach</b> and I\'ll review this highlight.':'Fill in "What happened" first, then tap <b>Check with coach</b>.')+'</p>';
+  else if(c && c.error) body = '<div class="result bad">'+esc(c.error)+'</div>';
+  else if(c && c.rating){
+    body = '<div style="margin-top:8px">Likely rating: <span class="badge b-'+c.rating+'">'+c.rating+'</span></div>'+
+      '<div style="margin-top:4px;font-size:14px">'+esc(c.reason)+'</div>'+
+      (c.tips&&c.tips.length?'<ul>'+c.tips.map(t=>'<li data-f="'+esc(t.field)+'"><b>'+esc(FIELD_NAMES[t.field]||'Tip')+'</b>'+esc(t.note)+'</li>').join('')+'</ul>':'')+
+      (c.suggestion?'<div class="sugg"><b style="font-size:12px;color:var(--brand)">SUGGESTED WORDING</b><div class="sel" style="margin-top:4px">'+esc(c.suggestion)+'</div><div class="btns" style="margin-top:8px"><button class="btn small sec" id="copySugg">Copy</button></div></div>':'');
+  }
+  el.innerHTML='<div class="hd">🤖 Highlight coach<span class="st">'+st+'</span></div>'+body+
+    '<div class="btns" style="margin-top:10px"><button class="btn small'+(c&&c.rating&&!changed?' ghost':'')+'" id="coachBtn" '+(coachBusy||!ready(f)?'disabled':'')+'>🤖 '+(c&&c.rating?'Check again':'Check with coach')+'</button></div>';
+  $('coachBtn').onclick=()=>runCoach(true);
+  drawPill();
+  $('copySugg')?.addEventListener('click',()=>copyText(c.suggestion,'Suggestion'));
+  el.querySelectorAll('li[data-f]').forEach(li=>li.onclick=()=>{ const t=$('f_'+li.dataset.f); if(t){ t.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>t.focus(),300); } });
+}
+
+/* ================= MINE ================= */
+function drawMine(){
+  const me=LS.get('wh_me',null);
+  const sel='<select class="field" id="meSel"><option value="">Choose your name</option>'+S.people.filter(p=>p.active).map(p=>'<option value="'+p.id+'"'+(p.id===me?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select>';
+  const mine=S.highlights.filter(h=>h.person_id===me);
+  const locked=S.weekInfo.status==='sent';
+  $('main').innerHTML='<div class="card"><label class="f" style="margin-top:0">Show entries for</label>'+sel+'</div>'+
+    (locked?'<div class="banner sent">🔒 Sent to the AI. Entries are locked for this week.</div>':'')+
+    (me?(mine.length?mine.map(h=>itemCard(h,{tap:true,showAI:true})).join(''):'<div class="empty"><div class="ic">📝</div>No highlights from you this week yet.<div class="btns" style="justify-content:center"><button class="btn" id="goWrite">Write one</button></div></div>'):'');
+  $('meSel').onchange=e=>{ LS.set('wh_me',e.target.value); drawMine(); };
+  $('goWrite')?.addEventListener('click',()=>{ S.tab='write'; drawChrome(); draw(); });
+  document.querySelectorAll('.item[data-id]').forEach(el=>el.onclick=()=>openEdit(el.dataset.id));
+}
+function openEdit(id){
+  const h=S.highlights.find(x=>x.id===id); if(!h) return;
+  S.edit={...h}; S.coach=h.coach||null; S.coachKey=h.coach?JSON.stringify(coachInput(S.edit)):'';
+  S.tab='write'; drawChrome(); draw(); window.scrollTo(0,0);
+}
+function itemCard(h,o={}){
+  const r=rating(h);
+  return '<div class="item'+(o.tap?' tap':'')+(o.color&&r?' '+r:'')+'" data-id="'+h.id+'">'+
+    '<div class="t"><div class="grow">'+esc(h.title||'(no title)')+'</div>'+(o.showAI&&r?'<span class="badge b-'+r+'">'+r+'</span>':'')+'</div>'+
+    '<div class="m"><span class="tag">H'+h.ref+'</span>'+esc(projectName(h.project_id))+' · '+esc(h.category)+(o.who?' · '+esc(personName(h.person_id)):'')+(h.is_sample?' · <i>sample</i>':'')+'</div>'+
+    (o.full?'<div class="body">'+FIELDS.map(x=>'<p><b>'+esc(x.label)+':</b> '+esc(h[x.k]||'—')+'</p>').join('')+(h.own_text?'<p><b>Own version:</b> '+esc(h.own_text)+'</p>':'')+'</div>':'')+
+    (o.showAI&&h.ai_reason?'<div class="reason">AI: '+esc(h.ai_reason)+'</div>':'')+
+    '</div>';
+}
+
+/* ================= WEEK (secretary) ================= */
+function drawWeek(){
+  const hs=S.highlights, sent=S.weekInfo.status==='sent';
+  const contributors=S.people.filter(p=>p.active&&p.role==='contributor');
+  const submitted=new Set(hs.map(h=>h.person_id));
+  const missing=contributors.filter(p=>!submitted.has(p.id));
+  const reviewed=hs.filter(h=>h.ai_rating).length;
+  const canRun=['secretary','it'].includes(role());
+  $('main').innerHTML=`
+  <div class="stats">
+    <div class="stat"><b>${hs.length}</b><span>entries</span></div>
+    <div class="stat"><b>${contributors.length-missing.length}/${contributors.length}</b><span>people submitted</span></div>
+    <div class="stat"><b>${reviewed}</b><span>AI reviewed</span></div>
+  </div>
+  <div class="banner ${sent?'sent':'open'}"><span class="grow">${sent?'🔒 Sent to the AI. Contributors can no longer edit.':'🟢 Open. Contributors can still add and edit.'}</span>
+    ${canRun&&sent?'<button class="btn small ghost" id="reopen">Reopen</button>':''}</div>
+  <div class="card"><h3>Not submitted yet</h3>${missing.length?'<div class="people">'+missing.map(p=>'<span class="person">'+esc(p.name)+'</span>').join('')+'</div>':'<p class="hint" style="margin:0">Everyone has submitted. ✓</p>'}</div>
+  ${canRun?`
+  <div class="card">
+    <h2><span class="steplbl">1</span>Copy for AI</h2>
+    <p class="hint">Copies the criteria, the rules and all ${hs.length} entries as plain text. Paste it into the company AI chatbot. This also locks the week for contributors.</p>
+    ${reviewed?'<p class="hint" style="color:var(--may)">This week already has AI results. Pasting a new reply replaces them.</p>':''}
+    <button class="btn block" id="copyAI" ${hs.length?'':'disabled'}>📋 Copy for AI</button>
+  </div>
+  <div class="card">
+    <h2><span class="steplbl">2</span>Paste the AI reply</h2>
+    <p class="hint">Copy the chatbot's whole answer and paste it here.</p>
+    <textarea class="field" id="reply" rows="6" placeholder="### H12&#10;RATING: Include&#10;REASON: ...&#10;PARAGRAPH: ...&#10;MISSING: None"></textarea>
+    <div class="btns"><button class="btn block" id="readReply">Read reply</button></div>
+    <div id="pasteRes">${pasteResultHtml()}</div>
+  </div>`:''}
+  <div class="grp">All entries <span class="n">${hs.length}</span></div>
+  ${hs.length?hs.map(h=>itemCard(h,{tap:true,who:true,showAI:true,full:!!S.open[h.id]})).join(''):'<div class="empty"><div class="ic">🗂️</div>No entries this week yet.</div>'}`;
+  document.querySelectorAll('.item[data-id]').forEach(el=>el.onclick=()=>{ S.open[el.dataset.id]=!S.open[el.dataset.id]; drawWeek(); });
+  if(!canRun) return;
+  $('reopen')?.addEventListener('click',async()=>{ const r=await Store.setWeekStatus(S.week,'open'); if(r.ok){ S.weekInfo=r.week; drawChrome(); drawWeek(); toast('Week reopened'); } });
+  $('copyAI')?.addEventListener('click',copyForAI);
+  $('readReply').onclick=readReply;
+  wireRerun();
+  // fetch the text now, so the copy happens straight from the tap (phones block copying after a wait)
+  if(hs.length && !S.exportCache) Store.exportText(S.week).then(r=>{ if(r.ok) S.exportCache=r.text; });
+}
+async function copyForAI(){
+  let text=S.exportCache;
+  if(!text){ const r=await Store.exportText(S.week); if(!r.ok) return; text=r.text; }
+  await copyText(text,'Text for the AI');
+  const r=await Store.exportText(S.week,{mark_sent:true});  // locks the week
+  if(r.ok){ S.weekInfo=r.week; S.exportCache=r.text; drawChrome();
+    const b=document.querySelector('.banner'); if(b){ b.className='banner sent'; b.querySelector('.grow').textContent='🔒 Sent to the AI. Contributors can no longer edit.'; } }
+}
+async function readReply(){
+  const txt=$('reply').value;
+  if(!txt.trim()){ toast('Paste the AI reply first.'); return; }
+  $('readReply').disabled=true;
+  const r=await Store.pasteReply(S.week,txt);
+  $('readReply').disabled=false;
+  if(!r.ok) return;
+  S.highlights=r.highlights; S.pasteResult=r;
+  drawWeek();
+  $('pasteRes')?.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function pasteResultHtml(){
+  const r=S.pasteResult; if(!r) return '';
+  const name=ref=>{ const h=S.highlights.find(x=>Number(x.ref)===Number(ref)); return 'H'+ref+(h?' – '+esc(h.title):''); };
+  let html='<div class="result '+(r.failed.length?'bad':'good')+'">Read '+r.saved.length+' of '+(r.saved.length+r.failed.length)+' entries.'+
+    (r.failed.length?'<br>Could not read: '+r.failed.map(name).join(', ')+'<div class="btns"><button class="btn small" id="rerun">📋 Copy these again for the AI</button></div>':' All done ✓ Open Review to check them.')+'</div>';
+  if(r.unknown&&r.unknown.length) html+='<div class="result">The reply also had IDs that are not in this week: '+r.unknown.map(x=>'H'+x).join(', ')+'. They were ignored.</div>';
+  return html;
+}
+function wireRerun(){
+  $('rerun')?.addEventListener('click',async()=>{
+    const r=await Store.exportText(S.week,{refs:S.pasteResult.failed}); if(r.ok) copyText(r.text,'Text for the failed entries');
+  });
+}
+
+/* ================= REVIEW (approver) ================= */
+function drawReview(){
+  const hs=S.highlights;
+  if(!hs.some(h=>h.ai_rating)){
+    $('main').innerHTML='<div class="empty"><div class="ic">⏳</div>Waiting for the AI review.<p class="hint">The secretary copies the week to the AI and pastes the reply back.</p></div>'; return;
+  }
+  const groups={Include:[],Maybe:[],Drop:[],none:[]};
+  hs.forEach(h=>groups[rating(h)||'none'].push(h));
+  const canEdit=['approver','it','secretary'].includes(role());
+  const sec=(k,title)=>groups[k].length?'<div class="grp"><span class="badge b-'+k+'">'+title+'</span><span class="n">'+groups[k].length+'</span></div>'+groups[k].map(h=>reviewCard(h,canEdit)).join(''):'';
+  $('main').innerHTML='<div class="card"><h2>Final highlights</h2><p class="hint">Check the AI\'s choices. Change any rating or wording, then copy the Included ones.</p>'+
+    '<button class="btn block" id="copyAll" '+(groups.Include.length?'':'disabled')+'>📋 Copy all Included ('+groups.Include.length+')</button></div>'+
+    sec('Include','Include')+sec('Maybe','Maybe')+sec('Drop','Drop')+sec('none','Not reviewed');
+  $('copyAll').onclick=()=>copyText(groups.Include.map(h=>projectName(h.project_id)+' – '+h.title+'\n'+(h.final_paragraph??h.ai_paragraph??'')).join('\n\n'),'Included highlights');
+  document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=async()=>{
+    const id=b.closest('[data-id]').dataset.id, h=hs.find(x=>x.id===id), v=b.dataset.rate;
+    const r=await Store.saveReview(id,{final_rating: v===h.ai_rating?null:v}); if(r.ok){ Object.assign(h,r.h); drawReview(); }
+  });
+  document.querySelectorAll('textarea[data-para]').forEach(t=>t.addEventListener('change',async()=>{
+    const id=t.dataset.para, h=hs.find(x=>x.id===id), v=t.value.trim();
+    const r=await Store.saveReview(id,{final_paragraph: v===String(h.ai_paragraph||'').trim()?null:v}); if(r.ok){ Object.assign(h,r.h); toast('Wording saved'); drawReview(); }
+  }));
+  document.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.reset, h=hs.find(x=>x.id===id);
+    const r=await Store.saveReview(id,{final_paragraph:null}); if(r.ok){ Object.assign(h,r.h); drawReview(); }
+  });
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{ const h=hs.find(x=>x.id===b.dataset.copy); copyText(h.final_paragraph??h.ai_paragraph??'','Paragraph'); });
+}
+function reviewCard(h,canEdit){
+  const r=rating(h), para=h.final_paragraph??h.ai_paragraph??'', edited=h.final_paragraph!=null;
+  return '<div class="item '+(r||'')+'" data-id="'+h.id+'">'+
+    '<div class="t"><div class="grow">'+esc(h.title)+'</div>'+(h.final_rating?'<span class="tag">changed</span>':'')+'</div>'+
+    '<div class="m"><span class="tag">H'+h.ref+'</span>'+esc(projectName(h.project_id))+' · '+esc(personName(h.person_id))+'</div>'+
+    (h.ai_reason?'<div class="reason">'+(r==='Drop'?'⛔ ':'')+'AI: '+esc(h.ai_reason)+(h.final_rating?' (AI said '+h.ai_rating+')':'')+'</div>':'')+
+    (h.ai_missing?'<div class="reason" style="color:var(--may)">Missing: '+esc(h.ai_missing)+'</div>':'')+
+    (canEdit?'<div class="seg">'+['Include','Maybe','Drop'].map(x=>'<button class="'+x+(x===r?' on':'')+'" data-rate="'+x+'">'+x+'</button>').join('')+'</div>':'')+
+    (canEdit?'<textarea class="field" style="margin-top:10px" rows="4" data-para="'+h.id+'">'+esc(para)+'</textarea>':'<p class="sel">'+esc(para)+'</p>')+
+    '<div class="btns" style="margin-top:8px"><button class="btn small sec" data-copy="'+h.id+'">Copy</button>'+(edited&&canEdit?'<button class="btn small ghost" data-reset="'+h.id+'">Back to AI wording</button>':'')+'</div>'+
+    '</div>';
+}
+
+/* ================= SETTINGS (IT Admin) ================= */
+function drawSettings(){
+  const roleSel=(p)=>'<select data-prole="'+p.id+'">'+Object.entries(ROLES).map(([k,v])=>'<option value="'+k+'"'+(k===p.role?' selected':'')+'>'+v.label+'</option>').join('')+'</select>';
+  const sw=(attr,id,on)=>'<label class="switch"><input type="checkbox" '+attr+'="'+id+'"'+(on?' checked':'')+'><i></i></label>';
+  $('main').innerHTML=`
+  <div class="card"><h2>People</h2><p class="hint">Contributors appear in "Not submitted yet". Switch someone off to hide them.</p>
+    ${S.people.map(p=>'<div class="set-row"><div class="grow">'+esc(p.name)+(p.is_sample?' <span class="tag">sample</span>':'')+'</div>'+roleSel(p)+sw('data-pact',p.id,p.active)+'</div>').join('')||'<p class="hint">No people yet.</p>'}
+    <div class="row" style="margin-top:10px"><input class="field grow" id="newPerson" placeholder="Name" maxlength="80"><button class="btn" id="addPerson">Add</button></div>
+  </div>
+  <div class="card"><h2>Projects / areas</h2>
+    ${S.projects.map(p=>'<div class="set-row"><div class="grow">'+esc(p.name)+(p.is_sample?' <span class="tag">sample</span>':'')+'</div>'+sw('data-jact',p.id,p.active)+'</div>').join('')||'<p class="hint">No projects yet.</p>'}
+    <div class="row" style="margin-top:10px"><input class="field grow" id="newProject" placeholder="Project or area" maxlength="80"><button class="btn" id="addProject">Add</button></div>
+  </div>
+  <div class="card"><h2>AI criteria</h2>
+    <p class="hint">${S.criteriaDefault?'Using the <b>draft</b> criteria. Send Claude 5–10 good highlights and 3–5 bad ones to tune them.':'Using your saved criteria.'} The coach and the weekly AI review both use this text.</p>
+    <textarea class="field" id="criteria" rows="14">${esc(S.criteria)}</textarea>
+    <div class="btns"><button class="btn" id="saveCrit">Save criteria</button><button class="btn ghost" id="resetCrit">Back to draft</button></div>
+  </div>
+  <div class="card"><h2>Change PIN</h2>
+    <div class="two"><input class="field" id="oldPin" inputmode="numeric" maxlength="4" placeholder="Current PIN" type="password"><input class="field" id="newPin" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" type="password"></div>
+    <div class="btns"><button class="btn sec" id="chPin">Change PIN</button></div>
+  </div>`;
+  const after=r=>{ if(r.ok){ S.people=r.people; S.projects=r.projects; drawSettings(); } };
+  document.querySelectorAll('[data-prole]').forEach(s=>s.onchange=async()=>{ const p=S.people.find(x=>x.id===s.dataset.prole); after(await Store.savePerson({...p,role:s.value})); });
+  document.querySelectorAll('[data-pact]').forEach(s=>s.onchange=async()=>{ const p=S.people.find(x=>x.id===s.dataset.pact); after(await Store.savePerson({...p,active:s.checked})); });
+  document.querySelectorAll('[data-jact]').forEach(s=>s.onchange=async()=>{ const p=S.projects.find(x=>x.id===s.dataset.jact); after(await Store.saveProject({...p,active:s.checked})); });
+  $('addPerson').onclick=async()=>{ const n=$('newPerson').value.trim(); if(!n) return; after(await Store.savePerson({name:n,role:'contributor'})); };
+  $('addProject').onclick=async()=>{ const n=$('newProject').value.trim(); if(!n) return; after(await Store.saveProject({name:n})); };
+  $('saveCrit').onclick=async()=>{ const r=await Store.saveCriteria($('criteria').value,false); if(r.ok){ S.criteria=r.criteria; S.criteriaDefault=r.criteria_is_default; S.exportCache=null; toast('Criteria saved'); drawSettings(); } };
+  $('resetCrit').onclick=async()=>{ if(!await confirmDlg('Go back to the draft criteria?','Your saved criteria text will be replaced.','Reset',true)) return;
+    const r=await Store.saveCriteria('',true); if(r.ok){ S.criteria=r.criteria; S.criteriaDefault=true; S.exportCache=null; drawSettings(); } };
+  $('chPin').onclick=async()=>{ const o=$('oldPin').value, n=$('newPin').value;
+    if(!/^\d{4}$/.test(n)){ toast('The new PIN must be 4 digits.'); return; }
+    const r=await Store.changePin(o,n); if(r.ok){ toast('PIN changed'); $('oldPin').value=''; $('newPin').value=''; } };
+}
+
+window.addEventListener('pageshow',e=>{ if(e.persisted && TOKEN) load(); }); // coming back from the DEV page
+startApp(load);
+</script>
+</body>
+</html>

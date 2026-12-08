@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#f6f7fb">
+<title>Code Saver</title>
+<style>
+:root{
+  color-scheme:light only;
+  --bg:#f6f7fb; --card:#ffffff; --ink:#1d2433; --muted:#6b7385; --line:#e3e6ee;
+  --accent:#2f6bff; --accent-ink:#ffffff; --soft:#eef3ff;
+  --radius:16px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;font-size:16px}
+
+.app{height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 8px}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
+.lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;color:var(--muted);font:600 13px var(--sans);min-width:50px;min-height:34px;border-radius:999px;cursor:pointer}
+.lang button.on{background:var(--accent);color:var(--accent-ink)}
+
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:2px 12px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px}
+.btn{
+  flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font:600 15px var(--sans);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;
+}
+.btn:active{transform:scale(.98)}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.off{opacity:.45}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.secondary{background:var(--soft);color:var(--accent);border-color:transparent}
+.big{min-height:50px;font-size:16px}
+.spacer{flex:1}
+
+textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);background:#fbfcfe;resize:none;width:100%}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+#code{height:104px;flex:none;font-family:var(--mono);line-height:1.45;direction:ltr;text-align:left;white-space:pre;overflow:auto;tab-size:2}
+.info{font-size:12px;color:var(--muted);direction:ltr;text-align:start}
+[dir=rtl] .info{direction:rtl}
+
+.empty{border:2px dashed #b9c8f5;background:#f3f6ff;color:var(--accent);border-radius:14px;min-height:104px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-family:var(--sans);width:100%}
+.empty:active{transform:scale(.99)}
+.empty svg{width:30px;height:30px}
+.empty b{font-size:17px}
+.empty small{font-size:12px;color:var(--muted)}
+
+.setrow{display:flex;gap:8px;align-items:stretch}
+.name{flex:1;min-width:0;display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fbfcfe;direction:ltr}
+.name input{flex:1;min-width:0;border:0;background:transparent;padding:0 12px;min-height:44px;color:var(--ink);font-family:var(--sans)}
+.name input:focus{outline:none}
+.name:focus-within{outline:2px solid var(--accent);outline-offset:-1px}
+.seg{flex:none;display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;direction:ltr}
+.seg button{flex:1;min-width:56px;min-height:36px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:700 14px var(--mono);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(20,30,60,.12)}
+.seg.wide{flex:1}
+.seg.sans button{font:600 14px var(--sans);padding:0 6px}
+.hint{font-size:12px;color:var(--muted)}
+.hint:empty{display:none}
+.warn{font-size:13px;color:#a15c00;background:#fff6e5;border:1px solid #f3d9a6;border-radius:10px;padding:8px 10px;line-height:1.4}
+.warn:empty{display:none}
+.actions{display:flex;gap:10px}
+.actions .primary{flex:2}
+
+/* Style tab */
+.pvbox{height:38dvh;min-height:200px;flex:none;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}
+.pvbox iframe{width:100%;height:100%;border:0;display:block}
+.lbl{font-size:13px;color:var(--muted);font-weight:600}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:10px}
+.sw{position:relative;aspect-ratio:1;border-radius:12px;border:1px solid var(--line);overflow:hidden;cursor:pointer}
+.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.sw.changed::after{content:"";position:absolute;top:4px;inset-inline-end:4px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid #fff}
+.range{display:flex;align-items:center;gap:10px}
+.range input{flex:1;accent-color:var(--accent);min-height:36px}
+.range output{min-width:48px;text-align:end;font-weight:700;font-size:14px}
+select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;color:var(--ink);padding:0 10px;font-family:var(--sans)}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.msg{text-align:center;color:var(--muted);padding:30px 16px;line-height:1.6}
+
+/* Prompt tab */
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+summary{font-weight:700;cursor:pointer;min-height:24px}
+details .tiph{display:block;margin-top:12px;font-size:14px;color:var(--accent)}
+details ol{margin:6px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.6;color:#3a4256}
+details li{margin-bottom:6px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;padding:0 12px;color:var(--ink);font-family:var(--sans)}
+.field textarea{min-height:80px;font-family:var(--sans);line-height:1.45}
+.checks label{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;padding:6px 0;cursor:pointer}
+.checks input{width:20px;height:20px;flex:none;accent-color:var(--accent);margin:0}
+.colorpick{display:flex;align-items:center;gap:10px}
+.colorpick input{width:52px;height:40px;border:1px solid var(--line);border-radius:10px;padding:2px;background:#fff}
+#promptOut{min-height:180px;font-family:var(--mono);font-size:13px;line-height:1.5;direction:ltr;text-align:left;white-space:pre-wrap;background:#fbfcfe}
+
+/* Tab bar */
+.tabs{display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;
+  min-height:54px;font:600 12px var(--sans);cursor:pointer;border-radius:12px}
+.tabs button svg{width:22px;height:22px}
+.tabs button.on{color:var(--accent)}
+.tabs button.on svg{background:var(--soft);border-radius:999px;padding:2px 14px;width:52px;box-sizing:content-box;height:22px}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;background:rgba(20,28,45,.45);display:none;z-index:20}
+.overlay.show{display:flex}
+.sheet{background:var(--card);margin:auto;width:calc(100% - 24px);max-width:600px;border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px}
+.sheet h2{margin:0;font-size:17px}
+.sheet p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.sheet textarea{min-height:140px;white-space:pre-wrap}
+.sheet .row .btn{min-height:48px}
+.danger{background:#a15c00;color:#fff;border-color:#a15c00}
+.pv{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:30;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.pv.show{display:flex}
+.pvbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.pvbar b{font-size:16px}
+.pvbar .btn{flex:none;padding:0 18px}
+.pv iframe{flex:1;width:100%;border:0;background:#fff}
+.pv pre{flex:1;margin:0;padding:12px;overflow:auto;font:14px/1.5 var(--mono);white-space:pre-wrap;direction:ltr;text-align:left;-webkit-user-select:text;user-select:text;background:#fff}
+
+.toast{
+  position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-12px);
+  background:#1d2433;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;z-index:40;
+  transition:opacity .2s, transform .2s;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast button{background:transparent;border:0;color:#9db8ff;font:700 14px var(--sans);min-height:36px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="hTitle">Code Saver</h1>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lang-en" type="button">EN</button>
+      <button id="lang-ar" type="button">عربي</button>
+    </div>
+  </header>
+
+  <!-- ===== SAVE ===== -->
+  <div class="screen" id="scrSave">
+    <section class="card">
+      <div class="row">
+        <button class="btn" id="pasteBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+          <span data-t="paste">Paste</span>
+        </button>
+        <button class="btn" id="clearBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+          <span data-t="clear">Clear</span>
+        </button>
+        <button class="btn" id="previewBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span data-t="preview">Preview</span>
+        </button>
+      </div>
+      <button class="empty" id="emptyPaste" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+        <b data-t="tapPaste">Tap to paste</b>
+        <small data-t="orType">or tap here and hold to paste yourself</small>
+      </button>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" hidden></textarea>
+      <div class="info" id="info"></div>
+    </section>
+
+    <section class="card">
+      <div class="setrow">
+        <div class="name">
+          <input id="fname" type="text" value="my-code" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="File name">
+        </div>
+        <div class="seg" role="group">
+          <button type="button" id="t-html" class="on">.html</button>
+          <button type="button" id="t-txt">.txt</button>
+        </div>
+      </div>
+      <div class="hint" id="hint"></div>
+      <div class="warn" id="warn"></div>
+    </section>
+
+    <div class="spacer"></div>
+    <div class="actions">
+      <button class="btn secondary big" id="shareBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+        <span data-t="share">Share</span>
+      </button>
+      <button class="btn primary big" id="saveBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span data-t="save">Save file</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== STYLE ===== -->
+  <div class="screen" id="scrStyle" hidden>
+    <div class="msg" id="styleMsg" data-t="styleNeed">Paste an HTML app in the Save tab first, then come back here to restyle it.</div>
+    <div id="styleBody" style="display:contents">
+      <div class="pvbox"><iframe id="stFrame" sandbox="allow-scripts allow-forms" title="Live preview"></iframe></div>
+
+      <section class="card">
+        <span class="lbl" data-t="colors">Colors (tap a dot to change it)</span>
+        <div class="swatches" id="swatches"></div>
+        <p class="note" id="noColors" data-t="noColors" hidden>No colors found in this app's styles.</p>
+      </section>
+
+      <section class="card">
+        <span class="lbl" data-t="size">Overall size</span>
+        <div class="range"><input type="range" id="stSize" min="80" max="130" step="5" value="100"><output id="stSizeOut">100%</output></div>
+        <span class="lbl" data-t="corners">Corners</span>
+        <div class="seg sans wide" role="group" id="stRadius">
+          <button type="button" data-v="keep" class="on" data-t="asIs">As is</button>
+          <button type="button" data-v="0" data-t="square">Square</button>
+          <button type="button" data-v="10" data-t="round">Round</button>
+          <button type="button" data-v="22" data-t="extra">Extra</button>
+        </div>
+        <span class="lbl" data-t="font">Font</span>
+        <select id="stFont">
+          <option value="keep" data-t="fKeep">As is</option>
+          <option value="sans" data-t="fSans">Modern (system)</option>
+          <option value="serif" data-t="fSerif">Classic (serif)</option>
+          <option value="arabic" data-t="fArabic">Arabic-friendly</option>
+          <option value="mono" data-t="fMono">Typewriter (mono)</option>
+        </select>
+        <p class="note" data-t="styleNote">Colors change reliably. Size, corners and font may not affect every part, because every app is built differently.</p>
+      </section>
+
+      <div class="actions">
+        <button class="btn big" id="stReset" type="button" data-t="reset">Reset</button>
+        <button class="btn primary big" id="stApply" type="button" data-t="apply">Apply to code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROMPT ===== -->
+  <div class="screen" id="scrPrompt" hidden>
+    <details>
+      <summary data-t="tipsTitle">Tips for good app requests</summary>
+      <b class="tiph" data-t="tipsAh">Before you ask</b>
+      <ol id="tipsA"></ol>
+      <b class="tiph" data-t="tipsBh">When improving the app</b>
+      <ol id="tipsB"></ol>
+    </details>
+
+    <section class="card">
+      <div class="field"><label class="lbl" for="pName" data-t="pName">App name</label>
+        <input type="text" id="pName" data-tp="pNamePh"></div>
+      <div class="field"><label class="lbl" for="pWhat" data-t="pWhat">What should it do?</label>
+        <textarea id="pWhat" data-tp="pWhatPh"></textarea></div>
+      <div class="field"><label class="lbl" for="pScreens" data-t="pScreens">Screens and features (one per line)</label>
+        <textarea id="pScreens" data-tp="pScreensPh"></textarea></div>
+      <div class="field"><label class="lbl" for="pWho" data-t="pWho">Who will use it? (optional)</label>
+        <input type="text" id="pWho" data-tp="pWhoPh"></div>
+    </section>
+
+    <section class="card">
+      <div class="field"><span class="lbl" data-t="pDevice">Made for</span>
+        <div class="seg sans wide" id="pDevice">
+          <button type="button" data-v="phone" data-t="devPhone">Phones</button>
+          <button type="button" data-v="computer" data-t="devPc">Computers</button>
+          <button type="button" data-v="both" data-t="both">Both</button>
+        </div></div>
+      <div class="field"><span class="lbl" data-t="pLang">App language</span>
+        <div class="seg sans wide" id="pLang">
+          <button type="button" data-v="en">English</button>
+          <button type="button" data-v="ar">عربي</button>
+          <button type="button" data-v="both" data-t="both">Both</button>
+        </div></div>
+      <div class="field"><span class="lbl" data-t="pData">Saving data</span>
+        <div class="seg sans wide" id="pData">
+          <button type="button" data-v="none" data-t="dNone">None</button>
+          <button type="button" data-v="local" data-t="dLocal">On device</button>
+          <button type="button" data-v="online" data-t="dOnline">Online</button>
+        </div></div>
+    </section>
+
+    <section class="card">
+      <div class="field"><span class="lbl" data-t="pTheme">Theme</span>
+        <div class="seg sans wide" id="pTheme">
+          <button type="button" data-v="any" data-t="thAny">Any</button>
+          <button type="button" data-v="light" data-t="thLight">Light</button>
+          <button type="button" data-v="dark" data-t="thDark">Dark</button>
+          <button type="button" data-v="auto" data-t="thAuto">Auto</button>
+        </div></div>
+      <div class="field"><label class="lbl" for="pLook" data-t="pLook">Look and feel (optional)</label>
+        <input type="text" id="pLook" data-tp="pLookPh"></div>
+      <div class="checks"><label><input type="checkbox" id="pUseColor"><span data-t="pUseColor">Choose a main color</span></label></div>
+      <div class="colorpick" id="pColorRow"><input type="color" id="pColor" value="#2f6bff"><span class="note" id="pColorTxt">#2f6bff</span></div>
+    </section>
+
+    <section class="card checks">
+      <span class="lbl" data-t="rules">Extra instructions</span>
+      <label><input type="checkbox" data-r="single" checked><span><span data-t="rSingle">One complete HTML file</span><br><small class="note" data-t="rSingleN">Needed to save it as one file here</small></span></label>
+      <label><input type="checkbox" data-r="full" checked><span data-t="rFull">Give the full code, not only the changed parts</span></label>
+      <label><input type="checkbox" data-r="beginner"><span data-t="rBeginner">I'm a beginner: explain how to open and use it</span></label>
+      <label><input type="checkbox" data-r="noext"><span data-t="rNoext">Works without internet (no outside links, fonts or libraries)</span></label>
+      <label><input type="checkbox" data-r="mobile"><span data-t="rMobile">Feels like a phone app (no zoom, button text not selectable)</span></label>
+    </section>
+
+    <section class="card">
+      <span class="lbl" data-t="yourPrompt">Your prompt</span>
+      <textarea id="promptOut" readonly></textarea>
+    </section>
+    <div class="actions">
+      <button class="btn big" id="pClear" type="button" data-t="pClear">Clear form</button>
+      <button class="btn primary big" id="pCopy" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        <span data-t="copy">Copy prompt</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== TAB BAR ===== -->
+  <nav class="tabs">
+    <button type="button" id="tabSave" class="on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+      <span data-t="tSave">Save</span>
+    </button>
+    <button type="button" id="tabStyle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.8-.3-.9.3-1.7 1.2-1.7H17a4 4 0 0 0 4-4c0-5-4-10.5-9-10.5z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>
+      <span data-t="tStyle">Style</span>
+    </button>
+    <button type="button" id="tabPrompt">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+      <span data-t="tPrompt">Prompt</span>
+    </button>
+  </nav>
+</div>
+
+<div class="overlay" id="pasteSheet">
+  <div class="sheet">
+    <h2 data-t="pasteTitle">Paste here</h2>
+    <p data-t="pasteHelp">Your browser blocked the Paste button. Long-press in the box below and tap Paste.</p>
+    <textarea id="pasteBox" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <button class="btn" id="pasteCancel" type="button" data-t="cancel">Cancel</button>
+  </div>
+</div>
+
+<div class="overlay" id="cutSheet">
+  <div class="sheet">
+    <h2 data-t="cutTitle">The code looks cut off</h2>
+    <p data-t="cutHelp">The end of the code seems to be missing.</p>
+    <div class="row">
+      <button class="btn" id="cutCancel" type="button" data-t="cancel">Cancel</button>
+      <button class="btn danger" id="cutGo" type="button" data-t="anyway">Save anyway</button>
+    </div>
+  </div>
+</div>
+
+<div class="pv" id="pv">
+  <div class="pvbar"><b data-t="preview">Preview</b><button class="btn" id="pvClose" type="button" data-t="close">Close</button></div>
+  <iframe id="pvFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Preview"></iframe>
+  <pre id="pvText" hidden></pre>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastBtn" type="button" hidden></button></div>
+
+<script>
+// ===== mobile-app feel: block pinch zoom (iPhone ignores user-scalable=no)
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+
+// ===== storage (kept on this phone only)
+const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+};
+const $=id=>document.getElementById(id);
+
+// ===== text in both languages
+const T={
+en:{title:'Code Saver',paste:'Paste',clear:'Clear',preview:'Preview',share:'Share',save:'Save file',
+  empty:'Paste some code first',cleared:'Cleared',undo:'Undo',pasted:'Pasted',close:'Close',cancel:'Cancel',
+  autoHtml:'Looks like HTML, so .html was picked',shareFail:'Sharing isn’t supported here, so the file was saved instead',
+  pasteTitle:'Paste here',pasteHelp:'Your browser blocked the Paste button. Long-press in the box below and tap Paste.',
+  tapPaste:'Tap to paste',orType:'or tap here and hold to paste yourself',savedDl:'Saved to Downloads',
+  cutWarn:'⚠ The end of the code seems to be missing',cutTitle:'The code looks cut off',
+  cutHelp:'The end of the code seems to be missing. This often happens when an AI stops mid-way. Ask it to continue, or save anyway.',
+  anyway:'Save anyway',anywayShare:'Share anyway',lines:'lines',
+  tSave:'Save',tStyle:'Style',tPrompt:'Prompt',
+  styleNeed:'Paste an HTML app in the Save tab first, then come back here to restyle it.',
+  colors:'Colors (tap a dot to change it)',noColors:'No colors found in this app’s styles.',size:'Overall size',corners:'Corners',
+  asIs:'As is',square:'Square',round:'Round',extra:'Extra',font:'Font',fKeep:'As is',fSans:'Modern (system)',fSerif:'Classic (serif)',
+  fArabic:'Arabic-friendly',fMono:'Typewriter (mono)',
+  styleNote:'Colors change reliably. Size, corners and font may not affect every part, because every app is built differently.',
+  reset:'Reset',apply:'Apply to code',applied:'Applied to your code',nothingToApply:'No changes to apply',
+  tipsTitle:'Tips for good app requests',tipsAh:'Before you ask',tipsBh:'When improving the app',
+  pName:'App name',pNamePh:'e.g. Tip Calculator',pWhat:'What should it do?',
+  pWhatPh:'e.g. Split a restaurant bill between friends and add a tip',pScreens:'Screens and features (one per line)',
+  pScreensPh:'Bill amount box\nTip buttons: 10%, 15%, 20%\nNumber of people\nResult: amount per person',
+  pWho:'Who will use it? (optional)',pWhoPh:'e.g. Friends splitting a bill at a restaurant',
+  pDevice:'Made for',devPhone:'Phones',devPc:'Computers',pLang:'App language',both:'Both',
+  pData:'Saving data',dNone:'None',dLocal:'On device',dOnline:'Online',
+  pTheme:'Theme',thAny:'Any',thLight:'Light',thDark:'Dark',thAuto:'Auto',pLook:'Look and feel (optional)',
+  pLookPh:'e.g. Clean and simple / Playful for kids',pUseColor:'Choose a main color',rules:'Extra instructions',
+  rSingle:'One complete HTML file',rSingleN:'Needed to save it as one file here',
+  rFull:'Give the full code, not only the changed parts',
+  rBeginner:'I\u2019m a beginner: explain how to open and use it',
+  rNoext:'Works without internet (no outside links, fonts or libraries)',rMobile:'Feels like a phone app (no zoom, button text not selectable)',
+  yourPrompt:'Your prompt',pClear:'Clear form',copy:'Copy prompt',copied:'Prompt copied',copyFail:'Couldn\u2019t copy. Long-press the prompt and copy it',
+  needWhat:'Write what the app should do first',formCleared:'Form cleared',
+  tipsA:['Start with the main job of the app in one sentence, and who will use it.','List the screens and buttons you want, one per line.',
+   'Give a few real examples of your data (e.g. 3 products with prices).','Say if it is for phones, computers or both, and if it must work without internet.',
+   'Say whether anything should be saved, and where (on the device or online).','Say how experienced you are, so the AI explains at the right level.',
+   'Ask for the complete file, not pieces you have to put together.'],
+  tipsB:['Ask for one change at a time.','Describe what you see and what you expected instead. Copy any error message.',
+   'Keep a copy of the last version that worked before big changes.','If the AI stops mid-way, ask it to continue from where it stopped.',
+   'Never put passwords or secret keys in an app other people can open.']},
+ar:{title:'حافظ الكود',paste:'لصق',clear:'مسح',preview:'معاينة',share:'مشاركة',save:'حفظ الملف',
+  empty:'الصق بعض الكود أولاً',cleared:'تم المسح',undo:'تراجع',pasted:'تم اللصق',close:'إغلاق',cancel:'إلغاء',
+  autoHtml:'يبدو أنه HTML، لذلك تم اختيار ‎.html',shareFail:'المشاركة غير مدعومة هنا، لذلك تم حفظ الملف بدلاً منها',
+  pasteTitle:'الصق هنا',pasteHelp:'المتصفح منع زر اللصق. اضغط مطولاً داخل المربع بالأسفل واختر لصق.',
+  tapPaste:'اضغط للصق',orType:'أو اضغط هنا مطولاً للصق بنفسك',savedDl:'تم الحفظ في التنزيلات',
+  cutWarn:'⚠ يبدو أن نهاية الكود ناقصة',cutTitle:'يبدو أن الكود ناقص',
+  cutHelp:'يبدو أن نهاية الكود مفقودة. يحدث هذا غالباً عندما يتوقف الذكاء الاصطناعي في المنتصف. اطلب منه المتابعة، أو احفظ على أي حال.',
+  anyway:'احفظ على أي حال',anywayShare:'شارك على أي حال',lines:'سطر',
+  tSave:'حفظ',tStyle:'تنسيق',tPrompt:'طلب',
+  styleNeed:'الصق تطبيق HTML في تبويب الحفظ أولاً، ثم ارجع هنا لتغيير شكله.',
+  colors:'الألوان (اضغط على أي لون لتغييره)',noColors:'لم يتم العثور على ألوان في تنسيق هذا التطبيق.',size:'الحجم العام',corners:'الزوايا',
+  asIs:'كما هي',square:'حادة',round:'دائرية',extra:'دائرية جداً',font:'الخط',fKeep:'كما هو',fSans:'عصري (النظام)',fSerif:'كلاسيكي',
+  fArabic:'مناسب للعربية',fMono:'آلة كاتبة',
+  styleNote:'تغيير الألوان دقيق. أما الحجم والزوايا والخط فقد لا تؤثر على كل الأجزاء، لأن كل تطبيق مبني بطريقة مختلفة.',
+  reset:'إعادة',apply:'طبّق على الكود',applied:'تم التطبيق على الكود',nothingToApply:'لا توجد تغييرات للتطبيق',
+  tipsTitle:'نصائح لطلب تطبيق جيد',tipsAh:'قبل أن تطلب',tipsBh:'عند تحسين التطبيق',
+  pName:'اسم التطبيق',pNamePh:'مثال: حاسبة الإكرامية',pWhat:'ماذا يفعل التطبيق؟',
+  pWhatPh:'مثال: تقسيم فاتورة المطعم بين الأصدقاء مع إضافة إكرامية',pScreens:'الشاشات والميزات (كل واحدة في سطر)',
+  pScreensPh:'مربع مبلغ الفاتورة\nأزرار الإكرامية: 10٪، 15٪، 20٪\nعدد الأشخاص\nالنتيجة: المبلغ لكل شخص',
+  pWho:'من سيستخدمه؟ (اختياري)',pWhoPh:'مثال: أصدقاء يقسمون فاتورة في مطعم',
+  pDevice:'مخصص لـ',devPhone:'الهواتف',devPc:'الحاسوب',pLang:'لغة التطبيق',both:'كلاهما',
+  pData:'حفظ البيانات',dNone:'بدون',dLocal:'على الجهاز',dOnline:'أونلاين',
+  pTheme:'الثيم',thAny:'أي ثيم',thLight:'فاتح',thDark:'داكن',thAuto:'تلقائي',pLook:'الشكل والطابع (اختياري)',
+  pLookPh:'مثال: بسيط ونظيف / مرح للأطفال',pUseColor:'اختر لوناً رئيسياً',rules:'تعليمات إضافية',
+  rSingle:'ملف HTML واحد كامل',rSingleN:'ضروري لحفظه كملف واحد هنا',
+  rFull:'أعطني الكود كاملاً، وليس الأجزاء المعدلة فقط',
+  rBeginner:'أنا مبتدئ: اشرح لي كيف أفتحه وأستخدمه',
+  rNoext:'يعمل بدون إنترنت (بدون روابط أو خطوط أو مكتبات خارجية)',rMobile:'يشبه تطبيق الهاتف (بدون تكبير، ونص الأزرار غير قابل للتحديد)',
+  yourPrompt:'طلبك',pClear:'مسح النموذج',copy:'نسخ الطلب',copied:'تم نسخ الطلب',copyFail:'تعذّر النسخ. اضغط مطولاً على الطلب وانسخه',
+  needWhat:'اكتب ماذا يفعل التطبيق أولاً',formCleared:'تم مسح النموذج',
+  tipsA:['ابدأ بالمهمة الرئيسية للتطبيق في جملة واحدة، ومن سيستخدمه.','اذكر الشاشات والأزرار التي تريدها، كل واحدة في سطر.',
+   'أعطِ أمثلة حقيقية قليلة من بياناتك (مثل 3 منتجات بأسعارها).','حدّد هل هو للهواتف أم للحاسوب أم لكليهما، وهل يجب أن يعمل بدون إنترنت.',
+   'حدّد هل يجب حفظ أي بيانات، وأين (على الجهاز أم أونلاين).','اذكر مستوى خبرتك، ليشرح الذكاء الاصطناعي بالمستوى المناسب.',
+   'اطلب الملف كاملاً، وليس أجزاء عليك تجميعها.'],
+  tipsB:['اطلب تغييراً واحداً في كل مرة.','صف ما تراه وما كنت تتوقعه بدلاً منه. انسخ أي رسالة خطأ.',
+   'احتفظ بنسخة من آخر إصدار يعمل قبل التغييرات الكبيرة.','إذا توقف الذكاء الاصطناعي في المنتصف، اطلب منه المتابعة من حيث توقف.',
+   'لا تضع أبداً كلمات مرور أو مفاتيح سرية في تطبيق يمكن للآخرين فتحه.']}
+};
+let lang=store.get('cs_lang')||((navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en');
+const t=k=>T[lang][k];
+
+// ===== elements
+const code=$('code'), fname=$('fname'), hint=$('hint'), warn=$('warn'), info=$('info');
+const btnHtml=$('t-html'), btnTxt=$('t-txt');
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(el=>el.placeholder=t(el.dataset.tp));
+  $('hTitle').textContent=t('title'); document.title=t('title');
+  $('lang-en').classList.toggle('on',lang==='en');
+  $('lang-ar').classList.toggle('on',lang==='ar');
+  ['tipsA','tipsB'].forEach(id=>{$(id).innerHTML='';t(id).forEach(x=>{const li=document.createElement('li');li.textContent=x;$(id).appendChild(li);});});
+  if(hint.dataset.k) hint.textContent=t(hint.dataset.k);
+  refresh(); buildPrompt();
+}
+function setLang(l){lang=l;store.set('cs_lang',l);applyLang();}
+$('lang-en').onclick=()=>setLang('en');
+$('lang-ar').onclick=()=>setLang('ar');
+
+// ===== tabs
+let tab='save';
+const scr={save:$('scrSave'),style:$('scrStyle'),prompt:$('scrPrompt')};
+const tabBtn={save:$('tabSave'),style:$('tabStyle'),prompt:$('tabPrompt')};
+function showTab(name){
+  tab=name;
+  Object.keys(scr).forEach(k=>{scr[k].hidden=k!==name;tabBtn[k].classList.toggle('on',k===name);});
+  if(name==='style') openStyle();
+  if(name==='prompt') buildPrompt();
+}
+Object.keys(tabBtn).forEach(k=>tabBtn[k].onclick=()=>showTab(k));
+
+// ===== file type
+let type=store.get('cs_type')||'html';
+let userPicked=false;
+function setType(v,byUser){
+  type=v;
+  btnHtml.classList.toggle('on',v==='html');
+  btnTxt.classList.toggle('on',v==='txt');
+  store.set('cs_type',v);
+  if(byUser){userPicked=true;hint.textContent='';delete hint.dataset.k;}
+  refresh();
+}
+btnHtml.onclick=()=>setType('html',true);
+btnTxt.onclick=()=>setType('txt',true);
+
+function looksLikeHtml(s){
+  const head=s.trimStart().slice(0,500);
+  return /^<!doctype\s+html/i.test(head)||/^<(html|head|body|div|section|main|header|style|script|meta|p|span|table|svg|h[1-6]|ul|form)\b/i.test(head)||/<\/(html|body|div)>/i.test(s);
+}
+function autoPick(){
+  if(userPicked) return;
+  if(code.value.trim() && looksLikeHtml(code.value) && type!=='html'){
+    setType('html',false);
+    hint.dataset.k='autoHtml';hint.textContent=t('autoHtml');
+  }
+}
+
+// ===== auto name, empty state, cut-off check, info line
+let nameTouched=store.get('cs_named')==='1';
+fname.addEventListener('input',()=>{nameTouched=fname.value.trim()!=='';store.set('cs_named',nameTouched?'1':'0');remember();});
+function titleFrom(src){
+  const m=src.match(/<title[^>]*>([\s\S]*?)<\/title>/i); if(!m) return '';
+  return m[1].replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"')
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+}
+function looksCut(src){
+  const x=src.trim(); if(!x) return false;
+  if(type==='html'||looksLikeHtml(x)){
+    if(/<html[\s>]|<!doctype/i.test(x) && !/<\/html>\s*$/i.test(x)) return true;
+    const cnt=re=>(x.match(re)||[]).length;
+    if(cnt(/<script\b/gi)>cnt(/<\/script>/gi)) return true;
+    if(cnt(/<style\b/gi)>cnt(/<\/style>/gi)) return true;
+  }
+  return false;
+}
+function sizeText(n){return n<1024?n+' B':(n/1024).toFixed(1)+' KB';}
+function refresh(){
+  const has=code.value.trim()!=='';
+  $('emptyPaste').hidden=has; code.hidden=!has;
+  ['saveBtn','shareBtn','previewBtn','clearBtn'].forEach(id=>$(id).classList.toggle('off',!has));
+  if(!nameTouched){ fname.value=titleFrom(code.value)||'my-code'; }
+  warn.textContent=looksCut(code.value)?t('cutWarn'):'';
+  info.textContent=has?(code.value.split('\n').length+' '+t('lines')+' · '+sizeText(new Blob([code.value]).size)):'';
+}
+
+// ===== remember last code + name
+let saveTimer;
+function remember(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{store.set('cs_code',code.value);store.set('cs_name',fname.value);},300);
+}
+function stripFences(x){const m=x.match(/^\s*```[\w+-]*[^\n]*\n([\s\S]*?)\n?```\s*$/);return m?m[1]:x;}
+code.addEventListener('input',()=>{autoPick();refresh();remember();});
+window.addEventListener('pagehide',()=>{store.set('cs_code',code.value);store.set('cs_name',fname.value);});
+
+// ===== toast
+const toast=$('toast'),toastMsg=$('toastMsg'),toastBtn=$('toastBtn');
+let toastTimer;
+function showToast(msg,actionLabel,action){
+  toastMsg.textContent=msg;
+  if(actionLabel){toastBtn.hidden=false;toastBtn.textContent=actionLabel;toastBtn.onclick=()=>{action();hideToast();};}
+  else toastBtn.hidden=true;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(hideToast,actionLabel?5000:2200);
+}
+function hideToast(){toast.classList.remove('show');}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}}
+
+// ===== paste
+function setCode(txt){code.value=txt;userPicked=false;hint.textContent='';delete hint.dataset.k;autoPick();refresh();remember();}
+function putCode(txt){setCode(stripFences(txt));showToast(t('pasted'));}
+const pasteSheet=$('pasteSheet'),pasteBox=$('pasteBox');
+function openPasteSheet(){pasteBox.value='';pasteSheet.classList.add('show');setTimeout(()=>pasteBox.focus(),50);}
+function closePasteSheet(){pasteSheet.classList.remove('show');pasteBox.blur();}
+pasteBox.addEventListener('paste',e=>{
+  const txt=(e.clipboardData||window.clipboardData)?.getData('text');
+  if(txt){e.preventDefault();closePasteSheet();putCode(txt);}
+});
+pasteBox.addEventListener('input',()=>{ if(pasteBox.value){const v=pasteBox.value;closePasteSheet();putCode(v);} });
+$('pasteCancel').onclick=closePasteSheet;
+pasteSheet.addEventListener('click',e=>{if(e.target===pasteSheet)closePasteSheet();});
+$('pasteBtn').onclick=async()=>{
+  if(!(navigator.clipboard&&navigator.clipboard.readText)){openPasteSheet();return;}
+  try{
+    const txt=await navigator.clipboard.readText();
+    if(txt) putCode(txt); else openPasteSheet();
+  }catch(e){openPasteSheet();}
+};
+$('emptyPaste').onclick=()=>$('pasteBtn').click();
+
+// ===== clear
+$('clearBtn').onclick=()=>{
+  if(!code.value) return;
+  const old=code.value, oldName=fname.value, oldTouched=nameTouched;
+  nameTouched=false;store.set('cs_named','0');setCode('');
+  showToast(t('cleared'),t('undo'),()=>{nameTouched=oldTouched;store.set('cs_named',oldTouched?'1':'0');setCode(old);fname.value=oldName;remember();});
+};
+
+// ===== preview
+const pv=$('pv'),pvFrame=$('pvFrame'),pvText=$('pvText');
+$('previewBtn').onclick=()=>{
+  if(!code.value.trim()){showToast(t('empty'));return;}
+  if(type==='html'){pvText.hidden=true;pvFrame.hidden=false;pvFrame.srcdoc=code.value;}
+  else{pvFrame.hidden=true;pvText.hidden=false;pvText.textContent=code.value;}
+  pv.classList.add('show');
+};
+$('pvClose').onclick=()=>{pv.classList.remove('show');pvFrame.srcdoc='';};
+
+// ===== save / share
+function cleanName(){
+  let n=(fname.value||'').trim().replace(/\.(html?|txt)$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').trim();
+  return (n||'my-code')+'.'+type;
+}
+function makeFile(){
+  const mime=type==='html'?'text/html':'text/plain';
+  return {name:cleanName(),blob:new Blob([code.value],{type:mime+';charset=utf-8'}),mime};
+}
+function download(f){
+  const url=URL.createObjectURL(f.blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+const cutSheet=$('cutSheet');
+let cutAction=null;
+function checkCut(action,label){
+  if(!looksCut(code.value)) return action();
+  cutAction=action; $('cutGo').textContent=t(label);
+  cutSheet.classList.add('show');
+}
+$('cutCancel').onclick=()=>{cutSheet.classList.remove('show');cutAction=null;};
+$('cutGo').onclick=()=>{cutSheet.classList.remove('show');const a=cutAction;cutAction=null;if(a)a();};
+cutSheet.addEventListener('click',e=>{if(e.target===cutSheet){cutSheet.classList.remove('show');cutAction=null;}});
+function doSave(){const f=makeFile();download(f);buzz();showToast(t('savedDl')+': '+f.name);}
+async function doShare(){
+  const f=makeFile(); let file;
+  try{file=new File([f.blob],f.name,{type:f.mime});}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:f.name});buzz();}catch(e){}
+  }else{download(f);buzz();showToast(t('shareFail'));}
+}
+$('saveBtn').onclick=()=>{ if(!code.value.trim()){showToast(t('empty'));return;} checkCut(doSave,'anyway'); };
+$('shareBtn').onclick=()=>{ if(!code.value.trim()){showToast(t('empty'));return;} checkCut(doShare,'anywayShare'); };
+
+// ===== STYLE: CSS customizer (works only inside <style> blocks and style="" attributes)
+const COLOR_RE=/#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(?:,\s*[\d.]+%?\s*)?\)/g;
+const FONTS={
+  sans:'system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif',
+  serif:'Georgia,"Times New Roman","Noto Serif",serif',
+  arabic:'Tahoma,"Noto Naskh Arabic","Geeza Pro","Segoe UI",Arial,sans-serif',
+  mono:'ui-monospace,Menlo,Consolas,"Courier New",monospace'
+};
+const st={colors:{},size:100,radius:'keep',font:'keep'};
+let baseColors=[];
+
+function mapCss(src,fn){
+  // only touch CSS: <style> blocks (except ours) and inline style attributes
+  src=src.replace(/(<style\b(?![^>]*id=["']cs-custom["'])[^>]*>)([\s\S]*?)(<\/style>)/gi,(m,a,b,c)=>a+fn(b)+c);
+  src=src.replace(/(\sstyle\s*=\s*")([^"]*)(")/gi,(m,a,b,c)=>a+fn(b)+c);
+  src=src.replace(/(\sstyle\s*=\s*')([^']*)(')/gi,(m,a,b,c)=>a+fn(b)+c);
+  return src;
+}
+function parseColor(s){
+  s=s.trim();
+  if(s[0]==='#'){
+    let h=s.slice(1); if(h.length<=4) h=h.split('').map(c=>c+c).join('');
+    const rgb='#'+h.slice(0,6).toLowerCase();
+    const a=h.length===8?Math.round(parseInt(h.slice(6,8),16)/255*100)/100:null;
+    return {hex:rgb,a};
+  }
+  const n=s.match(/[\d.]+%?/g).map(String);
+  const toH=v=>Math.max(0,Math.min(255,parseInt(v,10))).toString(16).padStart(2,'0');
+  let a=null; if(n.length>3){a=n[3].endsWith('%')?parseFloat(n[3])/100:parseFloat(n[3]);}
+  return {hex:'#'+toH(n[0])+toH(n[1])+toH(n[2]),a};
+}
+function hexToRgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));}
+function scanColors(src){
+  const counts={};
+  mapCss(src,css=>{(css.match(COLOR_RE)||[]).forEach(m=>{const {hex}=parseColor(m);counts[hex]=(counts[hex]||0)+1;});return css;});
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,16).map(e=>e[0]);
+}
+function readCustom(src){
+  const m=src.match(/<style id="cs-custom"([^>]*)>/i);
+  st.size=100;st.radius='keep';st.font='keep';
+  if(!m) return;
+  const g=k=>{const r=m[1].match(new RegExp('data-'+k+'="([^"]*)"'));return r?r[1]:null;};
+  st.size=parseInt(g('size')||'100',10)||100; st.radius=g('radius')||'keep'; st.font=g('font')||'keep';
+}
+function buildStyled(src){
+  let out=src;
+  if(Object.keys(st.colors).length){
+    out=mapCss(out,css=>css.replace(COLOR_RE,m=>{
+      const {hex,a}=parseColor(m); const nw=st.colors[hex]; if(!nw) return m;
+      if(a===null) return nw;
+      const [r,g,b]=hexToRgb(nw); return `rgba(${r},${g},${b},${a})`;
+    }));
+  }
+  out=out.replace(/\s*<style id="cs-custom"[^>]*>[\s\S]*?<\/style>/i,'');
+  let css='';
+  if(st.size!==100) css+=`html{zoom:${st.size/100}}`;
+  if(st.radius!=='keep') css+=`button,input,select,textarea,.card,[class*="card"],[class*="btn"],[class*="button"],[class*="panel"],[class*="box"],[class*="tile"]{border-radius:${st.radius}px!important}`;
+  if(st.font!=='keep') css+=`body,button,input,select,textarea,h1,h2,h3,h4,p,span,div,a,li,label{font-family:${FONTS[st.font]}!important}`;
+  if(css){
+    const tag=`<style id="cs-custom" data-size="${st.size}" data-radius="${st.radius}" data-font="${st.font}">${css}</style>`;
+    if(/<\/head>/i.test(out)) out=out.replace(/<\/head>/i,'\n'+tag+'</head>');
+    else if(/<body[^>]*>/i.test(out)) out=out.replace(/(<body[^>]*>)/i,'$1\n'+tag);
+    else out=tag+out;
+  }
+  return out;
+}
+let pvTimer;
+function updateStylePreview(){clearTimeout(pvTimer);pvTimer=setTimeout(()=>{$('stFrame').srcdoc=buildStyled(code.value);},200);}
+function renderSwatches(){
+  const box=$('swatches'); box.innerHTML='';
+  $('noColors').hidden=baseColors.length>0;
+  baseColors.forEach(hex=>{
+    const cur=st.colors[hex]||hex;
+    const d=document.createElement('label'); d.className='sw'+(st.colors[hex]?' changed':''); d.style.background=cur;
+    const inp=document.createElement('input'); inp.type='color'; inp.value=cur; inp.setAttribute('aria-label',hex);
+    inp.addEventListener('input',()=>{
+      if(inp.value.toLowerCase()===hex) delete st.colors[hex]; else st.colors[hex]=inp.value.toLowerCase();
+      d.style.background=inp.value; d.classList.toggle('changed',!!st.colors[hex]); updateStylePreview();
+    });
+    d.appendChild(inp); box.appendChild(d);
+  });
+}
+function syncStyleControls(){
+  $('stSize').value=st.size; $('stSizeOut').textContent=st.size+'%';
+  [...$('stRadius').children].forEach(b=>b.classList.toggle('on',b.dataset.v===st.radius));
+  $('stFont').value=st.font;
+}
+function openStyle(){
+  const ok=code.value.trim()!=='' && type==='html';
+  $('styleMsg').hidden=ok; $('styleBody').hidden=!ok;
+  if(!ok) return;
+  st.colors={}; readCustom(code.value); baseColors=scanColors(code.value);
+  renderSwatches(); syncStyleControls(); $('stFrame').srcdoc=buildStyled(code.value);
+}
+$('stSize').addEventListener('input',e=>{st.size=+e.target.value;$('stSizeOut').textContent=st.size+'%';updateStylePreview();});
+[...$('stRadius').children].forEach(b=>b.onclick=()=>{st.radius=b.dataset.v;syncStyleControls();updateStylePreview();});
+$('stFont').addEventListener('change',e=>{st.font=e.target.value;updateStylePreview();});
+$('stReset').onclick=()=>{st.colors={};st.size=100;st.radius='keep';st.font='keep';renderSwatches();syncStyleControls();updateStylePreview();};
+$('stApply').onclick=()=>{
+  const out=buildStyled(code.value);
+  if(out===code.value){showToast(t('nothingToApply'));return;}
+  const old=code.value;
+  code.value=out; refresh(); remember(); buzz();
+  openStyle();
+  showToast(t('applied'),t('undo'),()=>{code.value=old;refresh();remember();openStyle();});
+};
+
+// ===== PROMPT builder (general: works for anyone)
+const pf={name:$('pName'),what:$('pWhat'),screens:$('pScreens'),who:$('pWho'),look:$('pLook'),color:$('pColor')};
+const segs={pDevice:'both',pLang:lang==='ar'?'ar':'en',pData:'none',pTheme:'any'};
+const pv2={}; Object.keys(segs).forEach(k=>pv2[k]=store.get('cs_p2_'+k)||segs[k]);
+function segSet(id,val){[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.v===val));}
+Object.keys(segs).forEach(id=>[...$(id).children].forEach(b=>b.onclick=()=>{pv2[id]=b.dataset.v;store.set('cs_p2_'+id,b.dataset.v);segSet(id,b.dataset.v);buildPrompt();}));
+const rules=[...document.querySelectorAll('[data-r]')];
+const useColor=$('pUseColor');
+function colorRow(){$('pColorRow').hidden=!useColor.checked;$('pColorTxt').textContent=pf.color.value;}
+function loadPromptForm(){
+  Object.entries(pf).forEach(([k,el])=>{const v=store.get('cs_p2_'+k);if(v!==null)el.value=v;});
+  const r=store.get('cs_p2_rules'); if(r){try{const o=JSON.parse(r);rules.forEach(c=>{if(c.dataset.r in o)c.checked=o[c.dataset.r];});}catch(e){}}
+  useColor.checked=store.get('cs_p2_useColor')==='1';
+  Object.keys(segs).forEach(id=>segSet(id,pv2[id])); colorRow();
+}
+function savePromptForm(){
+  Object.entries(pf).forEach(([k,el])=>store.set('cs_p2_'+k,el.value));
+  const o={}; rules.forEach(c=>o[c.dataset.r]=c.checked); store.set('cs_p2_rules',JSON.stringify(o));
+  store.set('cs_p2_useColor',useColor.checked?'1':'0');
+}
+Object.values(pf).forEach(el=>el.addEventListener('input',()=>{colorRow();savePromptForm();buildPrompt();}));
+rules.forEach(c=>c.addEventListener('change',()=>{savePromptForm();buildPrompt();}));
+useColor.addEventListener('change',()=>{colorRow();savePromptForm();buildPrompt();});
+function buildPrompt(){
+  const v=k=>pf[k].value.trim();
+  const screens=pf.screens.value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const on=k=>rules.find(c=>c.dataset.r===k).checked;
+  let p='Build a web app'+(v('name')?' called "'+v('name')+'"':'')+'.\n\n';
+  p+='What it does:\n'+(v('what')||'[describe what the app should do]')+'\n';
+  if(screens.length) p+='\nScreens and features:\n'+screens.map(x=>'- '+x).join('\n')+'\n';
+  if(v('who')) p+='\nWho will use it: '+v('who')+'\n';
+  p+='\nMade for: '+({phone:'phones (mobile-first, easy to tap).',computer:'computers (mouse and keyboard).',both:'both phones and computers (responsive layout).'})[pv2.pDevice]+'\n';
+  p+='Language: '+({en:'English.',ar:'Arabic, with a right-to-left layout.',both:'English and Arabic, with a language switch. Arabic uses a right-to-left layout.'})[pv2.pLang]+'\n';
+  p+='Saving data: '+({none:'Nothing needs to be saved.',local:'Save data on the user’s device only (e.g. localStorage).',online:'Save data online so it is shared between devices. Tell me exactly what I need to set up.'})[pv2.pData]+'\n';
+  const th={light:'Light theme.',dark:'Dark theme.',auto:'Follow the device’s light/dark setting.'}[pv2.pTheme];
+  if(th) p+='Theme: '+th+'\n';
+  if(v('look')) p+='Look and feel: '+v('look')+'\n';
+  if(useColor.checked) p+='Main color: '+pf.color.value+'\n';
+  const r=[];
+  if(on('single')) r.push('Put everything in one complete HTML file (HTML, CSS and JavaScript together).');
+  if(on('noext')) r.push('It must work without internet: no outside links, CDNs, web fonts or libraries.');
+  if(on('mobile')) r.push('Make it feel like a phone app: no pinch or double-tap zoom, button text not selectable, big tap targets.');
+  if(on('full')) r.push('Always give me the full code, not only the parts that changed.');
+  if(on('beginner')) r.push('I’m a beginner: after the code, explain in simple steps how to open and use it.');
+  if(r.length) p+='\nInstructions:\n'+r.map(x=>'- '+x).join('\n');
+  $('promptOut').value=p;
+}
+$('pCopy').onclick=async()=>{
+  if(!pf.what.value.trim()){showToast(t('needWhat'));pf.what.focus();return;}
+  buildPrompt();
+  if(await copyText($('promptOut').value)){buzz();showToast(t('copied'));} else showToast(t('copyFail'));
+};
+$('pClear').onclick=()=>{
+  const snap={}; Object.entries(pf).forEach(([k,el])=>snap[k]=el.value);
+  ['name','what','screens','who','look'].forEach(k=>pf[k].value=''); savePromptForm(); buildPrompt();
+  showToast(t('formCleared'),t('undo'),()=>{Object.entries(snap).forEach(([k,val])=>pf[k].value=val);savePromptForm();buildPrompt();});
+};
+async function copyText(txt){
+  try{await navigator.clipboard.writeText(txt);return true;}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}
+}
+// ===== start
+code.value=store.get('cs_code')||'';
+fname.value=store.get('cs_name')||'my-code';
+loadPromptForm();
+setType(type,false);
+applyLang();
+</script>
+</body>
+</html>
