@@ -10,12 +10,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* Calm by design: one accent colour, green/red only for right/wrong, one thing per screen. */
+  /* Calm by design: one accent colour, green and red only for right and wrong, one thing per screen. */
   :root{
     color-scheme:light only;
-    --bg:#f7f7f5; --card:#fff; --ink:#1f2328; --muted:#6b7280; --faint:#9aa0a8; --line:#e7e7e3;
-    --accent:#2563eb; --accentSoft:#eaf0fd;
-    --ok:#16a34a; --okSoft:#eaf7ee; --bad:#dc2626; --badSoft:#fdeeee;
+    --bg:#f6f6f3; --card:#fff; --ink:#1f2328; --muted:#636a75; --faint:#9aa0a8; --line:#e8e8e3;
+    --accent:#2563eb; --accentInk:#1d4ed8; --accentSoft:#eaf0fd;
+    --ok:#15803d; --okSoft:#e9f6ee; --bad:#c62828; --badSoft:#fdeeee;
+    --gold:#8a5a00; --goldSoft:#fff4da;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 3px 10px rgba(16,24,40,.05);
   }
   *{box-sizing:border-box}
   html,body{margin:0;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
@@ -29,203 +31,170 @@
        padding:calc(env(safe-area-inset-top) + 10px) 20px calc(env(safe-area-inset-bottom) + 20px)}
 
   /* top bar */
-  .top{display:flex;align-items:center;gap:12px;min-height:48px;margin-bottom:18px}
-  .x{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:18px;color:var(--muted);flex:none}
-  .x:active{background:#eeeeea}
+  .top{display:flex;align-items:center;gap:12px;min-height:48px;margin-bottom:16px}
+  .top .ttl{flex:1;font-weight:700;font-size:18px;line-height:1.4}
+  .x,.icon-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:18px;color:var(--muted);flex:none}
+  .x:active,.icon-btn:active{background:#ecece7}
   .prog{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
   .prog i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .3s}
   .pnum{font-size:14px;color:var(--muted);min-width:44px;text-align:left}
 
+  /* basics */
   .screen{flex:1;display:flex;flex-direction:column}
-  h1{font-size:22px;margin:0}
-  h2{font-size:21px;margin:0 0 4px;line-height:1.5}
-  .sub{color:var(--muted);font-size:15px;margin:0 0 18px}
+  h1{font-size:23px;margin:0;line-height:1.4}
+  h2{font-size:21px;margin:0 0 12px;line-height:1.5}
+  .chip{display:inline-flex;align-self:flex-start;align-items:center;font-size:13px;font-weight:600;line-height:1.7;color:var(--accentInk);background:var(--accentSoft);border-radius:999px;padding:1px 11px;margin-bottom:8px}
   .bottom{margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:6px}
-  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:14px;font-weight:700;font-size:17px;background:var(--accent);color:#fff}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:14px;font-weight:700;font-size:17px;background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.22)}
   .btn:active{transform:scale(.98)}
-  .btn:disabled{background:#d6d9de;color:#fff}
+  .btn:disabled{background:#d6d9de;box-shadow:none}
   .link{min-height:44px;color:var(--muted);font-weight:600;font-size:15px;align-self:center;padding:0 12px}
-  .link:disabled{opacity:.4}
 
-  /* the question: one quiet card, nothing nested */
-  .q{background:var(--card);border-radius:18px;padding:22px 18px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-  .q .stem{color:var(--muted);font-size:16px;line-height:2.1;margin-bottom:14px;text-align:center}
-  .q .vs{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;font-size:24px;font-weight:700;line-height:2.1}
-  .q .vs .or{font-size:14px;font-weight:500;color:var(--faint)}
-  .q .pair{font-size:30px;font-weight:700;text-align:center;word-spacing:6px}
-  .q.small{padding:12px 14px}
-  .q.small .stem{margin-bottom:4px;font-size:14px;line-height:1.8}
-  .q.small .vs{font-size:18px;gap:10px;line-height:1.8}
-  .q.small .pair{font-size:21px}
-  .skel{font-size:17px;font-weight:600;text-align:center;color:var(--muted);padding:6px 0}
-
-  .tok{border-radius:5px;padding:0 3px}
-  .tok.tap{border-bottom:1.5px dashed #c8ccd2;cursor:pointer}
-  .tok.hit{background:var(--accentSoft);box-shadow:inset 0 -2px 0 var(--accent);border-bottom-color:transparent}
-  .tok.missed{box-shadow:inset 0 -2px 0 var(--bad);border-bottom-color:transparent}
-  .tok.shake{animation:shake .35s}
-  .tok.pulse{animation:pulse .8s 3}
-  @keyframes shake{25%,75%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
-  @keyframes pulse{50%{background:var(--accentSoft);box-shadow:0 0 0 3px var(--accentSoft)}}
-
-  .status{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 0;color:var(--muted);font-size:15px}
-  .dots{display:flex;gap:6px}
-  .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
-  .dots i.on{background:var(--accent)}
-  .msg{min-height:52px;text-align:center;color:var(--ink);font-size:15px;margin-top:10px;padding:0 8px}
-  .msg.soft{color:var(--muted)}
-
-  /* option lists: plain rows */
-  .list{display:flex;flex-direction:column;gap:8px;margin-top:18px}
-  .opt{display:flex;align-items:center;gap:12px;text-align:right;min-height:52px;padding:8px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:16px}
-  .opt:active{transform:scale(.985)}
-  .opt .n{color:var(--faint);font-weight:700;font-size:14px;min-width:16px}
-  .opt.ok{border-color:var(--ok);background:var(--okSoft)}
-  .opt.bad{border-color:var(--bad);background:var(--badSoft)}
-  .opt.dim{opacity:.45}
-  .opt:disabled{cursor:default}
-  .opt .r{margin-inline-start:auto;font-size:13px;color:var(--muted)}
-  .opt.q-opt{display:block;padding:0;border-width:1.5px}
-  .opt.q-opt .q{box-shadow:none;background:transparent}
-
-  .fb{margin-top:14px;font-size:16px;text-align:center}
-  .fb b{display:block}
-  .fb.ok b{color:var(--ok)} .fb.bad b{color:var(--bad)}
-  .why{color:var(--muted);font-size:15px;margin-top:4px}
-  .why-btn{color:var(--accent);font-weight:600;font-size:15px;min-height:40px;padding:0 10px}
-
-  .work{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-  .rule{font-size:16px;margin-top:2px}
-  .rule b{font-weight:700}
-  table.try{width:100%;border-collapse:collapse;font-size:15px}
-  table.try th,table.try td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
-  table.try tr:last-child td{border-bottom:0}
-  table.try th{color:var(--muted);font-weight:500;font-size:13px}
-  .win1,.win2,.eq{font-weight:700}
-  .sent{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
-  .sent:last-child{border-bottom:0}
-  .mk{font-weight:700;flex:none;width:18px;text-align:center}
-  .mk.y{color:var(--ok)} .mk.n{color:var(--bad)}
-
-  /* review */
-  .rows{background:var(--card);border-radius:16px;margin-top:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-  .row{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:16px}
-  .row:last-child{border-bottom:0}
-  .row .k{color:var(--muted);min-width:64px;font-size:15px}
-  .row .miss{color:var(--bad);text-decoration:line-through}
-  .stars{text-align:center;font-size:26px;letter-spacing:6px;margin-top:18px;color:#d6d9de}
-  .stars b{color:#eab308;font-weight:400}
-  .stars small{display:block;letter-spacing:0;font-size:14px;color:var(--muted)}
-
-  /* family intro */
-  .fnum{font-size:15px;color:var(--muted)}
-  .fname{font-size:28px;font-weight:700;margin:2px 0 6px}
-  .fprint{font-size:17px;margin-bottom:22px}
-  .pager{display:flex;justify-content:center;gap:6px;margin-bottom:16px}
-  .pager i{width:7px;height:7px;border-radius:50%;background:var(--line)}
-  .pager i.on{background:var(--ink)}
-
-  .timer{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:16px}
-  .timer i{display:block;height:100%;width:100%;background:var(--accent)}
-  .hidden-q{background:var(--card);border-radius:18px;padding:34px 18px;text-align:center;color:var(--muted);box-shadow:0 1px 3px rgba(0,0,0,.05)}
-
-  /* home */
-  .homehead{display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:22px}
-  .homehead .lv{font-size:14px;color:var(--muted);flex:1}
-  .icon-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
-  .icon-btn:active{background:#eeeeea}
-  .next-card{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:26px}
-  .next-card small{color:var(--muted);font-size:14px}
-  .next-card h2{margin:2px 0 14px}
-  .plist{display:flex;flex-direction:column}
-  .prow{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 2px;border-bottom:1px solid var(--line);text-align:right;width:100%}
+  /* home and area lists: grouped cards with a quiet icon per row */
+  .homehead{display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:14px}
+  .homehead h1{flex:1}
+  .next-card{background:var(--card);border-radius:20px;padding:18px 18px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .next-card h2{margin:0}
+  .next-card .s{color:var(--muted);font-size:15px;margin:2px 0 12px}
+  .overall{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:14px}
+  .overall .bar{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+  .overall .bar i{display:block;height:100%;background:var(--accent);border-radius:6px}
+  .sech{display:flex;align-items:baseline;justify-content:space-between;margin:24px 4px 8px}
+  .sech b{font-size:15px}
+  .sech span{font-size:13px;color:var(--faint)}
+  .plist{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:0 14px}
+  .prow{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 0;border-bottom:1px solid var(--line);text-align:right;width:100%}
   .prow:last-child{border-bottom:0}
-  .prow .t{font-weight:600;font-size:17px}
-  .prow .s{font-size:14px;color:var(--muted)}
-  .prow .chev{margin-inline-start:auto;color:var(--faint);font-size:20px}
-  .seclabel{font-size:14px;color:var(--muted);margin:0 2px 2px}
-  .mini{height:4px;width:70px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
+  .prow:active{opacity:.7}
+  .prow .tx{flex:1;min-width:0}
+  .prow .t{display:block;font-weight:600;font-size:16.5px;line-height:1.5}
+  .prow .s{display:block;font-size:13.5px;color:var(--muted);line-height:1.6}
+  .prow .chev{color:var(--faint);font-size:20px;flex:none}
+  .ico{width:42px;height:42px;border-radius:12px;background:var(--accentSoft);color:var(--accentInk);display:grid;place-items:center;font-weight:700;font-size:17px;line-height:1;flex:none}
+  .ico.sm{font-size:12.5px}
+  .ico svg{display:block}
+  body.ar .icroot{transform:scaleX(-1)}
+  .pn{width:30px;height:30px;border-radius:9px;background:var(--accentSoft);color:var(--accentInk);font-size:14px;font-weight:700;display:grid;place-items:center;flex:none}
+  .pn.done{background:var(--okSoft);color:var(--ok)}
+  .okb{width:24px;height:24px;border-radius:50%;background:var(--okSoft);color:var(--ok);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+  .pill{font-size:12px;font-weight:600;color:var(--accentInk);background:var(--accentSoft);border-radius:999px;padding:1px 9px;flex:none}
+  .mini{display:block;height:4px;width:72px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
   .mini i{display:block;height:100%;background:var(--accent)}
 
-  /* summary */
-  .sum{background:var(--card);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-  .srow{display:block;width:100%;text-align:right;padding:13px 16px;border-bottom:1px solid var(--line)}
-  .srow:last-child{border-bottom:0}
-  .srow .t{font-weight:600;display:flex;align-items:center;gap:8px}
-  .srow .t .acc{margin-inline-start:auto;font-size:13px;color:var(--muted);font-weight:500}
-  .srow .p{font-size:15px;color:var(--muted)}
-  .srow .mth{font-size:15px;margin-top:6px}
-  .srow .chev{color:var(--faint);font-size:14px}
-  .goldline{font-size:15px;color:var(--muted);text-align:center;margin-top:14px}
-  .empty{text-align:center;color:var(--muted);padding:50px 16px}
+  /* the question: one quiet card */
+  .q{background:var(--card);border-radius:18px;padding:20px 18px;box-shadow:var(--shadow)}
+  .q .stem{color:var(--muted);font-size:15.5px;line-height:1.9;margin-bottom:10px}
+  .q .qtext{font-size:18px;line-height:2}
+  .q .qtext u{text-decoration-color:var(--accent);text-underline-offset:6px;text-decoration-thickness:2px}
+  .q .qtext + .fig,.q .qtext + .cmp{margin-top:12px}
+  .q .passage{font-size:15px;line-height:1.95;background:#f6f6f3;border-radius:12px;padding:12px 14px;margin-bottom:14px;max-height:210px;overflow:auto;-webkit-user-select:text;user-select:text}
+  .q .fig{display:flex;justify-content:center}
+  .q .pair{font-size:30px;font-weight:700;text-align:center;word-spacing:6px;padding:4px 0}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+  .cmp > div{padding:8px 8px 12px;text-align:center}
+  .cmp > div + div{border-inline-start:1.5px solid var(--line)}
+  .cmp small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+  .cmp .v{font-size:22px;font-weight:700;line-height:1.9}
+  .q.small{padding:12px 14px}
+  .q.small .stem{font-size:13.5px;line-height:1.7;margin-bottom:4px}
+  .q.small .qtext{font-size:15px;line-height:1.8}
+  .q.small .pair{font-size:21px}
+  .q.small .cmp .v{font-size:17px;line-height:1.7}
+  .q.small .cmp small{font-size:11.5px;padding-bottom:2px;margin-bottom:4px}
+  .q.small .fig svg{width:62%;height:auto}
+  .q.small .fig .dtable{font-size:12px}
 
-  .m{direction:ltr;unicode-bidi:isolate}
+  /* answer choices */
+  .list{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+  .opt{display:flex;align-items:center;gap:12px;text-align:right;min-height:54px;padding:8px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:16.5px;transition:border-color .15s,background .15s}
+  .opt:active{transform:scale(.985)}
+  .opt .n{width:26px;height:26px;border-radius:8px;background:#f1f1ec;color:var(--muted);font-weight:700;font-size:13px;display:grid;place-items:center;flex:none}
+  .opt.ok{border-color:var(--ok);background:var(--okSoft)}
+  .opt.ok .n{background:var(--ok);color:#fff}
+  .opt.bad{border-color:var(--bad);background:var(--badSoft)}
+  .opt.bad .n{background:var(--bad);color:#fff}
+  .opt.dim{opacity:.5}
+  .opt:disabled{cursor:default}
+
+  /* feedback after answering: one tinted box */
+  .fb{margin-top:14px;border-radius:14px;padding:12px 14px;font-size:15.5px;line-height:1.8;animation:fade .25s}
+  .fb.ok{background:var(--okSoft)}
+  .fb.bad{background:var(--badSoft)}
+  .fb b{display:block;font-size:16px}
+  .fb.ok b{color:var(--ok)}
+  .fb.bad b{color:var(--bad)}
+
+  /* math typesetting */
+  .m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:700;white-space:nowrap}
   body.ar .m{direction:rtl}
   .neg{direction:ltr;unicode-bidi:isolate}
-  .m{display:inline-block;font-weight:700;white-space:nowrap}
+  .nw{white-space:nowrap}
+  .sq{display:inline-flex;flex-direction:row-reverse;align-items:stretch}
+  .sq .rc{align-self:baseline;border-top:.085em solid currentColor;padding:.12em .1em 0;line-height:1.2}
+  .rs{width:.5em;flex:none;fill:none;stroke:currentColor;stroke-width:.085em;stroke-linejoin:round;stroke-linecap:round;overflow:visible}
+  body.ar .rs{transform:scaleX(-1)}
+  .sq .ri{font-size:.55em;line-height:1;align-self:flex-start;margin-inline-end:-.55em;padding-top:.25em}
   sup{font-size:.65em}
-
-  .scrim{position:fixed;inset:0;background:rgba(20,24,36,.3);display:flex;align-items:flex-end;justify-content:center;z-index:10;animation:fade .2s}
-  .sheet{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 18px);animation:up .25s ease}
-  .sheet h3{margin:0 0 4px}
-  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-  .seg button{min-height:64px;border-radius:14px;border:1.5px solid var(--line);font-weight:700;line-height:1.4}
-  .seg button small{display:block;font-weight:500;color:var(--muted);font-size:13px}
-  .seg button.on{border-color:var(--accent);background:var(--accentSoft)}
-  @keyframes fade{from{opacity:0}} @keyframes up{from{transform:translateY(40px);opacity:.4}}
-  .pop{animation:fade .25s}
-  /* question parts */
-  .q .qtext{font-size:18px;line-height:2;text-align:right;margin-bottom:6px}
-  .q .qtext u{text-decoration-color:var(--accent);text-underline-offset:5px;text-decoration-thickness:2px}
-  .q .passage{font-size:15px;line-height:1.95;text-align:right;color:var(--ink);background:#f7f7f5;border-radius:12px;padding:12px 14px;margin-bottom:14px;max-height:210px;overflow:auto;-webkit-user-select:text;user-select:text}
-  .q .fig{display:flex;flex-direction:column;align-items:center;margin:10px 0 4px}
-  .q.small .fig{transform:scale(.8);margin:-8px 0}
-  .q.small .qtext{font-size:15px;line-height:1.8}
-  .q .ab{display:flex;flex-direction:column;gap:8px;text-align:right;font-size:16px}
-  .q .ab div{background:#f7f7f5;border-radius:12px;padding:8px 12px}
-  .q .ab small{display:block;color:var(--muted);font-size:13px}
   .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.8em;margin:0 2px}
+  .fr > span{display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 4px}
   .fr > span:last-child{border-top:1.5px solid currentColor;padding-top:1px}
+  .fr .fr{font-size:1em}
+  .opt .fr{font-size:.95em}
+  .qtext .big-math{font-size:26px;line-height:1.3;padding:6px 0}
+  .steps-math{font-size:18px;line-height:2.2;text-align:center}
+  .quote{background:#f6f6f3;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.9;margin-bottom:6px}
   .dtable{border-collapse:collapse;font-size:14px;margin:0 auto}
   .dtable th,.dtable td{border:1px solid var(--line);padding:6px 9px;text-align:center}
   .dtable tr:first-child th{background:#f4f4f1;font-weight:600}
   .dtable th{font-weight:600}
-  .bars{display:flex;align-items:flex-end;gap:12px;height:120px;padding-top:14px;border-bottom:1px solid var(--line)}
-  .bar{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted)}
-  .bar i{display:block;width:20px;background:var(--accent);border-radius:4px 4px 0 0}
-  .bar .bl{position:relative;top:18px}
-  .figcap{font-size:12px;color:var(--faint);margin-top:22px}
-  .legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:4px}
-  .legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-inline-end:4px;vertical-align:middle}
-  .legend + .figcap{margin-top:4px}
-  .quote{background:#f7f7f5;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.9;text-align:right;margin-bottom:6px}
-  .steps-math{font-size:18px;line-height:2.2;text-align:center}
-  /* explanation video: spotlight */
-  .player{background:var(--card);border-radius:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;margin-top:4px}
-  .vid{height:min(46vh,400px);overflow:auto;cursor:pointer;padding:20px}
-  .vid.stage{display:flex;flex-direction:column;justify-content:center}
-  .vid .sc{display:none}
-  .vid .sc.on{display:block;animation:scIn .4s ease}
+  table.try{width:100%;border-collapse:collapse;font-size:15px}
+  table.try th,table.try td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+  table.try tr:last-child td{border-bottom:0}
+  table.try th{color:var(--muted);font-weight:500;font-size:13px}
+  .sent{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .sent:last-child{border-bottom:0}
+  .mk{font-weight:700;flex:none;width:18px;text-align:center}
+  .mk.y{color:var(--ok)}
+  .mk.n{color:var(--bad)}
+
+  /* explanation "video": a fixed spotlight with a step label on top */
+  .qref{width:100%;margin-bottom:12px;transition:opacity .45s ease}
+  .qlab{font-size:13px;color:var(--faint);margin:0 2px 6px}
+  .qref .q{background:#efefea;box-shadow:none;transition:box-shadow .45s ease,background .45s ease}
+  .qref.dim{opacity:.35}
+  .qref.focus .q{background:#fff;box-shadow:0 0 0 2px var(--accent),0 6px 18px rgba(37,99,235,.15)}
+  .player{background:var(--card);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+  .vid{min-height:min(46vh,400px);cursor:pointer;padding:14px 20px 20px;display:flex;flex-direction:column}
+  .vtag{align-self:center;font-size:13px;font-weight:700;line-height:1.7;color:var(--accentInk);background:var(--accentSoft);border-radius:999px;padding:2px 12px;animation:fade .3s}
+  .vtag:empty{visibility:hidden}
+  .vtag.trap{color:var(--bad);background:var(--badSoft)}
+  .vtag.gold{color:var(--gold);background:var(--goldSoft)}
+  .vbody{flex:1;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+  .vid .sc{animation:scIn .4s ease}
   .vid .sc.out{animation:scOut .32s ease forwards}
   @keyframes scIn{from{opacity:0;transform:translateY(14px)}}
   @keyframes scOut{to{opacity:0;transform:translateY(-14px)}}
-  .vid .lab{font-size:15px;color:var(--muted);text-align:center;margin-bottom:4px}
-  .vtitle{font-size:32px;font-weight:700;text-align:center;line-height:1.5}
-  .vline{font-size:21px;line-height:1.9;text-align:right}
+  .vtitle{font-size:31px;font-weight:700;text-align:center;line-height:1.5}
+  .varea{font-size:15px;color:var(--muted);text-align:center}
+  .vline{font-size:21px;line-height:1.9}
   .vline.soft{color:var(--muted);font-size:17px;margin-top:10px;text-align:center}
-  .vgold{font-size:21px;line-height:1.9;background:#fff8e6;border-radius:14px;padding:14px 16px;text-align:right}
+  .vgold{font-size:22px;line-height:1.85;font-weight:700;text-align:center}
   .vdemo{font-size:16px}
   .vid b{font-weight:700;background:linear-gradient(var(--accentSoft),var(--accentSoft)) no-repeat right/0% 100%;transition:background-size .6s ease;border-radius:3px}
   .vid .sc.done b{background-size:100% 100%}
   .caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);vertical-align:-3px;margin:0 1px;animation:blink .8s steps(1) infinite}
   .vid.paused .caret{animation:none}
   @keyframes blink{50%{opacity:0}}
-  .vid.recap{display:block;cursor:default}
-  .vid.recap .sc{margin-bottom:14px;animation:none}
-  .vid.recap .vtitle{font-size:22px}
-  .vid.recap .vline,.vid.recap .vgold{font-size:16px}
-  .vid.recap .vline.soft{font-size:14px}
-  .recap-h{font-size:13px;color:var(--faint);text-align:center;margin-bottom:8px}
+  .vid.recap{min-height:0;display:block;cursor:default;padding:12px 18px 6px}
+  .recap-h{font-size:13px;color:var(--faint);text-align:center}
+  .rsec{padding:12px 0 14px;border-bottom:1px solid var(--line)}
+  .rsec:last-child{border-bottom:0}
+  .rsec .vtag{display:inline-block;margin-bottom:6px}
+  .vid.recap .sc{animation:none}
+  .vid.recap .vtitle{font-size:22px;text-align:right}
+  .vid.recap .varea{text-align:right;font-size:14px}
+  .vid.recap .vline,.vid.recap .vgold{font-size:16px;text-align:right}
+  .vid.recap .vline.soft{font-size:14px;text-align:right;margin-top:6px}
   .taphint{text-align:center;font-size:13px;color:var(--faint);margin-top:6px}
   .sdots{display:flex;justify-content:center;gap:7px;margin-top:12px}
   .sdots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:all .3s}
@@ -233,32 +202,17 @@
   .sdots i.now{background:var(--accent);width:22px;border-radius:5px}
   .vctl{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px}
   .vbtn{min-height:40px;padding:0 18px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);font-weight:600;font-size:15px}
-  .fc .qref,.screen > .qref{width:100%;margin-bottom:12px}
-  .screen > .qref{transition:opacity .45s ease}
-  .screen > .qref .q{background:#efefeb;box-shadow:none;transition:box-shadow .45s ease,background .45s ease}
-  .screen > .qref.dim{opacity:.32}
-  .screen > .qref.focus .q{background:#fff;box-shadow:0 0 0 2px var(--accent),0 6px 18px rgba(37,99,235,.15)}
-  .fr .fr{font-size:1em}
-  .fr > span{display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 4px}
-  .qtext .big-math{font-size:26px;line-height:1.3;padding:6px 0}
-  .prow.soon{opacity:.5;cursor:default}
-  .pn{width:26px;height:26px;border-radius:8px;background:var(--accentSoft);color:var(--accent);font-size:13px;font-weight:700;display:grid;place-items:center;flex:none}
-  /* flash cards */
-  .fc{background:var(--card);border-radius:22px;box-shadow:0 2px 12px rgba(0,0,0,.06);min-height:min(56vh,440px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 22px;animation:cardIn .3s ease;cursor:pointer}
-  .fc.back{animation:flip .3s ease}
-  .fc .lab{font-size:14px;color:var(--muted);margin-bottom:12px}
-  .fc .big{font-size:30px;font-weight:700;line-height:1.45}
-  .fc .mid{font-size:20px;font-weight:600;line-height:1.75}
-  .fc .sm{font-size:15px;color:var(--muted);margin-top:14px}
-  .fc .q{box-shadow:none;padding:0;background:transparent;width:100%}
-  .fc table.try{font-size:16px}
-  .tap-hint{font-size:13px;color:var(--faint);margin-top:22px}
-  .fc .qref{width:100%;margin-bottom:18px}
-  .fc .qref .q{background:#f4f4f1;padding:12px 14px;border-radius:14px}
-  .qlab{font-size:13px;color:var(--faint);margin-bottom:6px}
-  .fc .chosen{font-size:22px;font-weight:700;color:var(--bad);margin-bottom:6px}
-  @keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
-  @keyframes flip{from{opacity:0;transform:rotateY(70deg)}}
+
+  /* settings sheet */
+  .scrim{position:fixed;inset:0;background:rgba(20,24,36,.3);display:flex;align-items:flex-end;justify-content:center;z-index:10;animation:fade .2s}
+  .sheet{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 18px);animation:up .25s ease}
+  .sheet h3{margin:0 0 4px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+  .seg button{min-height:64px;border-radius:14px;border:1.5px solid var(--line);font-weight:700;line-height:1.4}
+  .seg button small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+  .seg button.on{border-color:var(--accent);background:var(--accentSoft)}
+  @keyframes fade{from{opacity:0}}
+  @keyframes up{from{transform:translateY(40px);opacity:.4}}
 </style>
 </head>
 <body>
@@ -308,10 +262,28 @@ document.addEventListener('click',e=>{const b=e.target.closest('button'); if(b&&
 /* ---------- math digits: written in Western form, shown per setting ---------- */
 const AR='٠١٢٣٤٥٦٧٨٩';
 function conv(t){return t.replace(/(\d)\.(\d)/g,'$1٫$2').replace(/[0-9]/g,d=>AR[d]).replace(/x/g,'س').replace(/y/g,'ص').replace(/%/g,'٪').replace(/a/g,'أ').replace(/b/g,'ب').replace(/m/g,'م').replace(/n/g,'ن').replace(/k/g,'ك').replace(/c/g,'ج');}
+/* root signs are drawn: a radical with a bar over the number under it (mirrored in Arabic mode) */
+const RS='<svg class="rs" viewBox="0 0 10 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0.6 14.2 L2.7 12.8 L5.3 23 L9.8 0.8" vector-effect="non-scaling-stroke"/></svg>';
+function roots(t){
+  let out='', i=0;
+  while(i<t.length){
+    const c=t[i];
+    if(c!=='√'&&c!=='∛'){ out+=c; i++; continue; }
+    let j=i+1, inner='';
+    if(t[j]==='('){ let d=0, k=j; for(;k<t.length;k++){ if(t[k]==='(') d++; else if(t[k]===')'&&--d===0) break; } inner=t.slice(j+1,k); j=k+1; }
+    else { const r=/^([0-9٠-٩][0-9٠-٩.٫]*|[a-zس])/.exec(t.slice(j)); if(r){ inner=r[0]; j+=inner.length; } }
+    out+=`<span class="sq"><span class="rc">${roots(inner)}</span>${RS}${c==='∛'?`<sup class="ri">${S.digits==='ar'?'٣':'3'}</sup>`:''}</span>`;
+    i=j;
+  }
+  return out;
+}
 function M(html){
-  if(S.digits!=='ar') return html;
-  return html.replace(/(<[^>]*>)|([^<]+)/g,(a,tag,txt)=>tag?tag:
-    conv(txt.replace(/-(\d+)/g,'\u0001$1\u0002')).replace(/\u0001([^\u0002]*)\u0002/g,'<span class="neg">$1-</span>'));
+  const ar=S.digits==='ar';
+  return String(html).split(/(<\/?[a-zA-Z][^>]*>)/).map((part,i)=>{
+    if(i%2) return part;
+    if(ar) part=conv(part.replace(/-(\d+)/g,'\u0001$1\u0002')).replace(/\u0001([^\u0002]*)\u0002/g,'<span class="neg">$1-</span>');
+    return /[√∛]/.test(part)?roots(part):part;
+  }).join('');
 }
 const m=s=>`<span class="m">${s}</span>`;
 const nAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
@@ -323,27 +295,69 @@ const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 const sent=(ok,html)=>`<div class="sent"><span class="mk ${ok?'y':'n'}">${ok?'✓':'✗'}</span><span>${html}</span></div>`;
 const table=(head,rows)=>`<table class="dtable"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('')}</table>`;
 const PASSAGE='تسعى الدول دائمًا إلى اجتذاب رؤوس الأموال والمستثمرين، وتوفر لهم مجالات المنافسة، وتعفيهم من بعض الضرائب، وتوفر لهم البنية التحتية والموارد والتسهيلات اللازمة التي تعمل على جذب المستثمرين. وينقسم الاستثمار إلى قسمين: الاستثمار المباشر، ويعمل على وجود رؤوس الأموال ويديره المستثمر من داخل الدولة، وتستطيع الدولة التحكم فيه. أما النوع الآخر فهو الاستثمار غير المباشر، ويعمل على جلب رؤوس الأموال. وتستخدم المملكة النوع الأول لأنها تملك رؤوس الأموال، ولأنه أفضل لها.';
-const TRI=`<svg class="fig-svg" viewBox="0 0 220 175" width="200" aria-label="مثلث أ ب ج">
-  <polygon points="110,18 195,155 25,155" fill="none" stroke="#2563eb" stroke-width="2.5"/>
-  <text x="110" y="12" text-anchor="middle" font-size="15" fill="#1f2328">أ</text>
-  <text x="205" y="166" text-anchor="middle" font-size="15" fill="#1f2328">ب</text>
-  <text x="14" y="166" text-anchor="middle" font-size="15" fill="#1f2328">ج</text>
-  <text x="110" y="48" text-anchor="middle" font-size="13" fill="#6b7280">60°</text>
-  <text x="172" y="82" text-anchor="middle" font-size="13" fill="#6b7280">9 سم</text></svg>`;
-const BARS=(()=>{const v=[50,55,60,50,70,30];
-  return `<div class="bars">${v.map((x,i)=>`<div class="bar"><span class="bv">${x}</span><i style="height:${x*1.3}px"></i><span class="bl">${i+1}</span></div>`).join('')}</div><div class="figcap">الإنتاج في ٦ أشهر</div>`;})();
-const LINES=(()=>{const s=[['الحفظ','#2563eb',[6,5,3,2,2,2]],['الفهم','#ea580c',[5,3,4,1,6,3]],['الاستنتاج','#9ca3af',[5,2,1,3,8,2]]];
-  const X=i=>30+i*38, Y=v=>130-v*12;
-  const grid=[0,2,4,6,8,10].map(v=>`<line x1="26" x2="225" y1="${Y(v)}" y2="${Y(v)}" stroke="#ececec"/><text x="18" y="${Y(v)+4}" font-size="10" fill="#9aa0a8" text-anchor="end">${v}</text>`).join('');
-  const lines=s.map(([,c,d])=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${d.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`).join('');
-  const xl=[1,2,3,4,5,6].map((w,i)=>`<text x="${X(i)}" y="146" font-size="10" fill="#6b7280" text-anchor="middle">${w}</text>`).join('');
-  return `<svg class="fig-svg" viewBox="0 0 235 152" width="100%" style="max-width:320px">${grid}${lines}${xl}</svg>
-    <div class="legend">${s.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div><div class="figcap">الأسابيع من ١ إلى ٦</div>`;})();
-
-/* geometry figure helpers */
-const GC='#2563eb';
+/* geometry figure helpers: shapes in the accent colour, construction lines and labels in ink,
+   the asked-for angle in the accent colour. Angles are drawn to their true size. */
+const GC='#2563eb', INK='#1f2328', SOFT='#dbe6fc', SOFT2='#eef3fe';
 const SV=(vb,w,inner)=>`<svg class="fig-svg" viewBox="${vb}" width="${w}" style="max-width:100%">${inner}</svg>`;
-const TX=(x,y,t)=>`<text x="${x}" y="${y}" font-size="14" font-weight="600" text-anchor="middle" fill="#1f2328">${t}</text>`;
+const TX=(x,y,t,c=INK)=>`<text x="${x}" y="${y}" font-size="14" font-weight="600" text-anchor="middle" fill="${c}">${t}</text>`;
+const LN=(x1,y1,x2,y2,c=GC,w=2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const PG=(pts,fill='none',c=GC,w=2)=>`<polygon points="${pts}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+/* an angle mark at (cx,cy), drawn clockwise from direction a1 to direction a2 (degrees, screen axes) */
+const ARC=(cx,cy,r,a1,a2,c='#6b7280',w=1.6)=>{const R=Math.PI/180, f=v=>v.toFixed(1);
+  const x1=cx+r*Math.cos(a1*R), y1=cy+r*Math.sin(a1*R), x2=cx+r*Math.cos(a2*R), y2=cy+r*Math.sin(a2*R), d=((a2-a1)%360+360)%360;
+  return `<path d="M ${f(x1)} ${f(y1)} A ${r} ${r} 0 ${d>180?1:0} 1 ${f(x2)} ${f(y2)}" fill="none" stroke="${c}" stroke-width="${w}"/>`;};
+const CUBE=(x,y,s,d)=>PG(`${x},${y} ${x+d},${y-d} ${x+s+d},${y-d} ${x+s},${y}`,SOFT)
+  +PG(`${x+s},${y} ${x+s+d},${y-d} ${x+s+d},${y+s-d} ${x+s},${y+s}`,SOFT2)
+  +`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#f6f8fe" stroke="${GC}" stroke-width="2"/>`;
+
+/* g2: triangle with angles 45° and 75°, exterior angle x at the third vertex */
+const FIG_G2=SV('0 0 270 170',240,PG('30,150 190,150 131,49')+LN(190,150,255,150)
+  +ARC(30,150,22,-45,0)+ARC(131,49,20,59.7,135)+ARC(190,150,20,-120.3,0,GC,2.2)
+  +TX(64,143,'45°')+TX(131,90,'75°')+TX(214,130,'x',GC));
+/* g3: central angle 50°, two radii */
+const FIG_G3=SV('0 0 200 200',170,`<circle cx="100" cy="100" r="80" fill="none" stroke="${GC}" stroke-width="2"/>`
+  +PG('100,100 66.2,172.5 133.8,172.5','none',INK)+`<circle cx="100" cy="100" r="3" fill="${INK}"/>`
+  +ARC(100,100,16,65,115)+ARC(66.2,172.5,16,-65,0,GC,2.2)
+  +TX(100,91,'م')+TX(100,137,'50°')+TX(56,191,'أ')+TX(144,191,'ب')+TX(91,168,'؟',GC));
+/* g4: rectangle 8 × 5 with a triangle on its long side */
+const FIG_G4=SV('0 0 280 170',235,`<rect x="20" y="15" width="200" height="125" fill="none" stroke="${GC}" stroke-width="2"/>`
+  +PG('20,140 220,140 85,15','#c9d9fb')+TX(120,161,'8 سم')+TX(250,83,'5 سم'));
+/* g8: zigzag between two parallel lines, angles drawn to size (35° + 50° = 85°) */
+const FIG_G8=SV('0 0 250 175',220,LN(15,30,235,30)+LN(15,150,235,150)
+  +`<path d="M 196 24 L 205 30 L 196 36 M 196 144 L 205 150 L 196 156" fill="none" stroke="${GC}" stroke-width="2" stroke-linecap="round"/>`
+  +`<polyline points="74,30 160,90 110,150" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`
+  +ARC(74,30,18,0,34.9)+ARC(110,150,18,-50.2,0)+ARC(160,90,16,129.8,214.9,GC,2.2)
+  +TX(116,47,'35°')+TX(142,145,'50°')+TX(134,96,'x',GC));
+/* g9: AB is a diameter, C on the circle */
+const FIG_G9=SV('0 0 210 200',180,`<circle cx="105" cy="105" r="80" fill="none" stroke="${GC}" stroke-width="2"/>`
+  +PG('25,105 185,105 132.4,29.8','none',INK)+`<circle cx="105" cy="105" r="3" fill="${INK}"/>`
+  +ARC(25,105,22,-35,0)+ARC(185,105,16,180,235,GC,2.2)
+  +TX(13,110,'أ')+TX(198,110,'ب')+TX(137,21,'ج')+TX(61,99,'35°')+TX(161,98,'؟',GC));
+/* g10: clock at half past three */
+const FIG_G10=(()=>{let t='';for(let k=0;k<12;k++){const a=k*Math.PI/6,s=Math.sin(a),c=Math.cos(a),f=v=>v.toFixed(1);
+    t+=LN(f(85+61*s),f(85-61*c),f(85+67*s),f(85-67*c),k%3?'#b6bbc3':'#6b7280',k%3?1.5:2.5);}
+  return SV('0 0 170 170',150,`<circle cx="85" cy="85" r="72" fill="#fff" stroke="${GC}" stroke-width="2"/>`+t
+    +TX(85,44,'12')+TX(133,90,'3')+TX(85,137,'6')+TX(37,90,'9')
+    +LN(85,85,110.1,91.7,INK,4.5)+LN(85,85,85,120,INK,2.6)+`<circle cx="85" cy="85" r="4" fill="${INK}"/>`);})();
+/* g11: the same wire, square then equilateral triangle */
+const FIG_G11=SV('0 0 260 125',230,`<rect x="170" y="18" width="70" height="70" fill="${SOFT2}" stroke="${GC}" stroke-width="2"/>`+TX(205,109,'12')
+  +LN(156,53,124,53,'#9aa0a8',2)+'<polygon points="116,53 126,47 126,59" fill="#9aa0a8"/>'
+  +PG('20,88 100,88 60,18.7',SOFT2)+TX(60,109,'؟',GC));
+/* g12: box 10 × 7 × 4 */
+const FIG_G12=SV('0 0 230 145',200,PG('20,60 55,32 195,32 160,60',SOFT)+PG('160,60 195,32 195,88 160,116',SOFT2)
+  +`<rect x="20" y="60" width="140" height="56" fill="#f6f8fe" stroke="${GC}" stroke-width="2"/>`
+  +TX(90,135,'10')+TX(9,93,'4')+TX(190,115,'7'));
+/* g13: open tank with base 50 × 40, water at an unknown height */
+const FIG_G13=SV('0 0 240 150',215,PG('30,98 66,70 206,70 170,98','#c9d9fb','none',0)
+  +`<rect x="30" y="98" width="140" height="30" fill="#c9d9fb"/>`+PG('170,98 206,70 206,100 170,128','#b5cbf8','none',0)
+  +LN(30,98,170,98,GC,1.4)+LN(170,98,206,70,GC,1.4)
+  +PG('30,40 66,12 206,12 170,40')+`<rect x="30" y="40" width="140" height="88" fill="none" stroke="${GC}" stroke-width="2"/>`
+  +PG('170,40 206,12 206,100 170,128')
+  +LN(18,98,18,128,GC,1.6)+LN(14,98,22,98,GC,1.6)+LN(14,128,22,128,GC,1.6)+TX(8,118,'؟',GC)
+  +TX(100,145,'50')+TX(201,124,'40'));
+/* g14: cubes with edges 2 and 6 */
+const FIG_G14=SV('0 0 240 132',210,CUBE(152,88,22,8)+TX(163,128,'2')+CUBE(20,44,66,22)+TX(53,128,'6'));
+
 const PATTERNS=[
 /* ===== لفظي ===== */
 {
@@ -356,7 +370,8 @@ const PATTERNS=[
   demoNote:'خيار واحد فقط يصلح في الجملة.',
   card:{spot:'كلمتان بينهما «:» مع أربعة أزواج. المطلوب نوع العلاقة لا المعنى.',
         traps:'خيار من نفس الموضوع بعلاقة مختلفة، مثل «زئبق : تيرمومتر» في سؤال عن القياس.',
-        gold:'الجملة أولًا، ثم الخيارات.'}
+        gold:'الجملة أولًا، ثم الخيارات.'},
+  vary:'علاقات أخرى تتكرر: جزء وكل، أداة واستخدام، سبب ونتيجة، تضاد، ترادف، عامل ومكان عمله.'
 },
 {
   id:'cmpl', kind:'verb', sec:'لفظي', name:'إكمال الجمل', short:'جملة فيها فراغ أو فراغان. اختر ما يكمل المعنى.',
@@ -368,7 +383,8 @@ const PATTERNS=[
   demoNote:'فراغ واحد سهل يحذف نصف الخيارات.',
   card:{spot:'جملة فيها فراغ أو أكثر، والخيارات كلمات أو أزواج كلمات.',
         traps:'خيار يناسب فراغًا واحدًا فقط، مثل «الحالية – مطابقة»: الثانية صحيحة والأولى لا.',
-        gold:'الكلمة الدالة في الجملة تكشف الفراغ.'}
+        gold:'الكلمة الدالة في الجملة تكشف الفراغ.'},
+  vary:'فراغ واحد، أو فراغان، أو أداة تقلب المعنى مثل «لكن» و«رغم» فتحتاج كلمة معاكسة.'
 },
 {
   id:'ctx', kind:'verb', sec:'لفظي', name:'الخطأ السياقي', short:'جملة فيها كلمة لا تناسب المعنى. اكتشفها.',
@@ -379,7 +395,8 @@ const PATTERNS=[
   demoNote:'الصواب غالبًا عكس الكلمة الخاطئة.',
   card:{spot:'جملة تحت أربع كلمات منها خط. الخطأ في المعنى، لا في الإملاء أو النحو.',
         traps:'اختيار كلمة صعبة أو غريبة. الخطأ غالبًا كلمة سهلة تعاكس المعنى.',
-        gold:'ضع عكس الكلمة المشكوك فيها. إذا استقام المعنى فهي الخطأ.'}
+        gold:'ضع عكس الكلمة المشكوك فيها. إذا استقام المعنى فهي الخطأ.'},
+  vary:'الكلمة الخاطئة قد تكون اسمًا أو فعلًا أو صفة، وقد تأتي في جملة طويلة أو في مثل معروف.'
 },
 {
   id:'read', kind:'verb', sec:'لفظي', name:'استيعاب المقروء', short:'نص قصير وأسئلة عنه. الإجابة موجودة في النص.',
@@ -391,27 +408,28 @@ const PATTERNS=[
   demoNote:'الإجابة الصحيحة تعيد صياغة جملة من النص.',
   card:{spot:'نص قصير ثم أسئلة مثل «وفقًا للنص» أو «يُفهم من النص».',
         traps:'خيار ينسخ كلمات من النص لكنه يغيّر معناها. النص قال «بعض الضرائب» ولم يقل «التي على أهل البلد».',
-        gold:'لا تجب من معلوماتك. الإجابة في النص فقط.'}
+        gold:'لا تجب من معلوماتك. الإجابة في النص فقط.'},
+  vary:'سؤال عن الفكرة الرئيسة، أو معنى كلمة في سياقها، أو «جميع ما يلي ذُكر في النص ما عدا».'
 },
 /* ===== كمي: الأعداد والعمليات ===== */
 {
   id:'n1', kind:'math', sec:'كمي', area:'num', name:'الخانات العشرية', short:'ضرب أعداد عشرية كثيرة الأصفار.',
   tryQ:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('0.002 × 0.03 × 0.5')+'</div>', choices:[m('0.0003'),m('0.00003'),m('0.003'),m('0.000003')], ans:1},
-  rule:'اضرب الأرقام كأنها أعداد صحيحة، ثم اجمع عدد الخانات العشرية كلها وضع الفاصلة.',
+  rule:'اضرب الأرقام دون الفواصل، ثم عُدّ الخانات العشرية في كل الأعداد، وضع الفاصلة بعددها في الناتج.',
   demo:()=>`<table class="try"><tr><th>الخطوة</th><th>الناتج</th></tr>
     <tr><td>بدون فواصل</td><td>${m('2 × 3 × 5 = 30')}</td></tr>
     <tr><td>عدد الخانات</td><td>${m('3 + 2 + 1 = 6')}</td></tr>
     <tr><td>نضع الفاصلة</td><td>${m('0.000030 = 0.00003')}</td></tr></table>`,
   demoNote:'الصفر الأخير في '+m('30')+' يُحذف بعد وضع الفاصلة.',
   card:{spot:'ضرب أو جمع أعداد عشرية كثيرة الأصفار، أو كسور مقاماتها '+m('10')+' و'+m('100')+' و'+m('1000')+'.',
-        traps:'نسيان أن '+m('2 × 3 × 5')+' يساوي '+m('30')+' لا '+m('3')+'، فتضيع خانة.',
+        traps:'الخطأ في عدّ الخانات، أو إهمال الصفر في '+m('30')+' فيزيد صفر بعد الفاصلة.',
         gold:'خانات الناتج = مجموع خانات الأعداد المضروبة.'},
   vary:m('(0.2)<sup>3</sup>')+'، أو '+m(fr(3,100)+' + '+fr(30,10)+' + '+fr(300,1))+'، أو «اكتب '+m('0.06')+' في صورة كسر».'
 },
 {
   id:'n2', kind:'math', sec:'كمي', area:'num', name:'التقدير', short:'«تقريبًا» تعني: لا تحسب بدقة.',
-  tryQ:{stem:'ما قيمة المقدار تقريبًا؟', text:'<div style="text-align:center">'+m(fr('2.98 × 4.03','0.997'))+'</div>', choices:[m('1.2'),m('12'),m('120'),m('0.12')], ans:1},
-  rule:'قرّب كل عدد إلى أقرب عدد سهل، واحسب ذهنيًا. الخيارات متباعدة، فالتقريب يكفي.',
+  tryQ:{stem:'ما قيمة المقدار تقريبًا؟', text:'<div class="big-math" style="text-align:center">'+m(fr('2.98 × 4.03','0.997'))+'</div>', choices:[m('1.2'),m('12'),m('120'),m('0.12')], ans:1},
+  rule:'قرّب كل عدد إلى أقرب عدد سهل، ثم احسب ذهنيًا.',
   demo:()=>`<div class="steps-math">${m('2.98 ≈ 3')}، ${m('4.03 ≈ 4')}، ${m('0.997 ≈ 1')}<br>${m('3 × 4 ÷ 1 = 12')}</div>`,
   demoNote:'نظرة على الخيارات تكفي: الفرق بينها في موضع الفاصلة فقط.',
   card:{spot:'كلمة «تقريبًا»، أو أعداد قريبة جدًا من أعداد صحيحة مثل '+m('0.997')+' و'+m('1.004')+'.',
@@ -420,11 +438,11 @@ const PATTERNS=[
   vary:'«ما أقرب قيمة للعدد '+m('35')+'»، أو '+m(fr('3985 × 1.045','2011'))+'، أو «قيمة '+m('√213')+' تقريبًا».'
 },
 {
-  id:'n3', kind:'math', sec:'كمي', area:'num', name:'الأعداد بين ٠ و١', short:'القوة تصغّرها والجذر يكبّرها.',
+  id:'n3', kind:'math', sec:'كمي', area:'num', name:'الأعداد بين 0 و1', short:'القوة تصغّرها والجذر يكبّرها.',
   tryQ:{stem:'قارن بين:', a:m('(0.5)<sup>3</sup>'), b:m('√0.25'), choices:CMP, ans:1},
   rule:'العدد بين '+m('0')+' و'+m('1')+': كلما رفعته لقوة صغُر، وكلما أخذت جذره كبُر.',
   demo:()=>`<div class="steps-math">${m('(0.5)<sup>3</sup> = 0.125')}<br>${m('√0.25 = 0.5')}<br>${m('0.125 < 0.5')}</div>`,
-  demoNote:'القوة جعلت '+m('0.5')+' أصغر، والجذر أعاد '+m('0.25')+' أكبر.',
+  demoNote:'القوة صغّرت '+m('0.5')+'، والجذر كبّر '+m('0.25')+'.',
   card:{spot:'كسور أو أعداد عشرية أقل من '+m('1')+' مع قوى أو جذور.',
         traps:'الظن أن التربيع أو التكعيب يكبّر العدد دائمًا.',
         gold:'بين '+m('0')+' و'+m('1')+': القوة تصغّر، والجذر يكبّر.'},
@@ -432,7 +450,7 @@ const PATTERNS=[
 },
 {
   id:'n4', kind:'math', sec:'كمي', area:'num', name:'ترتيب العمليات', short:'أقواس وقوى وضرب وقسمة في عبارة واحدة.',
-  tryQ:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('24 ÷ 4 × 2 + 3<sup>2</sup> − (5 − 2)')+'</div>', choices:[m('18'),m('9'),m('12'),m('24')], ans:0},
+  tryQ:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('24 ÷ 4 × 2 + 3<sup>2</sup> − (5 − 2)')+'</div>', choices:[m('18'),m('9'),m('15'),m('14')], ans:0},
   rule:'الأقواس، ثم القوى، ثم الضرب والقسمة بترتيب ورودهما، ثم الجمع والطرح.',
   demo:()=>`<table class="try"><tr><th>الخطوة</th><th>الناتج</th></tr>
     <tr><td>القوس والقوة</td><td>${m('(5 − 2) = 3')}، ${m('3<sup>2</sup> = 9')}</td></tr>
@@ -486,9 +504,9 @@ const PATTERNS=[
     <tr><td>${m('n = 3')}</td><td>${m('5')}</td><td>${m('9')}</td><td>${m('10')}</td><td>${m('7')}</td></tr></table>`,
   demoNote:'فردي × فردي = فردي، ثم فردي + '+m('1')+' = زوجي.',
   card:{spot:'كلمات «فردي» أو «زوجي» أو «أولي» في السؤال.',
-        traps:'اختيار '+m('2n + 1')+' لأن فيه '+m('2')+'. ونسيان أن '+m('1')+' ليس أوليًا، وأن '+m('2')+' هو الأولي الزوجي الوحيد.',
+        traps:'اختيار '+m('2n + 1')+' لأن فيه '+m('2')+'، مع أن إضافة '+m('1')+' تجعله فرديًا.',
         gold:'عوّض بأعداد صغيرة، فالقاعدة تظهر وحدها.'},
-  vary:'«أيها أولي: '+m('51')+'، '+m('57')+'، '+m('61')+'، '+m('91')+'»، أو مجموع الأعداد الأولية في مدى، أو العوامل الأولية لعدد.'
+  vary:'«أيها أولي: '+m('51')+'، '+m('57')+'، '+m('61')+'، '+m('91')+'» (تذكّر: '+m('1')+' ليس أوليًا، و'+m('2')+' الأولي الزوجي الوحيد)، أو مجموع الأعداد الأولية في مدى، أو العوامل الأولية لعدد.'
 },
 {
   id:'n9', kind:'math', sec:'كمي', area:'num', name:'الأعداد المتتالية', short:'أعداد متتالية ومجموعها معروف.',
@@ -502,7 +520,7 @@ const PATTERNS=[
   vary:'«عددان متتاليان مجموعهما '+m('91')+'»، أو مجموع '+m('2 + 3 + … + 41')+'، أو «متوسط أول '+m('10')+' أعداد فردية».'
 },
 {
-  id:'n10', kind:'math', sec:'كمي', area:'num', name:'القسمة على سعة', short:'كم مرة؟ كم وعاءً؟ والناتج ليس صحيحًا.',
+  id:'n10', kind:'math', sec:'كمي', area:'num', name:'التقريب بعد القسمة', short:'كم مرة؟ كم وعاءً؟ والناتج ليس صحيحًا.',
   tryQ:{text:'إبريق سعته '+m('2')+' لتر، ونريد ملء خزان سعته '+m('15.5')+' لتر. كم مرة نملأ الإبريق لنملأ الخزان؟', choices:[m('7'),m('7.75'),m('8'),m('9')], ans:2},
   rule:'اقسم، ثم اقرأ السؤال: لنملأ الشيء الكبير نقرّب لأعلى، ولنعرف كم وعاءً نملأ من كمية نقرّب لأسفل.',
   demo:()=>`<div class="steps-math">${m('15.5 ÷ 2 = 7.75')}<br>${m('7')} مرات تعطي ${m('14')} لترًا فقط<br>نحتاج مرة ثامنة</div>`,
@@ -516,7 +534,7 @@ const PATTERNS=[
 {
   id:'r1', kind:'math', sec:'كمي', area:'root', name:'جذر المجموع', short:'الجذر لا يتوزع على الجمع.',
   tryQ:{stem:'قارن بين:', a:m('√36 + √64'), b:m('√100'), choices:CMP, ans:0},
-  rule:'الجذر يتوزع على الضرب والقسمة: '+m('√(ab) = √a × √b')+'، لكنه لا يتوزع على الجمع والطرح.',
+  rule:'احسب كل جذر وحده ثم اجمع. ولتبسيط جذر حلّله إلى مربع كامل × عدد: '+m('√18 = √9 × √2 = 3√2')+'.',
   demo:()=>`<div class="steps-math">${m('√36 + √64 = 6 + 8 = 14')}<br>${m('√100 = 10')}<br>${m('14 > 10')}</div>`,
   demoNote:'مع أن '+m('36 + 64 = 100')+'، فالجذر لا يُوزَّع على الجمع.',
   card:{spot:'جذور تُجمع أو تُطرح، أو جذر يُطلب تبسيطه مثل '+m('√18')+'.',
@@ -526,13 +544,13 @@ const PATTERNS=[
 },
 {
   id:'r2', kind:'math', sec:'كمي', area:'root', name:'الجذور المتداخلة', short:'جذر داخل جذر داخل جذر.',
-  tryQ:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('√(6√(4√81))')+'</div>', choices:[m('6'),m('36'),m('9'),m('18')], ans:0},
+  tryQ:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('√(6√(4√81))')+'</div>', choices:[m('6'),m('36'),m('9'),m('81')], ans:0},
   rule:'ابدأ من الجذر الداخلي واخرج خطوة خطوة.',
   demo:()=>`<div class="steps-math">${m('√81 = 9')}<br>${m('4 × 9 = 36')}، ${m('√36 = 6')}<br>${m('6 × 6 = 36')}، ${m('√36 = 6')}</div>`,
   demoNote:'كل جذر يُحسب بعد أن ينتهي ما بداخله.',
   card:{spot:'جذر بداخله عدد مضروب في جذر آخر.',
         traps:'التوقف قبل آخر جذر، فتختار '+m('36')+'.',
-        gold:'من الداخل إلى الخارج، والجذر التربيعي = أسّ '+m('½')+'.'},
+        gold:'من الداخل إلى الخارج، والجذر التربيعي = أسّ '+m(fr(1,2))+'.'},
   vary:m('√(4√(16√81))')+'، أو '+m('∛64')+' داخل جذر، أو كتابة '+m('x ÷ ∛x')+' في صورة أسّ.'
 },
 {
@@ -569,11 +587,11 @@ const PATTERNS=[
   vary:m('−5<sup>10</sup>')+' مقابل '+m('(−5)<sup>10</sup>')+'، أو '+m('(−6)<sup>11</sup> ÷ (−6)<sup>3</sup>')+'، أو «إذا كان '+m('x<sup>4</sup> = 81')+' قارن '+m('x')+' مع '+m('3')+'» والجواب (د).'
 },
 {
-  id:'r6', kind:'math', sec:'كمي', area:'root', name:'تبديل الأساس والأسّ', short:'aᵇ مقابل bᵃ.',
+  id:'r6', kind:'math', sec:'كمي', area:'root', name:'تبديل الأساس والأسّ', short:'أساس وأسّ تبادلا المكان.',
   tryQ:{stem:'قارن بين:', a:m('3<sup>4</sup>'), b:m('4<sup>3</sup>'), choices:CMP, ans:0},
   rule:'احسب إن كانت الأعداد صغيرة. ومن '+m('3')+' فأكثر: الأساس الأصغر مرفوعًا للأسّ الأكبر هو الأكبر.',
   demo:()=>`<div class="steps-math">${m('3<sup>4</sup> = 81')}<br>${m('4<sup>3</sup> = 64')}</div>`,
-  demoNote:'الأسّ يؤثر أكثر من الأساس.',
+  demoNote:'الأساس '+m('4')+' أكبر، لكن أسّه أصغر فخسر.',
   card:{spot:'عددان تبادلا مكان الأساس والأسّ.',
         traps:'الظن أن الأساس الأكبر يعني ناتجًا أكبر. واحذر: '+m('2<sup>4</sup> = 4<sup>2</sup>')+'.',
         gold:'الأسّ أقوى من الأساس عادة؛ وعند الشك احسب أو وحّد الأسّين.'},
@@ -626,8 +644,8 @@ const PATTERNS=[
 },
 {
   id:'a5', kind:'math', sec:'كمي', area:'alg', name:'ترجمة الجملة إلى معادلة', short:'«عدد إذا ضُرب ثم طُرح…».',
-  tryQ:{text:'عدد إذا ضُرب في '+m('3')+' ثم طُرح من الناتج '+m('7')+' كان الناتج '+m('20')+'. ما العدد؟', choices:[m('9'),m('7'),m('27'),m('11')], ans:0},
-  rule:'ترجم الجملة بالترتيب: «عدد» = '+m('x')+'، «ضُرب» = ×، «طُرح» = −، «كان» = =. أو اعكس العمليات من النهاية.',
+  tryQ:{text:'عدد إذا ضُرب في '+m('3')+' ثم طُرح من الناتج '+m('7')+' كان الناتج '+m('20')+'. ما العدد؟', choices:[m('9'),m('7'),m('27'),m('13')], ans:0},
+  rule:'ترجم الجملة بترتيبها: «عدد» = '+m('x')+'، «ضُرب في 3» = '+m('3x')+'، «طُرح 7» = '+m('− 7')+'، و«كان الناتج» هي علامة المساواة.',
   demo:()=>`<div class="steps-math">${m('3x − 7 = 20')}<br>${m('3x = 27')}<br>${m('x = 9')}</div>`,
   demoNote:'بالعكس: '+m('20 + 7 = 27')+'، ثم '+m('27 ÷ 3 = 9')+'.',
   card:{spot:'جملة تصف عمليات على «عدد» مجهول.',
@@ -645,7 +663,7 @@ const PATTERNS=[
   card:{spot:'نسبة مثل '+m('2 : 3 : 4')+'، أو «ضعف» و«ثلاثة أمثال»، مع مجموع معروف.',
         traps:'القسمة على عدد الأشخاص ('+m('3')+')، فتختار '+m('1200')+'.',
         gold:'الأجزاء أولًا، ثم قيمة الجزء الواحد.'},
-  vary:'مزرعة: البقر مثلا الإبل والضأن مثلا البقر، أو زوايا مثلث بنسبة '+m('5 : 3 : 4')+'، أو «الفرق بين الأول والثالث '+m('120')+'».'
+  vary:'مزرعة فيها البقر ضعف الإبل والضأن ضعف البقر، أو زوايا مثلث بنسبة '+m('5 : 3 : 4')+'، أو «الفرق بين الأول والثالث '+m('120')+'».'
 },
 {
   id:'q2', kind:'math', sec:'كمي', area:'ratio', name:'النسب المتسلسلة', short:'نسبتان تشتركان في شخص.',
@@ -660,7 +678,7 @@ const PATTERNS=[
 },
 {
   id:'q3', kind:'math', sec:'كمي', area:'ratio', name:'جزء إلى جزء أم إلى الكل', short:'ما الذي تقارنه النسبة؟',
-  tryQ:{text:'في رحلة '+m('60')+' شخصًا، نسبة الرجال إلى النساء '+m('7 : 3')+'. كم عدد النساء؟', choices:[m('18'),m('20'),m('42'),m('26')], ans:0},
+  tryQ:{text:'في رحلة '+m('60')+' شخصًا، نسبة الرجال إلى النساء '+m('7 : 3')+'. كم عدد النساء؟', choices:[m('18'),m('20'),m('42'),m('30')], ans:0},
   rule:'جزء إلى جزء: اجمع الأجزاء لتعرف الكل. جزء إلى الكل: المقام هو الكل.',
   demo:()=>`<div class="steps-math">${m('7 + 3 = 10')} أجزاء = ${m('60')}<br>الجزء = ${m('6')}<br>النساء = ${m('3 × 6 = 18')}</div>`,
   demoNote:'لو قال «الرجال إلى الجميع '+m('1 : 3')+'» لكانت النساء '+m('40')+'.',
@@ -671,7 +689,7 @@ const PATTERNS=[
 },
 {
   id:'q4', kind:'math', sec:'كمي', area:'ratio', name:'التناسب الطردي والعكسي', short:'عمال وأيام، أو معدل ثابت.',
-  tryQ:{text:m('6')+' عمال ينجزون عملًا في '+m('10')+' أيام. في كم يومًا ينجزه '+m('4')+' عمال بالسرعة نفسها؟', choices:[m('15'),m('8'),m('12'),m('6')], ans:0},
+  tryQ:{text:m('6')+' عمال ينجزون عملًا في '+m('10')+' أيام. في كم يومًا ينجزه '+m('4')+' عمال بالسرعة نفسها؟', choices:[m('15'),m('6'+fr(2,3)),m('12'),m('20')], ans:0},
   rule:'اسأل: إذا زاد الأول، هل يزيد الثاني (طردي: النسبة ثابتة) أم ينقص (عكسي: حاصل الضرب ثابت)؟',
   demo:()=>`<div class="steps-math">عمال × أيام = ${m('6 × 10 = 60')}<br>${m('60 ÷ 4 = 15')} يومًا</div>`,
   demoNote:'عمال أقل يعني وقتًا أطول: العلاقة عكسية.',
@@ -682,18 +700,18 @@ const PATTERNS=[
 },
 {
   id:'q5', kind:'math', sec:'كمي', area:'ratio', name:'الكل من الجزء', short:'جزء معروف ونسبته معروفة.',
-  tryQ:{text:'خزان مملوء إلى ربعه، أضفنا إليه '+m('60')+' لترًا فأصبح مملوءًا إلى ثلاثة أرباعه. ما سعة الخزان؟', choices:[m('80'),m('120'),m('240'),m('90')], ans:1},
+  tryQ:{text:'خزان مملوء إلى ربعه، أضفنا إليه '+m('60')+' لترًا فأصبح مملوءًا إلى ثلاثة أرباعه. ما سعة الخزان؟', choices:[m('80'),m('120'),m('240'),m('60')], ans:1},
   rule:'الكمية المعروفة تقابل جزءًا من الكل: الكل = الكمية ÷ ذلك الجزء.',
   demo:()=>`<div class="steps-math">الإضافة = ${m(fr(3,4)+' − '+fr(1,4)+' = '+fr(1,2))} الخزان<br>${m(fr(1,2))} الخزان = ${m('60')}<br>الخزان = ${m('120')}</div>`,
   demoNote:'الـ'+m('60')+' لترًا تمثل الفرق، لا الربع ولا ثلاثة الأرباع.',
   card:{spot:'«'+m('15%')+' من عدد = '+m('60')+'»، أو كمية أُضيفت فغيّرت الكسر المملوء.',
         traps:'القسمة على '+m(fr(1,4))+' أو '+m(fr(3,4))+' بدل الفرق بينهما.',
         gold:'الكل = الجزء المعروف ÷ نسبته.'},
-  vary:'«'+m('15%')+' من عدد هو '+m('60')+'»، أو «حضر '+m('18')+' طالبًا ونسبة الغياب '+m('40%')+'»، أو ميزان يُظهر وزنًا أقل من الحقيقي بنسبة معروفة.'
+  vary:'«حضر '+m('18')+' طالبًا ونسبة الغياب '+m('40%')+'»، أو «أنفق '+m('30%')+' من ماله وبقي معه '+m('140')+'»، أو ميزان يُظهر وزنًا أقل من الحقيقي بنسبة معروفة.'
 },
 {
   id:'q6', kind:'math', sec:'كمي', area:'ratio', name:'التغيرات المتتالية', short:'خصم ثم خصم، أو جزء من الباقي.',
-  tryQ:{text:'سلعة سعرها '+m('200')+' ريال، خُصم منها '+m('20%')+' ثم خُصم '+m('10%')+' من السعر الجديد. ما سعرها النهائي؟', choices:[m('140'),m('144'),m('150'),m('160')], ans:1},
+  tryQ:{text:'سلعة سعرها '+m('200')+' ريال، خُصم منها '+m('20%')+' ثم خُصم '+m('10%')+' من السعر الجديد. ما سعرها النهائي؟', choices:[m('140'),m('144'),m('180'),m('160')], ans:1},
   rule:'كل تغيير يُحسب من الناتج السابق، لا من الأصل.',
   demo:()=>`<div class="steps-math">${m('200 × 0.8 = 160')}<br>${m('160 × 0.9 = 144')}</div>`,
   demoNote:'الخصم الكلي '+m('28%')+'، لا '+m('30%')+'.',
@@ -703,7 +721,7 @@ const PATTERNS=[
   vary:'«صرف ثلث راتبه ثم ربع الباقي»، أو «خصم '+m('20%')+' ثم '+m('200')+' ريال» مقابل العكس، أو «أكلت '+m('70%')+' ثم ثلث الباقي».'
 },
 {
-  id:'q7', kind:'math', sec:'كمي', area:'ratio', name:'تبديل النسبة والعدد', short:'a٪ من b مقابل b٪ من a.',
+  id:'q7', kind:'math', sec:'كمي', area:'ratio', name:'تبديل النسبة والعدد', short:'النسبة والعدد تبادلا المكان.',
   tryQ:{stem:'قارن بين:', a:m('16%')+' من '+m('75'), b:m('75%')+' من '+m('16'), choices:CMP, ans:2},
   rule:m('a%')+' من '+m('b')+' = '+m('b%')+' من '+m('a')+' دائمًا.',
   demo:()=>`<div class="steps-math">${m('75%')} من ${m('16')} = ${m(fr(3,4)+' × 16 = 12')}<br>إذن ${m('16%')} من ${m('75')} = ${m('12')} أيضًا</div>`,
@@ -715,7 +733,7 @@ const PATTERNS=[
 },
 {
   id:'q8', kind:'math', sec:'كمي', area:'ratio', name:'الربح والخسارة', short:'نسبة الربح من سعر الشراء.',
-  tryQ:{text:'اشترى تاجر جهازًا بـ'+m('800')+' ريال وباعه بـ'+m('1000')+' ريال. ما نسبة ربحه؟', choices:[m('20%'),m('25%'),m('75%'),m('125%')], ans:1},
+  tryQ:{text:'اشترى تاجر جهازًا بـ'+m('800')+' ريال وباعه بـ'+m('1000')+' ريال. ما نسبة ربحه؟', choices:[m('20%'),m('25%'),m('80%'),m('125%')], ans:1},
   rule:'نسبة الربح أو الخسارة = الربح ÷ السعر الأصلي (سعر الشراء) × '+m('100')+'.',
   demo:()=>`<div class="steps-math">الربح = ${m('1000 − 800 = 200')}<br>${m('200 ÷ 800 = 25%')}</div>`,
   demoNote:'القسمة على سعر الشراء، لا سعر البيع.',
@@ -727,7 +745,7 @@ const PATTERNS=[
 /* ===== كمي: السرعة والمسافة والزمن ===== */
 {
   id:'s1', kind:'math', sec:'كمي', area:'speed', name:'تحويل الوحدات', short:'دقائق وساعات، كم/س وم/ث.',
-  tryQ:{text:'قطعت سيارة '+m('54')+' كم في '+m('45')+' دقيقة. ما سرعتها بالكيلومتر في الساعة؟', choices:[m('72'),m('1.2'),m('40.5'),m('90')], ans:0},
+  tryQ:{text:'قطعت سيارة '+m('54')+' كم في '+m('45')+' دقيقة. ما سرعتها بالكيلومتر في الساعة؟', choices:[m('72'),m('1.2'),m('40.5'),m('120')], ans:0},
   rule:'حوّل الدقائق إلى ساعات (÷ '+m('60')+') قبل القسمة.',
   demo:()=>`<div class="steps-math">${m('45')} دقيقة = ${m(fr(3,4))} ساعة<br>${m('54 ÷ '+fr(3,4)+' = 72')}</div>`,
   demoNote:'كم/س تعني: كم كيلومترًا في ساعة كاملة.',
@@ -738,18 +756,18 @@ const PATTERNS=[
 },
 {
   id:'s2', kind:'math', sec:'كمي', area:'speed', name:'متوسط السرعة', short:'ذهاب بسرعة وعودة بأخرى.',
-  tryQ:{text:'ذهب علي إلى مدينة بسرعة '+m('60')+' كم/س، وعاد بالطريق نفسه بسرعة '+m('40')+' كم/س. ما متوسط سرعته في الرحلة كلها؟', choices:[m('48'),m('50'),m('45'),m('52')], ans:0},
+  tryQ:{text:'ذهب علي إلى مدينة بسرعة '+m('60')+' كم/س، وعاد بالطريق نفسه بسرعة '+m('40')+' كم/س. ما متوسط سرعته في الرحلة كلها؟', choices:[m('48'),m('50'),m('24'),m('100')], ans:0},
   rule:'متوسط السرعة = المسافة الكلية ÷ الزمن الكلي. افترض مسافة سهلة.',
   demo:()=>`<div class="steps-math">نفترض المسافة ${m('120')} كم<br>الذهاب ${m('2')} ساعة، العودة ${m('3')} ساعات<br>${m('240 ÷ 5 = 48')}</div>`,
-  demoNote:'الرحلة الأبطأ أخذت وقتًا أطول، فسحبت المتوسط نحوها.',
+  demoNote:'اخترنا '+m('120')+' لأنها تقبل القسمة على '+m('60')+' و'+m('40')+'.',
   card:{spot:'سرعتان لمسافتين متساويتين، والسؤال عن «متوسط السرعة».',
         traps:'حساب '+m('(60 + 40) ÷ 2 = 50')+'.',
-        gold:'المتوسط = المسافة الكلية ÷ الزمن الكلي، لا متوسط السرعتين.'},
+        gold:'السرعة الأبطأ تستغرق وقتًا أطول، فالمتوسط أقرب إليها من الأسرع.'},
   vary:m('100')+' ذهابًا و'+m('80')+' عودة، أو «'+m('60')+' لنصف ساعة ثم '+m('80')+' لساعة»، أو «'+m('200')+' كم في '+m('3')+' ساعات ذهابًا وساعتين عودة».'
 },
 {
   id:'s3', kind:'math', sec:'كمي', area:'speed', name:'حركة مركبتين', short:'تتقابلان، تتباعدان، أو تلحق إحداهما بالأخرى.',
-  tryQ:{text:'انطلقت سيارتان في الوقت نفسه من مدينتين بينهما '+m('420')+' كم، تتجه كل منهما نحو الأخرى بسرعتي '+m('90')+' و'+m('120')+' كم/س. بعد كم ساعة تلتقيان؟', choices:[m('2'),m('14'),m('3.5'),m('1.5')], ans:0},
+  tryQ:{text:'انطلقت سيارتان في الوقت نفسه من مدينتين بينهما '+m('420')+' كم، تتجه كل منهما نحو الأخرى بسرعتي '+m('90')+' و'+m('120')+' كم/س. بعد كم ساعة تلتقيان؟', choices:[m('2'),m('14'),m('3.5'),m('4')], ans:0},
   rule:'متقابلتان أو متعاكستان: اجمع السرعتين. في الاتجاه نفسه: اطرح.',
   demo:()=>`<div class="steps-math">تقتربان بسرعة ${m('90 + 120 = 210')} كم/س<br>${m('420 ÷ 210 = 2')} ساعة</div>`,
   demoNote:'في كل ساعة تقلّ المسافة بينهما '+m('210')+' كم.',
@@ -783,7 +801,7 @@ const PATTERNS=[
 },
 {
   id:'t3', kind:'math', sec:'كمي', area:'stat', name:'العدّ والترتيب', short:'بكم طريقة؟',
-  tryQ:{text:'لقاعة '+m('4')+' أبواب. بكم طريقة يمكن لشخص أن يدخل من باب ويخرج من باب آخر؟', choices:[m('12'),m('16'),m('8'),m('7')], ans:0},
+  tryQ:{text:'لقاعة '+m('4')+' أبواب. بكم طريقة يمكن لشخص أن يدخل من باب ويخرج من باب آخر؟', choices:[m('12'),m('16'),m('6'),m('7')], ans:0},
   rule:'عدد الطرق = حاصل ضرب الخيارات في كل خطوة. واقرأ: هل التكرار مسموح؟',
   demo:()=>`<div class="steps-math">الدخول: ${m('4')} خيارات<br>الخروج من باب آخر: ${m('3')}<br>${m('4 × 3 = 12')}</div>`,
   demoNote:'لو سُمح بالخروج من الباب نفسه لكانت '+m('4 × 4 = 16')+'.',
@@ -794,7 +812,7 @@ const PATTERNS=[
 },
 {
   id:'t4', kind:'math', sec:'كمي', area:'stat', name:'الاحتمال', short:'نرد، بطاقات، كرات.',
-  tryQ:{text:'أُلقي حجرا نرد. ما احتمال أن يكون مجموع العددين الظاهرين '+m('8')+'؟', choices:[m(fr(5,36)),m(fr(1,11)),m(fr(1,6)),m(fr(1,8))], ans:0},
+  tryQ:{text:'أُلقي حجرا نرد. ما احتمال أن يكون مجموع العددين الظاهرين '+m('8')+'؟', choices:[m(fr(5,36)),m(fr(1,11)),m(fr(1,6)),m(fr(1,12))], ans:0},
   rule:'الاحتمال = عدد الحالات المطلوبة ÷ كل الحالات. للنردين '+m('36')+' حالة.',
   demo:()=>`<div class="steps-math">${m('(2، 6)')}، ${m('(3، 5)')}، ${m('(4، 4)')}، ${m('(5، 3)')}، ${m('(6، 2)')}<br>${m('5')} حالات من ${m('36')}</div>`,
   demoNote:m('(3، 5)')+' و'+m('(5، 3)')+' حالتان مختلفتان.',
@@ -807,10 +825,10 @@ const PATTERNS=[
 {
   id:'c1', kind:'math', sec:'كمي', area:'cmpx', name:'حرف بلا شروط', short:'قارن والحرف أي عدد.',
   tryQ:{stem:'قارن بين:', a:m('x<sup>3</sup>'), b:m('x<sup>2</sup>'), choices:CMP, ans:3},
-  rule:'جرّب قيمًا مختلفة: '+m('2')+'، '+m('½')+'، '+m('−1')+'، '+m('0')+'، '+m('1')+'. إذا تغيّر الفائز فالجواب (د).',
+  rule:'جرّب قيمًا مختلفة: '+m('2')+'، '+m(fr(1,2))+'، '+m('−1')+'، '+m('0')+'، '+m('1')+'. إذا تغيّر الفائز فالجواب (د).',
   demo:()=>`<table class="try"><tr><th>نجرّب</th><th>${m('x<sup>3</sup>')}</th><th>${m('x<sup>2</sup>')}</th><th>الفائز</th></tr>
     <tr><td>${m('x = 2')}</td><td>${m('8')}</td><td>${m('4')}</td><td>الأولى</td></tr>
-    <tr><td>${m('x = ½')}</td><td>${m(fr(1,8))}</td><td>${m(fr(1,4))}</td><td>الثانية</td></tr></table>`,
+    <tr><td>${m('x = '+fr(1,2))}</td><td>${m(fr(1,8))}</td><td>${m(fr(1,4))}</td><td>الثانية</td></tr></table>`,
   demoNote:'الفائز تغيّر بعد تجربتين، فالجواب (د).',
   card:{spot:'حرف في القيمتين، ولا شرط عليه.',
         traps:'تجربة عدد واحد فقط، كالعدد '+m('2')+'.',
@@ -818,7 +836,7 @@ const PATTERNS=[
   vary:m('x + 3')+' مقابل '+m('3x')+'، أو '+m('x − '+fr(1,7))+' مقابل '+m('−x − '+fr(1,8))+'.'
 },
 {
-  id:'c2', kind:'math', sec:'كمي', area:'cmpx', name:'حرف بشرط على الإشارة', short:'سالب، موجب، أو بين ٠ و١.',
+  id:'c2', kind:'math', sec:'كمي', area:'cmpx', name:'حرف بشرط على الإشارة', short:'سالب، موجب، أو بين 0 و1.',
   tryQ:{text:'إذا كان '+m('x < 0')+' و'+m('y > 0')+'، قارن بين:', a:m('x − y'), b:m('y − x'), choices:CMP, ans:1},
   rule:'ضع الإشارة مكان القيمة: سالب − موجب = سالب. ثم أكّد بتجربة تحقق الشرط.',
   demo:()=>`<div class="steps-math">${m('x = −1')}، ${m('y = 2')}<br>${m('x − y = −3')}، ${m('y − x = 3')}</div>`,
@@ -844,8 +862,8 @@ const PATTERNS=[
 },
 {
   id:'g2', kind:'math', sec:'كمي', area:'geo', name:'الزاوية الخارجية للمثلث', short:'زاوية خارج المثلث عند أحد رؤوسه.',
-  tryQ:{text:'في الشكل، ما قياس الزاوية س؟',
-        fig:SV('0 0 270 175',240,`<polygon points="30,150 190,150 105,35" fill="none" stroke="${GC}" stroke-width="2"/><line x1="190" y1="150" x2="255" y2="150" stroke="${GC}" stroke-width="2"/>${TX(62,142,'45°')}${TX(105,68,'75°')}${TX(214,140,'س')}`),
+  tryQ:{text:'في الشكل، ما قياس الزاوية '+m('x')+'؟',
+        fig:FIG_G2,
         choices:[m('120°'),m('60°'),m('105°'),m('135°')], ans:0},
   rule:'الزاوية الخارجية = مجموع الزاويتين الداخليتين البعيدتين عنها.',
   demo:()=>`<div class="steps-math">${m('45 + 75 = 120°')}</div>`,
@@ -853,32 +871,32 @@ const PATTERNS=[
   card:{spot:'ضلع مثلث ممدود خارجه، والمطلوب الزاوية الخارجية.',
         traps:'حساب الزاوية الداخلية '+m('60°')+' والتوقف عندها.',
         gold:'الخارجية = البعيدتان معًا، دون حساب الثالثة.'},
-  vary:'زاويتان خارجيتان معلومتان '+m('130°')+' و'+m('125°')+'، أو مثلثات متتالية، أو خارجية = '+m('3x')+'.'
+  vary:'زاويتان خارجيتان معلومتان '+m('130°')+' و'+m('125°')+'، أو مثلثات متتالية، أو زاوية خارجية مكتوبة بدلالة '+m('x')+' مثل '+m('3x')+'.'
 },
 {
   id:'g3', kind:'math', sec:'كمي', area:'geo', name:'الضلعان المتساويان', short:'مثلث متطابق الضلعين، أو نصفا قطر.',
-  tryQ:{text:'دائرة مركزها م، ونقطتان أ و ب عليها. إذا كان قياس الزاوية أ م ب = '+m('50°')+'، فما قياس الزاوية م أ ب؟',
-        fig:SV('0 0 200 200',170,`<circle cx="100" cy="100" r="80" fill="none" stroke="${GC}" stroke-width="2"/><polyline points="66,172 100,100 134,172 66,172" fill="none" stroke="${GC}" stroke-width="2"/><circle cx="100" cy="100" r="3" fill="#1f2328"/>${TX(100,90,'م')}${TX(100,132,'50°')}${TX(56,190,'أ')}${TX(144,190,'ب')}`),
+  tryQ:{text:'دائرة مركزها م، ونقطتان أ و ب عليها. إذا كان قياس الزاوية أ م ب = '+m('50°')+'، فما قياس الزاوية م أ ب؟',
+        fig:FIG_G3,
         choices:[m('65°'),m('50°'),m('130°'),m('25°')], ans:0},
   rule:'الضلعان المتساويان تقابلهما زاويتان متساويتان. ونصفا القطر متساويان دائمًا.',
-  demo:()=>`<div class="steps-math">م أ = م ب (نصفا قطر)<br>${m('(180 − 50) ÷ 2 = 65°')}</div>`,
-  demoNote:'المثلث م أ ب متطابق الضلعين دون أي علامة.',
+  demo:()=>`<div class="steps-math">م أ = م ب (نصفا قطر)<br>${m('(180 − 50) ÷ 2 = 65°')}</div>`,
+  demoNote:'المثلث م أ ب متطابق الضلعين دون أي علامة.',
   card:{spot:'علامات تساوٍ على ضلعين، أو مثلث رأسه مركز دائرة.',
         traps:'عدم ملاحظة أن نصفي القطر متساويان، أو قسمة '+m('180')+' على '+m('3')+'.',
         gold:'نصفا قطر = مثلث متطابق الضلعين.'},
   vary:'علامات تساوٍ على ضلعين، أو مثلث متطابق الأضلاع (كل زاوية '+m('60°')+')، أو زاوية القاعدة معلومة والمطلوب الرأس.'
 },
 {
-  id:'g4', kind:'math', sec:'كمي', area:'geo', name:'نفس القاعدة ونفس الارتفاع', short:'مثلث داخل مستطيل أو بين متوازيين.',
+  id:'g4', kind:'math', sec:'كمي', area:'geo', name:'القاعدة نفسها والارتفاع نفسه', short:'مثلث داخل مستطيل أو بين متوازيين.',
   tryQ:{text:'مستطيل أبعاده '+m('8')+' سم و'+m('5')+' سم، رُسم داخله مثلث قاعدته الضلع الطويل ورأسه على الضلع المقابل. ما مساحة المثلث المظلل؟',
-        fig:SV('0 0 250 165',220,`<rect x="20" y="15" width="200" height="120" fill="none" stroke="${GC}" stroke-width="2"/><polygon points="20,135 220,135 85,15" fill="#c9d9fb" stroke="${GC}" stroke-width="2"/>${TX(120,156,'8 سم')}${TX(238,80,'5')}`),
+        fig:FIG_G4,
         choices:[m('20'),m('40'),m('13'),m('10')], ans:0},
   rule:'المثلث الذي يشارك المستطيل قاعدته وارتفاعه مساحته نصف المستطيل، أينما كان رأسه.',
-  demo:()=>`<div class="steps-math">${m('½ × 8 × 5 = 20')}<br>= نصف ${m('40')}</div>`,
+  demo:()=>`<div class="steps-math">${m(fr(1,2)+' × 8 × 5 = 20')}<br>= نصف ${m('40')}</div>`,
   demoNote:'تحريك الرأس على الضلع العلوي لا يغيّر المساحة.',
   card:{spot:'مثلث قاعدته ضلع شكل ورأسه على الضلع المقابل، أو مثلثات بين متوازيين.',
         traps:'حساب مساحة المستطيل كاملًا '+m('40')+'.',
-        gold:'نفس القاعدة + نفس الارتفاع = نفس المساحة.'},
+        gold:'القاعدة نفسها والارتفاع نفسه يعنيان المساحة نفسها.'},
   vary:'مثلثات على القاعدة نفسها بين متوازيين، أو مثلث داخل متوازي أضلاع، أو مقارنة مثلثين لهما الارتفاع نفسه.'
 },
 {
@@ -886,13 +904,13 @@ const PATTERNS=[
   tryQ:{text:'مثلث قائم الزاوية، ضلعاه القائمان '+m('9')+' سم و'+m('12')+' سم. ما طول الوتر؟',
         fig:SV('0 0 210 170',180,`<polygon points="30,145 190,145 30,25" fill="none" stroke="${GC}" stroke-width="2"/><polyline points="30,131 44,131 44,145" fill="none" stroke="${GC}" stroke-width="1.5"/>${TX(110,164,'12')}${TX(16,90,'9')}${TX(122,78,'؟')}`),
         choices:[m('15'),m('21'),m('13'),m('17')], ans:0},
-  rule:'احفظ الثلاثيات: '+m('3-4-5')+' ومضاعفاتها، '+m('5-12-13')+'، '+m('8-15-17')+'. والمثلث '+m('30-60-90')+' أضلاعه '+m('1 : √3 : 2')+'، و'+m('45-45-90')+' أضلاعه '+m('1 : 1 : √2')+'.',
+  rule:'احفظ الثلاثيات '+m('(3، 4، 5)')+' ومضاعفاتها، و'+m('(5، 12، 13)')+'، و'+m('(8، 15، 17)')+'. وفي المثلث ذي الزوايا '+m('30°')+' و'+m('60°')+' و'+m('90°')+' الأضلاع '+m('1 : √3 : 2')+'، وفي '+m('45°')+' و'+m('45°')+' و'+m('90°')+' الأضلاع '+m('1 : 1 : √2')+'.',
   demo:()=>`<div class="steps-math">${m('9 = 3 × 3')}، ${m('12 = 4 × 3')}<br>الوتر = ${m('5 × 3 = 15')}</div>`,
   demoNote:'دون تربيع ولا جذر.',
   card:{spot:'مثلث قائم معلوم فيه ضلعان.',
         traps:'جمع الضلعين '+m('9 + 12 = 21')+'.',
         gold:'اقسم على العامل المشترك فتظهر الثلاثية.'},
-  vary:'سلم على حائط، أو قطر مستطيل '+m('6 × 8')+'، أو مثلث '+m('30-60-90')+' وتره '+m('10')+'.'
+  vary:'سلم على حائط، أو قطر مستطيل '+m('6 × 8')+'، أو مثلث زواياه '+m('30°')+' و'+m('60°')+' و'+m('90°')+' وتره '+m('10')+'.'
 },
 {
   id:'g6', kind:'math', sec:'كمي', area:'geo', name:'المربع والدائرة', short:'قطر المربع، ودائرة داخله أو حوله.',
@@ -914,18 +932,18 @@ const PATTERNS=[
   demo:()=>`<div class="steps-math">الخارجية: ${m('180 − 144 = 36°')}<br>${m('360 ÷ 36 = 10')} أضلاع</div>`,
   demoNote:'الطريق عبر الزاوية الخارجية أقصر.',
   card:{spot:'«مضلع منتظم» أو «مجموع زوايا» خماسي أو سداسي.',
-        traps:'استخدام '+m('180')+' بدل '+m('360')+'، أو نسيان أن '+m('(n − 2)')+' لا '+m('n')+'.',
+        traps:'استخدام '+m('180')+' بدل '+m('360')+' للزوايا الخارجية، أو ضرب '+m('180')+' في '+m('n')+' بدل '+m('(n − 2)')+'.',
         gold:'ابدأ بالخارجية: '+m('360')+' ÷ الخارجية = عدد الأضلاع.'},
   vary:'مجموع زوايا خماسي، أو زوايا سداسي بنسبة معلومة، أو داخلية الرباعي مقابل خارجية السباعي (كلاهما '+m('360°')+').'
 },
 {
   id:'g8', kind:'math', sec:'كمي', area:'geo', name:'المستقيمات المتوازية', short:'متوازيان وخط منكسر أو قاطع.',
-  tryQ:{text:'المستقيمان متوازيان. ما قياس الزاوية س؟ (الرسم ليس على القياس)',
-        fig:SV('0 0 250 175',220,`<line x1="15" y1="30" x2="235" y2="30" stroke="${GC}" stroke-width="2"/><line x1="15" y1="150" x2="235" y2="150" stroke="${GC}" stroke-width="2"/><polyline points="70,30 160,90 70,150" fill="none" stroke="#1f2328" stroke-width="2"/>${TX(120,46,'35°')}${TX(120,143,'50°')}${TX(140,95,'س')}`),
+  tryQ:{text:'المستقيمان متوازيان. ما قياس الزاوية '+m('x')+'؟',
+        fig:FIG_G8,
         choices:[m('85°'),m('95°'),m('15°'),m('130°')], ans:0},
   rule:'الزاوية عند نقطة الانكسار بين متوازيين = مجموع الزاويتين عند الطرفين.',
   demo:()=>`<div class="steps-math">نرسم موازيًا من نقطة الانكسار<br>${m('35 + 50 = 85°')}</div>`,
-  demoNote:'الموازي يقسم س إلى زاويتين متبادلتين مع '+m('35°')+' و'+m('50°')+'.',
+  demoNote:'الموازي يقسم '+m('x')+' إلى جزأين يساويان '+m('35°')+' و'+m('50°')+' (زوايا متبادلة).',
   card:{spot:'مستقيمان عليهما أسهم توازٍ، وبينهما خط منكسر أو قاطع.',
         traps:'طرح الزاويتين، أو طرح مجموعهما من '+m('180')+'.',
         gold:'الزاوية عند الرأس = مجموع زاويتي الطرفين.'},
@@ -933,8 +951,8 @@ const PATTERNS=[
 },
 {
   id:'g9', kind:'math', sec:'كمي', area:'geo', name:'زوايا الدائرة', short:'زاوية على القطر، ومركزية ومحيطية.',
-  tryQ:{text:'أ ب قطر في الدائرة، والنقطة ج عليها. إذا كان قياس الزاوية ج أ ب = '+m('35°')+'، فما قياس الزاوية أ ب ج؟',
-        fig:SV('0 0 210 200',180,`<circle cx="105" cy="105" r="80" fill="none" stroke="${GC}" stroke-width="2"/><polygon points="25,105 185,105 132,30" fill="none" stroke="#1f2328" stroke-width="2"/>${TX(13,110,'أ')}${TX(198,110,'ب')}${TX(136,22,'ج')}${TX(55,98,'35°')}`),
+  tryQ:{text:'أ ب قطر في الدائرة، والنقطة ج عليها. إذا كان قياس الزاوية ج أ ب = '+m('35°')+'، فما قياس الزاوية أ ب ج؟',
+        fig:FIG_G9,
         choices:[m('55°'),m('35°'),m('90°'),m('145°')], ans:0},
   rule:'الزاوية المرسومة على القطر قائمة دائمًا. والزاوية المركزية = ضعف المحيطية المشتركة معها في القوس.',
   demo:()=>`<div class="steps-math">الزاوية ج = ${m('90°')}<br>${m('180 − 90 − 35 = 55°')}</div>`,
@@ -947,10 +965,10 @@ const PATTERNS=[
 {
   id:'g10', kind:'math', sec:'كمي', area:'geo', name:'زوايا الساعة', short:'الزاوية بين العقربين.',
   tryQ:{text:'ما قياس الزاوية الصغرى بين عقربي الساعة عند الثالثة والنصف؟',
-        fig:SV('0 0 170 170',140,`<circle cx="85" cy="85" r="70" fill="none" stroke="${GC}" stroke-width="2"/>${TX(85,33,'12')}${TX(140,90,'3')}${TX(85,145,'6')}${TX(30,90,'9')}<line x1="85" y1="85" x2="124" y2="95" stroke="#1f2328" stroke-width="4" stroke-linecap="round"/><line x1="85" y1="85" x2="85" y2="140" stroke="#1f2328" stroke-width="2.5" stroke-linecap="round"/>`),
+        fig:FIG_G10,
         choices:[m('75°'),m('90°'),m('60°'),m('105°')], ans:0},
-  rule:'عقرب الدقائق: '+m('6°')+' لكل دقيقة. عقرب الساعات: '+m('30°')+' لكل ساعة + '+m('½°')+' لكل دقيقة.',
-  demo:()=>`<div class="steps-math">الدقائق: ${m('30 × 6 = 180°')}<br>الساعات: ${m('3 × 30 + 30 × ½ = 105°')}<br>${m('180 − 105 = 75°')}</div>`,
+  rule:'عقرب الدقائق: '+m('6°')+' لكل دقيقة. عقرب الساعات: '+m('30°')+' لكل ساعة + '+m(fr(1,2)+'°')+' لكل دقيقة.',
+  demo:()=>`<div class="steps-math">الدقائق: ${m('30 × 6 = 180°')}<br>الساعات: ${m('3 × 30 + 30 × '+fr(1,2)+' = 105°')}<br>${m('180 − 105 = 75°')}</div>`,
   demoNote:'عقرب الساعات لا يبقى عند '+m('3')+'، بل يتقدم نحو '+m('4')+'.',
   card:{spot:'وقت محدد والمطلوب الزاوية بين العقربين.',
         traps:'إهمال حركة عقرب الساعات، فتختار '+m('90°')+'.',
@@ -959,7 +977,7 @@ const PATTERNS=[
 },
 {
   id:'g11', kind:'math', sec:'كمي', area:'geo', name:'السلك نفسه بشكل جديد', short:'إعادة تشكيل سلك أو خيط.',
-  tryQ:{text:'سلك شُكّل مربعًا طول ضلعه '+m('12')+' سم، ثم أُعيد تشكيله مثلثًا متطابق الأضلاع. ما طول ضلع المثلث؟', choices:[m('16'),m('12'),m('9'),m('24')], ans:0},
+  tryQ:{text:'سلك شُكّل مربعًا طول ضلعه '+m('12')+' سم، ثم أُعيد تشكيله مثلثًا متطابق الأضلاع. ما طول ضلع المثلث؟', fig:FIG_G11, choices:[m('16'),m('12'),m('9'),m('24')], ans:0},
   rule:'طول السلك = المحيط، ولا يتغير عند إعادة التشكيل.',
   demo:()=>`<div class="steps-math">طول السلك: ${m('4 × 12 = 48')}<br>ضلع المثلث: ${m('48 ÷ 3 = 16')}</div>`,
   demoNote:'المساحة تتغير، أما المحيط فثابت.',
@@ -970,7 +988,7 @@ const PATTERNS=[
 },
 {
   id:'g12', kind:'math', sec:'كمي', area:'geo', name:'كم مكعبًا أو بلاطة تتسع', short:'وضع قطع صغيرة داخل شكل.',
-  tryQ:{text:'صندوق أبعاده '+m('10')+' سم و'+m('7')+' سم و'+m('4')+' سم. كم مكعبًا طول حرفه '+m('2')+' سم يمكن وضعه بداخله؟', choices:[m('30'),m('35'),m('40'),m('28')], ans:0},
+  tryQ:{text:'صندوق أبعاده '+m('10')+' سم و'+m('7')+' سم و'+m('4')+' سم. كم مكعبًا طول حرفه '+m('2')+' سم يمكن وضعه بداخله؟', fig:FIG_G12, choices:[m('30'),m('35'),m('40'),m('15')], ans:0},
   rule:'اقسم كل بُعد على حرف المكعب وخذ العدد الصحيح فقط، ثم اضرب. لا تقسم الحجمين.',
   demo:()=>`<div class="steps-math">${m('10 ÷ 2 = 5')}، ${m('7 ÷ 2 = 3')} (والباقي يضيع)، ${m('4 ÷ 2 = 2')}<br>${m('5 × 3 × 2 = 30')}</div>`,
   demoNote:'قسمة الحجمين '+m('280 ÷ 8 = 35')+' تتجاهل الفراغ الضائع.',
@@ -981,7 +999,7 @@ const PATTERNS=[
 },
 {
   id:'g13', kind:'math', sec:'كمي', area:'geo', name:'الحجم وارتفاع الماء', short:'ماء في خزان أو صندوق.',
-  tryQ:{text:'خزان على شكل متوازي مستطيلات، قاعدته '+m('50')+' سم × '+m('40')+' سم. صُبّ فيه '+m('30')+' لترًا من الماء. كم يبلغ ارتفاع الماء بالسنتيمتر؟', choices:[m('15'),m('1.5'),m('150'),m('25')], ans:0},
+  tryQ:{text:'خزان على شكل متوازي مستطيلات، قاعدته '+m('50')+' سم × '+m('40')+' سم. صُبّ فيه '+m('30')+' لترًا من الماء. كم يبلغ ارتفاع الماء بالسنتيمتر؟', fig:FIG_G13, choices:[m('15'),m('1.5'),m('150'),m('25')], ans:0},
   rule:'الحجم = مساحة القاعدة × الارتفاع. واللتر = '+m('1000')+' سم³.',
   demo:()=>`<div class="steps-math">${m('30')} لترًا = ${m('30000')} سم³<br>القاعدة = ${m('50 × 40 = 2000')} سم²<br>${m('30000 ÷ 2000 = 15')} سم</div>`,
   demoNote:'تحويل اللتر هو مفتاح السؤال.',
@@ -992,14 +1010,14 @@ const PATTERNS=[
 },
 {
   id:'g14', kind:'math', sec:'كمي', area:'geo', name:'تكبير الأشكال', short:'أطوال تتضاعف: ماذا يحدث للمساحة والحجم؟',
-  tryQ:{text:'مكعب طول حرفه '+m('2')+' سم، ومكعب آخر طول حرفه '+m('6')+' سم. ما نسبة حجم الصغير إلى حجم الكبير؟', choices:[m('1 : 27'),m('1 : 3'),m('1 : 9'),m('1 : 6')], ans:0},
+  tryQ:{text:'مكعب طول حرفه '+m('2')+' سم، ومكعب آخر طول حرفه '+m('6')+' سم. ما نسبة حجم الصغير إلى حجم الكبير؟', fig:FIG_G14, choices:[m('1 : 27'),m('1 : 3'),m('1 : 9'),m('1 : 6')], ans:0},
   rule:'إذا ضُربت الأطوال في '+m('k')+': المحيط × '+m('k')+'، المساحة × '+m('k<sup>2</sup>')+'، الحجم × '+m('k<sup>3</sup>')+'.',
   demo:()=>`<div class="steps-math">نسبة الحرفين ${m('1 : 3')}<br>نسبة الحجمين ${m('1<sup>3</sup> : 3<sup>3</sup> = 1 : 27')}</div>`,
   demoNote:'تحقّق: '+m('8')+' و'+m('216')+'.',
   card:{spot:'شكلان متشابهان، أو بُعد يتضاعف، والسؤال عن مساحة أو حجم.',
         traps:'استخدام نسبة الأطوال '+m('1 : 3')+' للحجم مباشرة.',
         gold:'طول ← '+m('k')+'، مساحة ← '+m('k<sup>2</sup>')+'، حجم ← '+m('k<sup>3</sup>')+'.'},
-  vary:'مضاعفة نصف قطر دائرة تضاعف مساحتها '+m('4')+' مرات، أو مثلثان متشابهان بنسبة '+m('1 : 2')+'، أو أسطوانة ضوعف نصف قطرها.'
+  vary:'مضاعفة نصف قطر دائرة تجعل مساحتها '+m('4')+' أمثالها، أو مثلثان متشابهان بنسبة '+m('1 : 2')+'، أو أسطوانة ضوعف نصف قطرها.'
 },
 /* ===== كمي: تحليل البيانات ===== */
 {
@@ -1017,10 +1035,82 @@ const PATTERNS=[
 }];
 
 
+/* ---------- feedback for every choice: why it is right, or which mistake leads to it ----------
+   Arrays follow each question's original choice order (before the answer position is varied). */
+const FB={
+ ana:['الكبريت يُشعل النار، ولا يقيس النور.','المسطرة أداة يستخدمها المهندس، وليست وحدة قياس.','الزئبق مادة داخل التيرمومتر: الموضوع نفسه، والعلاقة مختلفة.','صحيح: الجرام وحدة لقياس الوزن، كما أن اللتر وحدة لقياس الحجم.'],
+ cmpl:['«أجاد التخطيط» يعني أن النتيجة جاءت كما خُطّط لها، لا مخالفة.','الإجادة لا تُنتج حقيقة مناقضة للخطة.','صحيح: التخطيط يكون للمرحلة المقبلة، والإجادة تجعل الحقيقة مطابقة.','«مطابقة» صحيحة، لكن الإنسان يخطط لمرحلته المقبلة لا الحالية.'],
+ ctx:['صحيح: من عزّت عليه نفسه «هان» عليه ماله، لا «كرُم».','«نفسه» تناسب المعنى: الحديث عن احترام النفس.','«عزّت» أساس الفكرة: النفس غالية عند صاحبها.','«ماله» تناسب المعنى: المال يُبذل في سبيل النفس.'],
+ read:['النص قال «بعض الضرائب»، ولم يذكر ضرائب أهل البلد.','صحيح: النص يذكر البنية التحتية والتسهيلات اللازمة لجذب المستثمرين.','النص لم يذكر بيع الممتلكات العامة.','التضييق على المستثمر عكس الجذب الذي يتحدث عنه النص.'],
+
+ n1:['عددت '+m('5')+' خانات بدل '+m('6')+': '+m('3 + 2 + 1 = 6')+'.','صحيح: '+m('30')+' مع '+m('6')+' خانات عشرية.','عددت '+m('4')+' خانات بدل '+m('6')+'.','ضربت '+m('2 × 3 × 5')+' فحصلت على '+m('3')+' بدل '+m('30')+'، فزادت خانة.'],
+ n2:['التقريب صحيح، لكن الفاصلة في غير مكانها: '+m('3 × 4 = 12')+'.','صحيح: '+m('3 × 4 ÷ 1 = 12')+' تقريبًا.','القسمة على عدد قريب من '+m('1')+' لا تكبّر الناتج عشر مرات.','الفاصلة في غير مكانها: الناتج قريب من '+m('3 × 4')+'.'],
+ n3:['التكعيب يصغّر العدد بين '+m('0')+' و'+m('1')+': '+m('(0.5)<sup>3</sup> = 0.125')+'.','صحيح: '+m('0.125')+' أصغر من '+m('0.5')+'.','القيمتان مختلفتان: '+m('0.125')+' و'+m('0.5')+'.','لا يوجد حرف، فالمعطيات كافية دائمًا.'],
+ n4:['صحيح: '+m('12 + 9 − 3 = 18')+'.','ضربت قبل القسمة: '+m('24 ÷ 4')+' أولًا لأنها الأسبق.','حسبت '+m('3<sup>2</sup>')+' على أنها '+m('6')+'، والصحيح '+m('3 × 3 = 9')+'.','أخطأت في فكّ القوس: '+m('−(5 − 2) = −3')+'.'],
+ n5:['صحيح: الخطوة الأخيرة '+m('1 ÷ '+fr(7,4)+' = '+fr(4,7))+'.','نسيت القلب في الخطوة الأخيرة: '+m('1 ÷ '+fr(7,4)+' = '+fr(4,7))+'.','توقفت في منتصف الطريق: بقيت خطوتان.','خلطت ترتيب الخطوات: اصعد من الأسفل خطوة خطوة.'],
+ n6:['هذا '+m('(101 − 99)<sup>2</sup>')+'، أي مربع الفرق لا فرق المربعين.','نقص صفر: '+m('2 × 200 = 400')+'.','صحيح: '+m('(101 − 99)(101 + 99) = 2 × 200')+'.','زاد صفر: '+m('2 × 200 = 400')+'.'],
+ n7:['صحيح: باقي قسمة '+m('10')+' على '+m('9')+' هو '+m('1')+'.',m('2348')+' مجموع أرقامه '+m('17')+'، فلا يقبل القسمة على '+m('9')+'.',m('2346')+' مجموع أرقامه '+m('15')+'، فلا يقبل القسمة على '+m('9')+'.','طرحت مجموع الأرقام كله، والمطلوب باقي قسمته على '+m('9')+'.'],
+ n8:['فردي + '+m('2')+' = فردي: مع '+m('n = 1')+' تحصل على '+m('3')+'.','فردي × فردي = فردي: '+m('3 × 1 = 3')+'.','صحيح: مربع الفردي فردي، وإضافة '+m('1')+' تجعله زوجيًا.',m('2n')+' زوجي، وإضافة '+m('1')+' تجعله فرديًا.'],
+ n9:[m('26')+' هو العدد الأوسط، والسؤال عن الأكبر.',m('28')+' هو الرابع، والأكبر بعده بخطوة.','صحيح: '+m('22')+'، '+m('24')+'، '+m('26')+'، '+m('28')+'، '+m('30')+'.','تجاوزت الأكبر: الأعداد تنتهي عند '+m('30')+'.'],
+ n10:[m('7')+' مرات تعطي '+m('14')+' لترًا فقط، فلا يمتلئ الخزان.','عدد المرات لا يكون كسرًا.','صحيح: '+m('7.75')+' تُقرَّب لأعلى لنملأ الخزان كله.',m('8')+' مرات تكفي: '+m('16')+' لترًا أكثر من '+m('15.5')+'.'],
+
+ r1:['صحيح: '+m('14')+' أكبر من '+m('10')+'.','احسب كل جذر وحده: '+m('6 + 8 = 14')+'، و'+m('√100 = 10')+'.','الجذر لا يتوزع على الجمع: '+m('√36 + √64 ≠ √100')+'.','لا يوجد حرف، فالمعطيات كافية.'],
+ r2:['صحيح: الجذر الأخير '+m('√36 = 6')+'.','بقي جذر أخير: '+m('√36 = 6')+'.','توقفت عند الجذر الداخلي '+m('√81 = 9')+'.',m('81')+' هو العدد داخل الجذر الأعمق، لا الناتج.'],
+ r3:['ضاعفت الناتج، والصحيح التربيع: '+m('9<sup>x</sup> = (3<sup>x</sup>)<sup>2</sup>')+'.','ضربت في '+m('3')+'، والصحيح '+m('(3<sup>x</sup>)<sup>2</sup> = 5<sup>2</sup>')+'.','صحيح: '+m('9<sup>x</sup> = (3<sup>x</sup>)<sup>2</sup> = 25')+'.','ضربت في '+m('9')+'، والصحيح التربيع '+m('5<sup>2</sup> = 25')+'.'],
+ r4:['صحيح: '+m('24 ÷ 4 = 6')+'.','طرحت الأسس كأنها قسمة؛ أخرج '+m('5<sup>8</sup>')+' عاملًا مشتركًا.','قسمت '+m('5<sup>10</sup>')+' على '+m('5<sup>8</sup>')+' وأهملت الطرح.','شطبت '+m('5<sup>8</sup>')+' من الطرفين قبل إخراجه عاملًا مشتركًا.'],
+ r5:['الأزواج تلغي بعضها، لكن عدد الحدود '+m('51')+' فردي: بقي '+m('(−1)<sup>51</sup>')+'.','صحيح: '+m('25')+' زوجًا مجموعها '+m('0')+'، ويبقى '+m('−1')+'.','الحد الأخير أسّه فردي، فإشارته سالبة.','الحدود تتناوب بين '+m('−1')+' و'+m('1')+'، فلا تُجمع كلها.'],
+ r6:['صحيح: '+m('81')+' أكبر من '+m('64')+'.','الأساس الأكبر لا يعني ناتجًا أكبر: '+m('4<sup>3</sup> = 64')+'.',m('3<sup>4</sup> = 81')+' و'+m('4<sup>3</sup> = 64')+'، فهما مختلفتان.','لا يوجد حرف، فالمعطيات كافية.'],
+
+ a1:['صحيح: '+m('15 = 5x')+'، إذن '+m('x = 3')+'.',m('15')+' هو مجموع البسوط، وبقيت القسمة على '+m('5')+'.',m('5')+' هو الناتج المعطى، لا قيمة '+m('x')+'.','قلبت القسمة: '+m('15 = 5x')+' تعطي '+m('x = 15 ÷ 5')+'.'],
+ a2:['صحيح: '+m('2 × 12 + 1 = 25')+'.','نسيت إضافة '+m('1')+' في آخر العبارة.','لم تضاعف: '+m('4x + 6y')+' ضعف '+m('2x + 3y')+'.','ضاعفت مرتين: '+m('4x + 6y')+' ضعف واحد فقط، أي '+m('24')+'.'],
+ a3:[m('9')+' هو عدد أوراق الخمسة، والسؤال عن العشرات.','صحيح: '+m('11 × 10 + 9 × 5 = 155')+'.',m('12 × 10 + 8 × 5 = 160')+'، لا '+m('155')+'.',m('15 × 10 + 5 × 5 = 175')+'، لا '+m('155')+'.'],
+ a4:['أضفت '+m('5')+' مرة واحدة، وكل واحد من الأربعة يكبر '+m('5')+'.','نسيت الأب: الأشخاص أربعة لا ثلاثة.','صحيح: '+m('60 + 4 × 5 = 80')+'.','عددت خمسة أشخاص، وهم أربعة: الأب وثلاثة أبناء.'],
+ a5:['صحيح: '+m('3 × 9 − 7 = 20')+'.',m('7')+' هو العدد المطروح، لا العدد المجهول.','بقيت القسمة على '+m('3')+': '+m('27 ÷ 3 = 9')+'.','عكست الطرح بطرح: عكس «طُرح '+m('7')+'» هو إضافة '+m('7')+'.'],
+
+ q1:['قسمت على عدد الإخوة، والقسمة على مجموع الأجزاء '+m('9')+'.','صحيح: '+m('4 × 400 = 1600')+'.','قسمت على '+m('4')+'، وهي أجزاء الأكبر فقط لا مجموع الأجزاء.',m('400')+' قيمة الجزء الواحد، والأكبر له '+m('4')+' أجزاء.'],
+ q2:['صحيح: '+m('2 × 3 = 6')+'.','هذه ليست نسبة أحمد إلى سعد: اجعل سعد '+m('1')+' واضرب صعودًا.','قارنت الأمثال ببعضها: اجعل سعد '+m('1')+' واضرب صعودًا.','جمعت الأمثال '+m('2 + 3')+'، والأمثال تُضرب.'],
+ q3:['صحيح: '+m('3')+' أجزاء × '+m('6')+'.','قسمت '+m('60')+' على '+m('3')+' مباشرة، والأجزاء '+m('7 + 3 = 10')+'.',m('42')+' عدد الرجال، والسؤال عن النساء.','قسمت الرحلة نصفين، والنسبة '+m('7 : 3')+' لا '+m('1 : 1')+'.'],
+ q4:['صحيح: '+m('6 × 10 ÷ 4 = 15')+'.','استخدمت التناسب الطردي، وعمال أقل يحتاجون وقتًا أطول.','أضفت يومًا عن كل عامل ناقص، والثابت هو '+m('6 × 10 = 60')+'.','ضاعفت الأيام كأن العمال صاروا النصف، وهم نقصوا من '+m('6')+' إلى '+m('4')+'.'],
+ q5:['قسمت '+m('60')+' على '+m(fr(3,4))+'، والـ'+m('60')+' تمثل الفرق '+m(fr(1,2))+'.','صحيح: نصف الخزان '+m('60')+' لترًا.','قسمت على '+m(fr(1,4))+'، والإضافة تمثل نصف الخزان لا ربعه.',m('60')+' هي الكمية المضافة فقط، وهي نصف الخزان.'],
+ q6:['جمعت النسبتين '+m('30%')+'، والخصم الثاني من '+m('160')+' لا من '+m('200')+'.','صحيح: '+m('160 × 0.9 = 144')+'.','طبّقت خصم '+m('10%')+' وحده، وهناك خصمان.','توقفت بعد الخصم الأول.'],
+ q7:[m('16%')+' من '+m('75')+' = '+m('12')+'، والثانية '+m('12')+' أيضًا.',m('75%')+' من '+m('16')+' = '+m('12')+'، والأولى '+m('12')+' أيضًا.','صحيح: كلتاهما '+m('12')+'.','لا يوجد حرف، فالمعطيات كافية.'],
+ q8:['قسمت على سعر البيع، والنسبة من سعر الشراء.','صحيح: '+m('200 ÷ 800 = 25%')+'.','قسمت سعر الشراء على سعر البيع، والمطلوب الربح ÷ سعر الشراء.','هذه نسبة البيع إلى الشراء، والربح هو الزيادة وحدها.'],
+
+ s1:['صحيح: '+m('54 ÷ '+fr(3,4)+' = 72')+'.','قسمت على '+m('45')+' دقيقة؛ حوّلها أولًا إلى '+m(fr(3,4))+' ساعة.','ضربت في '+m(fr(3,4))+' بدل القسمة.','اعتبرت '+m('45')+' دقيقة = '+m('0.45')+' ساعة، والصحيح '+m('0.75')+'.'],
+ s2:['صحيح: '+m('240')+' كم في '+m('5')+' ساعات.','هذا متوسط السرعتين، والعودة الأبطأ استغرقت وقتًا أطول.','قسمت مسافة الذهاب وحدها على الزمن الكلي، والمسافة الكلية ذهاب وعودة.','جمعت السرعتين، والمتوسط لا يزيد على أكبرهما.'],
+ s3:['صحيح: '+m('420 ÷ 210 = 2')+'.','طرحت السرعتين، والمتقابلتان تُجمع سرعتاهما.','استخدمت سرعة سيارة واحدة، والسيارتان تتحركان معًا.','قسمت على متوسط السرعتين، والمسافة تقل بمجموعهما.'],
+
+ t1:['صحيح: '+m('120 − 80 = 40')+'.','ضربت فرق المتوسطين في '+m('6')+'؛ قارن المجموعين.','جمعت المتوسطين '+m('16 + 20')+'؛ حوّلهما إلى مجاميع.',m('20')+' هو المتوسط الجديد، لا عمر المعلم.'],
+ t2:['صحيح: '+m('(6 + 7) ÷ 2 = 6.5')+'.',m('6')+' هو المتوسط الحسابي، لا الوسيط.',m('3')+' هو المنوال، أي الأكثر تكرارًا.','العدد زوجي، فالوسيط متوسط القيمتين الوسطيين '+m('6')+' و'+m('7')+'.'],
+ t3:['صحيح: '+m('4 × 3 = 12')+'.','سمحت بالخروج من الباب نفسه، والسؤال يقول «باب آخر».','أهملت الترتيب: الدخول من باب والخروج من آخر يختلف عن العكس.','جمعت '+m('4 + 3')+'، والخطوات المتتالية تُضرب.'],
+ t4:['صحيح: '+m('5')+' حالات من '+m('36')+'.','عددت المجاميع الممكنة ('+m('11')+')، والحالات '+m('36')+'.',m(fr(6,36))+' هو احتمال المجموع '+m('7')+'، لا '+m('8')+'.','عددت '+m('(3، 5)')+' و'+m('(5، 3)')+' حالة واحدة.'],
+
+ c1:['صحيح مع '+m('x = 2')+'، لكن مع '+m('x = '+fr(1,2))+' تفوز الثانية.','صحيح مع '+m('x = '+fr(1,2))+'، لكن مع '+m('x = 2')+' تفوز الأولى.','تتساويان مع '+m('0')+' و'+m('1')+' فقط.','صحيح: الفائز يتغير بتغير '+m('x')+'.'],
+ c2:[m('x − y')+' سالبة دائمًا: سالب ناقص موجب.','صحيح: '+m('y − x')+' موجبة دائمًا.','إحداهما سالبة والأخرى موجبة.','الشرط يحدد الإشارتين، فالمعطيات كافية.'],
+
+ g1:['صحيح: '+m('100 − 78.5 = 21.5')+'.','هذه مساحة الدائرة، والمظلل خارجها.','هذا محيط الدائرة لا مساحتها.','ضاعفت الناتج، والمظلل '+m('100 − 78.5')+' فقط.'],
+ g2:['صحيح: '+m('45 + 75 = 120°')+'.','هذه الزاوية الداخلية الثالثة، و'+m('x')+' خارج المثلث.','طرحت '+m('75')+' من '+m('180')+'، والخارجية = مجموع البعيدتين.','طرحت '+m('45')+' من '+m('180')+'، والخارجية = مجموع البعيدتين.'],
+ g3:['صحيح: '+m('(180 − 50) ÷ 2 = 65°')+'.',m('50°')+' زاوية المركز، والسؤال عن الزاوية عند أ.','نسيت القسمة على '+m('2')+': الزاويتان عند أ و ب متساويتان.','قسمت '+m('50')+' على '+m('2')+'، والصحيح '+m('(180 − 50) ÷ 2')+'.'],
+ g4:['صحيح: نصف '+m('8 × 5')+'.','هذه مساحة المستطيل كله، والمثلث نصفه.','جمعت البعدين، والمساحة ضرب.','قسمت على '+m('4')+'، والمثلث نصف المستطيل.'],
+ g5:['صحيح: '+m('3 × 5 = 15')+'.','جمعت الضلعين، والوتر أقصر من مجموعهما.',m('13')+' من الثلاثية '+m('(5، 12، 13)')+'، والضلعان هنا '+m('9')+' و'+m('12')+'.',m('17')+' من الثلاثية '+m('(8، 15، 17)')+'، والصحيح '+m('(9، 12، 15)')+'.'],
+ g6:['صحيح: '+m('36 ÷ 2 = 18')+'.','ربّعت القطر كأنه ضلع؛ اقسم على '+m('2')+'.','قسمت على '+m('4')+'، ومساحة المربع = مربع القطر ÷ '+m('2')+'.','ضاعفت القطر؛ ربّعه ثم اقسم على '+m('2')+'.'],
+ g7:['صحيح: '+m('360 ÷ 36 = 10')+'.','المضلع الثماني زاويته '+m('135°')+'.','المضلع ذو '+m('12')+' ضلعًا زاويته '+m('150°')+'.','المضلع التساعي زاويته '+m('140°')+'.'],
+ g8:['صحيح: '+m('35 + 50 = 85°')+'.','طرحت المجموع من '+m('180')+'، والزاوية = '+m('35 + 50')+'.','طرحت الزاويتين، والصحيح جمعهما.','طرحت '+m('50')+' من '+m('180')+'، والزاوية = '+m('35 + 50')+'.'],
+ g9:['صحيح: '+m('180 − 90 − 35 = 55°')+'.','الزاويتان عند أ و ب ليستا متساويتين، ومجموعهما '+m('90°')+'.',m('90°')+' هي الزاوية ج، لا ب.','طرحت '+m('35')+' من '+m('180')+' فقط، ونسيت الزاوية القائمة عند ج.'],
+ g10:['صحيح: '+m('180 − 105 = 75°')+'.','عقرب الساعات ليس عند '+m('3')+' تمامًا، بل تقدّم '+m('15°')+'.','وضعت عقرب الساعات عند '+m('4')+'، وهو في منتصف المسافة.',m('105°')+' موضع عقرب الساعات، لا الزاوية بين العقربين.'],
+ g11:['صحيح: '+m('48 ÷ 3 = 16')+'.','الضلع تغيّر، والثابت هو المحيط.','ضربت في '+m(fr(3,4))+'، والمحيط '+m('48')+' يُقسم على '+m('3')+' أضلاع.','قسمت المحيط على '+m('2')+'، وللمثلث '+m('3')+' أضلاع.'],
+ g12:['صحيح: '+m('5 × 3 × 2 = 30')+'.','قسمت الحجمين، وفي بُعد '+m('7')+' يضيع '+m('1')+' سم.','قرّبت '+m('3.5')+' إلى '+m('4')+'، وبُعد '+m('7')+' لا يتسع إلا لـ'+m('3')+' مكعبات.','عددت طبقة واحدة، والارتفاع '+m('4')+' يتسع لطبقتين.'],
+ g13:['صحيح: '+m('30000 ÷ 2000 = 15')+'.','اعتبرت اللتر '+m('100')+' سم³، واللتر '+m('1000')+' سم³.','اعتبرت اللتر '+m('10000')+' سم³، واللتر '+m('1000')+' سم³.','قسمت على '+m('30 × 40')+'، والقاعدة '+m('50 × 40')+'.'],
+ g14:['صحيح: '+m('1<sup>3</sup> : 3<sup>3</sup> = 1 : 27')+'.','هذه نسبة الأطوال، والحجم يُكعَّب.','هذه نسبة المساحات، والحجم يُكعَّب لا يُربَّع.','النسبة تُكعَّب، لا تُضاعف.'],
+
+ d1:['صحيح: الزيادة '+m('90')+' من أصل '+m('90')+'.','قسمت على '+m('180')+'، والنسبة من قيمة البداية '+m('90')+'.',m('90')+' هي الزيادة نفسها، لا نسبتها.',m('180')+' تساوي '+m('200%')+' من '+m('90')+'، أما الزيادة فـ'+m('100%')+'.']
+};
+PATTERNS.forEach(p=>{ if(FB[p.id]) p.fb=FB[p.id]; });
 const PAT=Object.fromEntries(PATTERNS.map(p=>[p.id,p]));
 /* vary the position of the correct answer (the fixed comparison choices keep their order) */
+const rot=(a,r)=>a.slice(r).concat(a.slice(0,r));
 PATTERNS.filter(p=>p.area).forEach((p,i)=>{const q=p.tryQ, r=i%4; if(q.choices===CMP||!r) return;
-  q.choices=q.choices.slice(r).concat(q.choices.slice(0,r)); q.ans=(q.ans-r+4)%4;});
+  q.choices=rot(q.choices,r); if(p.fb) p.fb=rot(p.fb,r); q.ans=(q.ans-r+4)%4;});
 /* math areas: each area holds patterns that never repeat a solving idea */
 const AREAS=[
   {id:'num',  name:'الأعداد والعمليات', n:10},
@@ -1039,12 +1129,40 @@ const inArea=id=>PATTERNS.filter(p=>p.area===id);
 const app=document.getElementById('app');
 let view={name:'home'}, timer=null;
 function go(v){clearTimeout(timer);view=v;render();window.scrollTo(0,0);}
-const fx=(p,html)=>p.kind==='math'?M(html):html;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-why]'); if(b){b.nextElementSibling.hidden=false;b.remove();}});
-const why=html=>`<button class="why-btn" data-why>لماذا؟</button><div class="why" hidden>${html}</div>`;
-const gear=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="#f7f7f5"/><circle cx="15" cy="17" r="2.2" fill="#f7f7f5"/></svg>`;
+/* a math run never gets separated from the punctuation around it at a line break */
+const tpl=document.createElement('template');
+function glue(html){
+  if(!html.includes('class="m"')) return html;
+  tpl.innerHTML=html;
+  tpl.content.querySelectorAll('.m').forEach(e=>{
+    const a=e.nextSibling, b=e.previousSibling;
+    const after=a&&a.nodeType===3&&/^[.،؛:؟!»)]+/.exec(a.data), before=b&&b.nodeType===3&&/[(«]+$/.exec(b.data);
+    if(!after&&!before) return;
+    const w=document.createElement('span'); w.className='nw'; e.replaceWith(w);
+    if(before){ b.data=b.data.slice(0,-before[0].length); w.append(before[0]); }
+    w.append(e);
+    if(after){ a.data=a.data.slice(after[0].length); w.append(after[0]); }
+  });
+  /* a number and its unit stay on one line */
+  tpl.content.querySelectorAll('.m').forEach(e=>{ const a=e.nextSibling;
+    if(a&&a.nodeType===3) a.data=a.data.replace(/^ (?=(سم|م|كم|لترًا|لتر|ريالًا|ريالات|ريال|دقيقة|دقائق|ساعة|ساعات|سنة|سنوات|أيام|يومًا|شخصًا|طلاب|عمال)(?![\u0621-\u064A]))/,'\u00a0'); });
+  return tpl.innerHTML;
+}
+const fx=(p,html)=>p.kind==='math'?glue(M(html)):html;
+const gear=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="#f6f6f3"/><circle cx="15" cy="17" r="2.2" fill="#f6f6f3"/></svg>`;
 const topbar=(frac,label)=>`<div class="top"><button class="x" id="x" aria-label="خروج">✕</button>
   <div class="prog"><i style="width:${frac*100}%"></i></div><div class="pnum">${label}</div></div>`;
+/* counts follow the digits setting, with correct Arabic number agreement */
+const num=n=>S.digits==='ar'?nAr(n):String(n);
+const countLabel=n=>n===1?'نمط واحد':n===2?'نمطان':n<=10?`${num(n)} أنماط`:`${num(n)} نمطًا`;
+const areaName=p=>p.area?AREAS.find(a=>a.id===p.area).name:'القسم اللفظي';
+/* quiet glyph per area or category (no emoji) */
+const ICON_BARS=`<svg width="20" height="18" viewBox="0 0 20 18" fill="currentColor" aria-hidden="true"><rect x="1" y="9" width="4.5" height="9" rx="1"/><rect x="7.75" y="4" width="4.5" height="14" rx="1"/><rect x="14.5" y="0" width="4.5" height="18" rx="1"/></svg>`;
+const ICON_TABLE=`<svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1" y="1" width="18" height="16" rx="2.5"/><line x1="1" y1="6.5" x2="19" y2="6.5"/><line x1="7.5" y1="6.5" x2="7.5" y2="17"/></svg>`;
+const ICON_ROOT=`<svg class="icroot" width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 11 L4.5 9.5 L8.5 17.5 L13.5 2.5 H22.5"/></svg>`;
+const AREA_ICON={num:'123',root:ICON_ROOT,alg:'x',ratio:'%',speed:'كم/س',stat:ICON_BARS,cmpx:'&lt;&gt;',geo:'△',data:ICON_TABLE};
+const VERB_ICON={ana:'أ:ب',cmpl:'…',ctx:'≠',read:'نص'};
+const ico=g=>`<span class="ico ${g.length>2&&g[0]!=='<'?'sm':''}">${M(g)}</span>`;
 
 function qView(p,q,small){
   let h='';
@@ -1053,8 +1171,7 @@ function qView(p,q,small){
   if(q.text) h+=`<div class="qtext">${q.text}</div>`;
   if(q.fig) h+=`<div class="fig">${q.fig}</div>`;
   if(q.pair) h+=`<div class="pair">${q.pair}</div>`;
-  else if(q.a) h+=q.long?`<div class="ab"><div><small>القيمة الأولى</small>${q.a}</div><div><small>القيمة الثانية</small>${q.b}</div></div>`
-                        :`<div class="vs">${q.a}<span class="or">مقابل</span>${q.b}</div>`;
+  else if(q.a) h+=`<div class="cmp"><div><small>القيمة الأولى</small><div class="v">${q.a}</div></div><div><small>القيمة الثانية</small><div class="v">${q.b}</div></div></div>`;
   return fx(p,`<div class="q ${small?'small':''}">${h}</div>`);
 }
 const qRef=(p,label='السؤال الذي جرّبته')=>`<div class="qref"><div class="qlab">${label}</div>${qView(p,p.tryQ,true)}</div>`;
@@ -1085,27 +1202,28 @@ function openPattern(pid){
 }
 function home(){
   const nextP=PATTERNS.find(p=>!S.learned[p.id]);
-  const pct=p=>Math.round(S.resume[p.id].k/seqOf(p).length*100);
-  let card=null;
-  if(nextP){
-    const res=S.resume[nextP.id];
-    card=res&&res.k>0?{small:`أكملت ${nAr(pct(nextP))}٪`,title:nextP.name,btn:'تابع'}:{small:'خطوتك التالية',title:nextP.name,btn:'ابدأ'};
-  }
-  const status=p=>{ if(S.learned[p.id]) return 'مكتمل';
-    const r=S.resume[p.id]; return r&&r.k>0?`أكملت ${nAr(pct(p))}٪`:'لم يبدأ'; };
+  const total=PATTERNS.length, doneAll=PATTERNS.filter(p=>S.learned[p.id]).length;
+  const started=p=>!S.learned[p.id]&&S.resume[p.id]&&S.resume[p.id].k>0;
+  const end=p=>S.learned[p.id]?'<span class="okb">✓</span>':started(p)?'<span class="pill">بدأته</span>':'';
+  const overall=`<div class="overall"><span>أكملت ${num(doneAll)} من ${num(total)}</span><span class="bar"><i style="width:${doneAll/total*100}%"></i></span></div>`;
+  const card=nextP
+    ?`<div class="next-card"><span class="chip">${started(nextP)?'تابع من حيث توقفت':'خطوتك التالية'}، ${areaName(nextP)}</span>
+        <h2>${fx(nextP,nextP.name)}</h2><div class="s">${fx(nextP,nextP.short)}</div>${overall}
+        <button class="btn" id="go">${started(nextP)?'تابع':'ابدأ'}</button></div>`
+    :`<div class="next-card"><span class="chip">أحسنت</span><h2>أكملت كل الأنماط</h2><div class="s">يمكنك إعادة أي نمط من القائمة.</div>${overall}</div>`;
+  const verbal=PATTERNS.filter(p=>p.sec==='لفظي'), mathN=PATTERNS.filter(p=>p.area).length;
   app.innerHTML=`
-    <div class="homehead"><h1>أنماط القدرات</h1><span class="lv"></span>
-      <button class="icon-btn" id="set" aria-label="الإعدادات">${gear}</button></div>
-    ${card?`<div class="next-card"><small>${card.small}</small><h2>${card.title}</h2><button class="btn" id="go">${card.btn}</button></div>`
-          :`<div class="next-card"><small>أحسنت</small><h2>أكملت كل الأنماط المتاحة</h2><div class="sub" style="margin:0">يمكنك إعادة أي نمط من القائمة.</div></div>`}
-    <div class="seclabel" style="margin-top:14px">القسم اللفظي</div>
-    <div class="plist">${PATTERNS.filter(p=>p.sec==='لفظي').map(p=>`<button class="prow" data-open="${p.id}">
-      <div><div class="t">${p.name}</div><div class="s">${status(p)}</div></div><span class="chev">‹</span></button>`).join('')}</div>
-    <div class="seclabel" style="margin-top:22px">القسم الكمي</div>
+    <div class="homehead"><h1>أنماط القدرات</h1><button class="icon-btn" id="set" aria-label="الإعدادات">${gear}</button></div>
+    ${card}
+    <div class="sech"><b>القسم اللفظي</b><span>${countLabel(verbal.length)}</span></div>
+    <div class="plist">${verbal.map(p=>`<button class="prow" data-open="${p.id}">${ico(VERB_ICON[p.id]||'')}
+      <span class="tx"><span class="t">${p.name}</span><span class="s">${p.short}</span></span>${end(p)}<span class="chev">‹</span></button>`).join('')}</div>
+    <div class="sech"><b>القسم الكمي</b><span>${countLabel(mathN)}</span></div>
     <div class="plist">${AREAS.map(ar=>{const ps=inArea(ar.id), done=ps.filter(p=>S.learned[p.id]).length;
-      return ps.length?`<button class="prow" data-area="${ar.id}"><div><div class="t">${ar.name}</div>
-          <div class="s">${nAr(ps.length)} أنماط، أكملت ${nAr(done)}</div>${done?`<div class="mini"><i style="width:${done/ps.length*100}%"></i></div>`:''}</div><span class="chev">‹</span></button>`
-        :`<div class="prow soon"><div><div class="t">${ar.name}</div><div class="s">${nAr(ar.n)} أنماط، قريبًا</div></div></div>`;}).join('')}</div>`;
+      return `<button class="prow" data-area="${ar.id}">${ico(AREA_ICON[ar.id])}
+        <span class="tx"><span class="t">${ar.name}</span><span class="s">${done?`أكملت ${num(done)} من ${num(ps.length)}`:countLabel(ps.length)}</span>
+        ${done&&done<ps.length?`<span class="mini"><i style="width:${done/ps.length*100}%"></i></span>`:''}</span>
+        ${done===ps.length?'<span class="okb">✓</span>':''}<span class="chev">‹</span></button>`;}).join('')}</div>`;
   const g=document.getElementById('go'); if(g) g.onclick=()=>openPattern(nextP.id);
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPattern(b.dataset.open));
   app.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>go({name:'area',id:b.dataset.area}));
@@ -1113,12 +1231,12 @@ function home(){
 }
 
 function area(){
-  const ar=AREAS.find(a=>a.id===view.id), ps=inArea(ar.id);
-  const st=p=>{ if(S.learned[p.id]) return 'مكتمل'; const r=S.resume[p.id]; return r&&r.k>0?'بدأته':'لم يبدأ'; };
-  app.innerHTML=`<div class="top"><button class="x" id="x" aria-label="رجوع">→</button><div style="font-weight:700">${ar.name}</div></div>
-    <p class="sub">كل نمط سؤال واحد وشرحه. لا يتكرر نمط مرتين.</p>
-    <div class="plist">${ps.map((p,i)=>`<button class="prow" data-open="${p.id}"><span class="pn">${nAr(i+1)}</span>
-      <div><div class="t">${p.name}</div><div class="s">${st(p)}</div></div><span class="chev">‹</span></button>`).join('')}</div>`;
+  const ar=AREAS.find(a=>a.id===view.id), ps=inArea(ar.id), done=ps.filter(p=>S.learned[p.id]).length;
+  app.innerHTML=`<div class="top"><button class="x" id="x" aria-label="رجوع">→</button><div class="ttl">${ar.name}</div>${ico(AREA_ICON[ar.id])}</div>
+    <div class="overall"><span>${countLabel(ps.length)}، أكملت ${num(done)}</span><span class="bar"><i style="width:${done/ps.length*100}%"></i></span></div>
+    <div class="plist">${ps.map((p,i)=>{const d=S.learned[p.id], st=!d&&S.resume[p.id]&&S.resume[p.id].k>0;
+      return `<button class="prow" data-open="${p.id}"><span class="pn ${d?'done':''}">${d?'✓':num(i+1)}</span>
+        <span class="tx"><span class="t">${fx(p,p.name)}</span><span class="s">${fx(p,p.short)}</span></span>${st?'<span class="pill">بدأته</span>':''}<span class="chev">‹</span></button>`;}).join('')}</div>`;
   document.getElementById('x').onclick=()=>go({name:'home'});
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPattern(b.dataset.open));
 }
@@ -1150,52 +1268,50 @@ const SECTION=t=>({try:'جرّب أولًا',explain:'الشرح'})[t];
 function lesson(){
   const p=PAT[view.pid], seq=seqOf(p), sc=seq[view.k];
   S.resume[p.id]=Object.assign({},view); save();
-  let html='', wire=()=>{};
-  const next=()=>{clearTimeout(timer); view.k++; view.done=false; render(); scrollTo(0,0);};
-  const back=()=>{view.k--; render(); scrollTo(0,0);};
+  const leave=()=>{clearTimeout(timer); go(p.area?{name:'area',id:p.area}:{name:'home'});};
   const btn=(label,dis)=>`<button class="btn" id="next" ${dis?'disabled':''}>${label}</button>`;
-  const card=(inner,canBack)=>{
-    html=`<div class="fc" id="fc">${inner}<div class="tap-hint">اضغط على البطاقة للمتابعة</div></div>
-      <div class="bottom">${btn('التالي')}${canBack?'<button class="link" id="back">رجوع</button>':''}</div>`;
-    wire=()=>{document.getElementById('next').onclick=next; document.getElementById('fc').onclick=next;
-      const b=document.getElementById('back'); if(b) b.onclick=back;};
-  };
-  const quiz=(q,title,onAns)=>{
-    html=`<h2>${title}</h2>${qView(p,q)}${choicesHTML(p,q)}<div id="fb"></div>
-      <div class="bottom">${btn('التالي',true)}</div>`;
-    wire=()=>{wireChoices(q,(ok,k)=>{document.getElementById('fb').innerHTML=onAns(ok,k); document.getElementById('next').disabled=false;});
-      document.getElementById('next').onclick=next;};
-  };
+  let html='', wire=()=>{};
 
-  if(sc.t==='try') quiz(p.tryQ,'جرّب بدون مساعدة',ok=>`<div class="fb ${ok?'ok':'bad'} pop"><b>${ok?'صحيح':'غير صحيح'}</b><div class="why">${ok?'صحيح. الآن لنعرف النمط الذي يجعلك تجيب بثقة في كل مرة.':'لا بأس. لنعرف النمط الذي يكشف الإجابة.'}</div></div>`);
-  else if(sc.t==='explain'){
+  if(sc.t==='try'){
+    const q=p.tryQ;
+    html=`<span class="chip">${areaName(p)}</span><h2>جرّب بدون مساعدة</h2>${qView(p,q)}${choicesHTML(p,q)}<div id="fb"></div>
+      <div class="bottom">${btn('التالي: الشرح',true)}</div>`;
+    wire=()=>{
+      wireChoices(q,(ok,k)=>{
+        document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'✓ إجابة صحيحة':'✕ إجابة غير صحيحة'}</b>${p.fb?fx(p,p.fb[k].replace(/^صحيح: /,'')):''}</div>`;
+        document.getElementById('next').disabled=false;
+      });
+      document.getElementById('next').onclick=()=>{view.k++; render(); scrollTo(0,0);};
+    };
+  } else {
+    /* one idea per scene, each with a fixed step label */
     const scenes=[
-      {ref:1,h:`<div class="lab">هذا السؤال من نمط</div><div class="vtitle">${p.name}</div>`},
-      {ref:1,h:`<div class="vline"><b>تعرفه من:</b> ${p.card.spot}</div>`},
-      {ref:0,h:`<div class="vline"><b>الطريقة:</b> ${p.rule}</div>`},
-      {ref:1,h:`<div class="vdemo">${p.demo()}</div><div class="vline soft">${p.demoNote}</div>`},
-      {ref:0,h:`<div class="vline"><b>الفخ:</b> ${p.card.traps}</div>`},
-      ...(p.vary?[{ref:0,h:`<div class="vline"><b>كيف يأتي بشكل مختلف:</b> ${p.vary}</div>`}]:[]),
-      {ref:0,h:`<div class="vgold"><b>القاعدة:</b> ${p.card.gold}</div>`}
-    ].map(x=>({ref:x.ref,h:fx(p,x.h)}));
+      {ref:1,tag:'النمط',h:`<div class="vtitle">${p.name}</div><div class="varea">${areaName(p)}</div>`},
+      {ref:1,tag:'كيف تعرفه',h:`<div class="vline">${p.card.spot}</div>`},
+      {ref:0,tag:'الطريقة',h:`<div class="vline">${p.rule}</div>`},
+      {ref:1,tag:'التطبيق على سؤالك',h:`<div class="vdemo">${p.demo()}</div><div class="vline soft">${p.demoNote}</div>`},
+      {ref:0,tag:'الفخ',cls:'trap',h:`<div class="vline">${p.card.traps}</div>`},
+      ...(p.vary?[{ref:0,tag:'كيف يأتي بشكل مختلف',h:`<div class="vline">${p.vary}</div>`}]:[]),
+      {ref:0,tag:'القاعدة',cls:'gold',h:`<div class="vgold">${p.card.gold}</div>`}
+    ].map(x=>Object.assign({},x,{h:fx(p,x.h)}));
     html=`${qRef(p)}
-      <div class="player"><div class="vid stage" id="vid"></div></div>
+      <div class="player"><div class="vid" id="vid"><span class="vtag" id="vtag"></span><div class="vbody" id="vbody"></div></div></div>
       <div class="sdots" id="sdots"></div>
       <div class="taphint" id="taphint">اضغط على البطاقة للانتقال أسرع</div>
       <div class="vctl"><button class="vbtn" id="vplay">إيقاف</button><button class="link" id="vall">عرض الكل</button></div>
       <div class="bottom">${btn('تم')}</div>`;
-    wire=()=>{document.getElementById('next').onclick=()=>{clearTimeout(timer); S.learned[p.id]=true; delete S.resume[p.id]; save(); snd('done'); go(p.area?{name:'area',id:p.area}:{name:'home'});}; playExplain(scenes);};
+    wire=()=>{document.getElementById('next').onclick=()=>{S.learned[p.id]=true; delete S.resume[p.id]; save(); snd('done'); leave();}; playExplain(scenes);};
   }
   app.innerHTML=topbar((view.k+1)/seq.length,SECTION(sc.t))+`<div class="screen">${html}</div>`;
-  document.getElementById('x').onclick=()=>go(p.area?{name:'area',id:p.area}:{name:'home'});
+  document.getElementById('x').onclick=leave;
   wire();
 }
 
 
 /* ---------- explanation "video": one idea at a time, in a fixed spotlight ---------- */
 function playExplain(scenes){
-  const stage=document.getElementById('vid'), dotsEl=document.getElementById('sdots'),
-        playBtn=document.getElementById('vplay'), allBtn=document.getElementById('vall'),
+  const stage=document.getElementById('vid'), body=document.getElementById('vbody'), tagEl=document.getElementById('vtag'),
+        dotsEl=document.getElementById('sdots'), playBtn=document.getElementById('vplay'), allBtn=document.getElementById('vall'),
         ref=document.querySelector('.screen > .qref');
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const caret=document.createElement('span'); caret.className='caret';
@@ -1206,8 +1322,10 @@ function playExplain(scenes){
     clearTimeout(timer);
     if(i>=scenes.length) return recap();
     state='typing'; setRef(scenes[i].ref); drawDots();
-    stage.innerHTML=`<div class="sc on">${scenes[i].h}</div>`;
-    const w=document.createTreeWalker(stage,NodeFilter.SHOW_TEXT); nodes=[]; let n;
+    tagEl.className='vtag '+(scenes[i].cls||''); tagEl.textContent=scenes[i].tag;
+    tagEl.style.animation='none'; void tagEl.offsetWidth; tagEl.style.animation='';   // replay the fade for each new label
+    body.innerHTML=`<div class="sc">${scenes[i].h}</div>`;
+    const w=document.createTreeWalker(body,NodeFilter.SHOW_TEXT); nodes=[]; let n;
     while((n=w.nextNode())){ if(n.data.trim()==='') continue; nodes.push({n,full:n.data}); n.data=''; }
     sceneLen=nodes.reduce((a,x)=>a+x.full.length,0); ni=0; ci=0;
     timer=setTimeout(type,450);
@@ -1224,12 +1342,12 @@ function playExplain(scenes){
   };
   const endScene=()=>{
     clearTimeout(timer); caret.remove(); state='hold';
-    const el=stage.querySelector('.sc'); if(el) el.classList.add('done');
+    const el=body.querySelector('.sc'); if(el) el.classList.add('done');
     if(!paused) timer=setTimeout(nextScene, Math.min(5000,1800+sceneLen*28));   // time to read, then move on
   };
   const nextScene=()=>{
     clearTimeout(timer); state='leaving';
-    const el=stage.querySelector('.sc'); if(el) el.classList.add('out');
+    const el=body.querySelector('.sc'); if(el) el.classList.add('out');
     timer=setTimeout(()=>{ i++; startScene(); },320);
   };
   const finishTyping=()=>{ clearTimeout(timer); nodes.forEach(x=>x.n.data=x.full); endScene(); };
@@ -1237,7 +1355,7 @@ function playExplain(scenes){
     clearTimeout(timer); state='recap'; i=scenes.length; drawDots();
     ref.classList.remove('dim','focus');
     stage.classList.add('recap');
-    stage.innerHTML=`<div class="recap-h">ملخص الشرح</div>`+scenes.map(sc=>`<div class="sc on done">${sc.h}</div>`).join('');
+    stage.innerHTML=`<div class="recap-h">ملخص الشرح</div>`+scenes.map(sc=>`<div class="rsec"><span class="vtag ${sc.cls||''}">${sc.tag}</span><div class="sc done">${sc.h}</div></div>`).join('');
     playBtn.textContent='إعادة'; allBtn.hidden=true; document.getElementById('taphint').hidden=true;
   };
   stage.onclick=()=>{
