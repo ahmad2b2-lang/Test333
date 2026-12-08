@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#fbf1dc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Hero-ish: A Very Reluctant Quest</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light only;
+  --paper:#fbf1dc; --paper2:#f3e3bf; --card:#fffaf0; --ink:#2b2118; --ink2:#6e5b44; --ink3:#a08c70;
+  --red:#e0563f; --green:#4a9e5c; --gold:#e6a521; --blue:#4a7fd6; --purple:#8c5fc9; --pink:#ee7fa6;
+  --shadow:3px 3px 0 var(--ink);
+  --serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+  --sans:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --dock:118px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  font-family:var(--sans);color:var(--ink);
+  background:var(--paper);
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(255,255,255,.65) 0, transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(230,190,120,.25) 0, transparent 45%),
+    repeating-linear-gradient(0deg, rgba(120,90,40,.035) 0 2px, transparent 2px 5px);
+  min-height:100dvh;
+}
+img{-webkit-user-drag:none}
+button{font-family:inherit;color:inherit;-webkit-user-select:none;user-select:none;touch-action:manipulation;cursor:pointer}
+#app{
+  max-width:520px;margin:0 auto;min-height:100dvh;
+  padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + var(--dock) + 22px);
+}
+.fade-in{animation:fadeIn .35s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- generic ---------- */
+.card{background:var(--card);border:2.5px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:16px;margin-bottom:14px;position:relative}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:12px 16px;margin:0 0 10px;
+  border:2.5px solid var(--ink);border-radius:14px;background:#fff;box-shadow:var(--shadow);font-weight:800;font-size:17px;letter-spacing:.2px;transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.red{background:var(--red);color:#fff}.btn.green{background:var(--green);color:#fff}.btn.gold{background:var(--gold)}
+.btn.blue{background:var(--blue);color:#fff}.btn.purple{background:var(--purple);color:#fff}.btn.pink{background:var(--pink)}
+.btn.small{min-height:44px;font-size:15px;padding:8px 12px}
+.row{display:flex;gap:10px}.row>.btn{flex:1}
+h1,h2,h3{margin:0}
+.muted{color:var(--ink2)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:800;font-size:14px;margin:3px 4px 3px 0}
+.chip.good{background:#d9f2d6}.chip.badc{background:#fde0d9}.chip.goldc{background:#fdf0c7}.chip.statc{background:#e6defa}
+.big-emoji{font-size:64px;line-height:1;filter:drop-shadow(2px 3px 0 rgba(43,33,24,.18))}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px) rotate(-3deg)}40%{transform:translateX(8px) rotate(3deg)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ---------- title ---------- */
+.logo{text-align:center;margin:18px 0 6px}
+.logo h1{font-family:var(--serif);font-size:58px;font-weight:900;font-style:italic;letter-spacing:-1px;color:var(--ink);
+  text-shadow:3px 3px 0 var(--gold),6px 6px 0 var(--ink);display:inline-block;transform:rotate(-3deg);animation:wobble 4s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(-1deg) scale(1.03)}}
+.logo .tag{font-family:var(--serif);font-style:italic;font-size:18px;margin-top:14px;color:var(--ink2)}
+.title-art{text-align:center;font-size:44px;margin:6px 0 18px;letter-spacing:6px}
+.title-foot{text-align:center;font-size:13px;color:var(--ink2);margin-top:4px}
+.toggles{display:flex;gap:10px;margin-top:4px}
+.toggles .btn{flex:1;font-size:15px;min-height:46px}
+.toggles .btn.off{background:#eee4d0;color:var(--ink2)}
+
+/* ---------- hud ---------- */
+.hud{position:sticky;top:0;z-index:20;margin:0 -14px 12px;padding:calc(env(safe-area-inset-top) + 8px) 14px 10px;
+  background:linear-gradient(var(--paper) 80%, rgba(251,241,220,0))}
+.hud-in{display:flex;align-items:center;gap:8px;background:var(--card);border:2.5px solid var(--ink);border-radius:16px;box-shadow:var(--shadow);padding:8px 10px}
+.hud-hero{font-size:28px;width:34px;text-align:center;flex:none}
+.hud-mid{flex:1;min-width:0;overflow:hidden}
+.hud-name{font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:14px;border:2px solid var(--ink);border-radius:8px;background:#f1e4cc;overflow:hidden;position:relative;margin-top:3px}
+.bar>i{display:block;height:100%;background:var(--green);transition:width .35s ease,background .3s}
+.bar>b{position:absolute;inset:0;font-size:10px;line-height:10px;text-align:center;font-weight:900;color:var(--ink)}
+.hud-stats{display:flex;gap:6px;font-size:12px;font-weight:800;margin-top:4px;color:var(--ink2);white-space:nowrap;align-items:center}
+.hud-stats span{white-space:nowrap}
+.hud-btn{width:44px;height:44px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font-size:20px;display:grid;place-items:center;box-shadow:2px 2px 0 var(--ink);flex:none;position:relative}
+.hud-btn:active{transform:translate(2px,2px);box-shadow:none}
+.hud-btn .cnt{position:absolute;top:-8px;right:-8px;background:var(--gold);border:2px solid var(--ink);border-radius:10px;font-size:11px;font-weight:900;padding:0 5px;line-height:16px}
+.gold-pill{font-weight:900;font-size:12px;background:#fdf0c7;border:2px solid var(--ink);border-radius:999px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- path ---------- */
+.path{display:flex;align-items:center;justify-content:center;gap:0;margin:4px 0 14px}
+.dot{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:14px;flex:none;font-weight:900;color:var(--ink3)}
+.dot.done{background:#d9f2d6;color:var(--ink)}
+.dot.cur{background:var(--gold);transform:scale(1.18);color:var(--ink);animation:pulse 1.4s infinite}
+.dot.boss{background:#fde0d9;color:var(--ink)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(230,165,33,.6)}50%{box-shadow:0 0 0 7px rgba(230,165,33,0)}}
+.link{height:3px;flex:1 1 14px;max-width:14px;min-width:2px;background:var(--ink);opacity:.35}
+@media (max-width:380px){.hud-hero{display:none}.dot{width:26px;height:26px;font-size:13px}}
+@media (max-width:340px){.hud-stats{gap:3px;font-size:11px}.gold-pill{font-size:11px;padding:1px 4px}.hud-btn{width:40px;height:40px}}
+
+/* ---------- scene ---------- */
+.scene-top{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.scene-art{width:86px;height:86px;flex:none;border-radius:22px;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:52px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.07)}
+.place{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;color:var(--ink2)}
+.scene-title{font-family:var(--serif);font-weight:900;font-size:23px;line-height:1.15;margin-top:3px}
+.story{font-family:var(--serif);font-size:18px;line-height:1.5;margin:0 0 14px}
+.choice{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;font-size:16.5px}
+.choice .tag{flex:none;font-size:12px;font-weight:900;border:2px solid var(--ink);border-radius:999px;padding:3px 8px;background:#f6ecd8;white-space:nowrap}
+.tag.easy{background:#d9f2d6}.tag.mid{background:#fdf0c7}.tag.hard{background:#fde0d9}.tag.lol{background:#e6defa}
+.picked{font-size:13px;font-weight:800;color:var(--ink2);margin-bottom:8px}
+.rollline{font-weight:900;font-size:15px;border:2px dashed var(--ink3);border-radius:12px;padding:8px 10px;margin-bottom:12px;background:#fff}
+.rollline.ok{border-color:var(--green)}.rollline.no{border-color:var(--red)}
+.chips{margin:-4px 0 12px}
+.callout{border:2.5px dashed var(--ink);border-radius:14px;padding:10px 12px;margin:0 0 12px;background:#fff7e0;font-weight:700}
+
+/* ---------- hero card ---------- */
+.hero-card{text-align:center}
+.hero-card .big-emoji{font-size:84px;margin:6px 0 8px}
+.hero-name{font-family:var(--serif);font-size:30px;font-weight:900;line-height:1.1}
+.hero-job{font-weight:900;color:var(--purple);margin:4px 0 10px;font-size:17px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat-box{border:2.5px solid var(--ink);border-radius:14px;padding:8px 4px;background:#fff}
+.stat-box .v{font-size:24px;font-weight:900}
+.stat-box .k{font-size:12px;font-weight:800;color:var(--ink2)}
+.ribbon{display:inline-block;background:var(--red);color:#fff;font-weight:900;padding:4px 14px;border:2.5px solid var(--ink);border-radius:8px;transform:rotate(-2deg);box-shadow:var(--shadow);margin-bottom:10px;font-size:14px;letter-spacing:.5px}
+
+/* ---------- fight ---------- */
+.enemy-card{text-align:center;padding-top:20px}
+.enemy-emoji{font-size:92px;line-height:1;display:inline-block;position:relative}
+.enemy-name{font-family:var(--serif);font-weight:900;font-size:22px;margin:8px 0 6px}
+.enemy-bar{max-width:260px;margin:0 auto 6px}
+.enemy-bar>i{background:var(--red)}
+.taunt{display:inline-block;max-width:92%;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 12px;font-family:var(--serif);font-style:italic;font-size:15px;margin-top:8px;min-height:34px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions .btn{margin:0;flex-direction:column;gap:2px;min-height:64px;font-size:16px}
+.actions .btn small{font-size:11px;font-weight:800;opacity:.85}
+.actions .wide{grid-column:1/-1;flex-direction:row;min-height:52px}
+.log{font-size:14px;font-weight:700;line-height:1.45;min-height:66px;margin-bottom:12px}
+.log div{padding:3px 0;border-bottom:1px dashed rgba(43,33,24,.15)}
+.log div:first-child{color:var(--ink)}
+.log div:not(:first-child){color:var(--ink3)}
+.float{position:absolute;left:50%;top:10%;transform:translateX(-50%);font-weight:900;font-size:30px;color:var(--red);text-shadow:2px 2px 0 #fff,-2px -2px 0 #fff;animation:floatUp 1s ease-out forwards;pointer-events:none}
+.float.heal{color:var(--green)}
+@keyframes floatUp{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-60px)}}
+.boss-glow{animation:bossglow 1.6s ease-in-out infinite}
+@keyframes bossglow{0%,100%{filter:drop-shadow(0 0 0 rgba(224,86,63,.0))}50%{filter:drop-shadow(0 0 14px rgba(224,86,63,.8))}}
+
+/* ---------- shop ---------- */
+.merchant{display:flex;gap:12px;align-items:flex-start}
+.merchant .big-emoji{font-size:54px}
+.speech{flex:1;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;font-family:var(--serif);font-style:italic;font-size:15.5px;position:relative}
+.ware{display:flex;align-items:center;gap:10px;border:2.5px solid var(--ink);border-radius:14px;padding:10px;margin-bottom:10px;background:#fff}
+.ware .ic{font-size:34px;width:44px;text-align:center;flex:none}
+.ware .nm{font-weight:900;font-size:15px}
+.ware .ds{font-size:12.5px;color:var(--ink2);line-height:1.3;margin-top:2px}
+.ware .btn{width:auto;min-width:84px;margin:0;min-height:44px;font-size:15px;padding:6px 10px;flex:none}
+.ware.sold{opacity:.45}
+.sec-title{font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--ink2);margin:6px 0 8px}
+
+/* ---------- lists ---------- */
+.list-item{display:flex;gap:12px;align-items:center;border:2.5px solid var(--ink);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.list-item .ic{font-size:34px;width:42px;text-align:center;flex:none}
+.list-item .tt{font-weight:900;font-size:15px}
+.list-item .sb{font-size:13px;color:var(--ink2);line-height:1.35;margin-top:2px}
+.list-item.locked{background:#efe6d4;opacity:.7}
+.list-item.locked .ic{filter:grayscale(1)}
+.page-head{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.page-head h2{font-family:var(--serif);font-size:26px;font-weight:900;flex:1}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stats3 .stat-box{text-align:center;background:var(--card)}
+
+/* ---------- ending ---------- */
+.end-title{font-family:var(--serif);font-size:38px;font-weight:900;text-align:center;line-height:1.05;margin:6px 0 2px}
+.end-sub{text-align:center;font-family:var(--serif);font-style:italic;color:var(--ink2);margin-bottom:14px}
+.decisions{margin:0;padding-left:20px;font-family:var(--serif);font-size:16px;line-height:1.5}
+
+/* ---------- narrator dock ---------- */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);pointer-events:none}
+.dock-in{max-width:520px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;pointer-events:auto}
+.face{width:74px;height:74px;flex:none;filter:drop-shadow(3px 3px 0 var(--ink))}
+.face.talk{animation:talk .25s ease-in-out infinite alternate}
+@keyframes talk{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-3px) rotate(2deg)}}
+.bubble{flex:1;background:#fff;border:2.5px solid var(--ink);border-radius:18px 18px 18px 4px;box-shadow:var(--shadow);padding:10px 13px;min-height:62px;max-height:120px;overflow:hidden;position:relative}
+.bubble .who{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--purple)}
+.bubble .txt{font-family:var(--serif);font-size:15.5px;line-height:1.35;margin-top:2px}
+.bubble .skip{position:absolute;right:9px;bottom:5px;font-size:10px;font-weight:900;color:var(--ink3)}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(43,33,24,.45);display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s both}
+.modal{background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);width:100%;max-width:440px;max-height:86dvh;overflow:auto;padding:18px;overscroll-behavior:contain}
+.modal h3{font-family:var(--serif);font-size:22px;font-weight:900;margin-bottom:10px}
+.dice-wrap{text-align:center;padding:10px 0 4px}
+.d20{width:130px;height:130px;margin:0 auto;display:grid;place-items:center;background:var(--purple);color:#fff;font-weight:900;font-size:46px;
+  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);position:relative}
+.d20::after{content:"";position:absolute;inset:7px;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);border:0;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(0,0,0,.12))}
+.d20 span{position:relative;z-index:2;text-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.d20.spin{animation:spin .25s linear infinite}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.d20.ok{background:var(--green)}.d20.no{background:var(--red)}.d20.crit{background:var(--gold);color:var(--ink)}
+.dice-eq{font-weight:900;font-size:18px;margin-top:14px;min-height:26px}
+.dice-res{font-family:var(--serif);font-weight:900;font-size:28px;margin-top:4px;min-height:36px}
+.bag-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.slot{aspect-ratio:1;border:2.5px solid var(--ink);border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:36px;padding:4px;position:relative}
+.slot small{font-size:10px;font-weight:800;line-height:1.1;text-align:center;margin-top:3px;color:var(--ink2);max-height:22px;overflow:hidden}
+.slot.empty{background:#efe6d4;border-style:dashed;color:var(--ink3);font-size:13px;font-weight:800}
+.slot.sel{background:#fdf0c7;transform:scale(1.04)}
+.item-detail{border:2.5px solid var(--ink);border-radius:14px;padding:12px;background:#fff;margin-bottom:12px}
+.item-detail .nm{font-weight:900;font-size:17px}
+.item-detail .ds{font-size:14px;color:var(--ink2);margin:4px 0 10px;line-height:1.35}
+#flash{position:fixed;inset:0;z-index:55;pointer-events:none;background:rgba(224,86,63,.35);opacity:0;transition:opacity .25s}
+#flash.on{opacity:1;transition:none}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);z-index:80;transform:translate(-50%,-150%);transition:transform .35s cubic-bezier(.3,1.4,.5,1);
+  background:var(--gold);border:2.5px solid var(--ink);border-radius:16px;box-shadow:var(--shadow);padding:8px 14px;font-weight:900;font-size:14px;display:flex;gap:10px;align-items:center;max-width:92vw}
+#toast.show{transform:translate(-50%,0)}
+#toast .te{font-size:28px}
+#toast small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="dock"><div class="dock-in" id="dockIn">
+  <div class="face" id="face"></div>
+  <div class="bubble" id="bubble"><div class="who">The Narrator</div><div class="txt" id="narrText"></div><div class="skip" id="skip"></div></div>
+</div></div>
+<div id="flash"></div>
+<div id="toast"></div>
+<script>
+// ================= GAME CONTENT =================
+const STATS = {
+  mus: { n: "Muscles", e: "💪" },
+  bra: { n: "Brains", e: "🧠" },
+  cha: { n: "Charm", e: "✨" }
+};
+
+const FIRST_NAMES = ["Gary","Brenda","Kevin","Doris","Nigel","Linda","Barry","Steve","Agnes","Clive","Mildred","Dave","Bernard","Gladys","Trevor","Wendy","Howard","Pam","Reginald","Phil","Marjorie","Terry","Beverly","Gordon","Derek","Hilda","Norman","Sandra","Keith","Maureen"];
+
+const JOBS = [
+  { n: "Retired Accountant", e: "🧮", s: "bra", b: "Once balanced a budget. Has been unbearable about it ever since." },
+  { n: "Part-Time Wizard", e: "🧙", s: "bra", b: "Knows exactly one spell. It makes toast. Slightly." },
+  { n: "Unemployed Knight", e: "🛡️", s: "mus", b: "Fired for 'excessive questing'. Still wears the armour to job interviews." },
+  { n: "Professional Napper", e: "😴", s: "cha", b: "Has slept through three prophecies, including their own." },
+  { n: "Struggling Bard", e: "🎸", s: "cha", b: "Has 14 fans. Three of them are their mum." },
+  { n: "Disgraced Chef", e: "🍳", s: "mus", b: "Banned from 12 kitchens. The 13th is currently on fire." },
+  { n: "Goat Whisperer", e: "🐐", s: "cha", b: "Can talk to goats. The goats wish they couldn't." },
+  { n: "Substitute Teacher", e: "📚", s: "bra", b: "Survived a Friday afternoon with Year 9. Fears nothing." },
+  { n: "Barely Trained Squire", e: "🗡️", s: "mus", b: "Trained for two whole days. One of them was a holiday." },
+  { n: "Overconfident Farmer", e: "🌾", s: "mus", b: "Grows the finest potatoes in the land. Will tell you about them. At length." },
+  { n: "Lost Tourist", e: "📸", s: "cha", b: "Took a wrong turn on holiday. Eleven years ago." },
+  { n: "Retired Villain", e: "🦹", s: "bra", b: "Gave up evil. The pension plan was better." },
+  { n: "Silent Mime", e: "🎭", s: "cha", b: "Has not spoken in 20 years. Is very loud about it." },
+  { n: "Philosophy Student", e: "🤔", s: "bra", b: "Isn't sure this quest exists. Came anyway, just in case." },
+  { n: "Middle-Aged Paladin", e: "⚔️", s: "mus", b: "Back hurts. Destiny called. Destiny should have called 20 years ago." },
+  { n: "Fortune Teller", e: "🔮", s: "bra", b: "Predicted this quest. Came anyway. Should have read the fine print." },
+  { n: "Ex-Royal Food Taster", e: "👑", s: "mus", b: "Ate one bad pie. Now unemployed and immune to most things." },
+  { n: "Wannabe Influencer", e: "🤳", s: "cha", b: "Is 'documenting the quest for content'. Nobody is watching." }
+];
+
+const QUIRKS = [
+  "Is afraid of ducks.", "Allergic to adventure. And pollen.", "Once fought a bear. Lost. To the bear's cub.",
+  "Has a 'Live, Laugh, Loot' tattoo.", "Thinks the moon is following them personally.", "Can't swim. Can't climb. Can wink, though.",
+  "Owes money to three different wizards.", "Still sleeps with a night light.", "Has never finished a quest. Or a sandwich.",
+  "Is about 40% sure they're the Chosen One.", "Talks to their sword. The sword does not talk back. Yet.", "Gets lost in revolving doors."
+];
+
+const START_ITEMS = ["rock","key","spoon","duck","cookie","trophy","map","pointy_stick","rubber_chicken","cardboard"];
+
+const GIVERS = [
+  { e: "👑", n: "a sobbing king" }, { e: "🐐", n: "a goat in a tiny hat" }, { e: "🏠", n: "your landlord" },
+  { e: "🧒", n: "an extremely tall child" }, { e: "🧙", n: "a wizard who is clearly lying" }, { e: "👻", n: "a ghost with unfinished paperwork" },
+  { e: "🥔", n: "a talking potato" }, { e: "👵", n: "your nan" }, { e: "🐸", n: "a frog who says he's a prince (he isn't)" },
+  { e: "🦉", n: "a very tired owl" }
+];
+const TASKS = [
+  "rescue their emotional support goat", "find the legendary Wi-Fi password", "return a library book that is 400 years overdue",
+  "get revenge on the dragon who keeps parking in their spot", "deliver a pizza before it gets cold (it is already cold)",
+  "find out who keeps stealing all the left socks", "recover the royal TV remote", "rescue a princess (she says she's fine, actually)",
+  "find a sandwich they lost in 1987", "return a cursed casserole dish to its rightful owner"
+];
+const REWARDS = [
+  "exposure", "a firm handshake", "a coupon for 10% off soup", "a slightly used hug", "their eternal gratitude (non-transferable)",
+  "a certificate printed on very cheap paper", "half a sandwich", "a single thumbs up"
+];
+
+const LOCS = {
+  inn:      { n: "Inn of Questionable Soup", e: "🍲", c: "#ffd8a8", say: "The Inn of Questionable Soup. The soup has been questioned. It refused to answer." },
+  swamp:    { n: "Swamp of Mild Discomfort", e: "🌿", c: "#c8e6b0", say: "The Swamp of Mild Discomfort. Everything is damp. Including your spirit." },
+  forest:   { n: "Forest That Is Definitely Not Haunted", e: "🌲", c: "#b9e0c4", say: "A forest that is definitely not haunted. The sign is written in blood. Probably ketchup." },
+  maze:     { n: "Haunted Flat-Pack Furniture Maze", e: "📦", c: "#f3dcb4", say: "A maze made of flat-pack furniture. Somewhere, a tiny metal key screams." },
+  dungeon:  { n: "Dungeon (Technically a Basement)", e: "🕯️", c: "#d9d2ea", say: "The dungeon. Technically a basement. There is a washing machine." },
+  stairs:   { n: "Mountain of Unnecessary Stairs", e: "⛰️", c: "#cfe0f0", say: "The Mountain of Unnecessary Stairs. Ten thousand steps. Your legs have filed a complaint." },
+  village:  { n: "Village of Extremely Nosy Neighbours", e: "🏘️", c: "#f6d0c4", say: "The Village of Extremely Nosy Neighbours. Twelve curtains just twitched." },
+  bridge:   { n: "Bridge of Ongoing Disputes", e: "🌉", c: "#c6dcf5", say: "A bridge. Someone painted 'NO HEROES' on it. Then someone else crossed out 'NO'." },
+  cave:     { n: "Cave That Echoes Your Insecurities", e: "🦇", c: "#dcd6cc", say: "A cave that echoes your insecurities. 'Not a real hero... hero... hero...'" },
+  desert:   { n: "Desert of Endless Sand and Regret", e: "🏜️", c: "#f8e3a6", say: "The Desert of Endless Sand and Regret. Mostly regret. The sand is fine." },
+  library:  { n: "Library of Overdue Doom", e: "📚", c: "#e8d5f0", say: "The Library of Overdue Doom. Shh. Something in here is very, very late." },
+  tower:    { n: "Wizard Tower (Under Renovation)", e: "🗼", c: "#d6e4f7", say: "A wizard tower under renovation. The builders said two weeks. That was in 1452." },
+  castle:   { n: "Royal Castle (Enter Through Gift Shop)", e: "🏰", c: "#f5d6e3", say: "The Royal Castle. You must enter through the gift shop. And exit through it. Twice." },
+  beach:    { n: "Beach Nobody Asked For", e: "🏖️", c: "#fbe7b8", say: "A beach. In the middle of a forest. Nobody asked for this. Nobody." },
+  graveyard:{ n: "Graveyard of Abandoned Side Quests", e: "🪦", c: "#dfe3d6", say: "The Graveyard of Abandoned Side Quests. You recognise a few of these." }
+};
+
+// type: weapon(atk) armor(def) trinket(bonus) hat(bonus) food(heal|rand) throw(dmg) escape junk(sell)
+const ITEMS = {
+  damp_sword:    { n: "Slightly Damp Sword", e: "🗡️", type: "weapon", atk: 2, price: 14, d: "+2 damage. Smells like a pond." },
+  pointy_stick:  { n: "Pointy Stick (Very Pointy)", e: "🥢", type: "weapon", atk: 1, price: 5, d: "+1 damage. You'll have someone's eye out. That's the idea." },
+  rubber_chicken:{ n: "Rubber Chicken", e: "🐤", type: "weapon", atk: 1, bonus: { cha: 1 }, price: 9, d: "+1 damage, +1 Charm. Squeaks menacingly." },
+  frying_pan:    { n: "Frying Pan of Justice", e: "🍳", type: "weapon", atk: 3, price: 20, d: "+3 damage. Also does eggs." },
+  umbrella:      { n: "Grandma's Umbrella", e: "☂️", type: "weapon", atk: 2, price: 12, d: "+2 damage. Grandma wants it back." },
+  spoon:         { n: "The Spoon of Destiny", e: "🥄", type: "weapon", atk: 1, price: 3, d: "+1 damage. Destiny is small." },
+  fork:          { n: "The Load-Bearing Fork", e: "🍴", type: "weapon", atk: 3, d: "+3 damage. The ground misses it." },
+  excalibro:     { n: "Excalibro", e: "⚔️", type: "weapon", atk: 4, bonus: { cha: 1 }, d: "+4 damage, +1 Charm. Calls you 'bro'. Constantly." },
+  mustache:      { n: "Fake Mustache", e: "🥸", type: "trinket", bonus: { cha: 2 }, price: 12, d: "+2 Charm. Nobody can tell. Everybody can tell." },
+  glasses:       { n: "Someone Else's Glasses", e: "👓", type: "trinket", bonus: { bra: 2 }, price: 12, d: "+2 Brains. Everything is blurry, but smarter." },
+  sock:          { n: "Lucky Sock", e: "🧦", type: "trinket", bonus: { luck: 1 }, price: 15, d: "+1 to every dice roll. Never wash it." },
+  trophy:        { n: "Participation Trophy", e: "🏆", type: "trinket", bonus: { cha: 1 }, price: 6, d: "+1 Charm. You showed up. Barely." },
+  gym_card:      { n: "Gym Membership Card", e: "💳", type: "trinket", bonus: { mus: 1 }, price: 8, d: "+1 Muscles. Never used. Still counts, somehow." },
+  duck:          { n: "Rubber Duck", e: "🦆", type: "trinket", bonus: { bra: 1 }, price: 7, d: "+1 Brains. You explain problems to it. It judges silently." },
+  pot_helmet:    { n: "Helmet Made from a Pot", e: "🪖", type: "armor", def: 2, price: 14, d: "Blocks 2 damage per hit. Smells like soup." },
+  cardboard:     { n: "Cardboard Shield", e: "📦", type: "armor", def: 1, price: 6, d: "Blocks 1 damage per hit. Do not use in rain." },
+  top_hat:       { n: "Fancy Top Hat", e: "🎩", type: "hat", bonus: { cha: 1 }, price: 10, d: "+1 Charm. Instantly 40% more posh." },
+  sunhat:        { n: "Sunhat of Elegance", e: "👒", type: "hat", bonus: { cha: 1 }, price: 8, d: "+1 Charm. Darling, you look marvellous." },
+  cap:           { n: "Backwards Cap", e: "🧢", type: "hat", bonus: { cha: 1 }, price: 6, d: "+1 Charm. You are now 'cool'. Allegedly." },
+  crown:         { n: "Plastic Birthday Crown", e: "👑", type: "hat", bonus: { cha: 1, luck: 1 }, price: 13, d: "+1 Charm, +1 Luck. Says 'Birthday King' on it." },
+  soup:          { n: "Questionable Soup", e: "🥣", type: "food", rand: [10, 8, -3], price: 5, d: "Heals... probably. The soup will not say." },
+  potion:        { n: "Health Potion (Expired)", e: "🧪", type: "food", heal: 8, price: 10, d: "Heals 8. Best before last Tuesday." },
+  energy:        { n: "Dragon Sweat Energy Drink", e: "🥤", type: "food", heal: 5, price: 6, d: "Heals 5. Your heart is now very fast." },
+  mushroom:      { n: "Suspicious Mushroom", e: "🍄", type: "food", rand: [12, -4], price: 4, d: "Heals 12. Or doesn't. Exciting!" },
+  cookie:        { n: "Emergency Cookie", e: "🍪", type: "food", heal: 3, price: 3, d: "Heals 3. For emergencies. Or Tuesdays." },
+  cheese:        { n: "Cheese of the Ancients", e: "🧀", type: "food", heal: 6, price: 7, d: "Heals 6. The smell is a separate attack." },
+  brick:         { n: "Throwing Brick", e: "🧱", type: "throw", dmg: 6, price: 6, d: "Fights only: deals 6 damage. Simple. Elegant. Brick." },
+  bees:          { n: "Jar of Angry Bees", e: "🐝", type: "throw", dmg: 10, self: 2, price: 12, d: "Fights only: deals 10 damage. The bees also sting you for 2." },
+  smoke:         { n: "Smoke Bomb", e: "💨", type: "escape", price: 10, d: "Fights only: escape any normal fight. Cough cough." },
+  key:           { n: "Mysterious Key", e: "🗝️", type: "junk", sell: 3, d: "Fits nothing. Absolutely nothing. Worth 3 gold to a merchant." },
+  rock:          { n: "Rock Named Steve", e: "🪨", type: "junk", sell: 1, d: "Your best friend. Worth 1 gold (traitor)." },
+  map:           { n: "Half a Map", e: "🗺️", type: "junk", sell: 2, d: "Leads to half a treasure. Worth 2 gold." },
+  iou:           { n: "IOU from a Wizard", e: "📜", type: "junk", sell: 8, d: "Worth 8 gold to any merchant who believes in magic." }
+};
+const LOOT_POOL = ["damp_sword","pointy_stick","rubber_chicken","frying_pan","umbrella","mustache","glasses","sock","trophy","gym_card","duck","pot_helmet","cardboard","soup","potion","potion","energy","energy","mushroom","cookie","cheese","brick","bees","smoke","key","map","iou","cap"];
+const SHOP_POOL = ["damp_sword","frying_pan","umbrella","mustache","glasses","sock","gym_card","duck","pot_helmet","cardboard","soup","potion","potion","energy","mushroom","cookie","brick","bees","smoke"];
+const HATS = ["top_hat","sunhat","cap","crown"];
+
+const ENEMIES = {
+  chicken:  { n: "Angry Chicken", e: "🐔", hp: 9, atk: [1,4], def: 8, talk: 14, gold: [2,5], t: ["BAWK. (That was a threat.)", "It's looking at you like you owe it money.", "The chicken does a small, terrifying dance."] },
+  goblin:   { n: "Goblin Middle Manager", e: "👺", hp: 14, atk: [2,5], def: 10, talk: 12, gold: [5,10], t: ["Let's circle back to you losing.", "I'll need that defeat on my desk by Friday.", "Per my last attack..."] },
+  squirrel: { n: "Slightly Aggressive Squirrel", e: "🐿️", hp: 8, atk: [1,3], def: 12, talk: 11, gold: [1,4], t: ["It chitters. You feel personally insulted.", "It has your snack. It knows it has your snack."] },
+  skeleton: { n: "Skeleton With Something to Prove", e: "💀", hp: 15, atk: [2,5], def: 10, talk: 13, gold: [4,9], t: ["I'm not skinny, I'm big-boned. All bone, actually.", "My parents said I'd never amount to anything. Watch this!"] },
+  bandit:   { n: "Bandit Who Is Bad at Banditry", e: "🥷", hp: 13, atk: [2,5], def: 10, talk: 10, gold: [6,12], t: ["Your money or your... hmm, what's the other one?", "This is a robbery! Probably! It's my first one."] },
+  armchair: { n: "Haunted Armchair", e: "🪑", hp: 16, atk: [2,4], def: 9, talk: 12, gold: [3,8], t: ["Sit down. SIT. DOWN.", "It creaks in a way that feels personal."] },
+  troll:    { n: "Moody Teenage Troll", e: "👹", hp: 18, atk: [3,6], def: 11, talk: 14, gold: [5,10], t: ["Ugh. You're SO embarrassing.", "It's not a phase, Mum!"] },
+  wolf:     { n: "Wolf in a Badly Fitted Sheep Costume", e: "🐺", hp: 14, atk: [2,6], def: 11, talk: 12, gold: [4,9], t: ["Baa. I mean... baa.", "The costume zip is clearly visible."] },
+  ghost:    { n: "Ghost of a Disappointed Parent", e: "👻", hp: 14, atk: [2,5], def: 12, talk: 15, gold: [3,8], t: ["I'm not angry. I'm just disappointed.", "Your cousin defeated a dragon at your age."] },
+  frog:     { n: "Overly Competitive Frog", e: "🐸", hp: 10, atk: [2,4], def: 12, talk: 12, gold: [2,6], t: ["I can jump higher than you. And I will.", "Ribbit. (That means 'loser'.)"] },
+  bat:      { n: "Bat With Opinions", e: "🦇", hp: 9, atk: [2,4], def: 13, talk: 11, gold: [2,6], t: ["Actually, your sword technique is outdated.", "Hot take: you're bad at this."] },
+  slime:    { n: "Bureaucratic Slime", e: "🦠", hp: 16, atk: [2,4], def: 9, talk: 16, gold: [5,10], t: ["Please take a number.", "Your attack has been received and will be processed in 6 to 8 weeks."] },
+  gnome:    { n: "Furious Riddle Gnome", e: "🧝", hp: 10, atk: [2,4], def: 11, talk: 13, gold: [4,8], t: ["What has four legs and is about to lose? YOU!", "That's not how riddles work and I don't care!"] },
+  trainer:  { n: "Personal Trainer of Pain", e: "🏋️", hp: 16, atk: [3,5], def: 10, talk: 13, gold: [4,8], t: ["ONE MORE REP!", "Pain is weakness leaving your body. Lots of it, in your case."] },
+  bard:     { n: "Very Dramatic Bard", e: "🎻", hp: 12, atk: [2,5], def: 10, talk: 13, gold: [3,8], t: ["♪ Your defeat, a tragic ballad... ♪", "He plays a sad note. It does emotional damage."] },
+  vending:  { n: "Possessed Vending Machine", e: "🏧", hp: 18, atk: [3,5], def: 9, talk: 17, gold: [6,12], t: ["*clunk* INSERT COINS... OR PAIN.", "Your snack is in another castle."] }
+};
+const FIGHT_POOL = ["chicken","goblin","squirrel","skeleton","bandit","armchair","troll","wolf","ghost","frog","bat","slime"];
+
+const BOSSES = {
+  dragon:    { n: "The Dragon Who Is Mostly Just Tired", e: "🐉", hp: 37, atk: [3,7], def: 11, talk: 21, intro: "A huge dragon opens one eye. 'Is this going to take long? I was napping.'", t: ["*yawns fire*", "Can we do this tomorrow?", "I've beaten better heroes in my sleep. Literally. I was asleep."] },
+  grumbleton:{ n: "Lord Grumbleton, Dark Lord of Mild Annoyance", e: "🧛", hp: 35, atk: [3,6], def: 12, talk: 20, intro: "'At last!' he shouts. 'I have waited for this! Also, you're tracking mud on my carpet.'", t: ["I'll make you queue FOREVER.", "I shall reply-all to your emails!", "Behold my true power: I chew loudly."] },
+  goose:     { n: "A Very Large Goose", e: "🦢", hp: 33, atk: [4,7], def: 12, talk: 22, intro: "It's a goose. The size of a house. Yes, that picture is a swan. The budget didn't cover geese.", t: ["HONK.", "HONK HONK.", "The goose says nothing. It doesn't need to."] },
+  taxman:    { n: "The Tax Collector of Doom", e: "🧾", hp: 36, atk: [3,6], def: 11, talk: 19, intro: "'According to my records,' he hisses, 'you owe three thousand gold in Adventure Tax.'", t: ["Receipts or it didn't happen!", "I'm deducting your health points.", "AUDIT! AUDIT!"] },
+  intern:    { n: "The Dark Lord's Intern", e: "👔", hp: 31, atk: [3,6], def: 10, talk: 17, intro: "'The Dark Lord is on holiday,' says a nervous intern. 'I'm covering. Please be gentle, I'm unpaid.'", t: ["I'm just following the onboarding document!", "Is this in my job description?!"] },
+  toaster:   { n: "The Ancient Evil Toaster", e: "🍞", hp: 37, atk: [3,7], def: 12, talk: 20, intro: "An ancient toaster rises from the ground, glowing red. Two slices of doom pop up.", t: ["*ominous ding*", "YOU WILL BE... TOASTED.", "Crumbs. Crumbs everywhere."] },
+  lich:      { n: "The Lich King of Unread Emails", e: "🧟", hp: 38, atk: [3,7], def: 12, talk: 21, intro: "'I have forty thousand unread emails,' he moans. 'And now... you are one of them.'", t: ["Just following up on my previous attack.", "Sorry for the late reply. HERE IS PAIN."] },
+  reginald:  { n: "Sir Reginald the Unbeatable", e: "🤺", hp: 33, atk: [3,6], def: 11, talk: 18, intro: "'I have never been beaten!' he declares. He has also never fought anyone.", t: ["I learned this move from a book!", "Is it normal to be this sweaty?"] }
+};
+
+// Event effects: t text, hp, gold, loot(1|id), stat{}, statRand n, luck, fight id, bad, cause, ach, mood, rand[]
+const EVENTS = [
+  { id: "chest", e: "🧰", title: "A Suspicious Chest", text: "A treasure chest sits in the middle of {place}. It is breathing. Slightly.", c: [
+    { l: "Open it", s: "mus", dc: 11, win: { t: "It was a mimic, but a lazy one. It hands you an item just to be left alone.", loot: 1 }, lose: { t: "The chest bites you. Rude, but fair.", hp: -5, bad: "Opened a chest that was breathing", cause: "bitten by a breathing chest" } },
+    { l: "Ask it politely", s: "cha", dc: 12, win: { t: "The chest is touched. Nobody asks anymore. It gives you its savings.", gold: 12 }, lose: { t: "The chest finds you condescending and spits a coin at your eye.", hp: -3 } },
+    { l: "Walk away", out: { t: "You walk away. The chest looks almost disappointed. So do I.", mood: "bored" } }
+  ]},
+  { id: "riddle", e: "🧝", title: "The Riddle Gnome", text: "A gnome blocks the path. 'Answer my riddle or pay 5 gold!' The riddle is 'What is 2 + 2?' He looks extremely proud of it.", c: [
+    { l: "Say 4", s: "bra", dc: 6, win: { t: "The gnome is devastated. Nobody has ever got it right. He gives you his life savings.", gold: 8 }, lose: { t: "You said 5. Somehow. You pay the toll out of pure shame.", gold: -5, bad: "Got 2 + 2 wrong in front of a gnome" } },
+    { l: "Just pay the toll", out: { t: "You paid a gnome to avoid basic maths.", gold: -5, bad: "Paid a gnome to avoid basic maths" } },
+    { l: "Punt the gnome", s: "mus", dc: 13, win: { t: "He flies gracefully into a bush. Five coins rain down. He'll be back. They always come back.", gold: 5 }, lose: { t: "You miss. The gnome is furious. Gnomes hold grudges.", fight: "gnome" } }
+  ]},
+  { id: "fork", e: "🍴", title: "A Fork in the Road", text: "The road splits in two. Also, there is a literal fork stuck in the ground. It looks important.", c: [
+    { l: "Go left", out: { rand: [ { t: "Left was correct! You find something shiny.", loot: 1 }, { t: "Left was a cliff. A small one. Still a cliff.", hp: -3 } ] } },
+    { l: "Go right", out: { rand: [ { t: "Right leads to a pile of coins and no explanation.", gold: 10 }, { t: "Right leads straight into a bandit's lunch break.", fight: "bandit" } ] } },
+    { l: "Pull the fork out", s: "mus", dc: 15, win: { t: "You pull it free! The ground groans. Something, somewhere, collapses. Not your problem.", loot: "fork", ach: "fork" }, lose: { t: "The fork wins. The fork always wins.", hp: -4 } }
+  ]},
+  { id: "ghostfire", e: "🔥", title: "Campfire Ghost Stories", text: "A ghost sits by a campfire in {place}, telling scary stories to nobody. It looks lonely.", c: [
+    { l: "Listen to the stories", out: { t: "The stories are awful, but the fire is warm. You feel oddly rested.", hp: 6 } },
+    { l: "Tell a scarier story", s: "cha", dc: 12, win: { t: "The ghost faints. Can ghosts faint? Apparently. It drops some coins. And its dignity.", gold: 6, stat: { cha: 1 } }, lose: { t: "Your story is about taxes. The ghost leaves. Even the fire looks embarrassed.", hp: -2, bad: "Told a ghost a story about taxes" } },
+    { l: "Steal the marshmallows", out: { t: "The ghost turns slowly. 'I'm not angry,' it says. 'I'm just disappointed.'", fight: "ghost", bad: "Stole marshmallows from a lonely ghost" } }
+  ]},
+  { id: "troll_bridge", e: "🌉", title: "The Bridge Toll", text: "A troll blocks the bridge. 'Toll is 8 gold. Union rates. Don't look at me like that.'", c: [
+    { l: "Pay 8 gold", out: { t: "You pay. The troll gives you a receipt and a little sticker.", gold: -8 } },
+    { l: "Negotiate", s: "cha", dc: 13, win: { t: "You talk him into giving YOU money. Then a snack. He's not sure how it happened.", gold: 4, hp: 3 }, lose: { t: "You negotiated the price UP. Impressive, in a way.", gold: -12, bad: "Negotiated a toll upwards" } },
+    { l: "Swim across", s: "mus", dc: 12, win: { t: "You swim across. The troll yells something about 'union rules'." }, lose: { t: "The river is mostly eels. Angry eels.", hp: -6, bad: "Swam with angry eels to save 8 gold", cause: "eaten a little by angry eels" } }
+  ]},
+  { id: "princess", e: "👸", title: "A Princess Not in Distress", text: "A princess sits on a rock, reading. 'Don't rescue me,' she says, without looking up. 'I'm on chapter nine.'", c: [
+    { l: "Rescue her anyway", out: { t: "She hits you with the book. Hardcover.", hp: -4, bad: "Rescued someone who said no" } },
+    { l: "Ask about the book", s: "bra", dc: 10, win: { t: "You discuss the themes for an hour. You feel smarter.", stat: { bra: 1 } }, lose: { t: "You ask if the book has pictures. She moves to a different rock." } },
+    { l: "Leave her in peace", out: { t: "Respecting boundaries! She tosses you a coin for being the first hero ever to do that.", gold: 4, mood: "shocked" } }
+  ]},
+  { id: "trainer", e: "🏋️", title: "The Enthusiastic Trainer", text: "A huge man in tiny shorts leaps out of a bush. 'YOU! You look WEAK! Do you want to be LESS WEAK?'", c: [
+    { l: "Do 100 push-ups", s: "mus", dc: 13, win: { t: "You did 12, but he lost count. Muscles +1.", stat: { mus: 1 } }, lose: { t: "You did one push-up and lay on the ground for an hour. He cried a little.", hp: -3 } },
+    { l: "Sell him a 'protein rock'", s: "cha", dc: 11, win: { t: "He buys a regular rock for 10 gold. You feel nothing.", gold: 10 }, lose: { t: "He sees through you. 'You need... CARDIO,' he growls.", fight: "trainer" } },
+    { l: "Run away", out: { t: "He chases you 'for the cardio'. You both get very sweaty.", hp: -1 } }
+  ]},
+  { id: "shrine", e: "⛩️", title: "Shrine of a Small God", text: "A tiny shrine. A sign says: 'Pray for luck. Donations welcome. Results not guaranteed.'", c: [
+    { l: "Donate 5 gold", out: { rand: [ { t: "A voice says 'thanks, I guess.' You feel luckier.", gold: -5, luck: 1 }, { t: "Nothing happens. A voice coughs awkwardly.", gold: -5 } ] } },
+    { l: "Pray for free", out: { rand: [ { t: "The god admires your nerve. You feel slightly better at everything.", statRand: 1 }, { t: "A small rock falls on your head. Divine sarcasm.", hp: -2 } ] } },
+    { l: "Take the donations", out: { t: "You grab 15 gold. Then: lightning. Tiny, precise, personal lightning.", gold: 15, hp: -5, bad: "Robbed a shrine", cause: "struck by very personal lightning" } }
+  ]},
+  { id: "wifi", e: "📶", title: "The Forgotten Password", text: "A wizard sits under a tree, staring at a glowing crystal. 'The Wi-Fi password,' he whispers. 'I forgot it. 300 years ago.'", c: [
+    { l: "Guess the password", s: "bra", dc: 14, win: { t: "It was 'password'. He cries with joy and gives you a reward.", loot: 1 }, lose: { t: "You guessed 'password1'. So close. He turns you into a frog for a minute.", hp: -3 } },
+    { l: "Turn it off and on again", s: "bra", dc: 9, win: { t: "It works. He now worships you. You accept his money.", gold: 10, stat: { bra: 1 } }, lose: { t: "You broke the crystal. Now nobody has Wi-Fi. Ever.", bad: "Destroyed the kingdom's Wi-Fi" } },
+    { l: "Leave quietly", out: { t: "You leave. He doesn't notice. He hasn't noticed anything in 300 years.", mood: "bored" } }
+  ]},
+  { id: "sword", e: "🗡️", title: "The Sword in the Stone", text: "A sword sits in a stone. It speaks: 'Only the worthy may pull me out. Also, my back hurts.'", c: [
+    { l: "Pull it out", s: "mus", dc: 16, win: { t: "It slides out! 'Yooo, bro!' says the sword. Oh no. It's one of THOSE swords.", loot: "excalibro", ach: "sword" }, lose: { t: "You pull a muscle. The sword laughs. Swords should not laugh.", hp: -2 } },
+    { l: "Compliment it", s: "cha", dc: 12, win: { t: "The sword is flattered and lends you money. Swords have money now, apparently.", gold: 8 }, lose: { t: "The sword says you're 'trying too hard'. Ouch." } },
+    { l: "Give it a back massage", out: { t: "You massage a rock. It's oddly relaxing for both of you.", hp: 4 } }
+  ]},
+  { id: "quiz", e: "📝", title: "Pop Quiz!", text: "A floating scroll appears. POP QUIZ: Which is heavier, a kilo of feathers or a kilo of bricks?", c: [
+    { l: "Bricks!", out: { t: "Wrong. A brick falls on you to make the point.", hp: -3, bad: "Thought bricks were heavier than feathers" } },
+    { l: "Feathers!", out: { t: "Also wrong. A feather falls on you. Somehow, it hurts.", hp: -3, bad: "Thought feathers were heavier than bricks" } },
+    { l: "They weigh the same", s: "bra", dc: 8, win: { t: "Correct! The scroll gives you a gold star. And some actual gold.", gold: 5, stat: { bra: 1 } }, lose: { t: "You said 'the same'... then 'wait, no, bricks'. A brick falls on you.", hp: -3 } }
+  ]},
+  { id: "selfie", e: "📸", title: "The Selfie Spot", text: "A sign says 'BEST VIEW IN THE KINGDOM! TAKE A PICTURE!' The cliff edge looks very crumbly.", c: [
+    { l: "Take the selfie", s: "cha", dc: 11, win: { t: "You look heroic. Nobody will ever see it, but you look heroic.", stat: { cha: 1 } }, lose: { t: "The cliff edge says no.", hp: -5, bad: "Fell off a cliff for a selfie", cause: "defeated by a cliff while taking a selfie" } },
+    { l: "Push the sign over", out: { t: "Behind the sign: 4 gold and a note saying 'nice try'.", gold: 4 } },
+    { l: "Enjoy the view safely", out: { t: "You enjoy the view. Personal growth. Ugh.", hp: 3, mood: "bored" } }
+  ]},
+  { id: "interview", e: "👺", title: "A Job Opportunity", text: "A goblin in a tie waves you over. 'We're hiring! Entry-level henchman. Unpaid, but great exposure!'", c: [
+    { l: "Take the job", out: { t: "You work for three hours. You gain muscle and lose dignity.", stat: { mus: 1 }, bad: "Became an unpaid henchman" } },
+    { l: "Negotiate a salary", s: "cha", dc: 13, win: { t: "He pays you 15 gold to go away. Best job ever.", gold: 15 }, lose: { t: "He takes it personally.", fight: "goblin" } },
+    { l: "Report him to HR", s: "bra", dc: 12, win: { t: "HR is a single tired owl. She gives you something from lost property.", loot: 1 }, lose: { t: "HR is also a goblin. Of course it is.", fight: "goblin" } }
+  ]},
+  { id: "bard", e: "🎤", title: "The Bard Battle", text: "A bard challenges you to a rap battle. He's wearing sunglasses. At night. Indoors.", c: [
+    { l: "Accept the battle", s: "cha", dc: 13, win: { t: "Your rhymes are bad, but your confidence is worse, in a good way. He runs off, leaving his tips jar.", gold: 12 }, lose: { t: "He rhymes 'hero' with 'zero'. It cuts deep.", hp: -2, bad: "Lost a rap battle to a man with a lute" } },
+    { l: "Throw a tomato", out: { t: "He's been hit with tomatoes before. He's ready. He's always ready.", fight: "bard" } },
+    { l: "Clap politely and leave", out: { t: "He follows you for a mile, playing the lute. Your will to live drops slightly.", hp: -1 } }
+  ]},
+  { id: "sheep", e: "🐑", title: "The Judgemental Sheep", text: "A sheep stares at you. You can feel it judging your life choices. It is.", c: [
+    { l: "Pet the sheep", out: { t: "The sheep allows it. You both grow as people.", hp: 5 } },
+    { l: "Ask it for advice", s: "bra", dc: 14, win: { t: "It says 'baa'. Somehow, it's the best advice you've ever had.", stat: { bra: 1, cha: 1 } }, lose: { t: "It says 'baa'. You argue with it. You lose." } },
+    { l: "Ride the sheep", s: "mus", dc: 15, win: { t: "You ride the sheep. Majestic. Mostly. It even finds you some coins.", gold: 5, ach: "sheep" }, lose: { t: "The sheep throws you into a hedge. The other sheep applaud.", hp: -4, bad: "Tried to ride a sheep" } }
+  ]},
+  { id: "potion", e: "🧪", title: "The Potion Seller", text: "A hooded figure offers you a glowing drink. 'It's totally safe,' she says, while wearing three pairs of gloves.", c: [
+    { l: "Drink it", out: { rand: [ { t: "You feel AMAZING! Your hair is now slightly blue.", statRand: 2 }, { t: "You can see sounds. You can hear colours. You can feel your health going down.", hp: -6, bad: "Drank a potion from a woman in three pairs of gloves", cause: "poisoned by a drink that glowed" } ] } },
+    { l: "Ask what's in it", s: "bra", dc: 11, win: { t: "She panics and gives you a real potion, free, to make you stop asking.", loot: "potion" }, lose: { t: "She lists 47 ingredients. One of them is 'yes'." } },
+    { l: "Buy one for later (5 gold)", out: { t: "You buy a 'mystery potion'. It's a mushroom in a jar.", gold: -5, loot: "mushroom" } }
+  ]},
+  { id: "egg", e: "🥚", title: "The Mysterious Egg", text: "You find a huge egg in {place}. It's warm. It's ticking.", c: [
+    { l: "Keep it warm", out: { rand: [ { t: "It hatches into... an item. Nature is weird.", loot: 1 }, { t: "It hatches into a very angry chicken.", fight: "chicken" } ] } },
+    { l: "Make an omelette", out: { t: "Breakfast of champions. It was probably not a dragon egg. Probably.", hp: 8, bad: "Ate a mysterious ticking egg" } },
+    { l: "Leave it", out: { t: "Wise. Boring, but wise.", mood: "bored" } }
+  ]},
+  { id: "vending", e: "🏧", title: "The Enchanted Vending Machine", text: "An enchanted vending machine. A snack is stuck, hanging off the edge. Taunting you.", c: [
+    { l: "Shake it", s: "mus", dc: 12, win: { t: "Two snacks AND a coin fall out! Today is your day!", hp: 4, gold: 3 }, lose: { t: "The machine wakes up. It is not happy. It is possessed.", fight: "vending", ach: "snacks" } },
+    { l: "Insert 3 gold", out: { t: "It works! The snack is 400 years old. Still crunchy.", gold: -3, hp: 6 } },
+    { l: "Kick it and leave", out: { t: "You hurt your foot. The snack stays. The snack always stays.", hp: -1, bad: "Kicked a vending machine" } }
+  ]},
+  { id: "philosopher", e: "🤔", title: "The Roadside Philosopher", text: "A philosopher asks: 'If a hero falls in a forest and nobody sees it, did they really fail?'", c: [
+    { l: "Yes", out: { t: "'Correct,' she says. 'And you will.' Ominous.", mood: "smug" } },
+    { l: "Think deeply about it", s: "bra", dc: 13, win: { t: "You reach enlightenment for about four seconds. It's worth it.", stat: { bra: 1 }, gold: 3 }, lose: { t: "You think so hard you get a nosebleed. Philosophy is a contact sport.", hp: -2 } },
+    { l: "Push her into a bush", out: { t: "She lands in the bush and says 'interesting'. She's thinking about it.", bad: "Pushed a philosopher into a bush" } }
+  ]},
+  { id: "cheese", e: "🧀", title: "Free Samples!", text: "A stall offers free samples of 'Cheese of the Ancients'. The smell has a personality.", c: [
+    { l: "Try a sample", out: { rand: [ { t: "Surprisingly delicious. You'll regret it later, but that's later-you's problem.", hp: 7 }, { t: "The cheese bites back.", hp: -4 } ] } },
+    { l: "Take ALL the samples", out: { t: "The stall owner sighs the sigh of someone who has seen this before.", loot: "cheese", bad: "Took all the free samples" } },
+    { l: "Hold your breath and run", out: { t: "You escape the smell. Barely. Your eyebrows did not.", mood: "bored" } }
+  ]},
+  { id: "mirror", e: "🪞", title: "The Mirror of Honesty", text: "A magic mirror. 'Ask me anything,' it says. 'I'm brutally honest.'", c: [
+    { l: "'Am I a great hero?'", out: { t: "The mirror laughs for four minutes straight. Emotional damage.", hp: -2, mood: "happy" } },
+    { l: "'Where is treasure?'", out: { t: "'Under me,' it says. 'Obviously.' It's right.", gold: 10 } },
+    { l: "Smash the mirror", out: { t: "Seven years of bad luck. Starting now.", luck: -1, bad: "Smashed an honest mirror" } }
+  ]},
+  { id: "form", e: "📋", title: "Royal Paperwork", text: "A royal clerk needs you to fill out Form 27B: 'Declaration of Heroic Intent'. It's 40 pages long.", c: [
+    { l: "Fill it out", s: "bra", dc: 12, win: { t: "Heroic tax refund! Paperwork pays!", gold: 12 }, lose: { t: "You filled it in wrong. In pen. You owe a fine.", gold: -6, bad: "Got fined for doing paperwork wrong" } },
+    { l: "Lie on the form", s: "cha", dc: 14, win: { t: "'Professional Dragon Slayer'? The clerk is impressed. You're impressed.", stat: { cha: 1 }, gold: 5 }, lose: { t: "The form bubbles. It was alive. It was a slime all along.", fight: "slime" } },
+    { l: "Eat the form", out: { t: "You eat the form. The clerk marks you 'exempt'. Nobody wants to deal with you.", hp: 1, bad: "Ate government paperwork" } }
+  ]},
+  { id: "traps", e: "💎", title: "The Treasure Room", text: "A room full of gold. And pressure plates. And a sign: 'DEFINITELY NO TRAPS'.", c: [
+    { l: "Tiptoe in carefully", s: "bra", dc: 13, win: { t: "You avoid every trap like a ninja. A clumsy ninja. Still counts.", gold: 18 }, lose: { t: "You find the traps. All of them. With your face.", hp: -6, gold: 5 } },
+    { l: "Sprint in, grab, sprint out", s: "mus", dc: 13, win: { t: "Speed beats traps! You escape with pockets full of gold.", gold: 18 }, lose: { t: "The traps were faster.", hp: -6, gold: 4 } },
+    { l: "Trust the sign", out: { t: "The sign lied. Signs lie. Who knew? (Everyone. Everyone knew.)", hp: -8, bad: "Trusted a sign that said 'no traps'", cause: "fooled by a sign that said 'no traps'", ach: "traps" } }
+  ]},
+  { id: "wardrobe", e: "🚪", title: "The Haunted Wardrobe", text: "A ghost hands you instructions for a flat-pack wardrobe. 'Finish it,' it moans, 'and I can finally rest.'", c: [
+    { l: "Build it", s: "bra", dc: 14, win: { t: "Only three screws left over! The ghost rises to the afterlife and leaves you a gift.", loot: 1, ach: "wardrobe" }, lose: { t: "The wardrobe is now a chair. The ghost is FURIOUS. So is the chair.", fight: "armchair" } },
+    { l: "Tell it it's fine as is", s: "cha", dc: 12, win: { t: "The ghost agrees. You both sit in the half-built wardrobe. Peaceful.", hp: 5 }, lose: { t: "'Fine?! FINE?!' The ghost throws an Allen key at you.", hp: -3 } },
+    { l: "Back away slowly", out: { t: "You back away. The ghost goes back to staring at step 14. It will be there forever.", mood: "bored" } }
+  ]},
+  { id: "fairy", e: "🧚", title: "The Fairy With Fine Print", text: "A fairy offers you one wish. Behind her is a 900-page scroll of terms and conditions.", c: [
+    { l: "Wish for gold", out: { t: "Clause 344: 'Gold delivered by catapult.' Ouch. But: gold!", gold: 20, hp: -5, cause: "hit by a catapult full of gold" } },
+    { l: "Wish for health", out: { t: "You feel great! Clause 12: 'Monthly subscription fee applies.'", hp: 15, gold: -8 } },
+    { l: "Read the terms first", s: "bra", dc: 15, win: { t: "You find a loophole! The fairy's lawyer is shaking. You get better at everything.", stat: { mus: 1, bra: 1, cha: 1 }, ach: "terms" }, lose: { t: "You fall asleep on page 3. She charges you for the nap.", gold: -4 } }
+  ]}
+];
+
+// ================= NARRATOR LINES =================
+const N = {
+  title: [
+    "Oh. You're back.",
+    "Welcome to Hero-ish, where heroes come to be mildly disappointing.",
+    "I'd wish you luck, but I've seen you play.",
+    "Ah, a new player. Or an old one. You all look the same to me.",
+    "Tap something. Anything. I'm not getting any younger. I'm not getting any older either. I'm text."
+  ],
+  memory: [
+    "Last time, {pname} the {pjob} was {pcause}. Let's see if you can top that.",
+    "Remember {pname}? They were {pcause}. Good times.",
+    "A moment of silence for {pname}, who was {pcause}. ...Okay, that's enough silence."
+  ],
+  hero: [
+    "Behold, your hero. I've seen better. I've also seen worse. Not recently, though.",
+    "The dice have spoken. The dice have questionable taste.",
+    "This is your hero. No refunds.",
+    "Ah, yes. Exactly the hero this kingdom deserves."
+  ],
+  quest: [
+    "A noble quest. 'Noble' meaning nobody else wanted it.",
+    "Ah, the classic hero's journey. Classic. Not good. Classic.",
+    "The reward is {reward}. Try to contain your excitement."
+  ],
+  decline: [
+    "Decline? That's adorable. You can't decline. This is a video game.",
+    "No. Tap the other button.",
+    "I'll pretend I didn't see that."
+  ],
+  choice: [
+    "Bold choice. Wrong, probably, but bold.",
+    "Interesting. And by interesting, I mean questionable.",
+    "Sure. Let's go with that.",
+    "I would have done something else. But I'm not the hero. Sadly."
+  ],
+  rollWin: [
+    "You succeeded. Don't let it go to your head. There isn't much room in there.",
+    "Fine. You win this one.",
+    "That was pure luck. I want that on the record.",
+    "Success. I'm as surprised as you are.",
+    "Okay. That was... adequate."
+  ],
+  rollFail: [
+    "And this is why we can't have nice things.",
+    "Statistically impressive. In the bad way.",
+    "I'm writing that one down.",
+    "The dice hate you. Honestly? Fair.",
+    "Have you tried being better at this?"
+  ],
+  crit: [
+    "A natural 20?! I need a moment.",
+    "A 20. The universe made a mistake in your favour. It won't happen again.",
+    "Twenty! I'd clap, but I don't have hands."
+  ],
+  critFail: [
+    "A natural 1. Chef's kiss.",
+    "A one. I've never been prouder of a failure.",
+    "Rolled a 1. That's the lowest number. In case you didn't know."
+  ],
+  hurt: [
+    "Ouch. For you. I'm fine.",
+    "Your health bar is looking a bit... decorative.",
+    "That's going to leave a mark. And a story nobody wants to hear.",
+    "Pain is just weakness leaving your body. You have plenty left."
+  ],
+  lowhp: [
+    "You tapped that very confidently for someone with {hp} health.",
+    "Have you considered... not dying? Just a thought.",
+    "{hp} health. I'm already writing your eulogy. It's short.",
+    "Don't look now, but you're nearly dead. Okay, look now."
+  ],
+  gold: [
+    "Money! Try not to spend it all on hats.",
+    "Gold! Finally, something about you that's shiny.",
+    "Ka-ching. You're slightly less poor now."
+  ],
+  goldLoss: [
+    "Your wallet is crying. I can hear it.",
+    "Money gone. Like your dignity, but faster.",
+    "Easy come, easy go. Mostly go."
+  ],
+  loot: [
+    "A new item. I'm sure it'll be as useful as you are.",
+    "Ooh, loot. Shiny. Probably useless.",
+    "You got a thing! Put it in your bag of other things."
+  ],
+  heal: [
+    "You feel better. I feel the same.",
+    "Health restored. Try to keep it this time.",
+    "Healing! Your body thanks you. Your decisions don't."
+  ],
+  stat: [
+    "You got better at something. Don't make it weird.",
+    "Look at you, growing as a person. Disgusting."
+  ],
+  bad: [
+    "I'm adding that to your permanent record.",
+    "That's going on the ending screen. In bold.",
+    "Noted. Heavily noted."
+  ],
+  neutral: [
+    "Riveting.",
+    "Fascinating. Truly. *yawn*",
+    "Well, that happened.",
+    "Moving on. Please. Let's move on."
+  ],
+  fourth: [
+    "You tapped that very confidently. Are you sure you're not just tapping randomly?",
+    "You know there's a whole real world outside this phone, right?",
+    "Somewhere, a game designer is watching you make that choice. They're sighing.",
+    "Fun fact: I can see you. No I can't. Or can I?",
+    "If you're playing this in a meeting, your boss is behind you. Kidding. Probably."
+  ],
+  idle: [
+    "Hello? Are you still there? I can wait. I literally have nothing else to do.",
+    "Take your time. It's not like the kingdom is in danger or anything.",
+    "Did you fall asleep? Again?"
+  ],
+  fight: [
+    "Oh good, violence. Finally something I understand.",
+    "A fight! Try to hit the thing. Not yourself. The thing.",
+    "Combat time. Hit the button that says 'Attack'. It's the one that says 'Attack'."
+  ],
+  fightWin: [
+    "You won. The enemy was probably having an off day.",
+    "Victory! I'll allow it.",
+    "It's dead. Or it left. Either way, well done, I suppose."
+  ],
+  flee: [
+    "Running away! The classic hero move.",
+    "Brave Sir Hero ran away. Bravely.",
+    "A strategic retreat. That's what we'll call it."
+  ],
+  talkWin: [
+    "You talked your way out. Your mouth is your best weapon. It's also your worst.",
+    "Diplomacy! Boring, but effective."
+  ],
+  talkFail: [
+    "They didn't like that. Nobody likes that.",
+    "Words have failed you. As usual."
+  ],
+  shop: [
+    "Ah, shopping. The true hero's journey.",
+    "Spend wisely. Ha. Who am I kidding?"
+  ],
+  bagFull: [
+    "Your bag is full. Like your head, but with useful things.",
+    "No room. Maybe drop the rock? No? Fine."
+  ],
+  bossPep: [
+    "Here's some health. Don't make it weird. And don't waste it.",
+    "Final boss time. I've healed you a bit. Not because I care. Contractual obligation."
+  ],
+  boss: [
+    "This is it. The final boss. Try to look heroic. Or at least awake.",
+    "Everything has led to this. Mostly bad decisions, but still."
+  ],
+  death: [
+    "And so ends the tale of {name}. Short. Mostly embarrassing.",
+    "Well. That happened. Again.",
+    "{name} has died. I'd say I'm surprised, but I have integrity.",
+    "Rest in peace, {name}. Or in pieces. Whatever's left."
+  ],
+  victory: [
+    "You... won? I need to check the rules.",
+    "Victory! I didn't prepare a speech. I genuinely didn't think we'd need one.",
+    "You actually did it. I'm shocked. Visibly shocked. Look at my face."
+  ],
+  musicOff: "You muted the music? The composer worked on that for minutes.",
+  musicOn: "Music's back. You're welcome.",
+  sfxOff: "Fine. Silence. Like your fan club.",
+  sfxOn: "Sound effects on. Beep boop. Happy now?",
+  giveUp: "Giving up? Well. At least you're consistent."
+};
+
+const MERCHANTS = ["Honest Hal (Not Honest)", "Discount Dorothy", "Fair-Price Fred (Prices Not Fair)", "Gerald, Merchant of Regret"];
+const MERCH = {
+  greet: ["Welcome! Everything is 100% legal. Mostly.", "Ah, a customer. Or a thief. Either way, browse.", "No refunds. No returns. No eye contact."],
+  weapon: ["Ooh, violence. Good choice. Terrible person.", "That'll hurt someone. Hopefully not you."],
+  armor: ["Protection! For your fragile, fragile body.", "Excellent. Now you'll only die slowly."],
+  trinket: ["Fashion AND function. Well. Fashion.", "That'll make you better at things. Slightly. Don't get excited."],
+  hat: ["Another hat? Bold. Very bold.", "That hat is doing more for you than your personality ever could."],
+  food: ["Don't eat it all at once. Or do. I'm not your mum.", "Best before... hmm, let's not look."],
+  throw: ["Ah, the 'throw things and hope' strategy. A classic.", "Aim for the face. Theirs, ideally."],
+  escape: ["Planning to run away already? Very heroic.", "For when courage runs out. So, soon."],
+  poor: ["You can't afford that. I can tell by your shoes.", "Come back when you're less poor."],
+  full: ["Your bag is full. Sell me something. Preferably that rock."],
+  sell: ["You're selling me THAT? Fine. Here.", "I'll take it. Out of pity, mostly."],
+  steve: "You're selling Steve? After everything you've been through together?",
+  leave: "Come back never! I mean... soon!"
+};
+
+const ACH = [
+  { id: "first_death", e: "💀", n: "First of Many", d: "Die for the first time." },
+  { id: "chicken", e: "🐔", n: "Died to a Chicken", d: "Be defeated by an Angry Chicken." },
+  { id: "hats", e: "🎩", n: "Spent All Gold on Hats", d: "Buy a hat and be left with almost no gold." },
+  { id: "won", e: "🏆", n: "Actually Won?!", d: "Defeat a final boss." },
+  { id: "pacifist", e: "🕊️", n: "Pacifist-ish", d: "Talk a final boss out of fighting." },
+  { id: "smooth", e: "💬", n: "Smooth Talker", d: "Talk your way out of 3 fights in one run." },
+  { id: "coward", e: "🏃", n: "Strategic Retreat", d: "Run away 3 times in one run." },
+  { id: "nat1", e: "🎲", n: "Natural Disaster", d: "Roll a natural 1." },
+  { id: "nat20", e: "🌟", n: "Natural 20", d: "Roll a natural 20." },
+  { id: "fork", e: "🍴", n: "Load-Bearing", d: "Pull the fork out of the ground." },
+  { id: "sword", e: "⚔️", n: "Legally Worthy", d: "Pull the sword from the stone." },
+  { id: "wardrobe", e: "🚪", n: "Some Assembly Required", d: "Finish the haunted wardrobe." },
+  { id: "terms", e: "📜", n: "Actually Read the Terms", d: "Find the loophole in the fairy's contract." },
+  { id: "traps", e: "🙈", n: "Trusting Soul", d: "Trust a sign that says 'no traps'." },
+  { id: "snacks", e: "🍫", n: "Snack Attack", d: "Wake up a possessed vending machine." },
+  { id: "broke", e: "🪙", n: "Flat Broke", d: "Hit 0 gold." },
+  { id: "sheep", e: "🐑", n: "Sheep Rider", d: "Successfully ride a sheep." },
+  { id: "shame5", e: "🪦", n: "Hall of Shame Regular", d: "Lose 5 heroes." },
+  { id: "rage", e: "🏳️", n: "Rage Quit", d: "Give up on a run." },
+  { id: "rich", e: "💰", n: "Filthy Rich", d: "Hold 50 gold at once." }
+];
+
+// ================= MUSIC & SOUND (generated, no files needed) =================
+const NOTE_IDX = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function noteFreq(s) {
+  const m = /^([A-G])(#|b)?(\d)$/.exec(s);
+  if (!m) return 0;
+  let n = NOTE_IDX[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) + (parseInt(m[3], 10) + 1) * 12;
+  return 440 * Math.pow(2, (n - 69) / 12);
+}
+// "C5 . E5 - G5" -> [{f, len}|null ...]; '.' rest, '-' hold previous
+function parseLine(str) {
+  const toks = str.replace(/\|/g, " ").trim().split(/\s+/);
+  const out = new Array(toks.length).fill(null);
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (t === "." || t === "-") continue;
+    let len = 1;
+    while (toks[i + len] === "-") len++;
+    out[i] = { f: noteFreq(t), len };
+  }
+  return out;
+}
+
+const TRACKS = {
+  title: {
+    bpm: 112, lead: { w: "square", v: 0.05 }, bass: { w: "triangle", v: 0.16 },
+    l: "G4 . B4 D5 G5 - D5 . | E5 . C5 . A4 - - . | F#4 . A4 D5 F#5 - E5 D5 | G5 - - . D5 . B4 . | C5 . E5 G5 C6 - B5 A5 | B5 . G5 . E5 - D5 . | C5 . A4 . D5 . F#5 . | G5 - - - . . . .",
+    b: "G2 . D3 . G2 . D3 . | C3 . G2 . A2 . E2 . | D3 . A2 . D3 . A2 . | G2 . D3 . G2 . B2 . | C3 . G2 . C3 . G2 . | E3 . B2 . E3 . B2 . | A2 . E3 . D3 . D2 . | G2 . D3 . G2 . . .",
+    d: "k . h . s . h . | k . h . s . h h | k . h . s . h . | k . h . s . s . | k . h . s . h . | k . h . s . h h | k . h . s . h . | k . s . k . . ."
+  },
+  explore: {
+    bpm: 132, lead: { w: "square", v: 0.045 }, bass: { w: "triangle", v: 0.17 },
+    l: "C5 . E5 G5 . E5 C5 . | D5 . F5 A5 . F5 D5 . | E5 . G5 C6 . B5 A5 G5 | F5 E5 D5 . C5 . . . | A5 . G5 . F5 . E5 . | D5 E5 F5 . D5 . . . | G5 . F5 . E5 . D5 . | C5 D5 E5 . C5 . . .",
+    b: "C3 . G2 . C3 . G2 . | D3 . A2 . D3 . A2 . | E3 . B2 . A2 . E2 . | F2 . G2 . C3 . . . | F2 . C3 . F2 . C3 . | G2 . D3 . G2 . D3 . | C3 . G2 . A2 . E2 . | F2 . G2 . C3 . . .",
+    d: "k . h . k . h . | k . h . k . h . | k . h . k . h . | k . h . k s k . | k . h . k . h . | k . h . k . h . | k . h . k . h . | k . h . k s s ."
+  },
+  shop: {
+    bpm: 100, lead: { w: "triangle", v: 0.11 }, bass: { w: "sine", v: 0.2 },
+    l: "A4 . C5 . F5 - E5 . | D5 - . C5 - . A4 . | G4 . Bb4 . D5 - C5 . | A4 - - - . . . . | A4 . C5 . F5 - G5 . | A5 - . G5 - . F5 . | E5 . G5 . Bb4 - E5 . | F5 - - - . . . .",
+    b: "F2 . . C3 . . F2 . | Bb2 . . F2 . . Bb2 . | C3 . . G2 . . C3 . | F2 . C3 . F2 . . . | F2 . . C3 . . F2 . | D3 . . A2 . . D3 . | C3 . . G2 . . C3 . | F2 . C3 . F2 . . .",
+    d: "k . . h s . h . | k . . h s . h . | k . . h s . h . | k . . h s . h h | k . . h s . h . | k . . h s . h . | k . . h s . h . | k . . h s . s ."
+  },
+  fight: {
+    bpm: 168, lead: { w: "square", v: 0.045 }, bass: { w: "sawtooth", v: 0.06 },
+    l: "A4 A4 C5 A4 D5 A4 E5 D5 | C5 C5 E5 C5 G5 E5 D5 C5 | F5 E5 D5 C5 B4 C5 D5 B4 | A4 . E5 . A5 . . . | A4 A4 C5 A4 D5 A4 E5 D5 | C5 C5 E5 C5 G5 E5 D5 C5 | D5 . F5 . E5 . G#4 . | A4 . . . A5 . . .",
+    b: "A2 A2 A2 A2 A2 A2 A2 A2 | C3 C3 C3 C3 C3 C3 C3 C3 | F2 F2 F2 F2 G2 G2 G2 G2 | A2 A2 E2 E2 A2 . . . | A2 A2 A2 A2 A2 A2 A2 A2 | C3 C3 C3 C3 C3 C3 C3 C3 | D3 D3 D3 D3 E3 E3 E3 E3 | A2 A2 E2 E2 A2 . . .",
+    d: "k h s h k k s h | k h s h k k s h | k h s h k k s h | k h s h k s s s | k h s h k k s h | k h s h k k s h | k h s h k k s h | k s k s k s s s"
+  },
+  boss: {
+    bpm: 156, lead: { w: "sawtooth", v: 0.035 }, bass: { w: "square", v: 0.06 },
+    l: "D5 . D5 F5 . D5 C5 . | Bb4 . Bb4 D5 . Bb4 A4 . | G4 . Bb4 D5 G5 . F5 E5 | A5 . G5 F5 E5 . C#5 . | D5 . D5 F5 . D5 C5 . | Bb4 . Bb4 D5 . Bb4 A4 . | G4 . Bb4 D5 E5 . F5 G5 | A5 - - . A4 . . .",
+    b: "D2 D3 D2 D3 D2 D3 D2 D3 | Bb1 Bb2 Bb1 Bb2 Bb1 Bb2 Bb1 Bb2 | G1 G2 G1 G2 G1 G2 G1 G2 | A1 A2 A1 A2 A1 A2 A1 A2 | D2 D3 D2 D3 D2 D3 D2 D3 | Bb1 Bb2 Bb1 Bb2 Bb1 Bb2 Bb1 Bb2 | G1 G2 G1 G2 A1 A2 A1 A2 | D2 D3 D2 D3 A1 A2 A1 A2",
+    d: "k . s . k k s . | k . s . k k s . | k . s . k k s . | k s k s k s s s | k . s . k k s . | k . s . k k s . | k . s . k k s . | s s s s k s s s"
+  }
+};
+for (const k in TRACKS) {
+  const T = TRACKS[k];
+  T.L = parseLine(T.l); T.B = parseLine(T.b);
+  T.D = T.d.replace(/\|/g, " ").trim().split(/\s+/);
+  T.len = Math.max(T.L.length, T.B.length, T.D.length);
+}
+
+const Sound = {
+  ctx: null, master: null, musicBus: null, sfxBus: null, noiseBuf: null,
+  musicOn: true, sfxOn: true, want: null, playing: null, step: 0, next: 0, timer: null,
+
+  init() {
+    if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    this.master = this.ctx.createGain(); this.master.gain.value = 0.9; this.master.connect(this.ctx.destination);
+    this.musicBus = this.ctx.createGain(); this.musicBus.gain.value = this.musicOn ? 0.55 : 0; this.musicBus.connect(this.master);
+    this.sfxBus = this.ctx.createGain(); this.sfxBus.gain.value = this.sfxOn ? 0.9 : 0; this.sfxBus.connect(this.master);
+    const len = this.ctx.sampleRate * 1;
+    this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const ch = this.noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    if (this.want) this.music(this.want, true);
+  },
+  setMusic(on) { this.musicOn = on; if (this.musicBus) this.musicBus.gain.setTargetAtTime(on ? 0.55 : 0, this.ctx.currentTime, 0.05); },
+  setSfx(on) { this.sfxOn = on; if (this.sfxBus) this.sfxBus.gain.setTargetAtTime(on ? 0.9 : 0, this.ctx.currentTime, 0.05); },
+
+  tone(f, t, dur, wave, vol, bus, o) {
+    o = o || {};
+    const c = this.ctx, osc = c.createOscillator(), g = c.createGain();
+    osc.type = wave; osc.frequency.setValueAtTime(f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + dur);
+    if (o.vib) {
+      const l = c.createOscillator(), lg = c.createGain();
+      l.frequency.value = o.vib; lg.gain.value = o.vibDepth || 6;
+      l.connect(lg); lg.connect(osc.frequency); l.start(t + (o.vibDelay || 0)); l.stop(t + dur + 0.05);
+    }
+    const a = o.attack || 0.005;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + a);
+    if (o.sustain) { g.gain.setValueAtTime(vol, t + dur * 0.8); }
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let node = osc;
+    if (o.lp) { const fl = c.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = o.lp; osc.connect(fl); node = fl; }
+    node.connect(g); g.connect(bus || this.sfxBus);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  },
+  noise(t, dur, vol, type, freq, bus) {
+    const c = this.ctx, src = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = this.noiseBuf; fl.type = type || "highpass"; fl.frequency.value = freq || 1000;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(fl); fl.connect(g); g.connect(bus || this.sfxBus);
+    src.start(t); src.stop(t + dur + 0.02);
+  },
+
+  // ---------- music ----------
+  music(name, force) {
+    this.want = name;
+    if (!this.ctx) return;
+    if (!force && this.playing === name) return;
+    this.playing = name; this.step = 0; this.next = this.ctx.currentTime + 0.08;
+    clearInterval(this.timer);
+    if (!name) return;
+    this.timer = setInterval(() => this.tick(), 25);
+  },
+  stopMusic() { this.want = null; this.playing = null; clearInterval(this.timer); },
+  tick() {
+    const T = TRACKS[this.playing]; if (!T || !this.ctx) return;
+    const stepDur = 60 / T.bpm / 2;
+    while (this.next < this.ctx.currentTime + 0.15) {
+      const i = this.step % T.len, t = this.next, bus = this.musicBus;
+      const ln = T.L[i], bn = T.B[i], dn = T.D[i];
+      if (ln && ln.f) this.tone(ln.f, t, stepDur * ln.len * 0.92, T.lead.w, T.lead.v, bus, { lp: 3200 });
+      if (bn && bn.f) this.tone(bn.f, t, stepDur * bn.len * 0.8, T.bass.w, T.bass.v, bus, { lp: 900 });
+      if (dn === "k") this.tone(140, t, 0.16, "sine", 0.35, bus, { to: 42 });
+      else if (dn === "s") this.noise(t, 0.12, 0.12, "highpass", 1400, bus);
+      else if (dn === "h") this.noise(t, 0.04, 0.05, "highpass", 7000, bus);
+      this.next += stepDur; this.step++;
+    }
+  },
+
+  // ---------- sound effects ----------
+  sfx(name) {
+    if (!this.ctx || !this.sfxOn) return;
+    const t = this.ctx.currentTime + 0.01;
+    const f = this.fx[name]; if (f) f.call(this, t);
+  },
+  fx: {
+    click(t) { this.tone(660, t, 0.05, "square", 0.05); this.tone(990, t + 0.03, 0.04, "square", 0.035); },
+    blip(t) { this.tone(380 + Math.random() * 160, t, 0.035, "square", 0.022); },
+    tick(t) { this.noise(t, 0.03, 0.18, "bandpass", 2400); this.tone(900 + Math.random() * 400, t, 0.02, "square", 0.025); },
+    dice(t) { for (let i = 0; i < 7; i++) this.noise(t + i * 0.07, 0.035, 0.2, "bandpass", 1800 + Math.random() * 1500); },
+    good(t) { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, t + i * 0.07, 0.18, "square", 0.06)); },
+    bad(t) { this.tone(330, t, 0.22, "sawtooth", 0.07, null, { to: 220, lp: 1400 }); this.tone(262, t + 0.2, 0.35, "sawtooth", 0.07, null, { to: 160, lp: 1200 }); },
+    crit(t) { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, t + i * 0.06, 0.22, "square", 0.06)); this.noise(t + 0.36, 0.4, 0.06, "highpass", 6000); },
+    hit(t) { this.noise(t, 0.12, 0.35, "lowpass", 2200); this.tone(320, t, 0.12, "square", 0.09, null, { to: 90 }); },
+    hurt(t) { this.tone(180, t, 0.25, "sawtooth", 0.12, null, { to: 60, lp: 900 }); this.noise(t, 0.15, 0.25, "lowpass", 800); },
+    miss(t) { this.noise(t, 0.18, 0.12, "bandpass", 3000); },
+    coin(t) { this.tone(988, t, 0.08, "square", 0.06); this.tone(1319, t + 0.07, 0.22, "square", 0.06); },
+    buy(t) { this.noise(t, 0.08, 0.25, "bandpass", 3500); this.tone(1568, t + 0.08, 0.3, "triangle", 0.12); this.tone(2093, t + 0.12, 0.3, "triangle", 0.08); },
+    loot(t) { [659, 784, 988, 1319].forEach((f, i) => this.tone(f, t + i * 0.05, 0.15, "triangle", 0.12)); },
+    heal(t) { this.tone(440, t, 0.4, "sine", 0.14, null, { to: 880, attack: 0.05 }); this.tone(660, t + 0.1, 0.35, "sine", 0.08, null, { to: 1320, attack: 0.05 }); },
+    stat(t) { [392, 523, 659, 784, 1047].forEach((f, i) => this.tone(f, t + i * 0.05, 0.2, "triangle", 0.12)); },
+    error(t) { this.tone(160, t, 0.12, "square", 0.07); this.tone(140, t + 0.13, 0.16, "square", 0.07); },
+    run(t) { this.tone(400, t, 0.3, "square", 0.05, null, { to: 1600 }); },
+    talk(t) { [300, 420, 340, 460].forEach((f, i) => this.tone(f, t + i * 0.07, 0.06, "square", 0.04)); },
+    defend(t) { this.tone(520, t, 0.18, "triangle", 0.12); this.noise(t, 0.08, 0.12, "highpass", 4000); },
+    ach(t) { [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, t + i * 0.08, 0.25, "square", 0.05)); this.noise(t + 0.3, 0.5, 0.05, "highpass", 8000); },
+    win(t) {
+      [523, 523, 523, 659, 784, 659, 784].forEach((f, i) => this.tone(f, t + [0, .12, .24, .36, .6, .84, .96][i], i === 6 ? 0.7 : 0.11, "square", 0.07));
+      this.tone(262, t + 0.96, 0.7, "triangle", 0.15);
+    },
+    bigwin(t) {
+      const seq = [[523, 0], [659, .14], [784, .28], [1047, .42], [784, .62], [1047, .76]];
+      seq.forEach(([f, d]) => this.tone(f, t + d, 0.16, "square", 0.07));
+      [523, 659, 784, 1047].forEach(f => this.tone(f, t + 0.95, 1.2, "square", 0.04, null, { sustain: true }));
+      this.tone(131, t + 0.95, 1.2, "triangle", 0.18, null, { sustain: true });
+    },
+    trombone(t) { // wah wah wah waaaah
+      const n = [293.66, 277.18, 261.63, 246.94];
+      n.forEach((f, i) => {
+        const last = i === 3, dur = last ? 1.4 : 0.38, st = t + i * 0.45;
+        this.tone(f, st, dur, "sawtooth", 0.13, null, { lp: 1100, attack: 0.04, sustain: true, to: last ? f * 0.97 : f * 0.985, vib: last ? 5.5 : 0, vibDepth: 7, vibDelay: 0.25 });
+      });
+    },
+    door(t) { this.tone(220, t, 0.12, "triangle", 0.12); this.tone(330, t + 0.1, 0.18, "triangle", 0.1); }
+  }
+};
+
+// ================= ENGINE =================
+const FAST = /[?&]fast=1/.test(location.search);
+const $ = s => document.querySelector(s);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wait = ms => new Promise(r => setTimeout(r, FAST ? 0 : ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const pct = (a, b) => Math.max(0, Math.min(100, Math.round(a / b * 100)));
+const EV = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { } }
+};
+const K = { save: "heroish.save.v1", runs: "heroish.runs.v1", ach: "heroish.ach.v1", set: "heroish.settings.v1" };
+
+let settings = store.get(K.set, { music: true, sfx: true });
+Sound.musicOn = settings.music; Sound.sfxOn = settings.sfx;
+let achieved = store.get(K.ach, {});
+let history = store.get(K.runs, []);
+let run = store.get(K.save, null);
+if (run && (run.v !== 1 || run.phase === "end")) run = null;
+let screen = "title";
+let busy = false;
+let bagMode = "view", bagSel = null;
+
+function save() { if (run && run.phase !== "end") store.set(K.save, run); }
+function fill(s, extra) {
+  const lastDeath = history.find(h => !h.won);
+  const ctx = Object.assign({
+    name: run ? run.hero.name : "Hero", hp: run ? run.hp : 0, reward: run ? run.quest.reward : "",
+    pname: lastDeath ? lastDeath.name : "", pjob: lastDeath ? lastDeath.job : "", pcause: lastDeath ? lastDeath.cause : ""
+  }, extra || {});
+  return String(s).replace(/\{(\w+)\}/g, (m, k) => (ctx[k] !== undefined ? ctx[k] : m));
+}
+
+// ---------- hero numbers ----------
+function eff(stat) { let v = run.base[stat]; for (const id of run.bag) { const b = ITEMS[id].bonus; if (b && b[stat]) v += b[stat]; } return v; }
+function luck() { let v = run.luck; for (const id of run.bag) { const b = ITEMS[id].bonus; if (b && b.luck) v += b.luck; } return v; }
+function weaponAtk() { return Math.max(0, ...run.bag.map(id => ITEMS[id].type === "weapon" ? ITEMS[id].atk : 0)); }
+function armor() { return Math.min(3, run.bag.reduce((s, id) => s + (ITEMS[id].type === "armor" ? ITEMS[id].def : 0), 0)); }
+function curStop() { return run.stops[run.idx]; }
+function foe() { const f = run.fight; return f.boss ? BOSSES[f.id] : ENEMIES[f.id]; }
+function bName(n) { return n.replace(/^The /, "the ").replace(/^A /, "a "); }
+function aName(n) { if (/^(The|A|An) /.test(n)) return n.replace(/^The /, "the ").replace(/^An? /, m => m.toLowerCase()); return (/^[AEIOU]/i.test(n) ? "an " : "a ") + n; }
+function fillT(s) { const st = curStop(); return s.replace(/\{place\}/g, "the " + LOCS[st.loc].n); }
+
+function heal(n) { const b = run.hp; run.hp = Math.min(run.maxHp, run.hp + n); return run.hp - b; }
+function damage(n) { run.hp = Math.max(0, run.hp - n); flash(); Sound.sfx("hurt"); }
+function changeGold(d) {
+  const b = run.gold; run.gold = Math.max(0, run.gold + d);
+  if (run.gold === 0 && b > 0) unlock("broke");
+  if (run.gold >= 50) unlock("rich");
+  return run.gold - b;
+}
+function giveItem(id, chips) {
+  const it = ITEMS[id];
+  if (run.bag.length < 6) { run.bag.push(id); chips.push(["good", `🎁 ${it.e} ${it.n}`]); return true; }
+  run.pendingLoot = id; chips.push(["goldc", `🎒 Bag full: ${it.e} ${it.n}`]); return false;
+}
+function addStat(k, n, chips) {
+  run.base[k] = Math.min(9, run.base[k] + n);
+  if (k === "mus") { run.maxHp += 2 * n; run.hp += 2 * n; }
+  chips.push(["statc", `+${n} ${STATS[k].e} ${STATS[k].n}`]);
+}
+
+// ---------- narrator ----------
+const Narr = {
+  timer: null, full: "", typing: false,
+  say(text, mood) {
+    text = fill(text);
+    $("#face").innerHTML = faceSVG(mood || "bored");
+    const el = $("#narrText"); clearInterval(this.timer);
+    this.full = text;
+    if (FAST) { el.textContent = text; return; }
+    this.typing = true; $("#face").classList.add("talk"); $("#skip").textContent = "tap to skip";
+    let i = 0; el.textContent = "";
+    this.timer = setInterval(() => {
+      i++; el.textContent = text.slice(0, i);
+      if (i % 3 === 0 && text[i] !== " ") Sound.sfx("blip");
+      if (i >= text.length) this.done();
+    }, 24);
+  },
+  done() { clearInterval(this.timer); this.typing = false; $("#narrText").textContent = this.full; $("#face").classList.remove("talk"); $("#skip").textContent = ""; },
+  skip() { if (this.typing) this.done(); }
+};
+const say = (t, m) => Narr.say(t, m);
+
+function faceSVG(m) {
+  const ink = "#2b2118";
+  let lines = "", fills = "";
+  if (m === "shocked") {
+    fills = `<circle cx="36" cy="48" r="8" fill="#fff" stroke="${ink}" stroke-width="3"/><circle cx="36" cy="48" r="3" fill="${ink}"/><circle cx="64" cy="48" r="8" fill="#fff" stroke="${ink}" stroke-width="3"/><circle cx="64" cy="48" r="3" fill="${ink}"/><ellipse cx="50" cy="84" rx="6" ry="7" fill="${ink}"/>`;
+    lines = "M27 33 q9 -7 18 0 M55 33 q9 -7 18 0";
+  } else if (m === "happy") {
+    lines = "M29 50 q7 -9 14 0 M57 50 q7 -9 14 0 M28 37 q8 -5 16 0 M56 37 q8 -5 16 0";
+    fills = `<path d="M37 79 q13 14 26 0 z" fill="${ink}"/>`;
+  } else if (m === "annoyed") {
+    lines = "M27 37 L44 43 M73 37 L56 43 M41 85 q9 -5 18 0";
+    fills = `<circle cx="36" cy="50" r="3.5" fill="${ink}"/><circle cx="64" cy="50" r="3.5" fill="${ink}"/>`;
+  } else if (m === "smug") {
+    lines = "M29 48 h14 M57 48 h14 M28 41 h16 M56 37 q8 -8 17 -2 M41 83 q10 5 19 -4";
+    fills = `<circle cx="37" cy="51.5" r="3.2" fill="${ink}"/><circle cx="65" cy="51.5" r="3.2" fill="${ink}"/>`;
+  } else {
+    lines = "M29 48 h14 M57 48 h14 M28 41 h16 M56 41 h16 M43 84 h14";
+    fills = `<circle cx="36" cy="51.5" r="3.2" fill="${ink}"/><circle cx="64" cy="51.5" r="3.2" fill="${ink}"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" width="74" height="74" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="50" cy="55" r="40" fill="#ffd9ad" stroke="${ink}" stroke-width="4"/>
+  <path d="M20 40 q2 -28 30 -27 q28 -1 30 27 q-6 -11 -15 -13 q-5 6 -15 4 q-10 2 -15 -4 q-9 2 -15 13z" fill="#7a5436" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="25" cy="65" r="5.5" fill="#f59b88" opacity=".55"/><circle cx="75" cy="65" r="5.5" fill="#f59b88" opacity=".55"/>
+  ${fills}
+  <path d="${lines}" stroke="${ink}" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <circle cx="64" cy="49" r="12.5" fill="rgba(255,255,255,.18)" stroke="#d69a17" stroke-width="3"/>
+  <path d="M76.5 51 q7 14 1 30" stroke="#d69a17" stroke-width="2" fill="none"/>
+  <ellipse cx="50" cy="63" rx="5.5" ry="4.5" fill="#f2b386" stroke="${ink}" stroke-width="2.5"/>
+  <path d="M50 71 q-8 -5 -18 0 q-4 2 -7 -1 q2 9 13 8 q8 0 12 -4 q4 4 12 4 q11 1 13 -8 q-3 3 -7 1 q-10 -5 -18 0z" fill="${ink}"/>
+</svg>`;
+}
+
+// ---------- fx ----------
+function flash() { const f = $("#flash"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 70); const h = $(".hud-in"); if (h) { h.classList.remove("shake"); void h.offsetWidth; h.classList.add("shake"); } }
+function confetti(n) {
+  if (FAST) return;
+  const cols = ["#e0563f", "#e6a521", "#4a9e5c", "#4a7fd6", "#8c5fc9", "#ee7fa6"];
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement("div"); d.className = "confetti";
+    d.style.left = Math.random() * 100 + "vw"; d.style.background = pick(cols);
+    d.style.animationDuration = (1.6 + Math.random() * 1.4) + "s"; d.style.animationDelay = Math.random() * .4 + "s";
+    d.style.borderRadius = Math.random() < .5 ? "50%" : "2px";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 3600);
+  }
+}
+const toastQ = []; let toastOn = false;
+function unlock(id) {
+  if (run && run.achRun && !run.achRun.includes(id)) run.achRun.push(id);
+  if (achieved[id]) return;
+  achieved[id] = Date.now(); store.set(K.ach, achieved);
+  if (run) { run.achNew = run.achNew || []; run.achNew.push(id); }
+  toastQ.push(id); showToasts();
+}
+async function showToasts() {
+  if (toastOn) return; toastOn = true;
+  while (toastQ.length) {
+    const a = ACH.find(x => x.id === toastQ.shift()); if (!a) continue;
+    const t = $("#toast"); t.innerHTML = `<span class="te">${a.e}</span><span><small>Achievement unlocked</small>${esc(a.n)}</span>`;
+    t.classList.add("show"); Sound.sfx("ach");
+    await new Promise(r => setTimeout(r, FAST ? 10 : 2400)); t.classList.remove("show");
+    await new Promise(r => setTimeout(r, FAST ? 10 : 400));
+  }
+  toastOn = false;
+}
+
+// ---------- modal ----------
+function showModal(html, lock) {
+  closeModal();
+  const ov = document.createElement("div"); ov.className = "overlay"; ov.id = "modal";
+  ov.innerHTML = `<div class="modal">${html}</div>`;
+  ov.addEventListener("click", e => { if (e.target === ov && !lock) closeModal(); });
+  document.body.appendChild(ov);
+}
+function closeModal() { const m = $("#modal"); if (m) m.remove(); }
+function setModal(html) { const m = $("#modal .modal"); if (m) m.innerHTML = html; }
+
+// ---------- run setup ----------
+function buildStops() {
+  const n = rnd(6, 8);
+  const locs = shuffle(Object.keys(LOCS)).slice(0, n);
+  const evs = shuffle(EVENTS.map(e => e.id));
+  const types = new Array(n).fill("event");
+  const shopAt = rnd(2, n - 3); types[shopAt] = "shop";
+  shuffle([...Array(n).keys()].filter(i => i !== 0 && i !== shopAt)).slice(0, 2).forEach(i => types[i] = "fight");
+  const foes = shuffle(FIGHT_POOL);
+  return types.map((t, i) => ({ type: t, loc: locs[i], ev: t === "event" ? evs.pop() : null, enemy: t === "fight" ? foes.pop() : null, stock: t === "shop" ? makeStock() : null }));
+}
+function makeStock() { return [...new Set(shuffle(SHOP_POOL))].slice(0, 4).concat(pick(HATS)).map(id => ({ id, sold: false })); }
+
+function newRun() {
+  const job = pick(JOBS);
+  const base = { mus: rnd(1, 3), bra: rnd(1, 3), cha: rnd(1, 3) };
+  base[job.s] = Math.min(5, base[job.s] + rnd(1, 2));
+  run = {
+    v: 1, hero: { name: pick(FIRST_NAMES), job: job.n, e: job.e, back: job.b, quirk: pick(QUIRKS) },
+    base, maxHp: 18 + base.mus * 2, hp: 0, gold: rnd(5, 15), luck: 0, bag: [pick(START_ITEMS)],
+    quest: { g: pick(GIVERS), task: pick(TASKS), reward: pick(REWARDS) }, boss: pick(Object.keys(BOSSES)),
+    stops: buildStops(), idx: 0, phase: "intro", view: null, fight: null, bad: [], achRun: [], achNew: [],
+    talks: 0, flees: 0, kills: 0, hats: 0, declines: 0, pendingLoot: null, started: Date.now()
+  };
+  run.hp = run.maxHp;
+  save(); screen = "hero"; render(); Sound.music("title");
+  const lastDeath = history.find(h => !h.won);
+  say(lastDeath && Math.random() < 0.4 ? pick(N.memory) : pick(N.hero), "bored");
+}
+function startJourney() { screen = "game"; run.idx = 0; enterStop(); }
+
+function enterStop() {
+  const st = curStop();
+  run.view = null; run.fight = null; run.pendingLoot = null;
+  if (st.type === "event") {
+    run.phase = "event"; Sound.music("explore"); save(); render();
+    say(LOCS[st.loc].say, "bored");
+  } else if (st.type === "fight") {
+    startFight(st.enemy, false);
+  } else {
+    run.phase = "shop"; run.merchant = pick(MERCHANTS); run.merchLine = pick(MERCH.greet);
+    Sound.music("shop"); Sound.sfx("door"); save(); render(); say(pick(N.shop), "smug");
+  }
+}
+function nextStop() {
+  Sound.sfx("click"); run.pendingLoot = null; run.idx++;
+  if (run.idx >= run.stops.length) bossIntro(); else enterStop();
+}
+
+// ---------- events ----------
+function diff(dc) {
+  if (dc <= 8) return ["easy", "Easy"];
+  if (dc <= 11) return ["mid", "Doable"];
+  if (dc <= 13) return ["hard", "Hard"];
+  return ["lol", "Lol"];
+}
+async function rollCheck(s, dc) {
+  const bonus = eff(s) + luck(), roll = rnd(1, 20);
+  const ok = roll === 20 || (roll !== 1 && roll + bonus >= dc);
+  const r = { s, dc, roll, bonus, total: roll + bonus, ok, nat: roll === 20 ? 20 : roll === 1 ? 1 : 0 };
+  showModal(`<h3>${STATS[s].e} ${STATS[s].n} check</h3><div class="dice-wrap"><div class="d20 spin" id="d20"><span id="d20n">?</span></div>
+    <div class="dice-eq" id="deq">You need ${dc} or more</div><div class="dice-res" id="dres"></div></div>`, true);
+  Sound.sfx("dice");
+  for (let i = 0; i < 10; i++) { const n = $("#d20n"); if (n) n.textContent = rnd(1, 20); await wait(75); }
+  const d = $("#d20");
+  if (d) {
+    d.classList.remove("spin"); $("#d20n").textContent = roll;
+    d.classList.add(r.nat === 20 ? "crit" : ok ? "ok" : "no", "pop");
+    $("#deq").textContent = `🎲 ${roll} + ${STATS[s].e}${bonus} = ${roll + bonus}  (need ${dc})`;
+    $("#dres").textContent = r.nat === 20 ? "NATURAL 20!" : r.nat === 1 ? "Natural 1..." : ok ? "Success!" : "Fail!";
+  }
+  Sound.sfx(r.nat === 20 ? "crit" : ok ? "good" : "bad");
+  if (r.nat === 20) { confetti(30); unlock("nat20"); }
+  if (r.nat === 1) unlock("nat1");
+  await wait(1350);
+  closeModal();
+  return r;
+}
+
+function applyOut(o) {
+  const r = { chips: [] };
+  if (o.hp) {
+    if (o.hp > 0) { const h = heal(o.hp); if (h > 0) { r.chips.push(["good", `+${h} ❤️`]); r.healed = h; } }
+    else { damage(-o.hp); r.chips.push(["badc", `${o.hp} ❤️`]); r.hurt = -o.hp; }
+  }
+  if (o.gold) {
+    const g = changeGold(o.gold);
+    if (g > 0) { r.chips.push(["goldc", `+${g} 🪙`]); r.goldUp = g; }
+    else if (g < 0) { r.chips.push(["badc", `${g} 🪙`]); r.goldDown = -g; }
+    else if (o.gold < 0) r.chips.push(["badc", `-0 🪙 (you're broke)`]);
+  }
+  if (o.stat) { for (const k in o.stat) addStat(k, o.stat[k], r.chips); r.stat = true; }
+  if (o.statRand) { addStat(pick(["mus", "bra", "cha"]), o.statRand, r.chips); r.stat = true; }
+  if (o.luck) { run.luck += o.luck; r.chips.push([o.luck > 0 ? "statc" : "badc", `${o.luck > 0 ? "+" : ""}${o.luck} 🍀 Luck`]); }
+  if (o.loot) { const id = o.loot === 1 ? pick(LOOT_POOL) : o.loot; r.loot = id; r.full = !giveItem(id, r.chips); }
+  if (o.bad) { run.bad.push(o.bad); r.bad = true; }
+  if (o.ach) unlock(o.ach);
+  return r;
+}
+
+async function choose(i) {
+  if (busy || run.phase !== "event") return;
+  busy = true;
+  try {
+    Sound.sfx("click");
+    const st = curStop(), ev = EV[st.ev], c = ev.c[i];
+    let out = c.out, roll = null;
+    if (c.s) { roll = await rollCheck(c.s, c.dc); out = roll.ok ? c.win : c.lose; }
+    if (out.rand) out = pick(out.rand);
+    const res = applyOut(out);
+    run.view = { e: ev.e, title: ev.title, loc: st.loc, picked: c.l, text: fillT(out.t), chips: res.chips, roll, fight: out.fight || null, cause: out.cause || `done in by "${ev.title}"`, dead: run.hp <= 0 };
+    run.phase = "outcome"; save(); render();
+    reactOutcome(res, roll, out);
+  } finally { busy = false; }
+}
+
+function reactOutcome(res, roll, out) {
+  if (res.loot && !res.full) Sound.sfx("loot"); else if (res.goldUp) Sound.sfx("coin"); else if (res.healed) Sound.sfx("heal"); else if (res.stat) Sound.sfx("stat");
+  let line, mood;
+  if (run.hp <= 0) { line = pick(N.death); mood = "smug"; }
+  else if (roll && roll.nat === 20) { line = pick(N.crit); mood = "shocked"; }
+  else if (roll && roll.nat === 1) { line = pick(N.critFail); mood = "happy"; }
+  else if (res.full) { line = pick(N.bagFull); mood = "annoyed"; }
+  else if (run.hp <= run.maxHp * 0.3 && Math.random() < 0.6) { line = pick(N.lowhp); mood = "smug"; }
+  else if (Math.random() < 0.12) { line = pick(N.fourth); mood = "smug"; }
+  else if (res.bad) { line = pick(N.bad); mood = "annoyed"; }
+  else if (roll) { line = roll.ok ? pick(N.rollWin) : pick(N.rollFail); mood = roll.ok ? (Math.random() < .5 ? "bored" : "annoyed") : "smug"; }
+  else if (res.hurt) { line = pick(N.hurt); mood = "smug"; }
+  else if (res.loot) { line = pick(N.loot); mood = "bored"; }
+  else if (res.goldUp) { line = pick(N.gold); mood = "bored"; }
+  else if (res.goldDown) { line = pick(N.goldLoss); mood = "smug"; }
+  else if (res.healed) { line = pick(N.heal); mood = "bored"; }
+  else if (res.stat) { line = pick(N.stat); mood = "annoyed"; }
+  else { line = pick(N.neutral.concat(N.choice)); mood = "bored"; }
+  if (out.mood && !roll && !res.hurt && run.hp > 0) mood = out.mood;
+  say(line, mood);
+}
+
+// ---------- fights ----------
+function startFight(id, boss) {
+  const E = boss ? BOSSES[id] : ENEMIES[id];
+  run.fight = { id, boss, hp: E.hp, max: E.hp, def: false, angry: 0, taunt: pick(E.t), log: [boss ? `${E.n} blocks your path!` : `${cap(aName(E.n))} appears!`] };
+  run.phase = "fight"; run.pendingLoot = null;
+  Sound.music(boss ? "boss" : "fight"); save(); render();
+  say(boss ? pick(N.boss) : pick(N.fight), boss ? "shocked" : "happy");
+}
+function addLog(m) { run.fight.log.unshift(m); run.fight.log = run.fight.log.slice(0, 4); }
+function usableCount() { const boss = run.fight && run.fight.boss; return run.bag.filter(id => { const t = ITEMS[id].type; return t === "food" || t === "throw" || (t === "escape" && !boss); }).length; }
+function refreshFight() {
+  const f = run.fight; if (!f) return;
+  const bar = $("#foeBar"); if (bar) { bar.querySelector("i").style.width = pct(f.hp, f.max) + "%"; bar.querySelector("b").textContent = `${f.hp}/${f.max}`; }
+  const lg = $("#log"); if (lg) lg.innerHTML = f.log.map(l => `<div>${esc(l)}</div>`).join("");
+  const t = $("#taunt"); if (t) t.textContent = `“${f.taunt}”`;
+  const ic = $("#itemCnt"); if (ic) ic.textContent = `${usableCount()} usable`;
+  updateHUD();
+}
+function hitFoe(dmg, msg) {
+  const f = run.fight; f.hp = Math.max(0, f.hp - dmg); Sound.sfx("hit"); addLog(msg);
+  const el = $("#foe");
+  if (el) {
+    el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    const fl = document.createElement("div"); fl.className = "float"; fl.textContent = "-" + dmg;
+    el.parentElement.appendChild(fl); setTimeout(() => fl.remove(), 1000);
+  }
+}
+async function fightAct(k) {
+  if (busy || run.phase !== "fight") return;
+  const f = run.fight, E = foe();
+  if (k === "item") { openBag("fight"); return; }
+  if (k === "run" && f.boss) { Sound.sfx("error"); say("You can't run from a final boss. It's in the contract.", "smug"); return; }
+  busy = true;
+  try {
+    if (k === "attack") {
+      const roll = rnd(1, 20), mus = eff("mus");
+      if (roll === 1) { unlock("nat1"); addLog("You trip over your own feet. -2 ❤️"); damage(2); say(pick(N.critFail), "happy"); }
+      else if (roll === 20 || roll + mus + luck() >= E.def) {
+        let dmg = rnd(1, 4) + mus + weaponAtk();
+        if (roll === 20) { dmg *= 2; unlock("nat20"); hitFoe(dmg, `CRITICAL HIT! ${dmg} damage!`); say(pick(N.crit), "shocked"); confetti(20); }
+        else hitFoe(dmg, `You hit for ${dmg} damage.`);
+      } else { Sound.sfx("miss"); addLog(pick(["You miss. The air is unharmed.", "You swing wildly. It watches, unimpressed.", "Miss! Your weapon is embarrassed for you."])); }
+    } else if (k === "defend") {
+      f.def = true; const h = heal(2); Sound.sfx("defend"); addLog(`You hide behind your hands. +${h} ❤️`);
+    } else if (k === "talk") {
+      Sound.sfx("talk");
+      const roll = rnd(1, 20), bonus = eff("cha") + luck(), ok = roll === 20 || (roll !== 1 && roll + bonus >= E.talk);
+      addLog(`💬 You try talking... (🎲 ${roll} + ✨${bonus}, need ${E.talk})`); refreshFight();
+      await wait(600);
+      if (ok) { run.talks++; if (run.talks >= 3) unlock("smooth"); if (f.boss) unlock("pacifist"); await fightWon(true); return; }
+      f.angry = 1; addLog(`${cap(aName(E.n))} is not impressed. It looks angrier.`); say(pick(N.talkFail), "smug");
+    } else if (k === "run") {
+      const roll = rnd(1, 20), ok = roll + eff("bra") + luck() >= 10;
+      if (ok) {
+        run.flees++; if (run.flees >= 3) unlock("coward");
+        run.bad.push(`Ran away from ${aName(E.n)}`);
+        escapeFight(`You run away from ${aName(E.n)}. Very quickly. Very loudly.`); return;
+      }
+      addLog("You try to flee and trip over a root. Classic.");
+    }
+    refreshFight();
+    if (run.hp <= 0) { await wait(600); endRun(false, "defeated by their own feet"); return; }
+    if (f.hp <= 0) { await wait(450); await fightWon(false); return; }
+    await wait(650);
+    await enemyTurn();
+  } finally { busy = false; }
+}
+async function enemyTurn() {
+  const f = run.fight, E = foe(), arm = armor();
+  if (Math.random() < 0.78 - arm * 0.04) {
+    let dmg = Math.max(1, rnd(E.atk[0], E.atk[1]) + f.angry - arm);
+    if (f.def) dmg = Math.ceil(dmg / 2);
+    addLog(`${cap(aName(E.n))} hits you for ${dmg}${f.def ? " (you defended)" : ""}. -${dmg} ❤️`);
+    damage(dmg);
+  } else { Sound.sfx("miss"); addLog(`${cap(aName(E.n))} misses! Pure luck. Yours, not skill.`); }
+  f.def = false; f.angry = 0;
+  if (Math.random() < 0.5) f.taunt = pick(E.t);
+  refreshFight();
+  if (run.hp <= 0) { await wait(700); endRun(false, f.boss ? `defeated by ${bName(E.n)}` : `defeated by ${aName(E.n)}`, f.id); return; }
+  if (run.hp <= run.maxHp * 0.3 && Math.random() < 0.45) say(pick(N.lowhp), "smug");
+  save();
+}
+async function fightWon(talked) {
+  const f = run.fight, E = foe();
+  if (f.boss) { endRun(true, talked ? `talked ${bName(E.n)} out of fighting` : `defeated ${bName(E.n)}`); return; }
+  if (!talked) run.kills++;
+  const chips = [];
+  const g = changeGold(talked ? rnd(1, E.gold[0]) : rnd(E.gold[0], E.gold[1]));
+  if (g > 0) chips.push(["goldc", `+${g} 🪙`]);
+  let loot = null;
+  if (!talked && Math.random() < 0.4) { loot = pick(LOOT_POOL); giveItem(loot, chips); }
+  run.view = {
+    e: E.e, loc: curStop().loc, chips,
+    title: talked ? `You talked your way out!` : `You beat ${aName(E.n)}!`,
+    text: talked ? pick(["You talk about your feelings until it leaves out of pure awkwardness.", "You compliment its outfit. It blushes and wanders off.", "You explain your quest in great detail. It falls asleep. You tiptoe past."])
+      : pick(["It flees, muttering something about 'next time'.", "It collapses dramatically. A little too dramatically.", "It gives up and goes home to rethink its life.", "It surrenders and asks for your autograph. You don't have a pen."])
+  };
+  run.phase = "fightWon"; run.fight = null;
+  Sound.sfx("win"); Sound.music("explore"); save(); render();
+  if (run.pendingLoot) say(pick(N.bagFull), "annoyed"); else say(talked ? pick(N.talkWin) : pick(N.fightWin), "bored");
+}
+function escapeFight(msg) {
+  Sound.sfx("run");
+  run.view = { e: "🏃", loc: curStop().loc, chips: [], title: "You escaped!", text: msg };
+  run.phase = "fightWon"; run.fight = null; Sound.music("explore"); save(); render();
+  say(pick(N.flee), "smug");
+}
+
+// ---------- shop ----------
+function sellPrice(id) { const it = ITEMS[id]; return it.sell || Math.max(1, Math.floor((it.price || 6) / 2)); }
+function buy(i) {
+  const s = curStop().stock[i], it = ITEMS[s.id];
+  if (s.sold) return;
+  if (run.gold < it.price) { Sound.sfx("error"); run.merchLine = pick(MERCH.poor); render(true); return; }
+  if (run.bag.length >= 6) { Sound.sfx("error"); run.merchLine = pick(MERCH.full); render(true); say(pick(N.bagFull), "annoyed"); return; }
+  changeGold(-it.price); run.bag.push(s.id); s.sold = true;
+  run.merchLine = pick(MERCH[it.type] || MERCH.trinket);
+  Sound.sfx("buy");
+  if (it.type === "hat") { run.hats++; if (run.gold <= 2) unlock("hats"); }
+  save(); render(true);
+  if (Math.random() < 0.5) say(it.type === "hat" ? "A hat. Of course. Priorities." : pick(N.choice), "smug");
+}
+function sell(i) {
+  const id = run.bag[i]; if (!id) return;
+  const p = sellPrice(id); changeGold(p); run.bag.splice(i, 1);
+  run.merchLine = id === "rock" ? MERCH.steve : pick(MERCH.sell);
+  Sound.sfx("coin"); save(); render(true);
+}
+
+// ---------- bag ----------
+function openBag(mode) { bagMode = mode; bagSel = null; Sound.sfx("click"); showModal(bagHTML(), mode === "swap"); }
+function bagHTML() {
+  const newIt = run.pendingLoot ? ITEMS[run.pendingLoot] : null;
+  let slots = "";
+  for (let i = 0; i < 6; i++) {
+    const id = run.bag[i];
+    if (id) { const it = ITEMS[id]; slots += `<button class="slot ${bagSel === i ? "sel" : ""}" data-a="slot" data-i="${i}">${it.e}<small>${esc(it.n)}</small></button>`; }
+    else slots += `<div class="slot empty">empty</div>`;
+  }
+  const title = bagMode === "swap" ? `Bag full! Drop something for ${newIt.e} ${esc(newIt.n)}?` : bagMode === "fight" ? "🎒 Use an item" : "🎒 Your Bag";
+  let detail = `<p class="muted" style="margin:0 0 12px;font-weight:700;font-size:14px">${bagMode === "swap" ? esc(newIt.d) : "Tap an item to see what it does."}</p>`;
+  if (bagSel !== null && run.bag[bagSel]) {
+    const it = ITEMS[run.bag[bagSel]], t = it.type, boss = run.fight && run.fight.boss;
+    let btns = "";
+    if (bagMode === "swap") btns = `<button class="btn gold small" data-a="swap">Drop this, take ${newIt.e}</button>`;
+    else if (bagMode === "fight") {
+      if (t === "food" || t === "throw" || (t === "escape" && !boss)) btns = `<button class="btn green small" data-a="use">Use it</button>`;
+      else if (t === "escape") btns = `<p class="muted" style="margin:0;font-weight:700">No escaping a final boss. Nice try.</p>`;
+      else btns = `<p class="muted" style="margin:0;font-weight:700">Can't use this in a fight. ${t === "junk" ? "It's junk." : "It's already helping, passively."}</p>`;
+    } else {
+      btns = `<div class="row">${t === "food" ? `<button class="btn green small" data-a="use">Eat / drink</button>` : ""}<button class="btn small" data-a="drop">Drop it</button></div>`;
+      if (t === "throw" || t === "escape") btns = `<p class="muted" style="margin:0 0 8px;font-weight:700">Only works in fights.</p>` + btns;
+    }
+    detail = `<div class="item-detail"><div class="nm">${it.e} ${esc(it.n)}</div><div class="ds">${esc(it.d)}</div>${btns}</div>`;
+  }
+  const summary = `<p class="muted" style="font-size:13px;font-weight:800;margin:0 0 12px">⚔️ Best weapon +${weaponAtk()} · 🛡️ Armour ${armor()} · 🍀 Luck ${luck() >= 0 ? "+" : ""}${luck()}</p>`;
+  const foot = bagMode === "swap" ? `<button class="btn" data-a="leaveLoot">Leave the ${esc(newIt.n)}</button>` : `<button class="btn" data-a="closeModal">Close</button>`;
+  return `<h3>${title}</h3><div class="bag-grid">${slots}</div>${summary}${detail}${foot}`;
+}
+async function useItem() {
+  const i = bagSel, id = run.bag[i]; if (!id) return;
+  const it = ITEMS[id];
+  if (bagMode === "fight") {
+    if (busy) return; busy = true; closeModal();
+    try {
+      const f = run.fight;
+      run.bag.splice(i, 1);
+      if (it.type === "food") {
+        const amt = it.heal !== undefined ? it.heal : pick(it.rand);
+        if (amt > 0) { const h = heal(amt); Sound.sfx("heal"); addLog(`You use the ${it.n}. +${h} ❤️`); }
+        else { addLog(`You use the ${it.n}. Mistake. ${amt} ❤️`); damage(-amt); }
+        if (run.hp <= 0) { refreshFight(); await wait(600); endRun(false, `poisoned by ${it.n}`); return; }
+      } else if (it.type === "throw") {
+        hitFoe(it.dmg, `You throw the ${it.n}! ${it.dmg} damage!`);
+        if (it.self) { addLog(`The bees also sting you. -${it.self} ❤️`); damage(it.self); }
+        if (run.hp <= 0) { refreshFight(); await wait(600); endRun(false, "stung by their own bees"); return; }
+      } else if (it.type === "escape") {
+        escapeFight("You throw the smoke bomb. *cough cough* When the smoke clears, you're gone. Mostly."); return;
+      }
+      refreshFight();
+      if (f.hp <= 0) { await wait(450); await fightWon(false); return; }
+      await wait(650); await enemyTurn();
+    } finally { busy = false; }
+  } else {
+    if (it.type !== "food") return;
+    run.bag.splice(i, 1); closeModal();
+    const amt = it.heal !== undefined ? it.heal : pick(it.rand);
+    if (amt > 0) { const h = heal(amt); Sound.sfx("heal"); say(h > 0 ? `+${h} health. ${pick(N.heal)}` : "You were already at full health. Wasteful. I respect it.", "bored"); }
+    else { damage(-amt); say(`That was a mistake. ${amt} health. ${pick(N.hurt)}`, "smug"); }
+    save(); render(true);
+    if (run.hp <= 0) { await wait(700); endRun(false, `poisoned by ${it.n}`); }
+  }
+}
+function dropItem() {
+  const id = run.bag[bagSel]; if (!id) return;
+  run.bag.splice(bagSel, 1); bagSel = null; Sound.sfx("click");
+  say(id === "rock" ? "You abandoned Steve. He'll remember this." : "Dropped. It's in a better place now.", "bored");
+  save(); setModal(bagHTML()); render(true);
+}
+function swapItem() {
+  if (bagSel === null || !run.pendingLoot) return;
+  run.bag[bagSel] = run.pendingLoot; run.pendingLoot = null;
+  closeModal(); Sound.sfx("loot"); save(); render(true);
+  say("Swapped. Out with the old junk, in with the new junk.", "bored");
+}
+
+// ---------- boss & ending ----------
+function bossIntro() {
+  run.phase = "bossIntro"; run.view = null;
+  run.bossHeal = heal(Math.ceil((run.maxHp - run.hp) * 0.5));
+  Sound.music("boss"); save(); render();
+  if (run.bossHeal > 0) Sound.sfx("heal");
+  say(pick(N.bossPep), "annoyed");
+}
+function endRun(won, cause, killer) {
+  const entry = {
+    name: run.hero.name, job: run.hero.job, e: run.hero.e, won, cause,
+    stop: Math.min(run.idx + 1, run.stops.length), total: run.stops.length,
+    boss: BOSSES[run.boss].n, gold: run.gold, date: Date.now()
+  };
+  history.unshift(entry); history = history.slice(0, 40); store.set(K.runs, history);
+  if (won) unlock("won");
+  else {
+    unlock("first_death");
+    if (killer === "chicken") unlock("chicken");
+    if (history.filter(h => !h.won).length >= 5) unlock("shame5");
+  }
+  run.ended = { won, cause };
+  run.phase = "end"; run.fight = null; store.del(K.save);
+  closeModal(); screen = "end"; Sound.stopMusic(); render();
+  if (won) { Sound.sfx("bigwin"); confetti(80); say(pick(N.victory), "shocked"); }
+  else {
+    Sound.sfx("trombone");
+    const deaths = history.filter(h => !h.won).length;
+    say(pick(N.death) + (deaths > 1 ? ` That's ${deaths} heroes in the Hall of Shame now.` : ""), "smug");
+  }
+}
+
+// ---------- rendering ----------
+function hudHTML() {
+  const p = pct(run.hp, run.maxHp), col = p > 50 ? "var(--green)" : p > 25 ? "var(--gold)" : "var(--red)", lk = luck();
+  return `<div class="hud"><div class="hud-in">
+    <div class="hud-hero">${run.hero.e}</div>
+    <div class="hud-mid">
+      <div class="hud-name">${esc(run.hero.name)} <span class="muted">· ${esc(run.hero.job)}</span></div>
+      <div class="bar"><i style="width:${p}%;background:${col}"></i><b>❤️ ${run.hp} / ${run.maxHp}</b></div>
+      <div class="hud-stats"><span>💪${eff("mus")}</span><span>🧠${eff("bra")}</span><span>✨${eff("cha")}</span>${lk ? `<span>🍀${lk > 0 ? "+" : ""}${lk}</span>` : ""}<span class="gold-pill">🪙 ${run.gold}</span></div>
+    </div>
+    <button class="hud-btn" data-a="bag" aria-label="Bag">🎒<span class="cnt">${run.bag.length}/6</span></button>
+    <button class="hud-btn" data-a="menu" aria-label="Menu">⚙️</button>
+  </div></div>`;
+}
+function updateHUD() { const h = $(".hud"); if (h && run) h.outerHTML = hudHTML(); }
+function pathHTML() {
+  const bossNow = run.phase === "bossIntro" || (run.fight && run.fight.boss);
+  let h = "";
+  run.stops.forEach((s, i) => {
+    const cls = i < run.idx || bossNow ? "done" : i === run.idx ? "cur" : "";
+    const ic = i <= run.idx || bossNow ? (s.type === "shop" ? "🛒" : s.type === "fight" ? "⚔️" : LOCS[s.loc].e) : "?";
+    h += `<div class="dot ${cls}">${ic}</div><div class="link"></div>`;
+  });
+  return `<div class="path">${h}<div class="dot boss ${bossNow ? "cur" : ""}">💀</div></div>`;
+}
+function sceneTop(e, loc, title) {
+  const L = LOCS[loc];
+  return `<div class="scene-top"><div class="scene-art" style="background:${L.c}">${e}</div><div><div class="place">${L.e} ${esc(L.n)}</div><div class="scene-title">${esc(title)}</div></div></div>`;
+}
+function chipsHTML(chips) { return chips && chips.length ? `<div class="chips">${chips.map(c => `<span class="chip ${c[0]}">${esc(c[1])}</span>`).join("")}</div>` : ""; }
+function lootCallout() {
+  if (!run.pendingLoot) return "";
+  const it = ITEMS[run.pendingLoot];
+  return `<div class="callout">🎒 Your bag is full. Make room for ${it.e} <b>${esc(it.n)}</b>?<div class="row" style="margin-top:10px"><button class="btn gold small" data-a="swapOpen">Swap something</button><button class="btn small" data-a="leaveLoot">Leave it</button></div></div>`;
+}
+
+function eventHTML() {
+  const st = curStop(), ev = EV[st.ev];
+  return `<div class="card">${sceneTop(ev.e, st.loc, ev.title)}
+    <p class="story">${esc(fillT(ev.text))}</p>
+    ${ev.c.map((c, i) => { const d = c.s ? diff(c.dc) : null; return `<button class="btn choice" data-a="choose" data-i="${i}"><span>${esc(c.l)}</span>${d ? `<span class="tag ${d[0]}">${STATS[c.s].e} ${d[1]}</span>` : ""}</button>`; }).join("")}
+  </div>`;
+}
+function outcomeHTML() {
+  const v = run.view, r = v.roll;
+  const rl = r ? `<div class="rollline ${r.ok ? "ok" : "no"}">🎲 ${r.roll} + ${STATS[r.s].e}${r.bonus} = ${r.total} vs ${r.dc} → ${r.nat === 20 ? "NATURAL 20!" : r.nat === 1 ? "Natural 1 😬" : r.ok ? "Success ✅" : "Fail ❌"}</div>` : "";
+  const btn = v.dead ? `<button class="btn red" data-a="die">💀 Accept your fate</button>`
+    : v.fight ? `<button class="btn red" data-a="fightNow">⚔️ Fight!</button>`
+    : `<button class="btn green" data-a="next">Continue →</button>`;
+  return `<div class="card">${sceneTop(v.e, v.loc, v.title)}
+    <div class="picked">You chose: “${esc(v.picked)}”</div>${rl}
+    <p class="story">${esc(v.text)}</p>${chipsHTML(v.chips)}${v.dead ? "" : lootCallout()}${btn}</div>`;
+}
+function fightHTML() {
+  const f = run.fight, E = foe();
+  return `<div class="card enemy-card">
+    ${f.boss ? `<div class="ribbon">FINAL BOSS</div>` : ""}
+    <div class="bob" style="display:inline-block;position:relative"><span class="enemy-emoji ${f.boss ? "boss-glow" : ""}" id="foe">${E.e}</span></div>
+    <div class="enemy-name">${esc(E.n)}</div>
+    <div class="bar enemy-bar" id="foeBar"><i style="width:${pct(f.hp, f.max)}%"></i><b>${f.hp}/${f.max}</b></div>
+    <div class="taunt" id="taunt">“${esc(f.taunt)}”</div>
+  </div>
+  <div class="card">
+    <div class="log" id="log">${f.log.map(l => `<div>${esc(l)}</div>`).join("")}</div>
+    <div class="actions">
+      <button class="btn red" data-a="fa" data-k="attack">⚔️ Attack<small>💪${eff("mus")} · weapon +${weaponAtk()}</small></button>
+      <button class="btn blue" data-a="fa" data-k="defend">🛡️ Defend<small>half damage, +2 ❤️</small></button>
+      <button class="btn gold" data-a="fa" data-k="item">🎒 Use Item<small id="itemCnt">${usableCount()} usable</small></button>
+      <button class="btn purple" data-a="fa" data-k="talk">💬 Talk<small>✨${eff("cha")} · need ${E.talk}</small></button>
+      <button class="btn wide" data-a="fa" data-k="run">🏃 Run Away${f.boss ? " (Not Allowed)" : " (Cowardly)"}</button>
+    </div>
+  </div>`;
+}
+function fightWonHTML() {
+  const v = run.view;
+  return `<div class="card">${sceneTop(v.e, v.loc, v.title)}<p class="story">${esc(v.text)}</p>${chipsHTML(v.chips)}${lootCallout()}
+    <button class="btn green" data-a="next">Continue →</button></div>`;
+}
+function shopHTML() {
+  const st = curStop();
+  return `<div class="card">${sceneTop("🛒", st.loc, run.merchant + "'s Shop")}
+    <div class="merchant"><div class="big-emoji">🧔</div><div class="speech">“${esc(run.merchLine)}”</div></div></div>
+    <div class="sec-title">For sale · you have 🪙 ${run.gold}</div>
+    ${st.stock.map((s, i) => { const it = ITEMS[s.id]; return `<div class="ware ${s.sold ? "sold" : ""}"><div class="ic">${it.e}</div><div style="flex:1;min-width:0"><div class="nm">${esc(it.n)}</div><div class="ds">${esc(it.d)}</div></div>${s.sold ? `<button class="btn small" disabled>Sold</button>` : `<button class="btn gold small" data-a="buy" data-i="${i}">🪙 ${it.price}</button>`}</div>`; }).join("")}
+    <div class="sec-title">Sell your stuff</div>
+    ${run.bag.length ? run.bag.map((id, i) => { const it = ITEMS[id]; return `<div class="ware"><div class="ic">${it.e}</div><div style="flex:1;min-width:0"><div class="nm">${esc(it.n)}</div></div><button class="btn small" data-a="sell" data-i="${i}">+🪙 ${sellPrice(id)}</button></div>`; }).join("") : `<p class="muted" style="font-weight:700">Your bag is empty. Like your wallet. Well, almost.</p>`}
+    <button class="btn green" data-a="leaveShop" style="margin-top:6px">Leave the shop →</button>`;
+}
+function bossIntroHTML() {
+  const B = BOSSES[run.boss];
+  return `<div class="card hero-card"><div class="ribbon">FINAL BOSS</div>
+    <div class="big-emoji boss-glow pop" style="font-size:96px">${B.e}</div>
+    <div class="hero-name" style="font-size:24px;margin-top:8px">${esc(B.n)}</div>
+    <p class="story" style="margin-top:12px">${esc(B.intro)}</p>
+    ${run.bossHeal > 0 ? `<div><span class="chip good">+${run.bossHeal} ❤️ reluctant pep talk</span></div>` : ""}
+    <p class="muted" style="font-weight:700;font-size:14px;margin:12px 0 0">Your quest: ${esc(run.quest.task)}.</p>
+  </div>
+  <button class="btn red" data-a="bossFight">⚔️ Fight! (Reluctantly)</button>`;
+}
+function gameHTML() {
+  let body = "";
+  switch (run.phase) {
+    case "event": body = eventHTML(); break;
+    case "outcome": body = outcomeHTML(); break;
+    case "fight": body = fightHTML(); break;
+    case "fightWon": body = fightWonHTML(); break;
+    case "shop": body = shopHTML(); break;
+    case "bossIntro": body = bossIntroHTML(); break;
+  }
+  return hudHTML() + pathHTML() + body;
+}
+function toggleBtns() {
+  return `<button class="btn small ${settings.music ? "" : "off"}" data-a="music">${settings.music ? "🎵 Music: On" : "🔇 Music: Off"}</button>
+    <button class="btn small ${settings.sfx ? "" : "off"}" data-a="sfx">${settings.sfx ? "🔊 Sounds: On" : "🔈 Sounds: Off"}</button>`;
+}
+function titleHTML() {
+  const deaths = history.filter(h => !h.won).length, wins = history.length - deaths;
+  const saved = run && run.phase !== "end";
+  return `<div class="logo"><h1>Hero-ish</h1><div class="tag">A Very Reluctant Quest</div></div>
+    <div class="title-art bob">🗡️🐔🐉</div>
+    ${saved ? `<button class="btn green" data-a="continue">▶️ Continue ${esc(run.hero.name)}'s quest</button>` : ""}
+    <button class="btn gold" data-a="new">🎲 New Random Hero</button>
+    <div class="row"><button class="btn" data-a="shame">🪦 Hall of Shame</button><button class="btn" data-a="ach">🏆 Awards</button></div>
+    <div class="toggles">${toggleBtns()}</div>
+    <div class="title-foot">${history.length ? `${deaths} hero${deaths === 1 ? "" : "es"} lost so far. ${wins} somehow won.` : "Every run is random. Every hero is disappointing."}</div>`;
+}
+function heroHTML() {
+  const h = run.hero, it = ITEMS[run.bag[0]];
+  return `<div class="card hero-card"><div class="ribbon">YOUR HERO</div>
+    <div class="big-emoji pop">${h.e}</div>
+    <div class="hero-name">${esc(h.name)}</div><div class="hero-job">${esc(h.job)}</div>
+    <p class="story" style="font-size:16.5px">${esc(h.back)} ${esc(h.quirk)}</p>
+    <div class="stat-grid">${["mus", "bra", "cha"].map(k => `<div class="stat-box"><div class="v">${STATS[k].e} ${run.base[k]}</div><div class="k">${STATS[k].n}</div></div>`).join("")}</div>
+    <div><span class="chip good">❤️ ${run.maxHp} health</span><span class="chip goldc">🪙 ${run.gold} gold</span></div>
+    ${it ? `<div class="callout" style="margin:12px 0 0;text-align:left">Starting item: ${it.e} <b>${esc(it.n)}</b><br><span class="muted" style="font-weight:600;font-size:14px">${esc(it.d)}</span></div>` : ""}
+  </div>
+  <button class="btn gold" data-a="toQuest">Meet your quest →</button>`;
+}
+function questHTML() {
+  const q = run.quest, B = BOSSES[run.boss];
+  return `<div class="card hero-card"><div class="ribbon">YOUR QUEST</div>
+    <div class="big-emoji pop">${q.g.e}</div>
+    <p class="story" style="margin-top:10px">${esc(cap(q.g.n))} begs you to <b>${esc(q.task)}</b>.</p>
+    <p class="story">Reward: <i>${esc(q.reward)}</i>.</p>
+    <p class="story muted" style="font-size:15.5px">Rumour says ${esc(bName(B.n))} is involved. Rumours are usually right. Annoyingly.</p>
+    <p class="muted" style="font-size:14px;font-weight:800;margin:0">${run.stops.length} stops, then the final boss.</p>
+  </div>
+  <button class="btn green" data-a="accept">⚔️ Accept the Quest</button>
+  <button class="btn" data-a="decline" id="declineBtn" ${run.declines >= 2 ? "disabled" : ""}>${run.declines >= 2 ? "🙅 Decline (Denied)" : "🙅 Decline"}</button>`;
+}
+function endHTML() {
+  const r = run.ended, h = run.hero, B = BOSSES[run.boss];
+  const top = r.won
+    ? `<div class="end-title">Quest Complete<br><span style="font-size:24px">(Somehow)</span></div><div class="end-sub">You ${esc(r.cause)}. ${esc(cap(run.quest.g.n))} gives you ${esc(run.quest.reward)}. You expected more. So did I.</div>`
+    : `<div class="end-title">You Died<br><span style="font-size:24px">(Predictably)</span></div><div class="end-sub">${esc(h.name)} was ${esc(r.cause)}.</div>`;
+  const bad = run.bad.slice(-5);
+  const ach = (run.achRun || []).map(id => ACH.find(a => a.id === id)).filter(Boolean);
+  return `${top}
+    <div class="card hero-card"><div class="big-emoji">${r.won ? "🏆" : "🪦"}</div>
+      <div class="hero-name" style="font-size:24px;margin-top:6px">${esc(h.name)}</div><div class="hero-job">${h.e} ${esc(h.job)}</div>
+      <div><span class="chip">📍 Stop ${Math.min(run.idx + 1, run.stops.length)} of ${run.stops.length}${r.won ? " + boss" : ""}</span><span class="chip goldc">🪙 ${run.gold}</span><span class="chip">⚔️ ${run.kills} beaten</span></div>
+    </div>
+    <div class="card"><h3 style="font-family:var(--serif);margin-bottom:8px">Your Worst Decisions</h3>
+      ${bad.length ? `<ol class="decisions">${bad.map(b => `<li>${esc(b)}</li>`).join("")}</ol>` : `<p class="story" style="margin:0">Surprisingly, none. I'm suspicious.</p>`}</div>
+    <div class="card"><h3 style="font-family:var(--serif);margin-bottom:8px">Awards This Run</h3>
+      ${ach.length ? ach.map(a => `<span class="chip ${(run.achNew || []).includes(a.id) ? "goldc" : ""}">${a.e} ${esc(a.n)}${(run.achNew || []).includes(a.id) ? " · NEW" : ""}</span>`).join("") : `<p class="story" style="margin:0">None. Shocking, I know.</p>`}</div>
+    <button class="btn gold" data-a="new">🎲 New Random Hero</button>
+    <div class="row"><button class="btn" data-a="shame">🪦 Hall of Shame</button><button class="btn" data-a="home">🏠 Title</button></div>`;
+}
+function shameHTML() {
+  const deaths = history.filter(h => !h.won).length;
+  return `<div class="page-head"><h2>🪦 Hall of Shame</h2><button class="btn small" style="width:auto;margin:0" data-a="home">Back</button></div>
+    <div class="stats3"><div class="stat-box"><div class="v">${history.length}</div><div class="k">Heroes</div></div><div class="stat-box"><div class="v">${deaths}</div><div class="k">Lost</div></div><div class="stat-box"><div class="v">${history.length - deaths}</div><div class="k">Won (?!)</div></div></div>
+    ${history.length ? history.map(h => `<div class="list-item"><div class="ic">${h.e}</div><div style="min-width:0"><div class="tt">${esc(h.name)}, ${esc(h.job)}</div>
+      <div class="sb">${h.won ? `🏆 ${esc(cap(h.cause))}` : `💀 Was ${esc(h.cause)}`}<br>Reached stop ${h.stop} of ${h.total} · ${new Date(h.date).toLocaleDateString()}</div></div></div>`).join("")
+      : `<div class="card"><p class="story" style="margin:0">No heroes have failed yet. Give it time.</p></div>`}`;
+}
+function achHTML() {
+  const got = ACH.filter(a => achieved[a.id]).length;
+  return `<div class="page-head"><h2>🏆 Awards</h2><button class="btn small" style="width:auto;margin:0" data-a="home">Back</button></div>
+    <p class="muted" style="font-weight:800;margin:-6px 0 12px">${got} of ${ACH.length} unlocked</p>
+    ${ACH.map(a => `<div class="list-item ${achieved[a.id] ? "" : "locked"}"><div class="ic">${a.e}</div><div><div class="tt">${esc(a.n)}</div><div class="sb">${esc(a.d)}</div></div></div>`).join("")}`;
+}
+function render(keep) {
+  const y = window.scrollY;
+  let h = "";
+  switch (screen) {
+    case "title": h = titleHTML(); break;
+    case "hero": h = heroHTML(); break;
+    case "quest": h = questHTML(); break;
+    case "game": h = gameHTML(); break;
+    case "end": h = endHTML(); break;
+    case "shame": h = shameHTML(); break;
+    case "ach": h = achHTML(); break;
+  }
+  $("#app").innerHTML = `<div class="${keep ? "" : "fade-in"}">${h}</div>`;
+  window.scrollTo(0, keep ? y : 0);
+}
+
+// ---------- menus ----------
+function menuHTML() {
+  return `<h3>⚙️ Menu</h3><div class="toggles" style="margin-bottom:12px">${toggleBtns()}</div>
+    <button class="btn green" data-a="closeModal">▶️ Keep playing</button>
+    <button class="btn" data-a="homeSave">🏠 Save & go to title</button>
+    <button class="btn red" data-a="giveup">🏳️ Give up this run</button>`;
+}
+function toggle(kind) {
+  if (kind === "music") { settings.music = !settings.music; Sound.setMusic(settings.music); say(settings.music ? N.musicOn : N.musicOff, settings.music ? "bored" : "annoyed"); }
+  else { settings.sfx = !settings.sfx; Sound.setSfx(settings.sfx); if (settings.sfx) Sound.sfx("click"); say(settings.sfx ? N.sfxOn : N.sfxOff, "smug"); }
+  store.set(K.set, settings);
+  if ($("#modal")) setModal(menuHTML()); else render(true);
+}
+function goHome() {
+  closeModal(); screen = "title"; render(); Sound.music("title");
+  const lastDeath = history.find(h => !h.won);
+  say(lastDeath && Math.random() < 0.45 ? pick(N.memory) : pick(N.title), "bored");
+}
+function resume() {
+  if (run.phase === "intro") { screen = "hero"; render(); Sound.music("title"); say("Oh, you're back. They're still standing here. Waiting. Awkwardly.", "bored"); return; }
+  screen = "game";
+  Sound.music(run.phase === "fight" ? (run.fight.boss ? "boss" : "fight") : run.phase === "shop" ? "shop" : run.phase === "bossIntro" ? "boss" : "explore");
+  render();
+  say(`Welcome back. ${run.hero.name} has been standing here the whole time. Awkwardly.`, "bored");
+}
+function abandonCurrent() {
+  if (!run || run.phase === "end") return;
+  history.unshift({ name: run.hero.name, job: run.hero.job, e: run.hero.e, won: false, cause: "abandoned by their player", stop: Math.min(run.idx + 1, run.stops.length), total: run.stops.length, boss: BOSSES[run.boss].n, gold: run.gold, date: Date.now() });
+  history = history.slice(0, 40); store.set(K.runs, history); store.del(K.save); run = null;
+}
+
+// ---------- input ----------
+const actions = {
+  new() {
+    if (run && run.phase !== "end" && screen === "title") {
+      showModal(`<h3>Start a new hero?</h3><p class="story">${esc(run.hero.name)} is still out there. Starting over sends them to the Hall of Shame.</p>
+        <button class="btn gold" data-a="newYes">Yes, abandon ${esc(run.hero.name)}</button><button class="btn" data-a="closeModal">No, keep them</button>`);
+      return;
+    }
+    Sound.sfx("click"); newRun();
+  },
+  newYes() { closeModal(); abandonCurrent(); Sound.sfx("click"); newRun(); },
+  continue() { Sound.sfx("click"); resume(); },
+  shame() { Sound.sfx("click"); screen = "shame"; render(); say(history.length ? "Ah, the Hall of Shame. My favourite room." : "Empty. For now. Enjoy it while it lasts.", "smug"); },
+  ach() { Sound.sfx("click"); screen = "ach"; render(); say("Awards. For when doing badly deserves recognition.", "bored"); },
+  home() { Sound.sfx("click"); goHome(); },
+  homeSave() { save(); goHome(); },
+  music() { toggle("music"); },
+  sfx() { toggle("sfx"); },
+  toQuest() { Sound.sfx("click"); screen = "quest"; render(); say(pick(N.quest), "smug"); },
+  accept() { Sound.sfx("good"); startJourney(); },
+  decline() {
+    run.declines++; Sound.sfx("error");
+    const b = $("#declineBtn"); if (b) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
+    say(pick(N.decline), "annoyed");
+    if (run.declines >= 2) setTimeout(() => render(true), 450);
+  },
+  choose(d) { choose(+d.i); },
+  next() { nextStop(); },
+  die() { Sound.sfx("click"); endRun(false, run.view.cause); },
+  fightNow() { Sound.sfx("click"); startFight(run.view.fight, false); },
+  fa(d) { fightAct(d.k); },
+  buy(d) { buy(+d.i); },
+  sell(d) { sell(+d.i); },
+  leaveShop() { run.merchLine = MERCH.leave; say(MERCH.leave + " ...That was the merchant, not me. I'd never say 'soon'.", "bored"); nextStop(); },
+  bossFight() { Sound.sfx("click"); startFight(run.boss, true); },
+  bag() { if (run.phase === "fight") { if (!busy) openBag("fight"); } else openBag("view"); },
+  slot(d) { bagSel = +d.i; Sound.sfx("click"); setModal(bagHTML()); },
+  use() { useItem(); },
+  drop() { dropItem(); },
+  swap() { swapItem(); },
+  swapOpen() { openBag("swap"); },
+  leaveLoot() { closeModal(); run.pendingLoot = null; save(); render(true); say("You left it behind. Somewhere, a goblin is very happy.", "bored"); },
+  closeModal() { Sound.sfx("click"); closeModal(); },
+  menu() { Sound.sfx("click"); showModal(menuHTML()); },
+  giveup() { setModal(`<h3>Give up?</h3><p class="story">${esc(run.hero.name)} will be added to the Hall of Shame. Forever.</p><button class="btn red" data-a="giveupYes">Yes, give up</button><button class="btn" data-a="closeModal">No! Keep going</button>`); },
+  giveupYes() { closeModal(); unlock("rage"); endRun(false, "abandoned by their player"); setTimeout(() => say(N.giveUp, "smug"), FAST ? 0 : 300); },
+  again() { newRun(); }
+};
+document.addEventListener("click", e => {
+  Sound.init();
+  resetIdle();
+  const b = e.target.closest("[data-a]");
+  if (!b || b.disabled) return;
+  const f = actions[b.dataset.a];
+  if (f) f(b.dataset);
+});
+document.addEventListener("touchend", () => Sound.init(), { passive: true });
+document.addEventListener("pointerdown", () => Sound.init());
+$("#bubble").addEventListener("click", () => Narr.skip());
+document.addEventListener("visibilitychange", () => {
+  if (!Sound.ctx) return;
+  if (document.hidden) Sound.ctx.suspend(); else Sound.ctx.resume();
+});
+// no pinch zoom (iOS ignores user-scalable=no)
+["gesturestart", "gesturechange", "gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+let idleT = null;
+function resetIdle() {
+  clearTimeout(idleT);
+  idleT = setTimeout(() => { if (screen === "game" && !busy && !$("#modal")) say(pick(N.idle), "bored"); }, 40000);
+}
+
+// ---------- start ----------
+render();
+Sound.want = "title";
+say(history.find(h => !h.won) && Math.random() < 0.45 ? pick(N.memory) : pick(N.title), "bored");
+resetIdle();
+
+</script>
+</body>
+</html>
