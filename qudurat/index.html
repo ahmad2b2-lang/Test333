@@ -107,22 +107,21 @@
   /* answer choices */
   .list{display:flex;flex-direction:column;gap:9px;margin-top:16px}
   .opt{display:flex;align-items:center;gap:12px;text-align:right;min-height:54px;padding:8px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:16.5px;transition:border-color .15s,background .15s}
-  .opt:active{transform:scale(.985)}
   .opt .n{width:26px;height:26px;border-radius:8px;background:#f1f1ec;color:var(--muted);font-weight:700;font-size:13px;display:grid;place-items:center;flex:none}
   .opt.ok{border-color:var(--ok);background:var(--okSoft)}
   .opt.ok .n{background:var(--ok);color:#fff}
-  .opt.bad{border-color:var(--bad);background:var(--badSoft)}
-  .opt.bad .n{background:var(--bad);color:#fff}
   .opt.dim{opacity:.5}
-  .opt:disabled{cursor:default}
+  .hint{margin:-6px 0 12px;font-size:14.5px;color:var(--muted)}
+  .whybtn{display:block;margin-top:8px;font-size:14px;font-weight:600;color:var(--accentInk);min-height:36px}
+  .whys{margin-top:8px;border-top:1px solid rgba(21,128,61,.18);padding-top:8px}
+  .why{font-size:14.5px;line-height:1.8;color:var(--ink);padding:3px 0}
+  .why b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#fff;color:var(--muted);font-size:12px;margin-inline-end:6px}
 
   /* feedback after answering: one tinted box */
   .fb{margin-top:14px;border-radius:14px;padding:12px 14px;font-size:15.5px;line-height:1.8;animation:fade .25s}
   .fb.ok{background:var(--okSoft)}
-  .fb.bad{background:var(--badSoft)}
-  .fb b{display:block;font-size:16px}
-  .fb.ok b{color:var(--ok)}
-  .fb.bad b{color:var(--bad)}
+  .fb > b{display:block;font-size:16px}
+  .fb.ok > b{color:var(--ok)}
 
   /* math typesetting */
   .m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-weight:700;white-space:nowrap}
@@ -257,7 +256,7 @@ function snd(kind){
   }catch(e){}
 }
 /* every button gives a soft tap; answer choices play right/wrong instead */
-document.addEventListener('click',e=>{const b=e.target.closest('button'); if(b&&!b.matches('.opt[data-c]')) snd('tap');},true);
+document.addEventListener('click',e=>{if(e.target.closest('button')) snd('tap');},true);
 
 /* ---------- math digits: written in Western form, shown per setting ---------- */
 const AR='٠١٢٣٤٥٦٧٨٩';
@@ -1175,16 +1174,7 @@ function qView(p,q,small){
   return fx(p,`<div class="q ${small?'small':''}">${h}</div>`);
 }
 const qRef=(p,label='السؤال الذي جرّبته')=>`<div class="qref"><div class="qlab">${label}</div>${qView(p,p.tryQ,true)}</div>`;
-function choicesHTML(p,q){return `<div class="list">${q.choices.map((x,i)=>`<button class="opt" data-c="${i}"><span class="n">${L[i]}</span><span>${fx(p,x)}</span></button>`).join('')}</div>`;}
-function wireChoices(q,cb){
-  const bs=[...app.querySelectorAll('.opt[data-c]')];
-  bs.forEach(b=>b.onclick=()=>{
-    const k=+b.dataset.c, ok=k===q.ans;
-    bs.forEach((x,i)=>{x.disabled=true; if(i===q.ans)x.classList.add('ok'); else if(i===k)x.classList.add('bad'); else x.classList.add('dim');});
-    snd(ok?'right':'wrong');
-    cb(ok,k);
-  });
-}
+function choicesHTML(p,q){return `<div class="list">${q.choices.map((x,i)=>`<div class="opt" data-c="${i}"><span class="n">${L[i]}</span><span>${fx(p,x)}</span></div>`).join('')}</div>`;}
 function render(){
   document.body.classList.toggle('ar',S.digits==='ar');
   ({home,lesson,area})[view.name]();
@@ -1264,7 +1254,7 @@ function settings(){
 }
 
 /* ---------- lesson: 1 question, then its explanation ---------- */
-const SECTION=t=>({try:'جرّب أولًا',explain:'الشرح'})[t];
+const SECTION=t=>({try:'فكّر أولًا',explain:'الشرح'})[t];
 function lesson(){
   const p=PAT[view.pid], seq=seqOf(p), sc=seq[view.k];
   S.resume[p.id]=Object.assign({},view); save();
@@ -1274,14 +1264,23 @@ function lesson(){
 
   if(sc.t==='try'){
     const q=p.tryQ;
-    html=`<span class="chip">${areaName(p)}</span><h2>جرّب بدون مساعدة</h2>${qView(p,q)}${choicesHTML(p,q)}<div id="fb"></div>
-      <div class="bottom">${btn('التالي: الشرح',true)}</div>`;
+    /* no attempt to grade: the student thinks it over, then asks to see the answer */
+    const why=p.fb?p.fb.map((t,i)=>i===q.ans?'':`<div class="why"><b>${L[i]}</b> ${fx(p,t)}</div>`).join(''):'';
+    html=`<span class="chip">${areaName(p)}</span><h2>فكّر في السؤال</h2>
+      <p class="hint">خذ وقتك وخمّن الإجابة في ذهنك، ثم اعرضها متى شئت.</p>${qView(p,q)}${choicesHTML(p,q)}<div id="fb"></div>
+      <div class="bottom">${btn('اعرض الإجابة')}</div>`;
     wire=()=>{
-      wireChoices(q,(ok,k)=>{
-        document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'✓ إجابة صحيحة':'✕ إجابة غير صحيحة'}</b>${p.fb?fx(p,p.fb[k].replace(/^صحيح: /,'')):''}</div>`;
-        document.getElementById('next').disabled=false;
-      });
-      document.getElementById('next').onclick=()=>{view.k++; render(); scrollTo(0,0);};
+      const nb=document.getElementById('next'); let shown=false;
+      nb.onclick=()=>{
+        if(shown){ view.k++; render(); scrollTo(0,0); return; }
+        shown=true;
+        app.querySelectorAll('.opt').forEach((o,i)=>o.classList.add(i===q.ans?'ok':'dim'));
+        document.getElementById('fb').innerHTML=`<div class="fb ok"><b>الإجابة: ${L[q.ans]}</b>${p.fb?fx(p,p.fb[q.ans].replace(/^صحيح: /,'')):''}
+          ${why?`<button class="whybtn" id="whyb">لماذا ليست الخيارات الأخرى؟</button><div class="whys" id="whys" hidden>${why}</div>`:''}</div>`;
+        const wb=document.getElementById('whyb'); if(wb) wb.onclick=()=>{document.getElementById('whys').hidden=false; wb.remove();};
+        nb.textContent='التالي: الشرح'; snd('right');
+        document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'nearest'});
+      };
     };
   } else {
     /* one idea per scene, each with a fixed step label */
