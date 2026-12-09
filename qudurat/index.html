@@ -50,36 +50,46 @@
   .btn:disabled{background:#d6d9de;box-shadow:none}
   .link{min-height:44px;color:var(--muted);font-weight:600;font-size:15px;align-self:center;padding:0 12px}
 
-  /* home and area lists: grouped cards with a quiet icon per row */
-  .homehead{display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:14px}
-  .homehead h1{flex:1}
-  .next-card{background:var(--card);border-radius:20px;padding:18px 18px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column}
-  .next-card h2{margin:0}
-  .next-card .s{color:var(--muted);font-size:15px;margin:2px 0 12px}
-  .overall{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:14px}
-  .overall .bar{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
-  .overall .bar i{display:block;height:100%;background:var(--accent);border-radius:6px}
-  .sech{display:flex;align-items:baseline;justify-content:space-between;margin:24px 4px 8px}
-  .sech b{font-size:15px}
-  .sech span{font-size:13px;color:var(--faint)}
-  .plist{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:0 14px}
-  .prow{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 0;border-bottom:1px solid var(--line);text-align:right;width:100%}
-  .prow:last-child{border-bottom:0}
-  .prow:active{opacity:.7}
-  .prow .tx{flex:1;min-width:0}
-  .prow .t{display:block;font-weight:600;font-size:16.5px;line-height:1.5}
-  .prow .s{display:block;font-size:13.5px;color:var(--muted);line-height:1.6}
-  .prow .chev{color:var(--faint);font-size:20px;flex:none}
-  .ico{width:42px;height:42px;border-radius:12px;background:var(--accentSoft);color:var(--accentInk);display:grid;place-items:center;font-weight:700;font-size:17px;line-height:1;flex:none}
+  /* path, top status and bottom tabs (Mimo-style) */
+  .ico{width:44px;height:44px;border-radius:12px;background:var(--accentSoft);color:var(--accentInk);display:grid;place-items:center;font-weight:700;font-size:17px;line-height:1;flex:none}
   .ico.sm{font-size:12.5px}
   .ico svg{display:block}
   body.ar .icroot{transform:scaleX(-1)}
-  .pn{width:30px;height:30px;border-radius:9px;background:var(--accentSoft);color:var(--accentInk);font-size:14px;font-weight:700;display:grid;place-items:center;flex:none}
-  .pn.done{background:var(--okSoft);color:var(--ok)}
-  .okb{width:24px;height:24px;border-radius:50%;background:var(--okSoft);color:var(--ok);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
-  .pill{font-size:12px;font-weight:600;color:var(--accentInk);background:var(--accentSoft);border-radius:999px;padding:1px 9px;flex:none}
-  .mini{display:block;height:4px;width:72px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
-  .mini i{display:block;height:100%;background:var(--accent)}
+  .hud{display:flex;align-items:center;gap:8px;min-height:48px;margin-bottom:8px}
+  .hud h1{flex:1}
+  .hpill{display:inline-flex;align-items:center;gap:5px;background:var(--card);border-radius:999px;padding:4px 11px;font-weight:700;font-size:15px;box-shadow:var(--shadow);line-height:1.6;white-space:nowrap}
+  .hpill.sm{font-size:13px;font-weight:600;color:var(--muted)}
+  .flame{fill:#ea7a1c}
+  .off .flame{fill:#c9ccd1}
+  .tracks{display:grid;grid-template-columns:1fr 1fr;background:#ebebe6;border-radius:12px;padding:4px;margin:4px 0 6px}
+  .tracks button{padding:8px;border-radius:9px;font-weight:600;font-size:15px;color:var(--muted)}
+  .tracks button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .chap{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;margin:18px 0 22px}
+  .chap .tx{flex:1;min-width:0}
+  .chap .t{font-weight:700;font-size:17px;line-height:1.5}
+  .chap .s{font-size:13px;color:var(--muted)}
+  .chap .bar{display:block;height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px;max-width:170px}
+  .chap .bar i{display:block;height:100%;background:var(--accent)}
+  .chap.full .bar i{background:var(--ok)}
+  .nodes{display:flex;flex-direction:column;align-items:center;gap:16px;padding-bottom:4px}
+  .node{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;transition:transform .1s}
+  .node.done{background:var(--ok);color:#fff;box-shadow:0 5px 0 #0f5f2d}
+  .node.cur{width:76px;height:76px;background:var(--accent);color:#fff;box-shadow:0 6px 0 #1a46b8}
+  .node.todo{background:#e4e4de;color:#8b9099;box-shadow:0 5px 0 #d2d2cb}
+  .node.sel{outline:6px solid var(--accentSoft);outline-offset:3px}
+  .node.done.sel{outline-color:var(--okSoft)}
+  .node:active{transform:translateY(4px)}
+  .bub{position:relative;width:min(300px,100%);background:var(--card);border-radius:16px;padding:12px 16px 14px;box-shadow:0 8px 24px rgba(16,24,40,.12);text-align:center;margin-top:2px;animation:fade .2s}
+  .bub:before{content:"";position:absolute;bottom:100%;left:calc(50% + var(--ax,0px) - 9px);border:9px solid transparent;border-bottom-color:var(--card)}
+  .bub b{display:block;font-size:17px;line-height:1.5}
+  .bub .s{font-size:14px;color:var(--muted);line-height:1.6}
+  .bub .btn{min-height:44px;margin-top:10px;font-size:16px}
+  .bub .btn.again{background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+  .tabspace{height:96px;flex:none}
+  .tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:6px 0 calc(env(safe-area-inset-bottom) + 8px);z-index:5}
+  .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--faint);min-height:52px;justify-content:center}
+  .tabs button.on{color:var(--accent)}
+  .tabs svg{display:block}
 
   /* the question: one quiet card */
   .q{background:var(--card);border-radius:18px;padding:20px 18px;box-shadow:var(--shadow)}
@@ -156,63 +166,90 @@
   .mk.y{color:var(--ok)}
   .mk.n{color:var(--bad)}
 
-  /* explanation "video": a fixed spotlight with a step label on top */
-  .qref{width:100%;margin-bottom:12px;transition:opacity .45s ease}
-  .qlab{font-size:13px;color:var(--faint);margin:0 2px 6px}
-  .qref .q{background:#efefea;box-shadow:none;transition:box-shadow .45s ease,background .45s ease}
-  .qref.dim{opacity:.35}
-  .qref.focus .q{background:#fff;box-shadow:0 0 0 2px var(--accent),0 6px 18px rgba(37,99,235,.15)}
-  .player{background:var(--card);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
-  .vid{min-height:min(46vh,400px);cursor:pointer;padding:14px 20px 20px;display:flex;flex-direction:column}
-  .vtag{align-self:center;font-size:13px;font-weight:700;line-height:1.7;color:var(--accentInk);background:var(--accentSoft);border-radius:999px;padding:2px 12px;animation:fade .3s}
-  .vtag:empty{visibility:hidden}
+  /* a lesson: one idea per screen */
+  .ltop{display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:10px}
+  .ltop .prog{height:8px;border-radius:8px}
+  .step{flex:1;display:flex;flex-direction:column}
+  .step.fwd{animation:stepFwd .32s ease}
+  .step.back{animation:stepBack .32s ease}
+  @keyframes stepFwd{from{opacity:0;transform:translateX(-26px)}}
+  @keyframes stepBack{from{opacity:0;transform:translateX(26px)}}
+  .vtag{align-self:flex-start;font-size:13px;font-weight:700;line-height:1.7;color:var(--accentInk);background:var(--accentSoft);border-radius:999px;padding:2px 12px;margin:18px 0 10px}
   .vtag.trap{color:var(--bad);background:var(--badSoft)}
   .vtag.gold{color:var(--gold);background:var(--goldSoft)}
-  .vbody{flex:1;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-  .vid .sc{animation:scIn .4s ease}
-  .vid .sc.out{animation:scOut .32s ease forwards}
-  @keyframes scIn{from{opacity:0;transform:translateY(14px)}}
-  @keyframes scOut{to{opacity:0;transform:translateY(-14px)}}
-  .vtitle{font-size:31px;font-weight:700;text-align:center;line-height:1.5}
-  .varea{font-size:15px;color:var(--muted);text-align:center}
-  .vline{font-size:21px;line-height:1.9}
-  .vline.soft{color:var(--muted);font-size:17px;margin-top:10px;text-align:center}
-  .vgold{font-size:22px;line-height:1.85;font-weight:700;text-align:center}
-  .vdemo{font-size:16px}
-  .vid b{font-weight:700;background:linear-gradient(var(--accentSoft),var(--accentSoft)) no-repeat right/0% 100%;transition:background-size .6s ease;border-radius:3px}
-  .vid .sc.done b{background-size:100% 100%}
-  .caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);vertical-align:-3px;margin:0 1px;animation:blink .8s steps(1) infinite}
-  .vid.paused .caret{animation:none}
-  @keyframes blink{50%{opacity:0}}
-  .vid.recap{min-height:0;display:block;cursor:default;padding:12px 18px 6px}
-  .recap-h{font-size:13px;color:var(--faint);text-align:center}
-  .rsec{padding:12px 0 14px;border-bottom:1px solid var(--line)}
-  .rsec:last-child{border-bottom:0}
-  .rsec .vtag{display:inline-block;margin-bottom:6px}
-  .vid.recap .sc{animation:none}
-  .vid.recap .vtitle{font-size:22px;text-align:right}
-  .vid.recap .varea{text-align:right;font-size:14px}
-  .vid.recap .vline,.vid.recap .vgold{font-size:16px;text-align:right}
-  .vid.recap .vline.soft{font-size:14px;text-align:right;margin-top:6px}
-  .taphint{text-align:center;font-size:13px;color:var(--faint);margin-top:6px}
-  .sdots{display:flex;justify-content:center;gap:7px;margin-top:12px}
-  .sdots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:all .3s}
-  .sdots i.done{background:#9fb8f3}
-  .sdots i.now{background:var(--accent);width:22px;border-radius:5px}
-  .vctl{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px}
-  .vbtn{min-height:40px;padding:0 18px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);font-weight:600;font-size:15px}
+  .step > .vtag:first-child{margin-top:6px}
+  .vtitle{font-size:30px;font-weight:700;line-height:1.5}
+  .vline{font-size:20px;line-height:1.95}
+  .soft{color:var(--muted);font-size:16px;line-height:1.8;margin-top:12px;text-align:center}
+  .vdemo{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);font-size:16px}
+  .vgold{background:var(--goldSoft);border-radius:18px;padding:22px 18px;font-size:22px;line-height:1.85;font-weight:700;text-align:center;margin-top:4px}
+  .qref{transition:opacity .3s}
+  .qlab{font-size:12.5px;color:var(--faint);margin:0 2px 5px}
+  .qref .q{background:#efefea;box-shadow:none}
+  .qref.dim{opacity:.45}
+  .qref.focus .q{background:#fff;box-shadow:0 0 0 2px var(--accent),0 6px 18px rgba(37,99,235,.15)}
+  .foot{position:sticky;bottom:0;margin-top:auto;display:flex;gap:10px;padding:16px 0 4px;background:linear-gradient(rgba(246,246,243,0),var(--bg) 26%)}
+  .foot .btn{flex:1}
+  .back{width:58px;min-height:54px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:20px;font-weight:700;color:var(--muted);flex:none}
 
-  /* settings sheet */
-  .scrim{position:fixed;inset:0;background:rgba(20,24,36,.3);display:flex;align-items:flex-end;justify-content:center;z-index:10;animation:fade .2s}
-  .sheet{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 18px);animation:up .25s ease}
-  .sheet h3{margin:0 0 4px}
-  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-  .seg button{min-height:64px;border-radius:14px;border:1.5px solid var(--line);font-weight:700;line-height:1.4}
-  .seg button small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+  /* lesson complete */
+  .badge{width:100px;height:100px;border-radius:50%;background:var(--okSoft);display:grid;place-items:center;margin:48px auto 14px;animation:pop .5s ease}
+  .badge i{width:66px;height:66px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
+  @keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.06)}}
+  .center{text-align:center}
+  .goalhit{display:table;margin:10px auto 0;font-size:13.5px;font-weight:700;color:var(--ok);background:var(--okSoft);border-radius:999px;padding:2px 12px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .stat{background:var(--card);border-radius:14px;padding:12px 6px;text-align:center;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:18px;line-height:1.6}
+  .stat span{font-size:12.5px;color:var(--muted)}
+
+  /* rules */
+  .search{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:0 14px;box-shadow:var(--shadow);color:var(--faint);margin:4px 0 6px}
+  .search input{flex:1;border:0;outline:0;background:none;font:inherit;font-size:16px;color:var(--ink);min-height:46px;-webkit-user-select:text;user-select:text}
+  .gh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 8px}
+  .gh b{font-size:15px}
+  .gh span{font-size:13px;color:var(--faint)}
+  .rl{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:0 14px}
+  .rr{display:block;width:100%;text-align:right;padding:12px 0;border-bottom:1px solid var(--line)}
+  .rr:last-child{border-bottom:0}
+  .rr .t{display:block;font-size:13px;color:var(--muted);font-weight:600}
+  .rr .r{display:block;font-size:15.5px;font-weight:600;line-height:1.75}
+  .rr.no .r{color:var(--faint);font-weight:500}
+  .empty{text-align:center;color:var(--muted);margin-top:40px}
+
+  /* progress */
+  .card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px}
+  .bigstreak{display:flex;align-items:center;gap:12px}
+  .bigstreak .n{font-size:34px;font-weight:700;line-height:1.2}
+  .bigstreak .l{color:var(--muted);font-size:14.5px}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;text-align:center}
+  .week i{display:block;width:28px;height:28px;border-radius:50%;margin:0 auto 3px;background:#efefea}
+  .week i.on{background:var(--ok)}
+  .week i.today{box-shadow:0 0 0 2px var(--accent)}
+  .week span{font-size:11.5px;color:var(--muted)}
+  .facts{display:flex;justify-content:space-around;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+  .facts b{display:block;font-size:18px}
+  .facts span{font-size:12.5px;color:var(--muted)}
+  .goalrow{display:flex;align-items:center;gap:12px}
+  .goalrow .l{color:var(--muted);font-size:14px}
+  .sech{font-weight:700;font-size:15px;margin:22px 4px 8px}
+  .chrow{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:10px 0;border-bottom:1px solid var(--line)}
+  .chrow:last-child{border-bottom:0}
+  .chrow .tx{flex:1}
+  .chrow .t{display:block;font-weight:600;font-size:15px}
+  .chrow .bar{display:block;height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:5px}
+  .chrow .bar i{display:block;height:100%;background:var(--accent)}
+  .chrow .c{font-size:13px;color:var(--muted);white-space:nowrap}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+  .seg.three{grid-template-columns:repeat(3,1fr)}
+  .seg button{min-height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:700;line-height:1.4}
+  .seg button small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
   .seg button.on{border-color:var(--accent);background:var(--accentSoft)}
+  .card h3{margin:0;font-size:16px}
   @keyframes fade{from{opacity:0}}
-  @keyframes up{from{transform:translateY(40px);opacity:.4}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+
 </head>
 <body>
 <div id="app"></div>
@@ -1126,7 +1163,7 @@ const inArea=id=>PATTERNS.filter(p=>p.area===id);
 
 /* ---------- shared ---------- */
 const app=document.getElementById('app');
-let view={name:'home'}, timer=null;
+let view={name:'path'}, timer=null;
 function go(v){clearTimeout(timer);view=v;render();window.scrollTo(0,0);}
 /* a math run never gets separated from the punctuation around it at a line break */
 const tpl=document.createElement('template');
@@ -1148,9 +1185,6 @@ function glue(html){
   return tpl.innerHTML;
 }
 const fx=(p,html)=>p.kind==='math'?glue(M(html)):html;
-const gear=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="#f6f6f3"/><circle cx="15" cy="17" r="2.2" fill="#f6f6f3"/></svg>`;
-const topbar=(frac,label)=>`<div class="top"><button class="x" id="x" aria-label="خروج">✕</button>
-  <div class="prog"><i style="width:${frac*100}%"></i></div><div class="pnum">${label}</div></div>`;
 /* counts follow the digits setting, with correct Arabic number agreement */
 const num=n=>S.digits==='ar'?nAr(n):String(n);
 const countLabel=n=>n===1?'نمط واحد':n===2?'نمطان':n<=10?`${num(n)} أنماط`:`${num(n)} نمطًا`;
@@ -1173,205 +1207,196 @@ function qView(p,q,small){
   else if(q.a) h+=`<div class="cmp"><div><small>القيمة الأولى</small><div class="v">${q.a}</div></div><div><small>القيمة الثانية</small><div class="v">${q.b}</div></div></div>`;
   return fx(p,`<div class="q ${small?'small':''}">${h}</div>`);
 }
-const qRef=(p,label='السؤال الذي جرّبته')=>`<div class="qref"><div class="qlab">${label}</div>${qView(p,p.tryQ,true)}</div>`;
+const qRef=(p,on)=>`<div class="qref ${on?'focus':'dim'}"><div class="qlab">السؤال</div>${qView(p,p.tryQ,true)}</div>`;
 function choicesHTML(p,q){return `<div class="list">${q.choices.map((x,i)=>`<div class="opt" data-c="${i}"><span class="n">${L[i]}</span><span>${fx(p,x)}</span></div>`).join('')}</div>`;}
+const plain=h=>String(h).replace(/<[^>]+>/g,'');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const dayLabel=n=>n===1?'يوم واحد':n===2?'يومان':n<=10?`${num(n)} أيام`:`${num(n)} يومًا`;
+
+/* ---------- daily habit: streak and daily goal (this phone only) ---------- */
+S.resume=S.resume||{}; S.days=S.days||{}; S.goal=S.goal||2; S.st=S.st||{n:0,best:0,last:''}; S.track=S.track||'math';
+if(S.rv!==7){S.resume={};S.rv=7;save();}
+const dkey=t=>{const d=new Date(t);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};
+const today=()=>dkey(Date.now()), yesterday=()=>dkey(Date.now()-864e5);
+const streak=()=>S.st.last===today()||S.st.last===yesterday()?S.st.n:0;
+const doneToday=()=>S.days[today()]||0;
+function logLesson(){
+  const t=today();
+  if(S.st.last!==t){ S.st.n=S.st.last===yesterday()?S.st.n+1:1; S.st.last=t; S.st.best=Math.max(S.st.best||0,S.st.n); }
+  S.days[t]=(S.days[t]||0)+1; save();
+}
+
+/* ---------- icons ---------- */
+const FLAME=`<svg class="flame" width="15" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1c1 3 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 1-2 1-5 1-8z"/></svg>`;
+const CHECK=`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const ring=(f,r=8,w=3)=>{const c=2*Math.PI*r, s=r+w/2+1, v=Math.min(Math.max(f,0),1);
+  return `<svg width="${2*s}" height="${2*s}" viewBox="0 0 ${2*s} ${2*s}" aria-hidden="true"><circle cx="${s}" cy="${s}" r="${r}" fill="none" stroke="#e8e8e3" stroke-width="${w}"/>${v>0?`<circle cx="${s}" cy="${s}" r="${r}" fill="none" stroke="${v>=1?'#15803d':'#2563eb'}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c*v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${s} ${s})"/>`:''}</svg>`;};
+const SVGI=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const TABS=[['path','المسار',SVGI('<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/>')],
+            ['rules','القواعد',SVGI('<path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/>')],
+            ['me','تقدمي',SVGI('<path d="M5 20V11M12 20V5M19 20v-6"/>')]];
+const tabbar=()=>`<div class="tabspace"></div><nav class="tabs">${TABS.map(([id,l,i])=>`<button data-tab="${id}" class="${view.name===id?'on':''}">${i}<span>${l}</span></button>`).join('')}</nav>`;
+function wireTabs(){ app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ if(view.name!==b.dataset.tab) go({name:b.dataset.tab}); }); }
+const hud=title=>`<div class="hud"><h1>${title}</h1><span class="hpill ${streak()?'':'off'}" aria-label="أيام متتالية">${FLAME}${num(streak())}</span>
+  <span class="hpill" aria-label="هدف اليوم">${ring(doneToday()/S.goal)}${num(Math.min(doneToday(),S.goal))} من ${num(S.goal)}</span></div>`;
+
+/* ---------- chapters ---------- */
+const CHAPTERS=[{id:'verb',name:'القسم اللفظي',track:'verb',icon:'أ:ب'}].concat(AREAS.map(a=>({id:a.id,name:a.name,track:'math',icon:AREA_ICON[a.id]})));
+const chPats=c=>c.id==='verb'?PATTERNS.filter(p=>p.sec==='لفظي'):inArea(c.id);
+const chOf=p=>CHAPTERS.find(c=>c.id===(p.area||'verb'));
+const trackOf=p=>p.area?'math':'verb';
+const nextIn=track=>PATTERNS.find(p=>trackOf(p)===track&&!S.learned[p.id]);
+const started=p=>!S.learned[p.id]&&S.resume[p.id]&&S.resume[p.id].k>0;
+function openPattern(pid){
+  const r=!S.learned[pid]&&S.resume[pid];
+  go({name:'lesson',pid,k:r?r.k:0,rev:r?!!r.rev:false,t0:Date.now(),dir:'fwd'});
+}
+
+/* ---------- the path ---------- */
+const ZZ=[0,-50,-80,-50,0,50,80,50];
+function path(){
+  const track=S.track, nx=nextIn(track);
+  const sel=view.sel&&PAT[view.sel]&&trackOf(PAT[view.sel])===track?view.sel:(nx?nx.id:null);
+  let k=0;
+  const chs=CHAPTERS.filter(c=>c.track===track).map(c=>{
+    const ps=chPats(c), d=ps.filter(p=>S.learned[p.id]).length;
+    return `<div class="chap ${d===ps.length?'full':''}">${ico(c.icon)}<div class="tx"><div class="t">${c.name}</div>
+        <div class="s">${d===ps.length?'اكتمل الفصل':d?`أكملت ${num(d)} من ${num(ps.length)}`:countLabel(ps.length)}</div><span class="bar"><i style="width:${d/ps.length*100}%"></i></span></div></div>
+      <div class="nodes">${ps.map((p,i)=>{
+        const x=ZZ[(k++)%ZZ.length], done=S.learned[p.id], cur=nx&&p.id===nx.id;
+        const node=`<button class="node ${done?'done':cur?'cur':'todo'} ${p.id===sel?'sel':''}" style="transform:translateX(${x}px)" data-node="${p.id}" aria-label="${esc(plain(p.name))}">${done?CHECK:num(i+1)}</button>`;
+        const bub=p.id!==sel?'':`<div class="bub" style="--ax:${x}px"><b>${fx(p,p.name)}</b><div class="s">${fx(p,p.short)}</div>
+          <button class="btn ${done?'again':''}" data-open="${p.id}">${done?'أعد الدرس':started(p)?'تابع':'ابدأ'}</button></div>`;
+        return node+bub;}).join('')}</div>`;
+  }).join('');
+  app.innerHTML=`${hud('أنماط القدرات')}
+    <div class="tracks" role="tablist"><button data-track="math" class="${track==='math'?'on':''}">القسم الكمي</button><button data-track="verb" class="${track==='verb'?'on':''}">القسم اللفظي</button></div>
+    ${chs}${!nx?'<div class="empty">أكملت كل دروس هذا القسم. يمكنك إعادة أي درس.</div>':''}${tabbar()}`;
+  app.querySelectorAll('[data-track]').forEach(b=>b.onclick=()=>{ S.track=b.dataset.track; save(); go({name:'path'}); });
+  app.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{ view.sel=b.dataset.node; view.keep=true; render(); });
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPattern(b.dataset.open));
+  wireTabs();
+  if(view.keep){ view.keep=false; const bb=app.querySelector('.bub'); if(bb) bb.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+  else requestAnimationFrame(()=>{ const e=app.querySelector('.node.sel'); if(e) e.scrollIntoView({block:'center'}); });
+}
+
+/* ---------- a lesson: one idea per screen ---------- */
+const stepsOf=p=>['intro','q','method','apply','trap',...(p.vary?['vary']:[]),'rule'];
+function answerBox(p){
+  const q=p.tryQ, why=p.fb?p.fb.map((t,i)=>i===q.ans?'':`<div class="why"><b>${L[i]}</b> ${fx(p,t)}</div>`).join(''):'';
+  return `<div class="fb ok"><b>الإجابة: ${L[q.ans]}</b>${p.fb?fx(p,p.fb[q.ans].replace(/^صحيح: /,'')):''}
+    ${why?`<button class="whybtn" id="whyb">لماذا ليست الخيارات الأخرى؟</button><div class="whys" id="whys" hidden>${why}</div>`:''}</div>`;
+}
+function lesson(){
+  const p=PAT[view.pid], st=stepsOf(p), s=st[view.k], q=p.tryQ;
+  S.resume[p.id]={k:view.k,rev:view.rev}; save();
+  const tag=(t,c='')=>`<span class="vtag ${c}">${t}</span>`;
+  let h='', label='متابعة';
+  if(s==='intro') h=`${tag('النمط')}<div class="vtitle">${fx(p,p.name)}</div><div style="color:var(--muted)">${chOf(p).name}</div>${tag('كيف تعرفه')}<div class="vline">${fx(p,p.card.spot)}</div>`;
+  if(s==='q'){ h=`<span class="chip">${chOf(p).name}</span><h2>فكّر في السؤال</h2>
+      <p class="hint">خذ وقتك وخمّن الإجابة في ذهنك، ثم اعرضها متى شئت.</p>${qView(p,q)}${choicesHTML(p,q)}<div id="fb">${view.rev?answerBox(p):''}</div>`;
+    if(!view.rev) label='اعرض الإجابة'; }
+  if(s==='method') h=qRef(p,false)+tag('الطريقة')+`<div class="vline">${fx(p,p.rule)}</div>`;
+  if(s==='apply')  h=qRef(p,true)+tag('التطبيق على سؤالك')+`<div class="vdemo">${fx(p,p.demo())}</div><div class="soft">${fx(p,p.demoNote)}</div>`;
+  if(s==='trap')   h=qRef(p,false)+tag('الفخ','trap')+`<div class="vline">${fx(p,p.card.traps)}</div>`;
+  if(s==='vary')   h=qRef(p,false)+tag('كيف يأتي بشكل مختلف')+`<div class="vline">${fx(p,p.vary)}</div>`;
+  if(s==='rule'){  h=tag('القاعدة','gold')+`<div class="vgold">${fx(p,p.card.gold)}</div>`; label='إنهاء الدرس'; }
+  app.innerHTML=`<div class="ltop"><button class="x" id="x" aria-label="خروج">✕</button><div class="prog"><i style="width:${(view.k+1)/st.length*100}%"></i></div></div>
+    <div class="step ${view.dir||''}">${h}</div>
+    <div class="foot">${view.k>0?'<button class="back" id="back" aria-label="الخطوة السابقة">→</button>':''}<button class="btn" id="next">${label}</button></div>`;
+  view.dir='';
+  if(s==='q'&&view.rev){
+    app.querySelectorAll('.opt').forEach((o,i)=>o.classList.add(i===q.ans?'ok':'dim'));
+    const wb=document.getElementById('whyb'); if(wb) wb.onclick=()=>{ document.getElementById('whys').hidden=false; wb.remove(); };
+  }
+  document.getElementById('x').onclick=()=>go({name:'path',sel:p.id});
+  const bk=document.getElementById('back'); if(bk) bk.onclick=()=>{ view.k--; view.dir='back'; render(); scrollTo(0,0); };
+  document.getElementById('next').onclick=()=>{
+    if(s==='q'&&!view.rev){ view.rev=true; render(); snd('right'); document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    if(view.k===st.length-1){
+      S.learned[p.id]=true; delete S.resume[p.id]; logLesson(); snd('done');
+      go({name:'done',pid:p.id,mins:Math.max(1,Math.round((Date.now()-view.t0)/60000)),hit:doneToday()===S.goal}); return;
+    }
+    view.k++; view.dir='fwd'; render(); scrollTo(0,0);
+  };
+}
+
+/* ---------- lesson complete ---------- */
+function done(){
+  const p=PAT[view.pid], i=PATTERNS.indexOf(p);
+  const nx=PATTERNS.slice(i+1).find(x=>trackOf(x)===trackOf(p)&&!S.learned[x.id])||PATTERNS.find(x=>!S.learned[x.id]);
+  app.innerHTML=`<div class="badge"><i>${CHECK.replace('stroke="currentColor"','stroke="#fff"').replace(/width="26" height="26"/,'width="34" height="34"')}</i></div>
+    <div class="center"><h2 style="font-size:25px;margin:0">اكتمل الدرس</h2><div style="color:var(--muted)">${fx(p,p.name)}</div></div>
+    ${view.hit?'<span class="goalhit">حققت هدف اليوم</span>':''}
+    <div class="vgold" style="margin-top:20px;font-size:18px;padding:14px 16px"><small style="display:block;color:var(--gold);font-size:13px">القاعدة</small>${fx(p,p.card.gold)}</div>
+    <div class="stats"><div class="stat"><b>${dayLabel(streak())}</b><span>متتالية</span></div>
+      <div class="stat"><b>${num(Math.min(doneToday(),S.goal))} من ${num(S.goal)}</b><span>هدف اليوم</span></div>
+      <div class="stat"><b>${num(view.mins)} د</b><span>مدة الدرس</span></div></div>
+    <div class="bottom">${nx?`<button class="btn" id="nx">الدرس التالي: ${fx(nx,nx.name)}</button>`:''}<button class="link" id="home">العودة إلى المسار</button></div>`;
+  if(nx) document.getElementById('nx').onclick=()=>openPattern(nx.id);
+  document.getElementById('home').onclick=()=>go({name:'path',sel:nx&&trackOf(nx)===trackOf(p)?nx.id:p.id});
+}
+
+/* ---------- rules: every learned rule, for a quick review ---------- */
+const norm=t=>plain(t).replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>AR.indexOf(d)).toLowerCase();
+function rules(){
+  const n=PATTERNS.filter(p=>S.learned[p.id]).length;
+  app.innerHTML=`${`<div class="hud"><h1>القواعد</h1><span class="hpill sm">تعلمت ${num(n)} من ${num(PATTERNS.length)}</span></div>`}
+    <label class="search">${SVGI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input id="sq" type="search" placeholder="ابحث عن نمط أو قاعدة" value="${esc(view.q||'')}" autocomplete="off"></label>
+    <div id="rl"></div>${tabbar()}`;
+  const draw=()=>{
+    const t=norm(view.q||'').trim();
+    const html=CHAPTERS.map(c=>{
+      const all=chPats(c), ps=all.filter(p=>!t||norm(p.name+' '+p.short+' '+p.card.gold).includes(t)); if(!ps.length) return '';
+      return `<div class="gh"><b>${c.name}</b><span>${num(all.filter(p=>S.learned[p.id]).length)} من ${num(all.length)}</span></div>
+        <div class="rl">${ps.map(p=>`<button class="rr ${S.learned[p.id]?'':'no'}" data-open="${p.id}"><span class="t">${fx(p,p.name)}</span><span class="r">${S.learned[p.id]?fx(p,p.card.gold):'لم تتعلمه بعد'}</span></button>`).join('')}</div>`;
+    }).join('');
+    const box=document.getElementById('rl'); box.innerHTML=html||'<div class="empty">لا توجد نتائج.</div>';
+    box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPattern(b.dataset.open));
+  };
+  const inp=document.getElementById('sq'); inp.oninput=()=>{ view.q=inp.value; draw(); };
+  draw(); wireTabs();
+}
+
+/* ---------- progress and settings ---------- */
+const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function me(){
+  const s=streak(), studied=Object.keys(S.days).length, total=PATTERNS.filter(p=>S.learned[p.id]).length;
+  const week=[6,5,4,3,2,1,0].map(b=>{const t=Date.now()-b*864e5, k=dkey(t); return `<div><i class="${S.days[k]?'on':''} ${b===0?'today':''}"></i><span>${WD[new Date(t).getDay()].replace('ال','')}</span></div>`;}).join('');
+  const dt=doneToday();
+  app.innerHTML=`<div class="hud"><h1>تقدمي</h1></div>
+    <div class="card"><div class="bigstreak"><svg width="34" height="40" viewBox="0 0 16 18" class="${s?'':'off'}" aria-hidden="true"><path class="flame" d="M8 1c1 3 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 1-2 1-5 1-8z"/></svg>
+      <div><div class="n">${num(s)}</div><div class="l">${s?'أيام متتالية من الدراسة':'أنهِ درسًا اليوم لتبدأ سلسلة جديدة'}</div></div></div>
+      <div class="week">${week}</div>
+      <div class="facts"><div><b>${dayLabel(S.st.best||0)}</b><span>أطول سلسلة</span></div><div><b>${num(studied)}</b><span>أيام الدراسة</span></div><div><b>${num(total)} من ${num(PATTERNS.length)}</b><span>الدروس</span></div></div></div>
+    <div class="sech">هدف اليوم</div>
+    <div class="card"><div class="goalrow">${ring(dt/S.goal,20,6)}<div><b>${dt>=S.goal?'حققت هدف اليوم':`${num(Math.min(dt,S.goal))} من ${num(S.goal)}`}</b><div class="l">كم درسًا تريد في اليوم؟</div></div></div>
+      <div class="seg three">${[1,2,3].map(g=>`<button data-goal="${g}" class="${S.goal===g?'on':''}">${g===1?'درس واحد':g===2?'درسان':`${num(3)} دروس`}<small>${g===1?'هادئ':g===2?'منتظم':'مكثف'}</small></button>`).join('')}</div></div>
+    <div class="sech">الفصول</div>
+    <div class="card" style="padding:4px 16px">${CHAPTERS.map(c=>{const ps=chPats(c), d=ps.filter(p=>S.learned[p.id]).length;
+      return `<button class="chrow" data-ch="${c.id}">${ico(c.icon)}<span class="tx"><span class="t">${c.name}</span><span class="bar"><i style="width:${d/ps.length*100}%"></i></span></span><span class="c">${num(d)} من ${num(ps.length)}</span></button>`;}).join('')}</div>
+    <div class="sech">الإعدادات</div>
+    <div class="card"><h3>شكل الأرقام</h3><div class="seg">
+        <button data-d="ar" class="${S.digits==='ar'?'on':''}"><span class="m" style="direction:rtl">٣س + ٢</span><small>عربية (الافتراضي)</small></button>
+        <button data-d="en" class="${S.digits==='en'?'on':''}"><span class="m" style="direction:ltr">3x + 2</span><small>إنجليزية</small></button></div>
+      <h3 style="margin-top:12px">الأصوات</h3><div class="seg">
+        <button data-s="on" class="${S.sound!==false?'on':''}">تشغيل<small>أصوات عند الضغط</small></button>
+        <button data-s="off" class="${S.sound===false?'on':''}">إيقاف<small>بدون أصوات</small></button></div></div>
+    ${tabbar()}`;
+  const keep=()=>{const y=scrollY; render(); scrollTo(0,y);};
+  app.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{ S.goal=+b.dataset.goal; save(); keep(); });
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ S.digits=b.dataset.d; save(); keep(); });
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ S.sound=b.dataset.s==='on'; save(); keep(); });
+  app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{ const c=CHAPTERS.find(x=>x.id===b.dataset.ch), ps=chPats(c);
+    S.track=c.track; save(); go({name:'path',sel:(ps.find(p=>!S.learned[p.id])||ps[0]).id}); });
+  wireTabs();
+}
+
 function render(){
   document.body.classList.toggle('ar',S.digits==='ar');
-  ({home,lesson,area})[view.name]();
+  if(!({path,rules,me,lesson,done})[view.name]) view={name:'path'};
+  ({path,rules,me,lesson,done})[view.name]();
 }
-
-/* ---------- home: one clear next step ---------- */
-S.resume=S.resume||{};
-if(S.rv!==6){S.resume={};S.rv=6;save();}
-function seqOf(p){
-  return [{t:'try'},{t:'explain'}];
-}
-function openPattern(pid){
-  const r=S.resume[pid];
-  go(r&&r.k>0?Object.assign({},r,{name:'lesson'}):{name:'lesson',pid,k:0,right:0});
-}
-function home(){
-  const nextP=PATTERNS.find(p=>!S.learned[p.id]);
-  const total=PATTERNS.length, doneAll=PATTERNS.filter(p=>S.learned[p.id]).length;
-  const started=p=>!S.learned[p.id]&&S.resume[p.id]&&S.resume[p.id].k>0;
-  const end=p=>S.learned[p.id]?'<span class="okb">✓</span>':started(p)?'<span class="pill">بدأته</span>':'';
-  const overall=`<div class="overall"><span>أكملت ${num(doneAll)} من ${num(total)}</span><span class="bar"><i style="width:${doneAll/total*100}%"></i></span></div>`;
-  const card=nextP
-    ?`<div class="next-card"><span class="chip">${started(nextP)?'تابع من حيث توقفت':'خطوتك التالية'}، ${areaName(nextP)}</span>
-        <h2>${fx(nextP,nextP.name)}</h2><div class="s">${fx(nextP,nextP.short)}</div>${overall}
-        <button class="btn" id="go">${started(nextP)?'تابع':'ابدأ'}</button></div>`
-    :`<div class="next-card"><span class="chip">أحسنت</span><h2>أكملت كل الأنماط</h2><div class="s">يمكنك إعادة أي نمط من القائمة.</div>${overall}</div>`;
-  const verbal=PATTERNS.filter(p=>p.sec==='لفظي'), mathN=PATTERNS.filter(p=>p.area).length;
-  app.innerHTML=`
-    <div class="homehead"><h1>أنماط القدرات</h1><button class="icon-btn" id="set" aria-label="الإعدادات">${gear}</button></div>
-    ${card}
-    <div class="sech"><b>القسم اللفظي</b><span>${countLabel(verbal.length)}</span></div>
-    <div class="plist">${verbal.map(p=>`<button class="prow" data-open="${p.id}">${ico(VERB_ICON[p.id]||'')}
-      <span class="tx"><span class="t">${p.name}</span><span class="s">${p.short}</span></span>${end(p)}<span class="chev">‹</span></button>`).join('')}</div>
-    <div class="sech"><b>القسم الكمي</b><span>${countLabel(mathN)}</span></div>
-    <div class="plist">${AREAS.map(ar=>{const ps=inArea(ar.id), done=ps.filter(p=>S.learned[p.id]).length;
-      return `<button class="prow" data-area="${ar.id}">${ico(AREA_ICON[ar.id])}
-        <span class="tx"><span class="t">${ar.name}</span><span class="s">${done?`أكملت ${num(done)} من ${num(ps.length)}`:countLabel(ps.length)}</span>
-        ${done&&done<ps.length?`<span class="mini"><i style="width:${done/ps.length*100}%"></i></span>`:''}</span>
-        ${done===ps.length?'<span class="okb">✓</span>':''}<span class="chev">‹</span></button>`;}).join('')}</div>`;
-  const g=document.getElementById('go'); if(g) g.onclick=()=>openPattern(nextP.id);
-  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPattern(b.dataset.open));
-  app.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>go({name:'area',id:b.dataset.area}));
-  document.getElementById('set').onclick=settings;
-}
-
-function area(){
-  const ar=AREAS.find(a=>a.id===view.id), ps=inArea(ar.id), done=ps.filter(p=>S.learned[p.id]).length;
-  app.innerHTML=`<div class="top"><button class="x" id="x" aria-label="رجوع">→</button><div class="ttl">${ar.name}</div>${ico(AREA_ICON[ar.id])}</div>
-    <div class="overall"><span>${countLabel(ps.length)}، أكملت ${num(done)}</span><span class="bar"><i style="width:${done/ps.length*100}%"></i></span></div>
-    <div class="plist">${ps.map((p,i)=>{const d=S.learned[p.id], st=!d&&S.resume[p.id]&&S.resume[p.id].k>0;
-      return `<button class="prow" data-open="${p.id}"><span class="pn ${d?'done':''}">${d?'✓':num(i+1)}</span>
-        <span class="tx"><span class="t">${fx(p,p.name)}</span><span class="s">${fx(p,p.short)}</span></span>${st?'<span class="pill">بدأته</span>':''}<span class="chev">‹</span></button>`;}).join('')}</div>`;
-  document.getElementById('x').onclick=()=>go({name:'home'});
-  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPattern(b.dataset.open));
-}
-
-function settings(){
-  const sc=document.createElement('div'); sc.className='scrim';
-  const draw=()=>{sc.innerHTML=`<div class="sheet">
-      <h3>شكل الأرقام</h3>
-      <div class="seg">
-        <button data-d="ar" class="${S.digits==='ar'?'on':''}"><span class="m" style="direction:rtl">٣س + ٢</span><small>عربية (الافتراضي)</small></button>
-        <button data-d="en" class="${S.digits==='en'?'on':''}"><span class="m" style="direction:ltr">3x + 2</span><small>إنجليزية</small></button>
-      </div>
-      <h3 style="margin-top:6px">الأصوات</h3>
-      <div class="seg">
-        <button data-s="on" class="${S.sound!==false?'on':''}">تشغيل<small>أصوات عند الضغط</small></button>
-        <button data-s="off" class="${S.sound===false?'on':''}">إيقاف<small>بدون أصوات</small></button>
-      </div>
-      <button class="btn" id="close">تم</button></div>`;
-    sc.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.digits=b.dataset.d;save();draw();render();});
-    sc.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.sound=b.dataset.s==='on';save();draw();});
-    sc.querySelector('#close').onclick=()=>sc.remove();
-    sc.querySelector('.sheet').onclick=e=>e.stopPropagation();
-  };
-  sc.onclick=()=>sc.remove(); draw(); document.body.appendChild(sc);
-}
-
-/* ---------- lesson: 1 question, then its explanation ---------- */
-const SECTION=t=>({try:'فكّر أولًا',explain:'الشرح'})[t];
-function lesson(){
-  const p=PAT[view.pid], seq=seqOf(p), sc=seq[view.k];
-  S.resume[p.id]=Object.assign({},view); save();
-  const leave=()=>{clearTimeout(timer); go(p.area?{name:'area',id:p.area}:{name:'home'});};
-  const btn=(label,dis)=>`<button class="btn" id="next" ${dis?'disabled':''}>${label}</button>`;
-  let html='', wire=()=>{};
-
-  if(sc.t==='try'){
-    const q=p.tryQ;
-    /* no attempt to grade: the student thinks it over, then asks to see the answer */
-    const why=p.fb?p.fb.map((t,i)=>i===q.ans?'':`<div class="why"><b>${L[i]}</b> ${fx(p,t)}</div>`).join(''):'';
-    html=`<span class="chip">${areaName(p)}</span><h2>فكّر في السؤال</h2>
-      <p class="hint">خذ وقتك وخمّن الإجابة في ذهنك، ثم اعرضها متى شئت.</p>${qView(p,q)}${choicesHTML(p,q)}<div id="fb"></div>
-      <div class="bottom">${btn('اعرض الإجابة')}</div>`;
-    wire=()=>{
-      const nb=document.getElementById('next'); let shown=false;
-      nb.onclick=()=>{
-        if(shown){ view.k++; render(); scrollTo(0,0); return; }
-        shown=true;
-        app.querySelectorAll('.opt').forEach((o,i)=>o.classList.add(i===q.ans?'ok':'dim'));
-        document.getElementById('fb').innerHTML=`<div class="fb ok"><b>الإجابة: ${L[q.ans]}</b>${p.fb?fx(p,p.fb[q.ans].replace(/^صحيح: /,'')):''}
-          ${why?`<button class="whybtn" id="whyb">لماذا ليست الخيارات الأخرى؟</button><div class="whys" id="whys" hidden>${why}</div>`:''}</div>`;
-        const wb=document.getElementById('whyb'); if(wb) wb.onclick=()=>{document.getElementById('whys').hidden=false; wb.remove();};
-        nb.textContent='التالي: الشرح'; snd('right');
-        document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'nearest'});
-      };
-    };
-  } else {
-    /* one idea per scene, each with a fixed step label */
-    const scenes=[
-      {ref:1,tag:'النمط',h:`<div class="vtitle">${p.name}</div><div class="varea">${areaName(p)}</div>`},
-      {ref:1,tag:'كيف تعرفه',h:`<div class="vline">${p.card.spot}</div>`},
-      {ref:0,tag:'الطريقة',h:`<div class="vline">${p.rule}</div>`},
-      {ref:1,tag:'التطبيق على سؤالك',h:`<div class="vdemo">${p.demo()}</div><div class="vline soft">${p.demoNote}</div>`},
-      {ref:0,tag:'الفخ',cls:'trap',h:`<div class="vline">${p.card.traps}</div>`},
-      ...(p.vary?[{ref:0,tag:'كيف يأتي بشكل مختلف',h:`<div class="vline">${p.vary}</div>`}]:[]),
-      {ref:0,tag:'القاعدة',cls:'gold',h:`<div class="vgold">${p.card.gold}</div>`}
-    ].map(x=>Object.assign({},x,{h:fx(p,x.h)}));
-    html=`${qRef(p)}
-      <div class="player"><div class="vid" id="vid"><span class="vtag" id="vtag"></span><div class="vbody" id="vbody"></div></div></div>
-      <div class="sdots" id="sdots"></div>
-      <div class="taphint" id="taphint">اضغط على البطاقة للانتقال أسرع</div>
-      <div class="vctl"><button class="vbtn" id="vplay">إيقاف</button><button class="link" id="vall">عرض الكل</button></div>
-      <div class="bottom">${btn('تم')}</div>`;
-    wire=()=>{document.getElementById('next').onclick=()=>{S.learned[p.id]=true; delete S.resume[p.id]; save(); snd('done'); leave();}; playExplain(scenes);};
-  }
-  app.innerHTML=topbar((view.k+1)/seq.length,SECTION(sc.t))+`<div class="screen">${html}</div>`;
-  document.getElementById('x').onclick=leave;
-  wire();
-}
-
-
-/* ---------- explanation "video": one idea at a time, in a fixed spotlight ---------- */
-function playExplain(scenes){
-  const stage=document.getElementById('vid'), body=document.getElementById('vbody'), tagEl=document.getElementById('vtag'),
-        dotsEl=document.getElementById('sdots'), playBtn=document.getElementById('vplay'), allBtn=document.getElementById('vall'),
-        ref=document.querySelector('.screen > .qref');
-  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const caret=document.createElement('span'); caret.className='caret';
-  let i=0, state='typing', paused=false, nodes=[], ni=0, ci=0, sceneLen=0;
-  const setRef=on=>{ ref.classList.toggle('focus',!!on); ref.classList.toggle('dim',!on); };
-  const drawDots=()=>{ dotsEl.innerHTML=scenes.map((_,k)=>`<i class="${k<i?'done':k===i?'now':''}"></i>`).join(''); };
-  const startScene=()=>{
-    clearTimeout(timer);
-    if(i>=scenes.length) return recap();
-    state='typing'; setRef(scenes[i].ref); drawDots();
-    tagEl.className='vtag '+(scenes[i].cls||''); tagEl.textContent=scenes[i].tag;
-    tagEl.style.animation='none'; void tagEl.offsetWidth; tagEl.style.animation='';   // replay the fade for each new label
-    body.innerHTML=`<div class="sc">${scenes[i].h}</div>`;
-    const w=document.createTreeWalker(body,NodeFilter.SHOW_TEXT); nodes=[]; let n;
-    while((n=w.nextNode())){ if(n.data.trim()==='') continue; nodes.push({n,full:n.data}); n.data=''; }
-    sceneLen=nodes.reduce((a,x)=>a+x.full.length,0); ni=0; ci=0;
-    timer=setTimeout(type,450);
-  };
-  const type=()=>{
-    if(paused||state!=='typing') return;
-    if(ni>=nodes.length) return endScene();
-    const x=nodes[ni];
-    if(ci===0) x.n.parentNode.insertBefore(caret,x.n.nextSibling);
-    ci++; x.n.data=x.full.slice(0,ci);
-    if(ci>=x.full.length){ ni++; ci=0; }
-    const ch=x.full[ci-1]||x.full[x.full.length-1];
-    timer=setTimeout(type, /[.،:؟!]/.test(ch)?480:(i===0?90:42));
-  };
-  const endScene=()=>{
-    clearTimeout(timer); caret.remove(); state='hold';
-    const el=body.querySelector('.sc'); if(el) el.classList.add('done');
-    if(!paused) timer=setTimeout(nextScene, Math.min(5000,1800+sceneLen*28));   // time to read, then move on
-  };
-  const nextScene=()=>{
-    clearTimeout(timer); state='leaving';
-    const el=body.querySelector('.sc'); if(el) el.classList.add('out');
-    timer=setTimeout(()=>{ i++; startScene(); },320);
-  };
-  const finishTyping=()=>{ clearTimeout(timer); nodes.forEach(x=>x.n.data=x.full); endScene(); };
-  const recap=()=>{
-    clearTimeout(timer); state='recap'; i=scenes.length; drawDots();
-    ref.classList.remove('dim','focus');
-    stage.classList.add('recap');
-    stage.innerHTML=`<div class="recap-h">ملخص الشرح</div>`+scenes.map(sc=>`<div class="rsec"><span class="vtag ${sc.cls||''}">${sc.tag}</span><div class="sc done">${sc.h}</div></div>`).join('');
-    playBtn.textContent='إعادة'; allBtn.hidden=true; document.getElementById('taphint').hidden=true;
-  };
-  stage.onclick=()=>{
-    if(state==='typing') finishTyping();
-    else if(state==='hold') nextScene();
-  };
-  playBtn.onclick=()=>{
-    if(state==='recap'){ go(Object.assign({},view)); return; }       // replay from the start
-    paused=!paused; playBtn.textContent=paused?'تشغيل':'إيقاف'; stage.classList.toggle('paused',paused);
-    if(paused) clearTimeout(timer);
-    else if(state==='typing') type();
-    else if(state==='hold') timer=setTimeout(nextScene,1200);
-  };
-  allBtn.onclick=recap;
-  if(reduce) recap(); else startScene();
-}
-
 render();
 </script>
 </body>
