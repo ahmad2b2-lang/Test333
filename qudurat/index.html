@@ -171,8 +171,10 @@
   .ltop{display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:10px}
   .ltop .prog{height:8px;border-radius:8px}
   .step{flex:1;display:flex;flex-direction:column}
-  .step.fwd{animation:stepFwd .32s ease}
-  .step.back{animation:stepBack .32s ease}
+  .step.go-fwd{animation:stepFwd .32s ease}
+  .step.go-back{animation:stepBack .32s ease}
+  html[dir=ltr] .step.go-fwd{animation-name:stepBack}
+  html[dir=ltr] .step.go-back{animation-name:stepFwd}
   @keyframes stepFwd{from{opacity:0;transform:translateX(-26px)}}
   @keyframes stepBack{from{opacity:0;transform:translateX(26px)}}
   .vtag{align-self:flex-start;font-size:13px;font-weight:700;line-height:1.7;color:var(--accentInk);background:var(--accentSoft);border-radius:999px;padding:2px 12px;margin:18px 0 10px}
@@ -248,6 +250,12 @@
   .seg button.on{border-color:var(--accent);background:var(--accentSoft)}
   .card h3{margin:0;font-size:16px}
   @keyframes fade{from{opacity:0}}
+  button.opt{width:100%;font:inherit;color:inherit;cursor:pointer}
+  button.opt:disabled{cursor:default}
+  button.opt:active:not(:disabled){transform:scale(.99)}
+  .opt.nudge{animation:nudge .36s ease}
+  @keyframes nudge{20%{transform:translateX(-4px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+  html .foot .btn:disabled{background:var(--line)!important;color:var(--faint)!important;box-shadow:none!important;border-color:transparent!important;text-shadow:none!important}
   /* first-launch theme picker and the theme toggle */
   .tgl{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
   html.t-light .tgl{border:2px solid var(--line)}
@@ -463,7 +471,10 @@ try{
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 /* ---------- language: Arabic (default) or English; English always uses Western digits ---------- */
 const EN=S.lang==='en';
-const tr=(ar,en)=>EN?en:ar;
+/* the verbal section is taught in Arabic only, so its lessons stay Arabic and right-to-left in English mode */
+let AR_VIEW=false;
+const ENV=()=>EN&&!AR_VIEW;
+const tr=(ar,en)=>ENV()?en:ar;
 const AD=()=>!EN&&S.digits==='ar';
 document.documentElement.lang=EN?'en':'ar'; document.documentElement.dir=EN?'ltr':'rtl'; document.title=tr('أنماط القدرات','Qudurat Patterns');
 
@@ -487,6 +498,7 @@ function snd(kind){
     if(kind==='tap')   tone(520,0,0.06,'sine',0.07,380);
     if(kind==='right'){ tone(660,0,0.12,'triangle',0.12); tone(990,0.09,0.2,'triangle',0.12); }
     if(kind==='wrong'){ tone(230,0,0.22,'triangle',0.11,150); }
+    if(kind==='again'){ tone(494,0,0.14,'sine',0.05); tone(440,0.12,0.22,'sine',0.045); }
     if(kind==='done') { [523,659,784,1047].forEach((f,i)=>tone(f,i*0.1,0.22,'triangle',0.1)); }
   }catch(e){}
 }
@@ -521,7 +533,8 @@ function M(html){
 }
 const m=s=>`<span class="m">${s}</span>`;
 const nAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
-const L=EN?['A','B','C','D']:['أ','ب','ج','د'];
+const L_AR=['أ','ب','ج','د'], L_EN=['A','B','C','D'];
+const Lx=()=>ENV()?L_EN:L_AR;
 const CMP=EN?['The first quantity is greater','The second quantity is greater','The two quantities are equal','The information is not enough']:['القيمة الأولى أكبر','القيمة الثانية أكبر','القيمتان متساويتان','المعطيات غير كافية'];
 
 /* ---------- content: 1 question per question type (from the uploaded question set) ---------- */
@@ -1342,53 +1355,8 @@ const FB={
  d1:['صحيح: الزيادة '+m('90')+' من أصل '+m('90')+'.','قسمت على '+m('180')+'، والنسبة من قيمة البداية '+m('90')+'.',m('90')+' هي الزيادة نفسها، لا نسبتها.',m('180')+' تساوي '+m('200%')+' من '+m('90')+'، أما الزيادة فـ'+m('100%')+'.']
 };
 /* ---------- English lessons: same questions, same answer order, written for English readers ---------- */
-const PASSAGE_EN='Countries always seek to attract capital and investors. They open fields of competition to them, exempt them from some taxes, and provide the infrastructure, resources and facilities needed to draw investors in. Investment falls into two kinds. Direct investment brings capital into the country and is managed by the investor from inside the country, so the state can control it. The other kind, indirect investment, works to bring in capital. The Kingdom uses the first kind, because it owns capital and because it suits it better.';
 const EN_P={
 /* ===== verbal ===== */
-ana:{name:'Verbal analogy', short:'Two words share a relationship. Find the pair with the same one.',
-  tryQ:{stem:'Choose the pair with the same relationship:', pair:'LITER : VOLUME', choices:['match : light','ruler : engineer','mercury : thermometer','gram : weight']},
-  rule:'Make a sentence that links the two words, then put each choice into that sentence.',
-  demo:()=>`<div style="font-weight:700;margin-bottom:6px;text-align:center">“A liter is <u>a unit for measuring</u> volume.”</div>
-    ${sent(0,'A match is a unit for measuring light? No, a match lights a fire.')}${sent(0,'A ruler is a unit for measuring an engineer? No, it is a tool he uses.')}
-    ${sent(0,'Mercury is a unit for measuring a thermometer? No, it is the liquid inside it.')}${sent(1,'A gram is a unit for measuring weight.')}`,
-  demoNote:'Only one choice fits the sentence.',
-  card:{spot:'Two words joined by “:” and four pairs to choose from. You are asked for the type of relationship, not the meaning.',
-        traps:'A choice from the same topic with a different relationship, like “mercury : thermometer” in a question about measuring.',
-        gold:'Sentence first, then the choices.'},
-  vary:'Other common relationships: part and whole, tool and use, cause and effect, opposites, synonyms, worker and workplace.'},
-cmpl:{name:'Sentence completion', short:'A sentence with one or two blanks. Pick what completes the meaning.',
-  tryQ:{stem:'Choose the words that complete both blanks:', text:'Thinking is like a person planning for his ...... stage: if he plans well and masters it, reality turns out ...... to what he planned.',
-        choices:['coming – contrary','remaining – opposite','expected – identical','current – identical']},
-  rule:'Look for a word in the sentence that points to the blank, and start with the easier blank to cross out choices.',
-  demo:()=>`${sent(1,'The second blank is easier: “plans well and masters it” means the result matches the plan, so “identical”. That leaves (C) and (D).')}
-    ${sent(1,'The first blank: we plan for the future, so “expected”, not “current”. The answer is (C).')}`,
-  demoNote:'One easy blank removes half the choices.',
-  card:{spot:'A sentence with one or more blanks; the choices are words or pairs of words.',
-        traps:'A choice that fits only one blank, like “current – identical”: the second word is right and the first is not.',
-        gold:'The clue word in the sentence reveals the blank.'},
-  vary:'One blank, two blanks, or a word like “but” or “although” that flips the meaning and needs an opposite word.'},
-ctx:{name:'Contextual error', short:'One word in the sentence does not fit the meaning. Find it.',
-  tryQ:{stem:'Which underlined word does not fit the meaning of the sentence?', text:'Because the road was <u>slippery</u>, the careful driver <u>increased</u> his speed to <u>avoid</u> an <u>accident</u>.', choices:['increased','slippery','avoid','accident']},
-  rule:'Understand the overall idea of the sentence, then look for the word that works against it.',
-  demo:()=>`<div style="font-weight:700;margin-bottom:6px;text-align:center">The idea: a careful driver on a slippery road is cautious.</div>
-    ${sent(1,'“slippery”, “avoid” and “accident” all fit that idea.')}${sent(0,'“increased his speed” works against it. The right word is “reduced”.')}`,
-  demoNote:'The right word is usually the opposite of the wrong one.',
-  card:{spot:'A sentence with four underlined words. The error is in the meaning, not in spelling or grammar.',
-        traps:'Picking a hard or unusual word. The error is usually a simple word that reverses the meaning.',
-        gold:'Put in the opposite of the doubtful word. If the meaning now works, that word was the error.'},
-  vary:'The wrong word can be a noun, a verb or an adjective, in a long sentence or in a well-known saying.'},
-read:{name:'Reading comprehension', short:'A short passage with questions. The answer is in the text.',
-  tryQ:{passage:PASSAGE_EN, stem:'According to the passage, foreign investors are attracted by:',
-        choices:['exempting them from the taxes local people pay','providing the infrastructure and facilities they need','selling them the state’s public property','passing new laws that limit their influence']},
-  rule:'Read the question first, then go back to the passage and find the sentence that answers it.',
-  demo:()=>`<div class="quote">“…and provide the infrastructure, resources <b>and facilities needed</b> to draw investors in.”</div>
-    ${sent(1,'Choice (B) says the same thing in other words.')}`,
-  demoNote:'The right answer restates a sentence from the passage.',
-  card:{spot:'A short passage followed by questions such as “according to the passage” or “it can be understood that”.',
-        traps:'A choice that copies words from the passage but changes their meaning. The passage says “some taxes”, not “the taxes local people pay”.',
-        gold:'Do not answer from what you know. The answer is in the passage only.'},
-  vary:'The main idea, the meaning of a word in context, or “all of the following are mentioned except”.'},
-
 /* ===== numbers and operations ===== */
 n1:{name:'Decimal places', short:'Multiplying decimals with many zeros.',
   tryQ:{stem:'What is the value of:'},
@@ -1885,10 +1853,6 @@ d1:{name:'Reading tables and charts', short:'A table or chart before the choices
 
 /* why each choice is right, or which mistake leads to it (original choice order) */
 const EN_FB={
- ana:['A match lights a fire; it does not measure light.','A ruler is a tool an engineer uses, not a unit of measurement.','Mercury is the liquid inside a thermometer: same topic, different relationship.','Correct: a gram is a unit for measuring weight, just as a liter is a unit for measuring volume.'],
- cmpl:['“Plans well” means the result matched the plan, not the contrary.','Planning well does not produce a reality opposite to the plan.','Correct: we plan for the expected stage, and planning well makes reality identical to the plan.','“Identical” is right, but a person plans for the coming stage, not the current one.'],
- ctx:['Correct: a careful driver on a slippery road “reduces” his speed; he does not increase it.','“Slippery” fits: it is the reason for being careful.','“Avoid” fits: the goal is to prevent an accident.','“Accident” fits: it is what the driver wants to avoid.'],
- read:['The passage says “some taxes”; it does not mention the taxes local people pay.','Correct: the passage mentions infrastructure and the facilities needed to attract investors.','The passage does not mention selling public property.','Limiting investors is the opposite of the attraction the passage describes.'],
 
  n1:['You counted '+m('5')+' places instead of '+m('6')+': '+m('3 + 2 + 1 = 6')+'.','Correct: '+m('30')+' with '+m('6')+' decimal places.','You counted '+m('4')+' places instead of '+m('6')+'.','You took '+m('2 × 3 × 5')+' as '+m('3')+' instead of '+m('30')+', which added a place.'],
  n2:['The rounding is right, but the decimal point is misplaced: '+m('3 × 4 = 12')+'.','Correct: '+m('3 × 4 ÷ 1 = 12')+', approximately.','Dividing by a number close to '+m('1')+' does not make the result ten times bigger.','The decimal point is misplaced: the result is close to '+m('3 × 4')+'.'],
@@ -1953,12 +1917,190 @@ const EN_FB={
  d1:['Correct: an increase of '+m('90')+' on a starting value of '+m('90')+'.','You divided by '+m('180')+'; the percentage is of the starting value, '+m('90')+'.',m('90')+' is the increase itself, not its percentage.',m('180')+' is '+m('200%')+' of '+m('90')+'; the increase is '+m('100%')+'.']
 };
 if(EN){
-  PATTERNS.forEach(p=>{const e=EN_P[p.id]; if(!e) return;
+  PATTERNS.forEach(p=>{const e=EN_P[p.id]; if(!e||p.kind==='verb') return;
     for(const k in e){ if(k==='tryQ'||k==='card') Object.assign(p[k],e[k]); else p[k]=e[k]; }});
   Object.assign(FB,EN_FB);
 }
 
 PATTERNS.forEach(p=>{ if(FB[p.id]) p.fb=FB[p.id]; });
+/* ---------- end-of-lesson check: the same pattern with new numbers (any wrong tap just invites another try) ---------- */
+const C=(...a)=>a.map(x=>m(x));
+const CHK={
+ ana:{stem:'اختر الزوج الذي له نفس العلاقة:', pair:'متر : طول', choices:['ميزان : تاجر','دقيقة : زمن','حرارة : صيف','مقص : قماش'], ans:1,
+      sol:'المتر وحدة لقياس الطول، والدقيقة وحدة لقياس الزمن.'},
+ cmpl:{stem:'اختر ما يكمل الفراغين:', text:'كلما ...... الطالب في مذاكرته، كانت نتيجته في الاختبار ......', choices:['تكاسل – أفضل','اجتهد – أسوأ','اجتهد – أفضل','تأخر – أعلى'], ans:2,
+      sol:'«كلما» تربط السبب بنتيجته: الاجتهاد يقود إلى نتيجة أفضل.'},
+ ctx:{stem:'ما الكلمة التي لا تناسب سياق الجملة؟', text:'من <u>جدّ</u> في عمله و<u>صبر</u> على صعوباته <u>خسر</u> ثمرة <u>تعبه</u>.', choices:['جدّ','صبر','خسر','تعبه'], ans:2,
+      sol:'الجد والصبر يقودان إلى جني الثمرة لا خسارتها. الصواب: «جنى».'},
+ read:{passage:PASSAGE, stem:'وفقًا للنص، لماذا تستخدم المملكة الاستثمار المباشر؟', choices:['لأنه يجلب رؤوس أموال أجنبية','لأنها تملك رؤوس الأموال ولأنه أفضل لها','لأنه يعفي المستثمرين من الضرائب','لأنه لا يحتاج إلى بنية تحتية'], ans:1,
+      sol:'النص يقول: «وتستخدم المملكة النوع الأول لأنها تملك رؤوس الأموال، ولأنه أفضل لها».'},
+
+ n1:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('0.004 × 0.02 × 0.5')+'</div>', choices:C('0.0004','0.004','0.000004','0.00004'), ans:3,
+     sol:m('4 × 2 × 5 = 40')+' → '+m('3 + 2 + 1 = 6')+' → '+m('0.00004')},
+ n2:{stem:'ما قيمة المقدار تقريبًا؟', text:'<div class="big-math" style="text-align:center">'+m(fr('5.03 × 1.98','0.501'))+'</div>', choices:C('2','20','200','0.2'), ans:1,
+     sol:m('5 × 2 ÷ 0.5 = 20')},
+ n3:{stem:'قارن بين:', a:m('(0.3)<sup>2</sup>'), b:m('√0.09'), choices:CMP, ans:1,
+     sol:m('(0.3)<sup>2</sup> = 0.09')+' → '+m('√0.09 = 0.3')+' → '+m('0.09 < 0.3')},
+ n4:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('36 ÷ 6 × 3 + 2<sup>3</sup> − (9 − 4)')+'</div>', choices:C('5','13','21','31'), ans:2,
+     sol:m('6 × 3 + 8 − 5 = 21')},
+ n5:{stem:'ما قيمة:', text:'<div class="big-math" style="text-align:center">'+m(fr(1,'1 + '+fr(1,'1 + '+fr(1,2))))+'</div>', choices:C(fr(5,3),fr(2,3),fr(2,5),fr(3,5)), ans:3,
+     sol:m('1 + '+fr(1,2)+' = '+fr(3,2))+' → '+m(fr(2,3))+' → '+m(fr(5,3))+' → '+m(fr(3,5))},
+ n6:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('53<sup>2</sup> − 47<sup>2</sup>')+'</div>', choices:C('60','600','6','6000'), ans:1,
+     sol:m('(53 − 47)(53 + 47) = 6 × 100 = 600')},
+ n7:{text:'ما أصغر عدد يُطرح من '+m('4127')+' ليصبح الناتج قابلًا للقسمة على '+m('9')+'؟', choices:C('14','4','2','5'), ans:3,
+     sol:'مجموع الأرقام '+m('14')+'، وباقي قسمته على '+m('9')+' هو '+m('5')+'.'},
+ n8:{text:'إذا كان '+m('n')+' عددًا فرديًا، فأي العبارات التالية فردية دائمًا؟', choices:C('n + 1','n<sup>2</sup> + n','n<sup>2</sup> + 2','2n'), ans:2,
+     sol:'مربع الفردي فردي، وإضافة '+m('2')+' تبقيه فرديًا.'},
+ n9:{text:'أربعة أعداد فردية متتالية مجموعها '+m('64')+'، فما أصغرها؟', choices:C('15','13','16','11'), ans:1,
+     sol:'الأوسط '+m('64 ÷ 4 = 16')+'، فالأعداد '+m('13')+' و'+m('15')+' و'+m('17')+' و'+m('19')+'.'},
+ n10:{text:'حافلة تتسع لـ'+m('45')+' طالبًا. كم حافلة نحتاج لنقل '+m('200')+' طالب؟', choices:C('5','4','4.4','6'), ans:0,
+     sol:m('200 ÷ 45 ≈ 4.4')+'، فنقرّب لأعلى: '+m('5')+' حافلات حتى لا يبقى أحد.'},
+
+ r1:{stem:'قارن بين:', a:m('√9 + √16'), b:m('√25'), choices:CMP, ans:0, sol:m('3 + 4 = 7')+' → '+m('7 > 5')},
+ r2:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('√(5√(5√25))')+'</div>', choices:C('25','125','5','√5'), ans:2,
+     sol:m('√25 = 5')+' → '+m('√(5 × 5) = 5')+' → '+m('√(5 × 5) = 5')},
+ r3:{text:'إذا كان '+m('2<sup>x</sup> = 3')+'، فما قيمة '+m('8<sup>x</sup>')+'؟', choices:C('27','9','6','24'), ans:0,
+     sol:m('8<sup>x</sup> = (2<sup>x</sup>)<sup>3</sup> = 3<sup>3</sup> = 27')},
+ r4:{stem:'ما قيمة:', text:'<div class="big-math" style="text-align:center">'+m(fr('3<sup>12</sup> − 3<sup>10</sup>','3<sup>11</sup> − 3<sup>10</sup>'))+'</div>', choices:C('3','4','9','1'), ans:1,
+     sol:m('3<sup>10</sup>(9 − 1) ÷ 3<sup>10</sup>(3 − 1) = 8 ÷ 2 = 4')},
+ r5:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('(−1)<sup>1</sup> + (−1)<sup>2</sup> + … + (−1)<sup>40</sup>')+'</div>', choices:C('−1','1','0','40'), ans:2,
+     sol:'عدد الحدود زوجي ('+m('40')+')، فكل الأزواج تُلغى والناتج '+m('0')+'.'},
+ r6:{stem:'قارن بين:', a:m('2<sup>3</sup>'), b:m('3<sup>2</sup>'), choices:CMP, ans:1,
+     sol:m('2<sup>3</sup> = 8')+' و'+m('3<sup>2</sup> = 9')+'. مع الأساس '+m('2')+' احسب ولا تعتمد على القاعدة.'},
+
+ a1:{text:'إذا كان '+m(fr(2,'x')+' + '+fr(4,'x')+' + '+fr(6,'x')+' = 3')+'، فما قيمة '+m('x')+'؟', choices:C('12','3',fr(1,4),'4'), ans:3,
+     sol:m(fr(12,'x')+' = 3')+' → '+m('x = 4')},
+ a2:{text:'إذا كان '+m('3x + 2y = 7')+'، فما قيمة '+m('6x + 4y − 2')+'؟', choices:C('14','5','12','26'), ans:2, sol:m('2 × 7 − 2 = 12')},
+ a3:{text:'مع خالد '+m('18')+' قطعة نقدية من فئتي '+m('1')+' و'+m('2')+' ريال، مجموعها '+m('30')+' ريالًا. كم قطعة من فئة '+m('2')+'؟', choices:C('6','12','10','15'), ans:1,
+     sol:'لو كلها '+m('1')+': '+m('18')+' ريالًا، والفرق '+m('30 − 18 = 12')+' قطعة من فئة '+m('2')+'.'},
+ a4:{text:'مجموع أعمار أم وبناتها الأربع الآن '+m('70')+' سنة. كم يكون مجموع أعمارهن بعد '+m('3')+' سنوات؟', choices:C('73','82','88','85'), ans:3,
+     sol:m('70 + 5 × 3 = 85')},
+ a5:{text:'عدد إذا ضُرب في '+m('4')+' ثم أُضيف إلى الناتج '+m('5')+' كان الناتج '+m('33')+'. ما العدد؟', choices:C('28','9.5','7','5'), ans:2,
+     sol:m('4x + 5 = 33')+' → '+m('4x = 28')+' → '+m('x = 7')},
+
+ q1:{text:'وُزّع مبلغ '+m('2400')+' ريال على ثلاثة أشخاص بنسبة '+m('1 : 2 : 5')+'. ما نصيب أكبرهم؟', choices:C('800','1200','300','1500'), ans:3,
+     sol:m('2400 ÷ 8 = 300')+' → '+m('5 × 300 = 1500')},
+ q2:{text:'عمر عمر أربعة أمثال عمر علي، وعمر علي ضعف عمر حسن. ما نسبة عمر عمر إلى عمر حسن؟', choices:C('6 : 1','8 : 1','4 : 1','2 : 1'), ans:1,
+     sol:'حسن '+m('1')+' → علي '+m('2')+' → عمر '+m('8')},
+ q3:{text:'في فصل '+m('45')+' طالبًا وطالبة، نسبة الطلاب إلى الطالبات '+m('4 : 5')+'. كم عدد الطالبات؟', choices:C('20','36','25','9'), ans:2,
+     sol:m('4 + 5 = 9')+' أجزاء → '+m('45 ÷ 9 = 5')+' → '+m('5 × 5 = 25')},
+ q4:{text:m('8')+' عمال ينجزون عملًا في '+m('9')+' أيام. في كم يومًا ينجزه '+m('12')+' عاملًا بالسرعة نفسها؟', choices:C('13.5','6','5','12'), ans:1,
+     sol:m('8 × 9 = 72')+' → '+m('72 ÷ 12 = 6')},
+ q5:{text:'خزان مملوء إلى خُمسه، أضفنا إليه '+m('36')+' لترًا فأصبح مملوءًا إلى أربعة أخماسه. ما سعة الخزان؟', choices:C('45','180','36','60'), ans:3,
+     sol:m(fr(4,5)+' − '+fr(1,5)+' = '+fr(3,5))+' → '+m(fr(3,5)+' = 36')+' → '+m('60')},
+ q6:{text:'سلعة سعرها '+m('500')+' ريال، خُصم منها '+m('10%')+' ثم خُصم '+m('20%')+' من السعر الجديد. ما سعرها النهائي؟', choices:C('350','360','400','450'), ans:1,
+     sol:m('500 × 0.9 = 450')+' → '+m('450 × 0.8 = 360')},
+ q7:{stem:'قارن بين:', a:m('24%')+' من '+m('50'), b:m('50%')+' من '+m('24'), choices:CMP, ans:2, sol:'كلتاهما '+m('12')+'.'},
+ q8:{text:'اشترى تاجر سلعة بـ'+m('400')+' ريال وباعها بـ'+m('300')+' ريال. ما نسبة خسارته؟', choices:C('20%','75%','25%','33.3%'), ans:2,
+     sol:m('100 ÷ 400 = 25%')},
+
+ s1:{text:'قطعت سيارة '+m('36')+' كم في '+m('20')+' دقيقة. ما سرعتها بالكيلومتر في الساعة؟', choices:C('1.8','12','72','108'), ans:3,
+     sol:m('20')+' دقيقة = '+m(fr(1,3))+' ساعة → '+m('36 × 3 = 108')},
+ s2:{text:'ذهب سالم إلى مدينة بسرعة '+m('30')+' كم/س، وعاد بالطريق نفسه بسرعة '+m('60')+' كم/س. ما متوسط سرعته في الرحلة كلها؟', choices:C('45','40','20','90'), ans:1,
+     sol:'نفترض '+m('60')+' كم: الذهاب '+m('2')+' ساعة والعودة '+m('1')+' → '+m('120 ÷ 3 = 40')},
+ s3:{text:'انطلق قطاران في الوقت نفسه من مدينتين بينهما '+m('450')+' كم، يتجه كل منهما نحو الآخر بسرعتي '+m('70')+' و'+m('80')+' كم/س. بعد كم ساعة يلتقيان؟', choices:C('45','6','3','2.5'), ans:2,
+     sol:m('450 ÷ (70 + 80) = 3')},
+
+ t1:{text:'متوسط '+m('4')+' أعداد هو '+m('10')+'. أُضيف إليها عدد خامس فأصبح المتوسط '+m('12')+'. ما العدد المضاف؟', choices:C('2','12','22','20'), ans:3,
+     sol:m('5 × 12 − 4 × 10 = 60 − 40 = 20')},
+ t2:{text:'ما وسيط القيم: '+m('5')+'، '+m('1')+'، '+m('8')+'، '+m('4')+'، '+m('2')+'، '+m('9')+'؟', choices:C('6','4.5','4','5'), ans:1,
+     sol:'بعد الترتيب: '+m('1')+'، '+m('2')+'، <b>'+m('4')+'</b>، <b>'+m('5')+'</b>، '+m('8')+'، '+m('9')+' → '+m('(4 + 5) ÷ 2 = 4.5')},
+ t3:{text:'في صف '+m('5')+' مقاعد. بكم طريقة يجلس شخصان، كل واحد على مقعد؟', choices:C('25','10','20','9'), ans:2,
+     sol:'الأول '+m('5')+' خيارات، والثاني '+m('4')+' → '+m('5 × 4 = 20')},
+ t4:{text:'أُلقي حجرا نرد. ما احتمال أن يكون مجموع العددين الظاهرين '+m('10')+'؟', choices:C(fr(1,11),fr(1,6),fr(1,18),fr(1,12)), ans:3,
+     sol:m('(4، 6)')+'، '+m('(5، 5)')+'، '+m('(6، 4)')+' → '+m(fr(3,36)+' = '+fr(1,12))},
+
+ c1:{stem:'قارن بين:', a:m('x<sup>2</sup>'), b:m('x'), choices:CMP, ans:3,
+     sol:'مع '+m('x = 2')+' تفوز الأولى، ومع '+m('x = '+fr(1,2))+' تفوز الثانية.'},
+ c2:{text:'إذا كان '+m('x > 0')+' و'+m('y < 0')+'، قارن بين:', a:m('x − y'), b:m('y − x'), choices:CMP, ans:0,
+     sol:'موجب − سالب = موجب، فـ'+m('x − y')+' موجبة و'+m('y − x')+' سالبة.'},
+
+ g1:{text:'مربع طول ضلعه '+m('20')+' سم، بداخله دائرة تمس أضلاعه. ما مساحة الجزء من المربع خارج الدائرة؟ (ط = '+m('3.14')+')', choices:C('314','86','172','62.8'), ans:1,
+     sol:m('400 − 3.14 × 10<sup>2</sup> = 400 − 314 = 86')},
+ g2:{text:'مثلث قياس زاويتين فيه '+m('50°')+' و'+m('65°')+'. ما قياس الزاوية الخارجية عند الرأس الثالث؟', choices:C('65°','130°','115°','125°'), ans:2,
+     sol:m('50 + 65 = 115°')},
+ g3:{text:'دائرة مركزها م، والنقطتان أ و ب عليها. إذا كان قياس الزاوية أ م ب = '+m('80°')+'، فما قياس الزاوية م أ ب؟', choices:C('80°','40°','100°','50°'), ans:3,
+     sol:m('(180 − 80) ÷ 2 = 50°')},
+ g4:{text:'مستطيل أبعاده '+m('12')+' سم و'+m('6')+' سم، رُسم داخله مثلث قاعدته الضلع الطويل ورأسه على الضلع المقابل. ما مساحة المثلث؟', choices:C('72','36','18','9'), ans:1,
+     sol:m(fr(1,2)+' × 12 × 6 = 36')},
+ g5:{text:'مثلث قائم الزاوية، ضلعاه القائمان '+m('15')+' سم و'+m('20')+' سم. ما طول الوتر؟', choices:C('35','25','30','24'), ans:1,
+     sol:m('(3، 4، 5) × 5 = (15، 20، 25)')},
+ g6:{text:'مربع طول قطره '+m('10')+' سم. ما مساحته؟', choices:C('100','25','50','20'), ans:2, sol:m('10<sup>2</sup> ÷ 2 = 50')},
+ g7:{text:'مضلع منتظم قياس كل زاوية داخلية فيه '+m('140°')+'. كم عدد أضلاعه؟', choices:C('8','9','10','7'), ans:1,
+     sol:m('180 − 140 = 40°')+' → '+m('360 ÷ 40 = 9')},
+ g8:{text:'مستقيمان متوازيان، وبينهما خط منكسر يصنع مع المستقيم العلوي زاوية '+m('40°')+' ومع السفلي زاوية '+m('25°')+'. ما قياس الزاوية عند نقطة الانكسار؟', choices:C('115°','15°','140°','65°'), ans:3,
+     sol:m('40 + 25 = 65°')},
+ g9:{text:'أ ب قطر في دائرة، والنقطة ج عليها. إذا كان قياس الزاوية ج أ ب = '+m('25°')+'، فما قياس الزاوية أ ب ج؟', choices:C('25°','90°','65°','155°'), ans:2,
+     sol:m('180 − 90 − 25 = 65°')},
+ g10:{text:'ما قياس الزاوية الصغرى بين عقربي الساعة عند الثانية والنصف؟', choices:C('90°','105°','120°','75°'), ans:1,
+     sol:'الدقائق '+m('180°')+'، الساعات '+m('2 × 30 + 15 = 75°')+' → '+m('180 − 75 = 105°')},
+ g11:{text:'سلك شُكّل مثلثًا متطابق الأضلاع طول ضلعه '+m('20')+' سم، ثم أُعيد تشكيله مربعًا. ما طول ضلع المربع؟', choices:C('20','12','30','15'), ans:3,
+     sol:m('3 × 20 = 60')+' → '+m('60 ÷ 4 = 15')},
+ g12:{text:'صندوق أبعاده '+m('9')+' سم و'+m('6')+' سم و'+m('4')+' سم. كم مكعبًا طول حرفه '+m('2')+' سم يمكن وضعه بداخله؟', choices:C('27','36','24','12'), ans:2,
+     sol:m('9 ÷ 2 → 4')+'، '+m('6 ÷ 2 = 3')+'، '+m('4 ÷ 2 = 2')+' → '+m('4 × 3 × 2 = 24')},
+ g13:{text:'خزان قاعدته '+m('40')+' سم × '+m('25')+' سم. صُبّ فيه '+m('20')+' لترًا من الماء. كم يبلغ ارتفاع الماء بالسنتيمتر؟', choices:C('2','20','200','0.2'), ans:1,
+     sol:m('20000')+' سم³ ÷ '+m('1000')+' سم² = '+m('20')+' سم'},
+ g14:{text:'مكعب طول حرفه '+m('3')+' سم، ومكعب آخر طول حرفه '+m('6')+' سم. ما نسبة حجم الصغير إلى حجم الكبير؟', choices:C('1 : 2','1 : 4','1 : 8','1 : 6'), ans:2,
+     sol:m('1<sup>3</sup> : 2<sup>3</sup> = 1 : 8')},
+ d1:{text:'يبين الجدول مبيعات متجر في أربعة أيام. ما النسبة المئوية لانخفاض المبيعات من السبت إلى الأحد؟',
+     fig:table(['اليوم','السبت','الأحد','الاثنين','الثلاثاء'],[['المبيعات','200','160','120','150']]), choices:C('25%','20%','40%','80%'), ans:1,
+     sol:m('200 − 160 = 40')+' → '+m('40 ÷ 200 = 20%')}
+};
+const CHK_EN={
+ n1:{stem:'What is the value of:', sol:m('4 × 2 × 5 = 40')+' → '+m('3 + 2 + 1 = 6')+' → '+m('0.00004')},
+ n2:{stem:'What is the approximate value?'},
+ n3:{stem:'Compare:'},
+ n4:{stem:'What is the value of:'}, n5:{stem:'What is the value of:'}, n6:{stem:'What is the value of:'},
+ n7:{text:'What is the smallest number to subtract from '+m('4127')+' so the result is divisible by '+m('9')+'?', sol:'The digits add up to '+m('14')+', which leaves '+m('5')+' when divided by '+m('9')+'.'},
+ n8:{text:'If '+m('n')+' is an odd number, which of these is always odd?', sol:'An odd number squared is odd, and adding '+m('2')+' keeps it odd.'},
+ n9:{text:'Four consecutive odd numbers add up to '+m('64')+'. What is the smallest?', sol:'The middle is '+m('64 ÷ 4 = 16')+', so the numbers are '+m('13')+', '+m('15')+', '+m('17')+' and '+m('19')+'.'},
+ n10:{text:'A bus holds '+m('45')+' students. How many buses are needed to carry '+m('200')+' students?', sol:m('200 ÷ 45 ≈ 4.4')+', so round up: '+m('5')+' buses, so no one is left behind.'},
+ r1:{stem:'Compare:'}, r2:{stem:'What is the value of:'},
+ r3:{text:'If '+m('2<sup>x</sup> = 3')+', what is the value of '+m('8<sup>x</sup>')+'?'},
+ r4:{stem:'What is the value of:'},
+ r5:{stem:'What is the value of:', sol:'The number of terms is even ('+m('40')+'), so every pair cancels and the total is '+m('0')+'.'},
+ r6:{stem:'Compare:', sol:m('2<sup>3</sup> = 8')+' and '+m('3<sup>2</sup> = 9')+'. With a base of '+m('2')+', work it out rather than rely on the rule.'},
+ a1:{text:'If '+m(fr(2,'x')+' + '+fr(4,'x')+' + '+fr(6,'x')+' = 3')+', what is the value of '+m('x')+'?'},
+ a2:{text:'If '+m('3x + 2y = 7')+', what is the value of '+m('6x + 4y − 2')+'?'},
+ a3:{text:'Khalid has '+m('18')+' coins of '+m('1')+' and '+m('2')+' riyals, worth '+m('30')+' riyals in total. How many '+m('2')+'-riyal coins does he have?', sol:'If all were '+m('1')+': '+m('18')+' riyals. The difference, '+m('30 − 18 = 12')+', is the number of '+m('2')+'-riyal coins.'},
+ a4:{text:'A mother and her four daughters are '+m('70')+' years old in total now. What will their total age be in '+m('3')+' years?'},
+ a5:{text:'A number is multiplied by '+m('4')+', then '+m('5')+' is added, and the result is '+m('33')+'. What is the number?'},
+ q1:{text:'An amount of '+m('2400')+' riyals is shared among three people in the ratio '+m('1 : 2 : 5')+'. What is the largest share?'},
+ q2:{text:'Omar is four times as old as Ali, and Ali is twice as old as Hasan. What is the ratio of Omar’s age to Hasan’s?', sol:'Hasan '+m('1')+' → Ali '+m('2')+' → Omar '+m('8')},
+ q3:{text:'A class of '+m('45')+' has boys and girls in the ratio '+m('4 : 5')+'. How many girls are there?', sol:m('4 + 5 = 9')+' parts → '+m('45 ÷ 9 = 5')+' → '+m('5 × 5 = 25')},
+ q4:{text:m('8')+' workers finish a job in '+m('9')+' days. How many days do '+m('12')+' workers take at the same pace?'},
+ q5:{text:'A tank is one fifth full. We add '+m('36')+' liters and it becomes four fifths full. How much does the tank hold?'},
+ q6:{text:'An item costs '+m('500')+' riyals. It is discounted by '+m('10%')+', then by '+m('20%')+' of the new price. What is the final price?'},
+ q7:{stem:'Compare:', a:m('24%')+' of '+m('50'), b:m('50%')+' of '+m('24'), sol:'Both are '+m('12')+'.'},
+ q8:{text:'A trader buys an item for '+m('400')+' riyals and sells it for '+m('300')+' riyals. What is his loss percentage?'},
+ s1:{text:'A car travels '+m('36')+' km in '+m('20')+' minutes. What is its speed in kilometers per hour?', sol:m('20')+' minutes = '+m(fr(1,3))+' hour → '+m('36 × 3 = 108')},
+ s2:{text:'Salem drives to a city at '+m('30')+' km/h and comes back the same way at '+m('60')+' km/h. What is his average speed for the whole trip?', sol:'Assume '+m('60')+' km: '+m('2')+' hours there and '+m('1')+' back → '+m('120 ÷ 3 = 40')},
+ s3:{text:'Two trains leave at the same time from two cities '+m('450')+' km apart and travel toward each other at '+m('70')+' and '+m('80')+' km/h. After how many hours do they meet?'},
+ t1:{text:'The mean of '+m('4')+' numbers is '+m('10')+'. A fifth number is added and the mean becomes '+m('12')+'. What number was added?'},
+ t2:{text:'What is the median of: '+m('5')+', '+m('1')+', '+m('8')+', '+m('4')+', '+m('2')+', '+m('9')+'?', sol:'In order: '+m('1')+', '+m('2')+', <b>'+m('4')+'</b>, <b>'+m('5')+'</b>, '+m('8')+', '+m('9')+' → '+m('(4 + 5) ÷ 2 = 4.5')},
+ t3:{text:'A row has '+m('5')+' seats. In how many ways can two people sit, each in a different seat?', sol:'The first has '+m('5')+' choices and the second '+m('4')+' → '+m('5 × 4 = 20')},
+ t4:{text:'Two dice are rolled. What is the probability that the two numbers add up to '+m('10')+'?', sol:m('(4, 6)')+', '+m('(5, 5)')+', '+m('(6, 4)')+' → '+m(fr(3,36)+' = '+fr(1,12))},
+ c1:{stem:'Compare:', sol:'With '+m('x = 2')+' the first wins; with '+m('x = '+fr(1,2))+' the second wins.'},
+ c2:{text:'If '+m('x > 0')+' and '+m('y < 0')+', compare:', sol:'Positive − negative = positive, so '+m('x − y')+' is positive and '+m('y − x')+' is negative.'},
+ g1:{text:'A square with side '+m('20')+' cm has a circle inside it touching all four sides. What is the area of the square outside the circle? (π = '+m('3.14')+')'},
+ g2:{text:'Two angles of a triangle are '+m('50°')+' and '+m('65°')+'. What is the exterior angle at the third corner?'},
+ g3:{text:'A circle has center O, and points A and B lie on it. If angle AOB = '+m('80°')+', what is angle OAB?'},
+ g4:{text:'A rectangle measures '+m('12')+' cm by '+m('6')+' cm. Inside it is a triangle whose base is the long side and whose top corner is on the opposite side. What is the triangle’s area?'},
+ g5:{text:'A right triangle has legs of '+m('15')+' cm and '+m('20')+' cm. How long is the hypotenuse?', sol:m('(3, 4, 5) × 5 = (15, 20, 25)')},
+ g6:{text:'A square has a diagonal of '+m('10')+' cm. What is its area?'},
+ g7:{text:'Each interior angle of a regular polygon is '+m('140°')+'. How many sides does it have?'},
+ g8:{text:'Two lines are parallel. A bent line between them makes an angle of '+m('40°')+' with the upper line and '+m('25°')+' with the lower line. What is the angle at the bend?'},
+ g9:{text:'AB is a diameter of a circle, and point C is on the circle. If angle CAB = '+m('25°')+', what is angle ABC?'},
+ g10:{text:'What is the smaller angle between the hands of a clock at half past two?', sol:'Minute hand '+m('180°')+', hour hand '+m('2 × 30 + 15 = 75°')+' → '+m('180 − 75 = 105°')},
+ g11:{text:'A wire is bent into an equilateral triangle with side '+m('20')+' cm, then reshaped into a square. How long is each side of the square?'},
+ g12:{text:'A box measures '+m('9')+' cm by '+m('6')+' cm by '+m('4')+' cm. How many cubes with edge '+m('2')+' cm fit inside it?', sol:m('9 ÷ 2 → 4')+', '+m('6 ÷ 2 = 3')+', '+m('4 ÷ 2 = 2')+' → '+m('4 × 3 × 2 = 24')},
+ g13:{text:'A tank has a base of '+m('40')+' cm × '+m('25')+' cm. '+m('20')+' liters of water are poured in. How high is the water, in centimeters?', sol:m('20000')+' cm³ ÷ '+m('1000')+' cm² = '+m('20')+' cm'},
+ g14:{text:'One cube has edge '+m('3')+' cm and another has edge '+m('6')+' cm. What is the ratio of the smaller volume to the larger?'},
+ d1:{text:'The table shows a shop’s sales over four days. What is the percentage decrease in sales from Saturday to Sunday?',
+     fig:table(['Day','Sat','Sun','Mon','Tue'],[['Sales','200','160','120','150']])}
+};
+PATTERNS.forEach(p=>{ p.chk=Object.assign({},CHK[p.id],EN&&p.kind!=='verb'?CHK_EN[p.id]||{}:{}); });
+
 const PAT=Object.fromEntries(PATTERNS.map(p=>[p.id,p]));
 /* vary the position of the correct answer (the fixed comparison choices keep their order) */
 const rot=(a,r)=>a.slice(r).concat(a.slice(0,r));
@@ -2005,8 +2147,8 @@ function glue(html){
 const fx=(p,html)=>p.kind==='math'?glue(M(html)):html;
 /* counts follow the digits setting, with correct Arabic number agreement */
 const num=n=>AD()?nAr(n):String(n);
-const countLabel=n=>EN?(n===1?'1 pattern':`${n} patterns`):n===1?'نمط واحد':n===2?'نمطان':n<=10?`${num(n)} أنماط`:`${num(n)} نمطًا`;
-const areaName=p=>p.area?AREAS.find(a=>a.id===p.area).name:tr('القسم اللفظي','Verbal');
+const countLabel=n=>ENV()?(n===1?'1 pattern':`${n} patterns`):n===1?'نمط واحد':n===2?'نمطان':n<=10?`${num(n)} أنماط`:`${num(n)} نمطًا`;
+const areaName=p=>p.area?AREAS.find(a=>a.id===p.area).name:tr('القسم اللفظي','Verbal (in Arabic)');
 /* quiet glyph per area or category (no emoji) */
 const ICON_BARS=`<svg width="20" height="18" viewBox="0 0 20 18" fill="currentColor" aria-hidden="true"><rect x="1" y="9" width="4.5" height="9" rx="1"/><rect x="7.75" y="4" width="4.5" height="14" rx="1"/><rect x="14.5" y="0" width="4.5" height="18" rx="1"/></svg>`;
 const ICON_TABLE=`<svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1" y="1" width="18" height="16" rx="2.5"/><line x1="1" y1="6.5" x2="19" y2="6.5"/><line x1="7.5" y1="6.5" x2="7.5" y2="17"/></svg>`;
@@ -2026,10 +2168,10 @@ function qView(p,q,small){
   return fx(p,`<div class="q ${small?'small':''}">${h}</div>`);
 }
 const qRef=(p,on)=>`<div class="qref ${on?'focus':'dim'}"><div class="qlab">${tr('السؤال','The question')}</div>${qView(p,p.tryQ,true)}</div>`;
-function choicesHTML(p,q){return `<div class="list">${q.choices.map((x,i)=>`<div class="opt" data-c="${i}"><span class="n">${L[i]}</span><span>${fx(p,x)}</span></div>`).join('')}</div>`;}
+function choicesHTML(p,q){return `<div class="list">${q.choices.map((x,i)=>`<div class="opt" data-c="${i}"><span class="n">${Lx()[i]}</span><span>${fx(p,x)}</span></div>`).join('')}</div>`;}
 const plain=h=>String(h).replace(/<[^>]+>/g,'');
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-const dayLabel=n=>EN?(n===1?'1 day':`${n} days`):n===1?'يوم واحد':n===2?'يومان':n<=10?`${num(n)} أيام`:`${num(n)} يومًا`;
+const dayLabel=n=>ENV()?(n===1?'1 day':`${n} days`):n===1?'يوم واحد':n===2?'يومان':n<=10?`${num(n)} أيام`:`${num(n)} يومًا`;
 
 /* ---------- daily habit: streak and daily goal (this phone only) ---------- */
 S.resume=S.resume||{}; S.days=S.days||{}; S.goal=S.goal||2; S.st=S.st||{n:0,best:0,last:''}; S.track=S.track||'math';
@@ -2089,7 +2231,7 @@ const hud=title=>`<div class="hud"><h1>${title}</h1><span class="hpill ${streak(
   <span class="hpill" aria-label="${tr('هدف اليوم','Daily goal')}">${ring(doneToday()/S.goal)}${num(Math.min(doneToday(),S.goal))}${tr(' من ',' of ')}${num(S.goal)}</span>${tgl()}</div>`;
 
 /* ---------- chapters ---------- */
-const CHAPTERS=[{id:'verb',name:tr('القسم اللفظي','Verbal'),track:'verb',icon:tr('أ:ب','A:B')}].concat(AREAS.map(a=>({id:a.id,name:a.name,track:'math',icon:AREA_ICON[a.id]})));
+const CHAPTERS=[{id:'verb',get name(){return tr('القسم اللفظي','Verbal (in Arabic)');},track:'verb',icon:tr('أ:ب','أ:ب')}].concat(AREAS.map(a=>({id:a.id,name:a.name,track:'math',icon:AREA_ICON[a.id]})));
 const chPats=c=>c.id==='verb'?PATTERNS.filter(p=>p.sec==='لفظي'):inArea(c.id);
 const chOf=p=>CHAPTERS.find(c=>c.id===(p.area||'verb'));
 const trackOf=p=>p.area?'math':'verb';
@@ -2113,7 +2255,7 @@ function path(){
       <div class="nodes">${ps.map((p,i)=>{
         const x=ZZ[(k++)%ZZ.length], done=S.learned[p.id], cur=nx&&p.id===nx.id;
         const node=`<button class="node ${done?'done':cur?'cur':'todo'} ${p.id===sel?'sel':''}" style="transform:translateX(${x}px)" data-node="${p.id}" aria-label="${esc(plain(p.name))}">${done?CHECK:num(i+1)}</button>`;
-        const bub=p.id!==sel?'':`<div class="bub" style="--ax:${x}px"><b>${fx(p,p.name)}</b><div class="s">${fx(p,p.short)}</div>
+        const bub=p.id!==sel?'':`<div class="bub" style="--ax:${x}px"${EN&&p.kind==='verb'?' dir="rtl" lang="ar"':''}><b>${fx(p,p.name)}</b><div class="s">${fx(p,p.short)}</div>
           <button class="btn ${done?'again':''}" data-open="${p.id}">${done?tr('أعد الدرس','Redo lesson'):started(p)?tr('تابع','Continue'):tr('ابدأ','Start')}</button></div>`;
         return node+bub;}).join('')}</div>`;
   }).join('');
@@ -2129,10 +2271,10 @@ function path(){
 }
 
 /* ---------- a lesson: one idea per screen ---------- */
-const stepsOf=p=>['intro','q','method','apply','trap',...(p.vary?['vary']:[]),'rule'];
+const stepsOf=p=>['intro','q','method','apply','trap',...(p.vary?['vary']:[]),'rule','check'];
 function answerBox(p){
-  const q=p.tryQ, why=p.fb?p.fb.map((t,i)=>i===q.ans?'':`<div class="why"><b>${L[i]}</b> ${fx(p,t)}</div>`).join(''):'';
-  return `<div class="fb ok"><b>${tr('الإجابة','Answer')}: ${L[q.ans]}</b>${p.fb?fx(p,p.fb[q.ans].replace(/^(صحيح|Correct): /,'')):''}
+  const q=p.tryQ, why=p.fb?p.fb.map((t,i)=>i===q.ans?'':`<div class="why"><b>${Lx()[i]}</b> ${fx(p,t)}</div>`).join(''):'';
+  return `<div class="fb ok"><b>${tr('الإجابة','Answer')}: ${Lx()[q.ans]}</b>${p.fb?fx(p,p.fb[q.ans].replace(/^(صحيح|Correct): /,'')):''}
     ${why?`<button class="whybtn" id="whyb">${tr('لماذا ليست الخيارات الأخرى؟','Why not the other choices?')}</button><div class="whys" id="whys" hidden>${why}</div>`:''}</div>`;
 }
 function lesson(){
@@ -2148,24 +2290,34 @@ function lesson(){
   if(s==='apply')  h=qRef(p,true)+tag(tr('التطبيق على سؤالك','Applied to your question'))+`<div class="vdemo">${fx(p,p.demo())}</div><div class="soft">${fx(p,p.demoNote)}</div>`;
   if(s==='trap')   h=qRef(p,false)+tag(tr('الفخ','The trap'),'trap')+`<div class="vline">${fx(p,p.card.traps)}</div>`;
   if(s==='vary')   h=qRef(p,false)+tag(tr('كيف يأتي بشكل مختلف','How else it appears'))+`<div class="vline">${fx(p,p.vary)}</div>`;
-  if(s==='rule'){  h=tag(tr('القاعدة','The rule'),'gold')+`<div class="vgold">${fx(p,p.card.gold)}</div>`; label=tr('إنهاء الدرس','Finish lesson'); }
+  if(s==='rule')   h=tag(tr('القاعدة','The rule'),'gold')+`<div class="vgold">${fx(p,p.card.gold)}</div>`;
+  if(s==='check'){ const c=p.chk, ok=view.ok;
+    h=`${tag(tr('تحقق من فهمك','Check yourself'))}<h2>${tr('النمط نفسه بأرقام جديدة','Same pattern, new numbers')}</h2>
+      <p class="hint">${tr('طبّق ما تعلمته، ثم اضغط على إجابتك.','Use what you just learned, then tap your answer.')}</p>${qView(p,c)}
+      <div class="list">${c.choices.map((x,i)=>`<button class="opt ${ok?(i===c.ans?'ok':'dim'):''}" data-k="${i}" ${ok?'disabled':''}><span class="n">${Lx()[i]}</span><span>${fx(p,x)}</span></button>`).join('')}</div>
+      <div id="ck">${ok?`<div class="fb ok"><b>${tr('أحسنت','Well done')}</b>${fx(p,c.sol)}</div>`:''}</div>`;
+    label=tr('إنهاء الدرس','Finish lesson'); }
   app.innerHTML=`<div class="ltop"><button class="x" id="x" aria-label="${tr('خروج','Exit')}">✕</button><div class="prog"><i style="width:${(view.k+1)/st.length*100}%"></i></div></div>
-    <div class="step ${view.dir||''}">${h}</div>
-    <div class="foot">${view.k>0?`<button class="back" id="back" aria-label="${tr('الخطوة السابقة','Previous step')}">${tr('→','←')}</button>`:''}<button class="btn" id="next">${label}</button></div>`;
+    <div class="step ${view.dir?'go-'+view.dir:''}">${h}</div>
+    <div class="foot">${view.k>0?`<button class="back" id="back" aria-label="${tr('الخطوة السابقة','Previous step')}">${tr('→','←')}</button>`:''}<button class="btn" id="next" ${s==='check'&&!view.ok?'disabled':''}>${label}</button></div>`;
   view.dir='';
+  if(s==='check'&&!view.ok) app.querySelectorAll('[data-k]').forEach(o=>o.onclick=()=>{
+    if(+o.dataset.k===p.chk.ans){ view.ok=true; snd('right'); const y=scrollY; render(); scrollTo(0,y); const ck=document.getElementById('ck'); if(ck) ck.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    snd('again'); o.classList.remove('nudge'); void o.offsetWidth; o.classList.add('nudge');
+  });
   if(s==='q'&&view.rev){
     app.querySelectorAll('.opt').forEach((o,i)=>o.classList.add(i===q.ans?'ok':'dim'));
     const wb=document.getElementById('whyb'); if(wb) wb.onclick=()=>{ document.getElementById('whys').hidden=false; wb.remove(); };
   }
   document.getElementById('x').onclick=()=>go({name:'path',sel:p.id});
-  const bk=document.getElementById('back'); if(bk) bk.onclick=()=>{ view.k--; view.dir='back'; render(); scrollTo(0,0); };
+  const bk=document.getElementById('back'); if(bk) bk.onclick=()=>{ view.k--; view.ok=false; view.dir='back'; render(); scrollTo(0,0); };
   document.getElementById('next').onclick=()=>{
     if(s==='q'&&!view.rev){ view.rev=true; render(); snd('right'); document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'center'}); return; }
     if(view.k===st.length-1){
       S.learned[p.id]=true; delete S.resume[p.id]; logLesson(); snd('done');
       go({name:'done',pid:p.id,mins:Math.max(1,Math.round((Date.now()-view.t0)/60000)),hit:doneToday()===S.goal}); return;
     }
-    view.k++; view.dir='fwd'; render(); scrollTo(0,0);
+    view.k++; view.ok=false; view.dir='fwd'; render(); scrollTo(0,0);
   };
 }
 
@@ -2197,7 +2349,7 @@ function rules(){
     const html=CHAPTERS.map(c=>{
       const all=chPats(c), ps=all.filter(p=>!t||norm(p.name+' '+p.short+' '+p.card.gold).includes(t)); if(!ps.length) return '';
       return `<div class="gh"><b>${c.name}</b><span>${num(all.filter(p=>S.learned[p.id]).length)}${tr(' من ',' of ')}${num(all.length)}</span></div>
-        <div class="rl">${ps.map(p=>`<button class="rr ${S.learned[p.id]?'':'no'}" data-open="${p.id}"><span class="t">${fx(p,p.name)}</span><span class="r">${S.learned[p.id]?fx(p,p.card.gold):tr('لم تتعلمه بعد','Not learned yet')}</span></button>`).join('')}</div>`;
+        <div class="rl">${ps.map(p=>`<button class="rr ${S.learned[p.id]?'':'no'}" data-open="${p.id}"${EN&&p.kind==='verb'?' dir="rtl" lang="ar"':''}><span class="t">${fx(p,p.name)}</span><span class="r">${S.learned[p.id]?fx(p,p.card.gold):tr('لم تتعلمه بعد','Not learned yet')}</span></button>`).join('')}</div>`;
     }).join('');
     const box=document.getElementById('rl'); box.innerHTML=html||`<div class="empty">${tr('لا توجد نتائج.','No results.')}</div>`;
     box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPattern(b.dataset.open));
@@ -2248,6 +2400,8 @@ function me(){
 
 function render(){
   document.body.classList.toggle('ar',AD());
+  AR_VIEW=EN&&(view.name==='lesson'||view.name==='done')&&!!PAT[view.pid]&&PAT[view.pid].kind==='verb';
+  document.documentElement.dir=ENV()?'ltr':'rtl'; document.documentElement.lang=ENV()?'en':'ar';
   if(!S.theme) view={name:'welcome',pick:view.pick};
   else applyTheme(S.theme);
   const V={path,rules,me,lesson,done,welcome};
