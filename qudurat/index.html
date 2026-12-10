@@ -180,7 +180,7 @@
   .vtag{align-self:flex-start;font-size:13px;font-weight:700;line-height:1.7;color:var(--accentInk);background:var(--accentSoft);border-radius:999px;padding:2px 12px;margin:18px 0 10px}
   .vtag.trap{color:var(--bad);background:var(--badSoft)}
   .vtag.gold{color:var(--gold);background:var(--goldSoft)}
-  .step > .vtag:first-child{margin-top:6px}
+  .step > .vtag:first-child,.stin > .vtag:first-child{margin-top:6px}
   .vtitle{font-size:30px;font-weight:700;line-height:1.5}
   .vline{font-size:20px;line-height:1.95}
   .soft{color:var(--muted);font-size:16px;line-height:1.8;margin-top:12px;text-align:center}
@@ -255,6 +255,47 @@
   button.opt:active:not(:disabled){transform:scale(.99)}
   .opt.nudge{animation:nudge .36s ease}
   @keyframes nudge{20%{transform:translateX(-4px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+  /* lessons fit the screen: the page never scrolls; spacing tightens, then text and figures shrink, then the step scales */
+  body.noscroll{overflow:hidden;height:100%}
+  html:has(body.noscroll){overflow:hidden;height:100%}
+  #app.fit{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+  #app.fit .ltop{min-height:40px;margin-bottom:6px;flex:none}
+  #app.fit .step{flex:1 1 auto;min-height:0;overflow:hidden}
+  #app.fit .stin{display:flex;flex-direction:column}
+  #app.fit .foot{position:static;margin-top:0;padding:10px 0 0;flex:none;background:none}
+  #app.f1 .vtag{margin:8px 0 6px}
+  #app.f1 h2{font-size:19px;margin-bottom:4px}
+  #app.f1 .chip{margin-bottom:4px}
+  #app.f1 .hint{font-size:13.5px;line-height:1.6;margin:0 0 8px}
+  #app.f1 .q{padding:12px 14px}
+  #app.f1 .q .qtext{line-height:1.8}
+  #app.f1 .list{gap:6px;margin-top:10px}
+  #app.f1 .opt{min-height:44px;padding:5px 12px}
+  #app.f1 .fb{margin-top:8px;padding:9px 12px;line-height:1.65}
+  #app.f1 .vtitle{font-size:26px}
+  #app.f1 .vline{font-size:18px;line-height:1.8}
+  #app.f1 .vdemo{padding:10px 12px}
+  #app.f1 .soft{margin-top:8px;font-size:15px}
+  #app.f1 .q.small{padding:9px 12px}
+  #app.f2 .hint{display:none}
+  #app.f1 .list.grid2{display:grid;grid-template-columns:1fr 1fr}
+  #app.f1 .list.grid2 .opt{min-width:0}
+  #app.f2 .q .stem{font-size:14px;margin-bottom:4px}
+  #app.f2 .q .qtext{font-size:16px;line-height:1.7}
+  #app.f2 .q .big-math{font-size:22px}
+  #app.f2 .q .pair{font-size:24px}
+  #app.f2 .opt{min-height:40px;font-size:15.5px}
+  #app.f2 .q:not(.small) .fig svg{max-height:112px;width:auto}
+  #app.f2 .q.small .fig svg{max-height:70px;width:auto}
+  #app.f2 .q .passage{max-height:150px;font-size:14px;margin-bottom:8px}
+  #app.f2 .why{font-size:13.5px;line-height:1.65;padding:2px 0}
+  #app.f2 .vline{font-size:17px}
+  #app.f2 .vgold{font-size:19px;padding:16px}
+  #app.f2 .steps-math{font-size:16.5px;line-height:2}
+  #app.f2 .cmp .v{font-size:19px;line-height:1.7}
+  .wv{font-weight:700}
+  .wv:after{content:" ·";font-weight:400;color:var(--faint)}
+  @media (max-height:700px){.badge{width:84px;height:84px;margin:20px auto 10px}.badge i{width:56px;height:56px}}
   html .foot .btn:disabled{background:var(--line)!important;color:var(--faint)!important;box-shadow:none!important;border-color:transparent!important;text-shadow:none!important}
   /* first-launch theme picker and the theme toggle */
   .tgl{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
@@ -2157,9 +2198,9 @@ const AREA_ICON={num:'123',root:ICON_ROOT,alg:'x',ratio:'%',speed:tr('كم/س','
 const VERB_ICON={ana:'أ:ب',cmpl:'…',ctx:'≠',read:'نص'};
 const ico=g=>`<span class="ico ${g.length>2&&g[0]!=='<'?'sm':''}">${M(g)}</span>`;
 
-function qView(p,q,small){
+function qView(p,q,small,nopass){
   let h='';
-  if(q.passage&&!small) h+=`<div class="passage">${q.passage}</div>`;
+  if(q.passage&&!small&&!nopass) h+=`<div class="passage">${q.passage}</div>`;
   if(q.stem) h+=`<div class="stem">${q.stem}</div>`;
   if(q.text) h+=`<div class="qtext">${q.text}</div>`;
   if(q.fig) h+=`<div class="fig">${q.fig}</div>`;
@@ -2168,7 +2209,8 @@ function qView(p,q,small){
   return fx(p,`<div class="q ${small?'small':''}">${h}</div>`);
 }
 const qRef=(p,on)=>`<div class="qref ${on?'focus':'dim'}"><div class="qlab">${tr('السؤال','The question')}</div>${qView(p,p.tryQ,true)}</div>`;
-function choicesHTML(p,q){return `<div class="list">${q.choices.map((x,i)=>`<div class="opt" data-c="${i}"><span class="n">${Lx()[i]}</span><span>${fx(p,x)}</span></div>`).join('')}</div>`;}
+const shortCh=cs=>cs.every(x=>plain(x).replace(/\s+/g,'').length<=12);
+function choicesHTML(p,q){return `<div class="list ${shortCh(q.choices)?'grid2':''}">${q.choices.map((x,i)=>`<div class="opt" data-c="${i}"><span class="n">${Lx()[i]}</span><span>${fx(p,x)}</span></div>`).join('')}</div>`;}
 const plain=h=>String(h).replace(/<[^>]+>/g,'');
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const dayLabel=n=>ENV()?(n===1?'1 day':`${n} days`):n===1?'يوم واحد':n===2?'يومان':n<=10?`${num(n)} أيام`:`${num(n)} يومًا`;
@@ -2273,10 +2315,22 @@ function path(){
 /* ---------- a lesson: one idea per screen ---------- */
 const stepsOf=p=>['intro','q','method','apply','trap',...(p.vary?['vary']:[]),'rule','check'];
 function answerBox(p){
-  const q=p.tryQ, why=p.fb?p.fb.map((t,i)=>i===q.ans?'':`<div class="why"><b>${Lx()[i]}</b> ${fx(p,t)}</div>`).join(''):'';
+  const q=p.tryQ, why=p.fb?p.fb.map((t,i)=>i===q.ans?'':`<div class="why"><b>${Lx()[i]}</b> <span class="wv">${fx(p,q.choices[i])}</span> ${fx(p,t)}</div>`).join(''):'';
   return `<div class="fb ok"><b>${tr('الإجابة','Answer')}: ${Lx()[q.ans]}</b>${p.fb?fx(p,p.fb[q.ans].replace(/^(صحيح|Correct): /,'')):''}
-    ${why?`<button class="whybtn" id="whyb">${tr('لماذا ليست الخيارات الأخرى؟','Why not the other choices?')}</button><div class="whys" id="whys" hidden>${why}</div>`:''}</div>`;
+    ${why?(view.why?`<div class="whys">${why}</div>`:`<button class="whybtn" id="whyb">${tr('لماذا ليست الخيارات الأخرى؟','Why not the other choices?')}</button>`):''}</div>`;
 }
+function fitStep(){
+  const st=app.querySelector('.step'), inn=st&&st.querySelector('.stin'); if(!inn) return;
+  app.classList.remove('f1','f2'); inn.style.zoom='';
+  const over=()=>inn.getBoundingClientRect().height>st.clientHeight+1;
+  if(!over()) return; app.classList.add('f1');
+  if(!over()) return; app.classList.add('f2');
+  let lo=.5, hi=1;
+  for(let i=0;i<8;i++){ const z=(lo+hi)/2; inn.style.zoom=z; if(over()) hi=z; else lo=z; }
+  inn.style.zoom=Math.floor(lo*1000)/1000;
+}
+addEventListener('resize',()=>{ if(view.name==='lesson') fitStep(); });
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(view.name==='lesson') fitStep(); });
 function lesson(){
   const p=PAT[view.pid], st=stepsOf(p), s=st[view.k], q=p.tryQ;
   S.resume[p.id]={k:view.k,rev:view.rev}; save();
@@ -2284,7 +2338,7 @@ function lesson(){
   let h='', label=tr('متابعة','Continue');
   if(s==='intro') h=`${tag(tr('النمط','Pattern'))}<div class="vtitle">${fx(p,p.name)}</div><div style="color:var(--muted)">${chOf(p).name}</div>${tag(tr('كيف تعرفه','How to spot it'))}<div class="vline">${fx(p,p.card.spot)}</div>`;
   if(s==='q'){ h=`<span class="chip">${chOf(p).name}</span><h2>${tr('فكّر في السؤال','Think it through')}</h2>
-      <p class="hint">${tr('خذ وقتك وخمّن الإجابة في ذهنك، ثم اعرضها متى شئت.','Take your time and pick an answer in your head, then show it when you are ready.')}</p>${qView(p,q)}${choicesHTML(p,q)}<div id="fb">${view.rev?answerBox(p):''}</div>`;
+      ${view.rev?'':`<p class="hint">${tr('خذ وقتك وخمّن الإجابة في ذهنك، ثم اعرضها متى شئت.','Take your time and pick an answer in your head, then show it when you are ready.')}</p>`}${qView(p,q,!!view.why,view.rev)}${view.rev&&view.why?`<div class="list"><div class="opt ok"><span class="n">${Lx()[q.ans]}</span><span>${fx(p,q.choices[q.ans])}</span></div></div>`:choicesHTML(p,q)}<div id="fb">${view.rev?answerBox(p):''}</div>`;
     if(!view.rev) label=tr('اعرض الإجابة','Show the answer'); }
   if(s==='method') h=qRef(p,false)+tag(tr('الطريقة','Method'))+`<div class="vline">${fx(p,p.rule)}</div>`;
   if(s==='apply')  h=qRef(p,true)+tag(tr('التطبيق على سؤالك','Applied to your question'))+`<div class="vdemo">${fx(p,p.demo())}</div><div class="soft">${fx(p,p.demoNote)}</div>`;
@@ -2293,31 +2347,32 @@ function lesson(){
   if(s==='rule')   h=tag(tr('القاعدة','The rule'),'gold')+`<div class="vgold">${fx(p,p.card.gold)}</div>`;
   if(s==='check'){ const c=p.chk, ok=view.ok;
     h=`${tag(tr('تحقق من فهمك','Check yourself'))}<h2>${tr('النمط نفسه بأرقام جديدة','Same pattern, new numbers')}</h2>
-      <p class="hint">${tr('طبّق ما تعلمته، ثم اضغط على إجابتك.','Use what you just learned, then tap your answer.')}</p>${qView(p,c)}
-      <div class="list">${c.choices.map((x,i)=>`<button class="opt ${ok?(i===c.ans?'ok':'dim'):''}" data-k="${i}" ${ok?'disabled':''}><span class="n">${Lx()[i]}</span><span>${fx(p,x)}</span></button>`).join('')}</div>
+      <p class="hint">${tr('طبّق ما تعلمته، ثم اضغط على إجابتك.','Use what you just learned, then tap your answer.')}</p>${qView(p,c,false,ok)}
+      <div class="list ${shortCh(c.choices)&&!ok?'grid2':''}">${c.choices.map((x,i)=>ok&&i!==c.ans?'':`<button class="opt ${ok?'ok':''}" data-k="${i}" ${ok?'disabled':''}><span class="n">${Lx()[i]}</span><span>${fx(p,x)}</span></button>`).join('')}</div>
       <div id="ck">${ok?`<div class="fb ok"><b>${tr('أحسنت','Well done')}</b>${fx(p,c.sol)}</div>`:''}</div>`;
     label=tr('إنهاء الدرس','Finish lesson'); }
   app.innerHTML=`<div class="ltop"><button class="x" id="x" aria-label="${tr('خروج','Exit')}">✕</button><div class="prog"><i style="width:${(view.k+1)/st.length*100}%"></i></div></div>
-    <div class="step ${view.dir?'go-'+view.dir:''}">${h}</div>
+    <div class="step ${view.dir?'go-'+view.dir:''}"><div class="stin">${h}</div></div>
     <div class="foot">${view.k>0?`<button class="back" id="back" aria-label="${tr('الخطوة السابقة','Previous step')}">${tr('→','←')}</button>`:''}<button class="btn" id="next" ${s==='check'&&!view.ok?'disabled':''}>${label}</button></div>`;
   view.dir='';
   if(s==='check'&&!view.ok) app.querySelectorAll('[data-k]').forEach(o=>o.onclick=()=>{
-    if(+o.dataset.k===p.chk.ans){ view.ok=true; snd('right'); const y=scrollY; render(); scrollTo(0,y); const ck=document.getElementById('ck'); if(ck) ck.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    if(+o.dataset.k===p.chk.ans){ view.ok=true; snd('right'); render(); return; }
     snd('again'); o.classList.remove('nudge'); void o.offsetWidth; o.classList.add('nudge');
   });
-  if(s==='q'&&view.rev){
+  if(s==='q'&&view.rev&&!view.why){
     app.querySelectorAll('.opt').forEach((o,i)=>o.classList.add(i===q.ans?'ok':'dim'));
-    const wb=document.getElementById('whyb'); if(wb) wb.onclick=()=>{ document.getElementById('whys').hidden=false; wb.remove(); };
+    const wb=document.getElementById('whyb'); if(wb) wb.onclick=()=>{ view.why=true; render(); };
   }
+  fitStep();
   document.getElementById('x').onclick=()=>go({name:'path',sel:p.id});
-  const bk=document.getElementById('back'); if(bk) bk.onclick=()=>{ view.k--; view.ok=false; view.dir='back'; render(); scrollTo(0,0); };
+  const bk=document.getElementById('back'); if(bk) bk.onclick=()=>{ view.k--; view.ok=false; view.why=false; view.dir='back'; render(); scrollTo(0,0); };
   document.getElementById('next').onclick=()=>{
-    if(s==='q'&&!view.rev){ view.rev=true; render(); snd('right'); document.getElementById('fb').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    if(s==='q'&&!view.rev){ view.rev=true; render(); snd('right'); return; }
     if(view.k===st.length-1){
       S.learned[p.id]=true; delete S.resume[p.id]; logLesson(); snd('done');
       go({name:'done',pid:p.id,mins:Math.max(1,Math.round((Date.now()-view.t0)/60000)),hit:doneToday()===S.goal}); return;
     }
-    view.k++; view.ok=false; view.dir='fwd'; render(); scrollTo(0,0);
+    view.k++; view.ok=false; view.why=false; view.dir='fwd'; render(); scrollTo(0,0);
   };
 }
 
@@ -2406,6 +2461,7 @@ function render(){
   else applyTheme(S.theme);
   const V={path,rules,me,lesson,done,welcome};
   if(!V[view.name]) view={name:'path'};
+  const fit=view.name==='lesson'; app.classList.toggle('fit',fit); if(!fit) app.classList.remove('f1','f2'); document.body.classList.toggle('noscroll',fit);
   V[view.name]();
   wireTgl();
 }
