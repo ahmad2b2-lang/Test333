@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f2f7ff">
-<script>/* apply the saved theme before the page paints */try{var t=(JSON.parse(localStorage.getItem('qudurat-quiz-v3')||'{}').theme)||'light';document.documentElement.className='t-'+t;}catch(e){document.documentElement.className='t-light';}</script>
+<script>/* apply the saved theme before the page paints */try{var o=JSON.parse(localStorage.getItem('qudurat-quiz-v3')||'{}'),t=o.theme||'light',d=document.documentElement;d.className='t-'+t;if(o.lang==='en'){d.lang='en';d.dir='ltr';document.title='Qudurat Patterns';}}catch(e){document.documentElement.className='t-light';}</script>
 <title>أنماط القدرات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,7 +117,7 @@
 
   /* answer choices */
   .list{display:flex;flex-direction:column;gap:9px;margin-top:16px}
-  .opt{display:flex;align-items:center;gap:12px;text-align:right;min-height:54px;padding:8px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:16.5px;transition:border-color .15s,background .15s}
+  .opt{display:flex;align-items:center;gap:12px;text-align:start;min-height:54px;padding:8px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:16.5px;transition:border-color .15s,background .15s}
   .opt .n{width:26px;height:26px;border-radius:8px;background:#f1f1ec;color:var(--muted);font-weight:700;font-size:13px;display:grid;place-items:center;flex:none}
   .opt.ok{border-color:var(--ok);background:var(--okSoft)}
   .opt.ok .n{background:var(--ok);color:#fff}
@@ -211,7 +211,7 @@
   .gh b{font-size:15px}
   .gh span{font-size:13px;color:var(--faint)}
   .rl{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:0 14px}
-  .rr{display:block;width:100%;text-align:right;padding:12px 0;border-bottom:1px solid var(--line)}
+  .rr{display:block;width:100%;text-align:start;padding:12px 0;border-bottom:1px solid var(--line)}
   .rr:last-child{border-bottom:0}
   .rr .t{display:block;font-size:13px;color:var(--muted);font-weight:600}
   .rr .r{display:block;font-size:15.5px;font-weight:600;line-height:1.75}
@@ -234,7 +234,7 @@
   .goalrow{display:flex;align-items:center;gap:12px}
   .goalrow .l{color:var(--muted);font-size:14px}
   .sech{font-weight:700;font-size:15px;margin:22px 4px 8px}
-  .chrow{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:10px 0;border-bottom:1px solid var(--line)}
+  .chrow{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:10px 0;border-bottom:1px solid var(--line)}
   .chrow:last-child{border-bottom:0}
   .chrow .tx{flex:1}
   .chrow .t{display:block;font-weight:600;font-size:15px}
@@ -261,6 +261,11 @@
   .pv i{display:block;width:34px;height:34px;border-radius:50%}
   .pv .b{width:100%;height:26px;border-radius:9px;margin-top:auto}
   .welcome h1{font-size:28px;margin-top:28px}
+  .welcome .sech{margin-top:22px}
+  .langs{margin-top:8px}
+  .langs button{font-size:17px}
+  html.t-light[lang=en] body:not(.ar) .chap .t:before,html.t-dark[lang=en] body:not(.ar) .chap .t:before{content:"Level " counter(lvl)}
+  html[lang=en] .vtag,html[lang=en] .chip{letter-spacing:.2px}
   .hud{gap:6px} .hud h1{font-size:22px!important;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis} .hud .hpill{padding:3px 9px}
   @media (max-width:370px){.hud h1{font-size:19px!important} .hud .hpill{font-size:14px;padding:3px 7px} .tgl{width:36px;height:36px}}
   .welcome .lead{color:var(--muted);font-size:16px;margin-top:6px}
@@ -456,6 +461,11 @@ try{
   else for(const k of ['qudurat-detective-v2','qudurat-patterns-v1']){const o=JSON.parse(localStorage.getItem(k)||'null'); if(o&&o.digits){S.digits=o.digits;break;}}
 }catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* ---------- language: Arabic (default) or English; English always uses Western digits ---------- */
+const EN=S.lang==='en';
+const tr=(ar,en)=>EN?en:ar;
+const AD=()=>!EN&&S.digits==='ar';
+document.documentElement.lang=EN?'en':'ar'; document.documentElement.dir=EN?'ltr':'rtl'; document.title=tr('أنماط القدرات','Qudurat Patterns');
 
 /* ---------- sound effects (made in the browser, no audio files) ---------- */
 let AC=null;
@@ -496,13 +506,13 @@ function roots(t){
     let j=i+1, inner='';
     if(t[j]==='('){ let d=0, k=j; for(;k<t.length;k++){ if(t[k]==='(') d++; else if(t[k]===')'&&--d===0) break; } inner=t.slice(j+1,k); j=k+1; }
     else { const r=/^([0-9٠-٩][0-9٠-٩.٫]*|[a-zس])/.exec(t.slice(j)); if(r){ inner=r[0]; j+=inner.length; } }
-    out+=`<span class="sq"><span class="rc">${roots(inner)}</span>${RS}${c==='∛'?`<sup class="ri">${S.digits==='ar'?'٣':'3'}</sup>`:''}</span>`;
+    out+=`<span class="sq"><span class="rc">${roots(inner)}</span>${RS}${c==='∛'?`<sup class="ri">${AD()?'٣':'3'}</sup>`:''}</span>`;
     i=j;
   }
   return out;
 }
 function M(html){
-  const ar=S.digits==='ar';
+  const ar=AD();
   return String(html).split(/(<\/?[a-zA-Z][^>]*>)/).map((part,i)=>{
     if(i%2) return part;
     if(ar) part=conv(part.replace(/-(\d+)/g,'\u0001$1\u0002')).replace(/\u0001([^\u0002]*)\u0002/g,'<span class="neg">$1-</span>');
@@ -511,8 +521,8 @@ function M(html){
 }
 const m=s=>`<span class="m">${s}</span>`;
 const nAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
-const L=['أ','ب','ج','د'];
-const CMP=['القيمة الأولى أكبر','القيمة الثانية أكبر','القيمتان متساويتان','المعطيات غير كافية'];
+const L=EN?['A','B','C','D']:['أ','ب','ج','د'];
+const CMP=EN?['The first quantity is greater','The second quantity is greater','The two quantities are equal','The information is not enough']:['القيمة الأولى أكبر','القيمة الثانية أكبر','القيمتان متساويتان','المعطيات غير كافية'];
 
 /* ---------- content: 1 question per question type (from the uploaded question set) ---------- */
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
@@ -523,7 +533,9 @@ const PASSAGE='تسعى الدول دائمًا إلى اجتذاب رؤوس ا�
    the asked-for angle in the accent colour. Angles are drawn to their true size. */
 const GC='#2563eb', INK='#1f2328', SOFT='#dbe6fc', SOFT2='#eef3fe';
 const SV=(vb,w,inner)=>`<svg class="fig-svg" viewBox="${vb}" width="${w}" style="max-width:100%">${inner}</svg>`;
-const TX=(x,y,t,c=INK)=>`<text x="${x}" y="${y}" font-size="14" font-weight="600" text-anchor="middle" fill="${c}">${t}</text>`;
+const FIGL={'م':'O','أ':'A','ب':'B','ج':'C','؟':'?'};
+const LBL=t=>EN?(FIGL[t]||String(t).replace(' سم',' cm')):t;
+const TX=(x,y,t,c=INK)=>`<text x="${x}" y="${y}" font-size="14" font-weight="600" text-anchor="middle" fill="${c}">${LBL(t)}</text>`;
 const LN=(x1,y1,x2,y2,c=GC,w=2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
 const PG=(pts,fill='none',c=GC,w=2)=>`<polygon points="${pts}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
 /* an angle mark at (cx,cy), drawn clockwise from direction a1 to direction a2 (degrees, screen axes) */
@@ -1329,6 +1341,623 @@ const FB={
 
  d1:['صحيح: الزيادة '+m('90')+' من أصل '+m('90')+'.','قسمت على '+m('180')+'، والنسبة من قيمة البداية '+m('90')+'.',m('90')+' هي الزيادة نفسها، لا نسبتها.',m('180')+' تساوي '+m('200%')+' من '+m('90')+'، أما الزيادة فـ'+m('100%')+'.']
 };
+/* ---------- English lessons: same questions, same answer order, written for English readers ---------- */
+const PASSAGE_EN='Countries always seek to attract capital and investors. They open fields of competition to them, exempt them from some taxes, and provide the infrastructure, resources and facilities needed to draw investors in. Investment falls into two kinds. Direct investment brings capital into the country and is managed by the investor from inside the country, so the state can control it. The other kind, indirect investment, works to bring in capital. The Kingdom uses the first kind, because it owns capital and because it suits it better.';
+const EN_P={
+/* ===== verbal ===== */
+ana:{name:'Verbal analogy', short:'Two words share a relationship. Find the pair with the same one.',
+  tryQ:{stem:'Choose the pair with the same relationship:', pair:'LITER : VOLUME', choices:['match : light','ruler : engineer','mercury : thermometer','gram : weight']},
+  rule:'Make a sentence that links the two words, then put each choice into that sentence.',
+  demo:()=>`<div style="font-weight:700;margin-bottom:6px;text-align:center">“A liter is <u>a unit for measuring</u> volume.”</div>
+    ${sent(0,'A match is a unit for measuring light? No, a match lights a fire.')}${sent(0,'A ruler is a unit for measuring an engineer? No, it is a tool he uses.')}
+    ${sent(0,'Mercury is a unit for measuring a thermometer? No, it is the liquid inside it.')}${sent(1,'A gram is a unit for measuring weight.')}`,
+  demoNote:'Only one choice fits the sentence.',
+  card:{spot:'Two words joined by “:” and four pairs to choose from. You are asked for the type of relationship, not the meaning.',
+        traps:'A choice from the same topic with a different relationship, like “mercury : thermometer” in a question about measuring.',
+        gold:'Sentence first, then the choices.'},
+  vary:'Other common relationships: part and whole, tool and use, cause and effect, opposites, synonyms, worker and workplace.'},
+cmpl:{name:'Sentence completion', short:'A sentence with one or two blanks. Pick what completes the meaning.',
+  tryQ:{stem:'Choose the words that complete both blanks:', text:'Thinking is like a person planning for his ...... stage: if he plans well and masters it, reality turns out ...... to what he planned.',
+        choices:['coming – contrary','remaining – opposite','expected – identical','current – identical']},
+  rule:'Look for a word in the sentence that points to the blank, and start with the easier blank to cross out choices.',
+  demo:()=>`${sent(1,'The second blank is easier: “plans well and masters it” means the result matches the plan, so “identical”. That leaves (C) and (D).')}
+    ${sent(1,'The first blank: we plan for the future, so “expected”, not “current”. The answer is (C).')}`,
+  demoNote:'One easy blank removes half the choices.',
+  card:{spot:'A sentence with one or more blanks; the choices are words or pairs of words.',
+        traps:'A choice that fits only one blank, like “current – identical”: the second word is right and the first is not.',
+        gold:'The clue word in the sentence reveals the blank.'},
+  vary:'One blank, two blanks, or a word like “but” or “although” that flips the meaning and needs an opposite word.'},
+ctx:{name:'Contextual error', short:'One word in the sentence does not fit the meaning. Find it.',
+  tryQ:{stem:'Which underlined word does not fit the meaning of the sentence?', text:'Because the road was <u>slippery</u>, the careful driver <u>increased</u> his speed to <u>avoid</u> an <u>accident</u>.', choices:['increased','slippery','avoid','accident']},
+  rule:'Understand the overall idea of the sentence, then look for the word that works against it.',
+  demo:()=>`<div style="font-weight:700;margin-bottom:6px;text-align:center">The idea: a careful driver on a slippery road is cautious.</div>
+    ${sent(1,'“slippery”, “avoid” and “accident” all fit that idea.')}${sent(0,'“increased his speed” works against it. The right word is “reduced”.')}`,
+  demoNote:'The right word is usually the opposite of the wrong one.',
+  card:{spot:'A sentence with four underlined words. The error is in the meaning, not in spelling or grammar.',
+        traps:'Picking a hard or unusual word. The error is usually a simple word that reverses the meaning.',
+        gold:'Put in the opposite of the doubtful word. If the meaning now works, that word was the error.'},
+  vary:'The wrong word can be a noun, a verb or an adjective, in a long sentence or in a well-known saying.'},
+read:{name:'Reading comprehension', short:'A short passage with questions. The answer is in the text.',
+  tryQ:{passage:PASSAGE_EN, stem:'According to the passage, foreign investors are attracted by:',
+        choices:['exempting them from the taxes local people pay','providing the infrastructure and facilities they need','selling them the state’s public property','passing new laws that limit their influence']},
+  rule:'Read the question first, then go back to the passage and find the sentence that answers it.',
+  demo:()=>`<div class="quote">“…and provide the infrastructure, resources <b>and facilities needed</b> to draw investors in.”</div>
+    ${sent(1,'Choice (B) says the same thing in other words.')}`,
+  demoNote:'The right answer restates a sentence from the passage.',
+  card:{spot:'A short passage followed by questions such as “according to the passage” or “it can be understood that”.',
+        traps:'A choice that copies words from the passage but changes their meaning. The passage says “some taxes”, not “the taxes local people pay”.',
+        gold:'Do not answer from what you know. The answer is in the passage only.'},
+  vary:'The main idea, the meaning of a word in context, or “all of the following are mentioned except”.'},
+
+/* ===== numbers and operations ===== */
+n1:{name:'Decimal places', short:'Multiplying decimals with many zeros.',
+  tryQ:{stem:'What is the value of:'},
+  rule:'Multiply the digits without the decimal points, count the decimal places in all the numbers, and give the answer that many places.',
+  demo:()=>`<table class="try"><tr><th>Step</th><th>Result</th></tr>
+    <tr><td>No decimal points</td><td>${m('2 × 3 × 5 = 30')}</td></tr>
+    <tr><td>Decimal places</td><td>${m('3 + 2 + 1 = 6')}</td></tr>
+    <tr><td>Place the point</td><td>${m('0.000030 = 0.00003')}</td></tr></table>`,
+  demoNote:'The last zero of '+m('30')+' drops once the point is placed.',
+  card:{spot:'Multiplying or adding decimals with many zeros, or fractions over '+m('10')+', '+m('100')+' and '+m('1000')+'.',
+        traps:'Miscounting the places, or ignoring the zero in '+m('30')+' and adding an extra zero after the point.',
+        gold:'Places in the answer = total places in the numbers multiplied.'},
+  vary:m('(0.2)<sup>3</sup>')+', or '+m(fr(3,100)+' + '+fr(30,10)+' + '+fr(300,1))+', or “write '+m('0.06')+' as a fraction”.'},
+n2:{name:'Estimation', short:'“Approximately” means: do not calculate exactly.',
+  tryQ:{stem:'What is the approximate value?'},
+  rule:'Round each number to the nearest easy number, then work it out in your head.',
+  demo:()=>`<div class="steps-math">${m('2.98 ≈ 3')}, ${m('4.03 ≈ 4')}, ${m('0.997 ≈ 1')}<br>${m('3 × 4 ÷ 1 = 12')}</div>`,
+  demoNote:'A look at the choices is enough: they differ only in where the decimal point sits.',
+  card:{spot:'The word “approximately”, or numbers very close to whole numbers, like '+m('0.997')+' and '+m('1.004')+'.',
+        traps:'Doing the long exact calculation, or putting the decimal point in the wrong place.',
+        gold:'Look at the choices first: if they are far apart, round instead of calculating.'},
+  vary:'“Which value is closest to '+m('35')+'”, or '+m(fr('3985 × 1.045','2011'))+', or “'+m('√213')+' is approximately”.'},
+n3:{name:'Numbers between 0 and 1', short:'Powers make them smaller, roots make them bigger.',
+  tryQ:{stem:'Compare:'},
+  rule:'For a number between '+m('0')+' and '+m('1')+': raising it to a power makes it smaller, taking its root makes it bigger.',
+  demo:()=>`<div class="steps-math">${m('(0.5)<sup>3</sup> = 0.125')}<br>${m('√0.25 = 0.5')}<br>${m('0.125 < 0.5')}</div>`,
+  demoNote:'The power made '+m('0.5')+' smaller, and the root made '+m('0.25')+' bigger.',
+  card:{spot:'Fractions or decimals less than '+m('1')+' with powers or roots.',
+        traps:'Thinking that squaring or cubing always makes a number bigger.',
+        gold:'Between '+m('0')+' and '+m('1')+': powers shrink, roots grow.'},
+  vary:m('1')+' against '+m('0.9 × 0.9')+', or '+m(fr(1,4))+' against '+m('√'+fr(1,4))+', or “if '+m('0 < x < 1')+'”.'},
+n4:{name:'Order of operations', short:'Brackets, powers, multiplication and division in one expression.',
+  tryQ:{stem:'What is the value of:'},
+  rule:'Brackets, then powers, then multiplication and division in the order they appear, then addition and subtraction.',
+  demo:()=>`<table class="try"><tr><th>Step</th><th>Result</th></tr>
+    <tr><td>Bracket and power</td><td>${m('(5 − 2) = 3')}, ${m('3<sup>2</sup> = 9')}</td></tr>
+    <tr><td>Divide, then multiply</td><td>${m('24 ÷ 4 = 6')}, ${m('6 × 2 = 12')}</td></tr>
+    <tr><td>Add and subtract</td><td>${m('12 + 9 − 3 = 18')}</td></tr></table>`,
+  demoNote:'The division came first in the expression, so we did it before the multiplication.',
+  card:{spot:'One expression with brackets, powers, multiplication and division together.',
+        traps:'Always multiplying before dividing: '+m('24 ÷ (4 × 2)')+' gives '+m('9')+'.',
+        gold:'Multiplication and division are equal: do whichever comes first.'},
+  vary:'Comparing '+m('7(4 − 8) ÷ 2')+' with '+m('7(4 + 4) ÷ 2')+', or a fraction with several operations above and below.'},
+n5:{name:'Nested fractions', short:'A fraction inside a fraction inside a fraction.',
+  tryQ:{stem:'What is the value of:'},
+  rule:'Start at the bottom of the fraction and work up one step at a time. Remember: '+m('1')+' ÷ a fraction = the fraction flipped.',
+  demo:()=>`<div class="steps-math">${m('1 + '+fr(1,3)+' = '+fr(4,3))}<br>${m('1 ÷ '+fr(4,3)+' = '+fr(3,4))}<br>${m('1 + '+fr(3,4)+' = '+fr(7,4))}<br>${m('1 ÷ '+fr(7,4)+' = '+fr(4,7))}</div>`,
+  demoNote:'Four small steps from the bottom up.',
+  card:{spot:'A fraction whose denominator holds a fraction, which holds another.',
+        traps:'Starting from the top, or forgetting to flip when dividing by a fraction, which gives '+m(fr(7,4))+'.',
+        gold:'Bottom to top, and dividing by a fraction = multiplying by its reciprocal.'},
+  vary:'Dividing one nested fraction by another, or '+m('('+fr(1,10)+' + '+fr(1,30)+') ÷ ('+fr(1,5)+' + '+fr(1,3)+')')+'.'},
+n6:{name:'Difference of two squares', short:'Large numbers squared and subtracted.',
+  tryQ:{stem:'What is the value of:'},
+  rule:m('a<sup>2</sup> − b<sup>2</sup> = (a − b)(a + b)')+': do not square the large numbers.',
+  demoNote:'One multiplication instead of two squares and a subtraction.',
+  card:{spot:'The squares of two close numbers with a minus between them, or brackets like '+m('(2 + √3)(2 − √3)')+'.',
+        traps:'Squaring each number and then subtracting, which wastes time and invites mistakes.',
+        gold:'Difference of squares = difference × sum.'},
+  vary:m('999<sup>2</sup> = (1000 − 1)<sup>2</sup>')+', or '+m('(2 + √3)(2 − √3) = 1')+', or '+m('18<sup>2</sup> − 17<sup>2</sup>')+'.'},
+n7:{name:'Divisibility and remainders', short:'Is it divisible? What is the remainder?',
+  tryQ:{text:'What is the smallest number to subtract from '+m('2350')+' so the result is divisible by '+m('9')+'?'},
+  rule:'Divisibility rules: by '+m('3')+' and '+m('9')+' from the sum of the digits, by '+m('4')+' from the last two digits, by '+m('5')+' and '+m('10')+' from the last digit.',
+  demo:()=>`<div class="steps-math">Sum of digits: ${m('2 + 3 + 5 + 0 = 10')}<br>Remainder of ${m('10')} ÷ ${m('9')} = ${m('1')}<br>${m('2350 − 1 = 2349')}</div>`,
+  demoNote:'The digits of '+m('2349')+' add up to '+m('18')+', so it is divisible by '+m('9')+'.',
+  card:{spot:'“Divisible by”, “what is the remainder”, or a missing digit in a number.',
+        traps:'Subtracting the whole digit sum ('+m('10')+') instead of its remainder ('+m('1')+').',
+        gold:'The remainder is enough: do not divide the whole big number.'},
+  vary:'A missing digit that makes a number divisible, the remainder of a product, or a number that leaves '+m('1')+' when divided by '+m('3')+' and by '+m('4')+'.'},
+n8:{name:'Primes, even and odd', short:'Which expression is always even? Which number is prime?',
+  tryQ:{text:'If '+m('n')+' is an odd number, which of these is always even?'},
+  rule:'Try two small odd numbers such as '+m('1')+' and '+m('3')+' instead of reasoning in the abstract.',
+  demoNote:'Odd × odd = odd, then odd + '+m('1')+' = even.',
+  card:{spot:'The words “odd”, “even” or “prime” in the question.',
+        traps:'Choosing '+m('2n + 1')+' because it has a '+m('2')+', although adding '+m('1')+' makes it odd.',
+        gold:'Substitute small numbers and the rule shows itself.'},
+  vary:'“Which is prime: '+m('51')+', '+m('57')+', '+m('61')+', '+m('91')+'” (remember: '+m('1')+' is not prime, and '+m('2')+' is the only even prime), the sum of the primes in a range, or the prime factors of a number.'},
+n9:{name:'Consecutive numbers', short:'Consecutive numbers with a known sum.',
+  tryQ:{text:'Five consecutive even numbers add up to '+m('130')+'. What is the largest?'},
+  rule:'Sum of consecutive numbers = middle number × how many. So the middle = sum ÷ count.',
+  demo:()=>`<div class="steps-math">Middle: ${m('130 ÷ 5 = 26')}<br>${m('22')}, ${m('24')}, <b>${m('26')}</b>, ${m('28')}, ${m('30')}</div>`,
+  demoNote:'The numbers are even, so they go up in steps of '+m('2')+'.',
+  card:{spot:'“Consecutive numbers” or “consecutive even numbers” with their sum or average.',
+        traps:'Choosing the middle number '+m('26')+' when the question asks for the largest.',
+        gold:'Sum ÷ count = the middle, then step out ('+m('1')+' or '+m('2')+').'},
+  vary:'“Two consecutive numbers add up to '+m('91')+'”, or the sum '+m('2 + 3 + … + 41')+', or “the average of the first '+m('10')+' odd numbers”.'},
+n10:{name:'Rounding after division', short:'How many times? How many containers? The answer is not whole.',
+  tryQ:{text:'A jug holds '+m('2')+' liters, and we want to fill a tank that holds '+m('15.5')+' liters. How many times must we fill the jug to fill the tank?'},
+  rule:'Divide, then read the question: to fill the big thing, round up; to count how many containers a quantity fills, round down.',
+  demo:()=>`<div class="steps-math">${m('15.5 ÷ 2 = 7.75')}<br>${m('7')} times give only ${m('14')} liters<br>We need an eighth time</div>`,
+  demoNote:'If it asked “how many jugs can we fill from '+m('15.5')+' liters”, the answer would be '+m('7')+'.',
+  card:{spot:'A quantity divided by the size of a container, with a fraction in the result.',
+        traps:'Always dropping the fraction and choosing '+m('7')+', or choosing '+m('7.75')+' although a number of times cannot be a fraction.',
+        gold:'A count is never a fraction: decide up or down from what the question means.'},
+  vary:'“How many cups of '+m('75')+' ml can we fill from '+m('900')+' ml”, or “how many buses are needed for '+m('130')+' students if a bus holds '+m('40')+'”.'},
+
+/* ===== roots and powers ===== */
+r1:{name:'Root of a sum', short:'A root does not split over addition.',
+  tryQ:{stem:'Compare:'},
+  rule:'Work out each root on its own, then add. To simplify a root, split it into a perfect square × a number: '+m('√18 = √9 × √2 = 3√2')+'.',
+  demoNote:'Even though '+m('36 + 64 = 100')+', a root does not split over addition.',
+  card:{spot:'Roots being added or subtracted, or a root to simplify such as '+m('√18')+'.',
+        traps:'Thinking that '+m('√36 + √64 = √100')+', and choosing “equal”.',
+        gold:'A root splits over multiplication and division, not over addition and subtraction.'},
+  vary:m('3√2')+' against '+m('√18')+', or '+m('√75 ÷ 5')+' against '+m('√3')+', or '+m('√12 + √3')+'.'},
+r2:{name:'Nested roots', short:'A root inside a root inside a root.',
+  tryQ:{stem:'What is the value of:'},
+  rule:'Start with the innermost root and work outwards one step at a time.',
+  demo:()=>`<div class="steps-math">${m('√81 = 9')}<br>${m('4 × 9 = 36')}, ${m('√36 = 6')}<br>${m('6 × 6 = 36')}, ${m('√36 = 6')}</div>`,
+  demoNote:'Each root is taken once everything inside it is done.',
+  card:{spot:'A root containing a number multiplied by another root.',
+        traps:'Stopping before the last root and choosing '+m('36')+'.',
+        gold:'Inside to outside, and a square root = the power '+m(fr(1,2))+'.'},
+  vary:m('√(4√(16√81))')+', or '+m('∛64')+' inside a root, or writing '+m('x ÷ ∛x')+' as a power.'},
+r3:{name:'Same base', short:'Powers with different bases that can share one base.',
+  tryQ:{text:'If '+m('3<sup>x</sup> = 5')+', what is the value of '+m('9<sup>x</sup>')+'?'},
+  rule:'Write all the bases as one base, then use '+m('(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup>')+'.',
+  demoNote:'We never needed the value of '+m('x')+' itself.',
+  card:{spot:'Bases from one family: '+m('2')+', '+m('4')+' and '+m('8')+', or '+m('3')+', '+m('9')+' and '+m('27')+'.',
+        traps:'Multiplying the result by '+m('2')+' or '+m('3')+' instead of squaring, and choosing '+m('10')+' or '+m('15')+'.',
+        gold:'Make the bases the same first, then deal with the powers.'},
+  vary:m('9<sup>x</sup> × 3 = 27')+', or '+m('4<sup>x+1</sup> = 32')+', or a negative power such as '+m('2<sup>−3</sup> = '+fr(1,8))+'.'},
+r4:{name:'Common factor in powers', short:'Similar powers being added or subtracted.',
+  tryQ:{stem:'What is the value of:'},
+  rule:'Take the smallest power out as a common factor, above and below.',
+  demo:()=>`<div class="steps-math">Top: ${m('5<sup>8</sup>(25 − 1) = 24 × 5<sup>8</sup>')}<br>Bottom: ${m('5<sup>8</sup>(5 − 1) = 4 × 5<sup>8</sup>')}<br>${m('24 ÷ 4 = 6')}</div>`,
+  demoNote:m('5<sup>8</sup>')+' cancels from the top and the bottom.',
+  card:{spot:'Powers of the same base, some added or subtracted.',
+        traps:'Subtracting the powers as if it were division: '+m('5<sup>2</sup> ÷ 5<sup>1</sup> = 5')+'.',
+        gold:'With addition and subtraction: take out the common factor, do not subtract the powers.'},
+  vary:m('2<sup>99</sup> + 2<sup>99</sup> = 2<sup>100</sup>')+', or '+m('3<sup>x+2</sup> − 3<sup>x</sup> = 8')+', or '+m('4<sup>6</sup> + 4<sup>6</sup> + 4<sup>6</sup> + 4<sup>6</sup> = 4<sup>7</sup>')+'.'},
+r5:{name:'Signs of even and odd powers', short:'A negative base, or an even power that gives two roots.',
+  tryQ:{stem:'What is the value of:'},
+  rule:'A negative number to an even power is positive; to an odd power it is negative.',
+  demo:()=>`<div class="steps-math">Each pair: ${m('(−1) + 1 = 0')}<br>First ${m('50')} terms = ${m('25')} pairs = ${m('0')}<br>Left over: ${m('(−1)<sup>51</sup> = −1')}</div>`,
+  demoNote:'The number of terms is odd, so one term is left without a partner.',
+  card:{spot:'A negative base in brackets, or an equation such as '+m('x<sup>4</sup> = 81')+'.',
+        traps:'Choosing '+m('0')+' as if the number of terms were even, or forgetting that '+m('x<sup>4</sup> = 81')+' gives '+m('±3')+'.',
+        gold:'An even power removes the sign and gives two roots, '+m('±')+'.'},
+  vary:m('−5<sup>10</sup>')+' against '+m('(−5)<sup>10</sup>')+', or '+m('(−6)<sup>11</sup> ÷ (−6)<sup>3</sup>')+', or “if '+m('x<sup>4</sup> = 81')+', compare '+m('x')+' with '+m('3')+'”, where the answer is (D).'},
+r6:{name:'Swapped base and power', short:'A base and a power that changed places.',
+  tryQ:{stem:'Compare:'},
+  rule:'Work it out if the numbers are small. From '+m('3')+' upward, the smaller base raised to the bigger power wins.',
+  demoNote:'The base '+m('4')+' is bigger, but its power is smaller, so it loses.',
+  card:{spot:'Two numbers whose base and power have swapped places.',
+        traps:'Thinking the bigger base gives the bigger result. And watch out: '+m('2<sup>4</sup> = 4<sup>2</sup>')+'.',
+        gold:'The power usually beats the base; when unsure, work it out or make the powers equal.'},
+  vary:m('6<sup>3</sup>')+' against '+m('3<sup>6</sup>')+', or '+m('20<sup>6</sup>')+' against '+m('30<sup>3</sup>')+' (write '+m('20<sup>6</sup> = 400<sup>3</sup>')+'), or '+m('9<sup>3</sup>')+' against '+m('8<sup>4</sup>')+'.'},
+
+/* ===== algebra ===== */
+a1:{name:'Unknown in the denominator', short:'Fractions with a letter below the line.',
+  tryQ:{text:'If '+m(fr(3,'x')+' + '+fr(5,'x')+' + '+fr(7,'x')+' = 5')+', what is the value of '+m('x')+'?'},
+  rule:'The denominators are equal: add the numerators, then multiply both sides by the denominator.',
+  demoNote:'Check: '+m(fr(15,3)+' = 5')+'.',
+  card:{spot:'The letter is in the denominator of one or more fractions.',
+        traps:'Stopping at '+m('15')+' and forgetting to divide by '+m('5')+'.',
+        gold:'One denominator? Add the numerators first.'},
+  vary:m(fr(24,'x')+' − '+fr(12,'x')+' = 3')+', or '+m(fr(1,'x')+' = '+fr(1,2)+' + '+fr(1,3))+', or '+m('x + '+fr(1,'x')+' = 2')+'.'},
+a2:{name:'Substituting a block', short:'Two letters and only one equation.',
+  tryQ:{text:'If '+m('2x + 3y = 12')+', what is the value of '+m('4x + 6y + 1')+'?'},
+  rule:'Do not look for each letter alone: build what is asked from what is given.',
+  demoNote:'We do not know either letter, and we do not need to.',
+  card:{spot:'One equation with two letters, and the question asks for an expression, not a letter.',
+        traps:'Trying to find '+m('x')+' and '+m('y')+', or forgetting the '+m('+ 1')+' and choosing '+m('24')+'.',
+        gold:'Two letters, one equation? The question wants a block, not a letter.'},
+  vary:'“If '+m('x + y + 7 = 0')+', compare '+m('x + y')+' with '+m('7')+'”, or “if '+m(fr('x','y')+' = 4')+', what is '+m(fr('2y','x'))+'”.'},
+a3:{name:'Two kinds: count and value', short:'A total count and a total value for two kinds.',
+  tryQ:{text:'Saad has '+m('20')+' banknotes of '+m('5')+' and '+m('10')+' riyals, worth '+m('155')+' riyals in total. How many '+m('10')+'-riyal notes does he have?'},
+  rule:'Assume everything is the smaller kind; the difference then reveals how many of the larger kind there are.',
+  demo:()=>`<div class="steps-math">If all were ${m('5')}: ${m('20 × 5 = 100')}<br>Difference: ${m('155 − 100 = 55')}<br>Each ${m('10')} adds ${m('5')} more: ${m('55 ÷ 5 = 11')}</div>`,
+  demoNote:'Check: '+m('11 × 10 + 9 × 5 = 155')+'.',
+  card:{spot:'A known total count and a known total value for two different kinds.',
+        traps:'Choosing '+m('9')+', the number of the other kind.',
+        gold:'Assume all one kind, then difference ÷ difference in value.'},
+  vary:'Notebooks at two prices, a test that gives points for right answers and takes some for wrong ones, or heads and legs of chickens and rabbits.'},
+a4:{name:'Ages', short:'Ages now, and some years later or earlier.',
+  tryQ:{text:'A father and his three sons are '+m('60')+' years old in total now. What will their total age be in '+m('5')+' years?'},
+  rule:'Everyone gets older by the same number of years, so the total grows by number of people × years.',
+  demo:()=>`<div class="steps-math">${m('4')} people × ${m('5')} years = ${m('20')}<br>${m('60 + 20 = 80')}</div>`,
+  demoNote:'The father is one of the four.',
+  card:{spot:'“In … years” or “… years ago” with the ages of several people.',
+        traps:'Adding '+m('5')+' only once and choosing '+m('65')+'.',
+        gold:'Ages move together, and the gap between two ages never changes.'},
+  vary:'“The father will be twice his son’s age in some years”, or two brothers with a fixed gap, or “how old was he when his brother was born”.'},
+a5:{name:'Turning words into an equation', short:'“A number multiplied by …, then … subtracted”.',
+  tryQ:{text:'A number is multiplied by '+m('3')+', then '+m('7')+' is subtracted, and the result is '+m('20')+'. What is the number?'},
+  rule:'Translate the sentence in order: “a number” = '+m('x')+', “multiplied by 3” = '+m('3x')+', “7 subtracted” = '+m('− 7')+', and “the result is” is the equals sign.',
+  demoNote:'Or backwards: '+m('20 + 7 = 27')+', then '+m('27 ÷ 3 = 9')+'.',
+  card:{spot:'A sentence describing operations on an unknown “number”.',
+        traps:'Stopping at '+m('27')+' and forgetting to divide by '+m('3')+'.',
+        gold:'Write the equation in the order of the sentence, or undo the operations from the last one.'},
+  vary:'“A number plus its square is '+m('12')+'”, or “a third of a number plus '+m('4')+' equals half of it”, or “a fraction, if we add '+m('2')+' to its numerator …”.'},
+
+/* ===== ratio, proportion and percentages ===== */
+q1:{name:'Sharing in parts', short:'An amount shared by a ratio or by multiples.',
+  tryQ:{text:'An amount of '+m('3600')+' riyals is shared among three brothers in the ratio '+m('2 : 3 : 4')+'. What is the largest share?'},
+  rule:'Add the parts, and divide the amount by that total to find the value of one part.',
+  demo:()=>`<div class="steps-math">Parts: ${m('2 + 3 + 4 = 9')}<br>One part: ${m('3600 ÷ 9 = 400')}<br>Largest: ${m('4 × 400 = 1600')}</div>`,
+  demoNote:'Divide by the total of the parts, not by the number of people.',
+  card:{spot:'A ratio such as '+m('2 : 3 : 4')+', or “twice” and “three times”, with a known total.',
+        traps:'Dividing by the number of people ('+m('3')+') and choosing '+m('1200')+'.',
+        gold:'Parts first, then the value of one part.'},
+  vary:'A farm with twice as many cows as camels and twice as many sheep as cows, or triangle angles in the ratio '+m('5 : 3 : 4')+', or “the first and third differ by '+m('120')+'”.'},
+q2:{name:'Chained ratios', short:'Two ratios that share one person.',
+  tryQ:{text:'Ahmad is twice as old as Khalid, and Khalid is three times as old as Saad. What is the ratio of Ahmad’s age to Saad’s?'},
+  rule:'Make the smallest '+m('1')+' and build on it, or make the shared term equal in both ratios.',
+  demo:()=>`<div class="steps-math">Saad = ${m('1')}<br>Khalid = ${m('3 × 1 = 3')}<br>Ahmad = ${m('2 × 3 = 6')}</div>`,
+  demoNote:'Multiples multiply; they do not add.',
+  card:{spot:'“Twice” or “times” linking one person to a second, and the second to a third.',
+        traps:'Adding '+m('2 + 3')+' and choosing '+m('5 : 1')+'.',
+        gold:'Make the smallest '+m('1')+', and multiply upwards.'},
+  vary:m('a : b = 2 : 3')+' and '+m('b : c = 4 : 5')+' (make '+m('b')+' equal: '+m('8 : 12 : 15')+'), or “Hind works '+m('4')+' times as fast as Manar, and Manar twice as fast as Munira”.'},
+q3:{name:'Part to part, or part to whole', short:'What is the ratio comparing?',
+  tryQ:{text:'On a trip of '+m('60')+' people, the ratio of men to women is '+m('7 : 3')+'. How many women are there?'},
+  rule:'Part to part: add the parts to get the whole. Part to whole: the second number is the whole.',
+  demo:()=>`<div class="steps-math">${m('7 + 3 = 10')} parts = ${m('60')}<br>One part = ${m('6')}<br>Women = ${m('3 × 6 = 18')}</div>`,
+  demoNote:'If it said “men to everyone is '+m('1 : 3')+'”, there would be '+m('40')+' women.',
+  card:{spot:'“The ratio of … to …” together with the total.',
+        traps:'Dividing the total by '+m('3')+' directly and choosing '+m('20')+', or working out the men, '+m('42')+'.',
+        gold:'Ask first: is the ratio between two parts, or between a part and the whole?'},
+  vary:'“Men to everyone is '+m('1 : 3')+'”, or “how many girls must join to make the ratio '+m('4 : 1')+'” (the other side stays fixed), or “the smaller part to the total”.'},
+q4:{name:'Direct and inverse proportion', short:'Workers and days, or a steady rate.',
+  tryQ:{text:m('6')+' workers finish a job in '+m('10')+' days. How many days do '+m('4')+' workers take at the same pace?'},
+  rule:'Ask: if the first goes up, does the second go up (direct: the ratio stays fixed) or down (inverse: the product stays fixed)?',
+  demo:()=>`<div class="steps-math">Workers × days = ${m('6 × 10 = 60')}<br>${m('60 ÷ 4 = 15')} days</div>`,
+  demoNote:'Fewer workers means more time: the relationship is inverse.',
+  card:{spot:'Two quantities that change together: workers and days, speed and time, words and seconds.',
+        traps:'Using direct proportion for an inverse relationship, so the time wrongly goes down.',
+        gold:'Direct: the ratio is fixed. Inverse: the product is fixed.'},
+  vary:'“'+m('16')+' words in '+m('20')+' seconds, how many in '+m('45')+'” (direct), or “half an hour by car at '+m('80')+' km/h, so by bike at '+m('20')+'” (inverse).'},
+q5:{name:'The whole from a part', short:'A known part and its share of the whole.',
+  tryQ:{text:'A tank is a quarter full. We add '+m('60')+' liters and it becomes three quarters full. How much does the tank hold?'},
+  rule:'The known amount matches a fraction of the whole: whole = amount ÷ that fraction.',
+  demo:()=>`<div class="steps-math">Added = ${m(fr(3,4)+' − '+fr(1,4)+' = '+fr(1,2))} of the tank<br>${m(fr(1,2))} of the tank = ${m('60')}<br>Tank = ${m('120')}</div>`,
+  demoNote:'The '+m('60')+' liters are the difference, not the quarter or the three quarters.',
+  card:{spot:'“'+m('15%')+' of a number = '+m('60')+'”, or an amount added that changes how full something is.',
+        traps:'Dividing by '+m(fr(1,4))+' or '+m(fr(3,4))+' instead of the difference between them.',
+        gold:'Whole = known part ÷ its fraction.'},
+  vary:'“'+m('18')+' students came and '+m('40%')+' were absent”, or “he spent '+m('30%')+' of his money and has '+m('140')+' left”, or a scale that reads light by a known percentage.'},
+q6:{name:'Successive changes', short:'A discount and then another, or a part of what is left.',
+  tryQ:{text:'An item costs '+m('200')+' riyals. It is discounted by '+m('20%')+', then by '+m('10%')+' of the new price. What is the final price?'},
+  rule:'Each change is worked out from the previous result, not from the original.',
+  demoNote:'The total discount is '+m('28%')+', not '+m('30%')+'.',
+  card:{spot:'“Then” between two changes, or “of the remainder”.',
+        traps:'Adding the two percentages, '+m('20% + 10% = 30%')+', and choosing '+m('140')+'.',
+        gold:'Successive changes do not add: the second is taken from the new amount.'},
+  vary:'“He spent a third of his salary, then a quarter of the rest”, or “a '+m('20%')+' discount then '+m('200')+' riyals off” against the reverse order, or “she ate '+m('70%')+', then a third of what was left”.'},
+q7:{name:'Swapping the percent and the number', short:'The percent and the number changed places.',
+  tryQ:{stem:'Compare:', a:m('16%')+' of '+m('75'), b:m('75%')+' of '+m('16')},
+  rule:m('a%')+' of '+m('b')+' = '+m('b%')+' of '+m('a')+', always.',
+  demo:()=>`<div class="steps-math">${m('75%')} of ${m('16')} = ${m(fr(3,4)+' × 16 = 12')}<br>So ${m('16%')} of ${m('75')} = ${m('12')} as well</div>`,
+  demoNote:'We picked the order that is easier to work out.',
+  card:{spot:'The same two numbers, with the percent and the number swapped.',
+        traps:'Working out both sides the long way, or thinking the bigger percent gives the bigger result.',
+        gold:'Swap the percent and the number to pick the easier calculation.'},
+  vary:m('4%')+' of '+m('50')+' = '+m('50%')+' of '+m('4')+', or '+m('x%')+' of '+m('y')+' against '+m('y%')+' of '+m('x')+'.'},
+q8:{name:'Profit and loss', short:'Profit as a percentage of the buying price.',
+  tryQ:{text:'A trader buys a device for '+m('800')+' riyals and sells it for '+m('1000')+' riyals. What is his profit percentage?'},
+  rule:'Profit or loss percentage = profit ÷ original price (the buying price) × '+m('100')+'.',
+  demo:()=>`<div class="steps-math">Profit = ${m('1000 − 800 = 200')}<br>${m('200 ÷ 800 = 25%')}</div>`,
+  demoNote:'Divide by the buying price, not the selling price.',
+  card:{spot:'A buying price and a selling price, with a question about the profit or loss percentage.',
+        traps:'Dividing by the selling price: '+m('200 ÷ 1000 = 20%')+'.',
+        gold:'The percentage is always of the original price.'},
+  vary:'A watch bought for '+m('5000')+' and sold for '+m('4000')+' (a '+m('20%')+' loss), or the largest discount that still keeps a profit, or the original price after a known increase.'},
+
+/* ===== speed, distance and time ===== */
+s1:{name:'Converting units', short:'Minutes and hours, km/h and m/s.',
+  tryQ:{text:'A car travels '+m('54')+' km in '+m('45')+' minutes. What is its speed in kilometers per hour?'},
+  rule:'Turn the minutes into hours (÷ '+m('60')+') before dividing.',
+  demo:()=>`<div class="steps-math">${m('45')} minutes = ${m(fr(3,4))} hour<br>${m('54 ÷ '+fr(3,4)+' = 72')}</div>`,
+  demoNote:'km/h means: how many kilometers in one whole hour.',
+  card:{spot:'Two different units in the same question: minutes with km/h, or m/s with km/h.',
+        traps:'Dividing by '+m('45')+' directly and choosing '+m('1.2')+'.',
+        gold:'Make the units match before any calculation.'},
+  vary:'“How many minutes does a '+m('100')+' km trip take at '+m('75')+' km/h”, or '+m('36')+' km/h against '+m('9')+' m/s, or m³ against cm³.'},
+s2:{name:'Average speed', short:'Going at one speed and returning at another.',
+  tryQ:{text:'Ali drives to a city at '+m('60')+' km/h and comes back the same way at '+m('40')+' km/h. What is his average speed for the whole trip?'},
+  rule:'Average speed = total distance ÷ total time. Assume an easy distance.',
+  demo:()=>`<div class="steps-math">Assume the distance is ${m('120')} km<br>There: ${m('2')} hours, back: ${m('3')} hours<br>${m('240 ÷ 5 = 48')}</div>`,
+  demoNote:'We chose '+m('120')+' because it divides by both '+m('60')+' and '+m('40')+'.',
+  card:{spot:'Two speeds over equal distances, and the question asks for the “average speed”.',
+        traps:'Working out '+m('(60 + 40) ÷ 2 = 50')+'.',
+        gold:'The slower speed takes longer, so the average is closer to it than to the faster one.'},
+  vary:m('100')+' there and '+m('80')+' back, or “'+m('60')+' for half an hour then '+m('80')+' for an hour”, or “'+m('200')+' km in '+m('3')+' hours there and two hours back”.'},
+s3:{name:'Two moving vehicles', short:'They meet, move apart, or one catches the other.',
+  tryQ:{text:'Two cars leave at the same time from two cities '+m('420')+' km apart and drive toward each other at '+m('90')+' and '+m('120')+' km/h. After how many hours do they meet?'},
+  rule:'Toward each other or in opposite directions: add the speeds. In the same direction: subtract.',
+  demo:()=>`<div class="steps-math">They close in at ${m('90 + 120 = 210')} km/h<br>${m('420 ÷ 210 = 2')} hours</div>`,
+  demoNote:'Every hour the gap between them shrinks by '+m('210')+' km.',
+  card:{spot:'Two vehicles, two speeds and a distance between them.',
+        traps:'Subtracting the speeds when they drive toward each other: '+m('420 ÷ 30 = 14')+'.',
+        gold:'Closing in together: add. One catching the other: subtract.'},
+  vary:'Two cars driving in opposite directions, or “the second left an hour later; when does it catch the first”, or the difference in arrival time in minutes.'},
+
+/* ===== statistics and probability ===== */
+t1:{name:'Mean and total', short:'A mean that changes when something is added or removed.',
+  tryQ:{text:'The mean age of '+m('5')+' students is '+m('16')+'. A teacher joins them and the mean becomes '+m('20')+'. How old is the teacher?'},
+  rule:'Total = mean × count. Find the total before and after the change; the difference is what was added or removed.',
+  demo:()=>`<div class="steps-math">Before: ${m('5 × 16 = 80')}<br>After: ${m('6 × 20 = 120')}<br>Teacher: ${m('120 − 80 = 40')}</div>`,
+  demoNote:'The count became '+m('6')+' once the teacher joined.',
+  card:{spot:'A “mean” that changes after someone is added, removed or replaced.',
+        traps:'Working with the means directly: '+m('20 − 16')+' or '+m('16 + 20')+'.',
+        gold:'Turn the means into totals, then compare.'},
+  vary:m('5')+' pies with a mean of '+m('30')+' g, one is eaten and it becomes '+m('28')+', or a number replaced by another, or the mean of two groups combined.'},
+t2:{name:'Median, mode and range', short:'Values that are not in order.',
+  tryQ:{text:'What is the median of: '+m('7')+', '+m('3')+', '+m('9')+', '+m('3')+', '+m('8')+', '+m('6')+'?'},
+  rule:'Put the values in order first. The median = the middle value, or the mean of the two middle values when the count is even.',
+  demo:()=>`<div class="steps-math">${m('3')}, ${m('3')}, <b>${m('6')}</b>, <b>${m('7')}</b>, ${m('8')}, ${m('9')}<br>${m('(6 + 7) ÷ 2 = 6.5')}</div>`,
+  demoNote:'The mode is '+m('3')+', the range is '+m('9 − 3 = 6')+', and the mean is '+m('6')+'.',
+  card:{spot:'“Median”, “mode” or “range” with a list of values.',
+        traps:'Taking the middle without sorting, or mixing up the median and the mean ('+m('6')+').',
+        gold:'Order first, then look at the middle.'},
+  vary:'The median of the first '+m('10')+' odd numbers, or “what changes if the lowest score is removed”, or “when are the mean and the mode equal”.'},
+t3:{name:'Counting arrangements', short:'In how many ways?',
+  tryQ:{text:'A hall has '+m('4')+' doors. In how many ways can a person enter by one door and leave by a different one?'},
+  rule:'Number of ways = the choices at each step multiplied together. And check: is repetition allowed?',
+  demo:()=>`<div class="steps-math">In: ${m('4')} choices<br>Out by another door: ${m('3')}<br>${m('4 × 3 = 12')}</div>`,
+  demoNote:'If leaving by the same door were allowed, it would be '+m('4 × 4 = 16')+'.',
+  card:{spot:'“In how many ways” or “how many numbers can be formed”.',
+        traps:'Missing “a different door” and choosing '+m('16')+', or adding the choices instead of multiplying.',
+        gold:'Multiply the choices, and check: is repetition allowed?'},
+  vary:'Number plates made of letters and digits, keys and boxes, or handshakes among '+m('6')+' people = '+m('6 × 5 ÷ 2 = 15')+'.'},
+t4:{name:'Probability', short:'Dice, cards, balls.',
+  tryQ:{text:'Two dice are rolled. What is the probability that the two numbers add up to '+m('8')+'?'},
+  rule:'Probability = wanted outcomes ÷ all outcomes. Two dice have '+m('36')+' outcomes.',
+  demo:()=>`<div class="steps-math">${m('(2, 6)')}, ${m('(3, 5)')}, ${m('(4, 4)')}, ${m('(5, 3)')}, ${m('(6, 2)')}<br>${m('5')} outcomes out of ${m('36')}</div>`,
+  demoNote:m('(3, 5)')+' and '+m('(5, 3)')+' are two different outcomes.',
+  card:{spot:'“What is the probability” with dice, cards or balls.',
+        traps:'Counting the possible sums ('+m('11')+') instead of the outcomes ('+m('36')+'), and choosing '+m(fr(1,11))+'.',
+        gold:'Count the outcomes carefully, and P(not) = '+m('1')+' − P(yes).'},
+  vary:'“The probability the sum is not '+m('8')+'” = '+m(fr(31,36))+', or drawing without replacing, or adding balls to change a probability.'},
+
+/* ===== comparisons with letters ===== */
+c1:{name:'A letter with no conditions', short:'Compare when the letter can be any number.',
+  tryQ:{stem:'Compare:'},
+  rule:'Try different values: '+m('2')+', '+m(fr(1,2))+', '+m('−1')+', '+m('0')+', '+m('1')+'. If the winner changes, the answer is (D).',
+  demo:()=>`<table class="try"><tr><th>Try</th><th>${m('x<sup>3</sup>')}</th><th>${m('x<sup>2</sup>')}</th><th>Winner</th></tr>
+    <tr><td>${m('x = 2')}</td><td>${m('8')}</td><td>${m('4')}</td><td>First</td></tr>
+    <tr><td>${m('x = '+fr(1,2))}</td><td>${m(fr(1,8))}</td><td>${m(fr(1,4))}</td><td>Second</td></tr></table>`,
+  demoNote:'The winner changed after two tries, so the answer is (D).',
+  card:{spot:'A letter in both quantities, with no condition on it.',
+        traps:'Trying only one number, such as '+m('2')+'.',
+        gold:'A free letter with different results = (D). Numbers only = (D) is impossible.'},
+  vary:m('x + 3')+' against '+m('3x')+', or '+m('x − '+fr(1,7))+' against '+m('−x − '+fr(1,8))+'.'},
+c2:{name:'A letter with a sign condition', short:'Negative, positive, or between 0 and 1.',
+  tryQ:{text:'If '+m('x < 0')+' and '+m('y > 0')+', compare:'},
+  rule:'Put in the sign instead of the value: negative − positive = negative. Then confirm with values that meet the condition.',
+  demo:()=>`<div class="steps-math">${m('x = −1')}, ${m('y = 2')}<br>${m('x − y = −3')}, ${m('y − x = 3')}</div>`,
+  demoNote:'Any values that meet the condition give the same result.',
+  card:{spot:'A condition such as '+m('x < 0')+', '+m('y > 0')+' or '+m('0 < x < 1')+' before the comparison.',
+        traps:'Trying values that break the condition, or choosing (D) when the condition settles the answer.',
+        gold:'The sign is usually enough, and a quick try confirms it.'},
+  vary:m('xy')+' against '+m('−xy')+', or “'+m('0 < x < 1')+' and '+m('y > 1')+': which is bigger, '+m(fr('x','y'))+' or '+m(fr('y','x'))+'”, or '+m('x<sup>2</sup>')+' against '+m('x<sup>3</sup>')+' when '+m('x < 0')+'.'},
+
+/* ===== geometry ===== */
+g1:{name:'Shaded area', short:'A shaded part of a shape.',
+  tryQ:{text:'A square with side '+m('10')+' cm has a circle inside it touching all four sides. What is the area of the shaded part? (π = '+m('3.14')+')'},
+  rule:'Shaded = area of the whole shape − area of the unshaded part.',
+  demo:()=>`<div class="steps-math">Square: ${m('10 × 10 = 100')}<br>Circle: ${m('3.14 × 5<sup>2</sup> = 78.5')}<br>Shaded: ${m('100 − 78.5 = 21.5')}</div>`,
+  demoNote:'The circle’s radius is half the side of the square.',
+  card:{spot:'A shape with a shaded part and a white part.',
+        traps:'Working out the area of the circle itself, '+m('78.5')+', or using the diameter '+m('10')+' as the radius.',
+        gold:'Do not find the shaded part directly: whole minus the gap.'},
+  vary:'A rectangle with triangles cut out, quarter circles in the corners of a square, or a frame around a picture.'},
+g2:{name:'Exterior angle of a triangle', short:'An angle outside the triangle at one corner.',
+  tryQ:{text:'In the figure, what is the measure of angle '+m('x')+'?'},
+  rule:'Exterior angle = the sum of the two interior angles far from it.',
+  demoNote:'Check: the third angle is '+m('60°')+', and '+m('180 − 60 = 120°')+'.',
+  card:{spot:'A side of a triangle extended outward, and the question asks for the exterior angle.',
+        traps:'Working out the interior angle '+m('60°')+' and stopping there.',
+        gold:'Exterior = the two far angles together, without finding the third.'},
+  vary:'Two known exterior angles such as '+m('130°')+' and '+m('125°')+', a chain of triangles, or an exterior angle written in '+m('x')+' such as '+m('3x')+'.'},
+g3:{name:'Two equal sides', short:'An isosceles triangle, or two radii.',
+  tryQ:{text:'A circle has center O, and points A and B lie on it. If angle AOB = '+m('50°')+', what is angle OAB?'},
+  rule:'Equal sides face equal angles. And two radii are always equal.',
+  demo:()=>`<div class="steps-math">OA = OB (two radii)<br>${m('(180 − 50) ÷ 2 = 65°')}</div>`,
+  demoNote:'Triangle OAB is isosceles, even with no marks on it.',
+  card:{spot:'Tick marks on two sides, or a triangle with a corner at the center of a circle.',
+        traps:'Missing that the two radii are equal, or dividing '+m('180')+' by '+m('3')+'.',
+        gold:'Two radii = an isosceles triangle.'},
+  vary:'Tick marks on two sides, an equilateral triangle (every angle '+m('60°')+'), or the base angle given and the top angle asked.'},
+g4:{name:'Same base, same height', short:'A triangle inside a rectangle or between parallel lines.',
+  tryQ:{text:'A rectangle measures '+m('8')+' cm by '+m('5')+' cm. Inside it is a triangle whose base is the long side and whose top corner is on the opposite side. What is the area of the shaded triangle?'},
+  rule:'A triangle that shares a rectangle’s base and height has half its area, wherever its top corner is.',
+  demo:()=>`<div class="steps-math">${m(fr(1,2)+' × 8 × 5 = 20')}<br>= half of ${m('40')}</div>`,
+  demoNote:'Sliding the top corner along the upper side does not change the area.',
+  card:{spot:'A triangle whose base is a side of a shape and whose top is on the opposite side, or triangles between parallel lines.',
+        traps:'Working out the whole rectangle, '+m('40')+'.',
+        gold:'Same base and same height mean the same area.'},
+  vary:'Triangles on the same base between parallel lines, a triangle inside a parallelogram, or comparing two triangles with the same height.'},
+g5:{name:'Pythagoras and special triangles', short:'A right triangle with a missing side.',
+  tryQ:{text:'A right triangle has legs of '+m('9')+' cm and '+m('12')+' cm. How long is the hypotenuse?'},
+  rule:'Learn the triples '+m('(3, 4, 5)')+' and its multiples, '+m('(5, 12, 13)')+' and '+m('(8, 15, 17)')+'. In a '+m('30°')+'–'+m('60°')+'–'+m('90°')+' triangle the sides are '+m('1 : √3 : 2')+', and in a '+m('45°')+'–'+m('45°')+'–'+m('90°')+' triangle they are '+m('1 : 1 : √2')+'.',
+  demo:()=>`<div class="steps-math">${m('9 = 3 × 3')}, ${m('12 = 4 × 3')}<br>Hypotenuse = ${m('5 × 3 = 15')}</div>`,
+  demoNote:'No squaring and no roots.',
+  card:{spot:'A right triangle with two known sides.',
+        traps:'Adding the two sides, '+m('9 + 12 = 21')+'.',
+        gold:'Divide by the common factor and the triple appears.'},
+  vary:'A ladder against a wall, the diagonal of a '+m('6 × 8')+' rectangle, or a '+m('30°')+'–'+m('60°')+'–'+m('90°')+' triangle with hypotenuse '+m('10')+'.'},
+g6:{name:'Squares and circles', short:'The diagonal of a square, and a circle inside or around it.',
+  tryQ:{text:'A square has a diagonal of '+m('6')+' cm. What is its area?'},
+  rule:'Area of a square = diagonal'+m('<sup>2</sup>')+' ÷ '+m('2')+'. A circle inside a square has diameter = the side; a square inside a circle has diagonal = the diameter.',
+  demoNote:'No need to find the side ('+m('3√2')+').',
+  card:{spot:'A square with a known diagonal, or a square and a circle drawn together.',
+        traps:'Squaring the diagonal as if it were a side, and choosing '+m('36')+'.',
+        gold:'Given the diagonal, skip the side: diagonal'+m('<sup>2</sup>')+' ÷ '+m('2')+'.'},
+  vary:'A circle through the corners of a square, a circle touching the sides of a square, or a square made by joining the midpoints of another (half the area).'},
+g7:{name:'Angles of polygons', short:'Angle sums and the number of sides.',
+  tryQ:{text:'Each interior angle of a regular polygon is '+m('144°')+'. How many sides does it have?'},
+  rule:'The exterior angles always add up to '+m('360°')+'. The interior angles add up to '+m('(n − 2) × 180')+'.',
+  demo:()=>`<div class="steps-math">Exterior: ${m('180 − 144 = 36°')}<br>${m('360 ÷ 36 = 10')} sides</div>`,
+  demoNote:'Going through the exterior angle is shorter.',
+  card:{spot:'“Regular polygon”, or “sum of the angles” of a pentagon or hexagon.',
+        traps:'Using '+m('180')+' instead of '+m('360')+' for the exterior angles, or multiplying '+m('180')+' by '+m('n')+' instead of '+m('(n − 2)')+'.',
+        gold:'Start with the exterior angle: '+m('360')+' ÷ exterior = number of sides.'},
+  vary:'The angle sum of a pentagon, hexagon angles in a given ratio, or the interior angles of a quadrilateral against the exterior angles of a heptagon (both '+m('360°')+').'},
+g8:{name:'Parallel lines', short:'Two parallel lines with a bent line or a transversal.',
+  tryQ:{text:'The two lines are parallel. What is the measure of angle '+m('x')+'?'},
+  rule:'The angle at the bend between two parallel lines = the sum of the two angles at the ends.',
+  demo:()=>`<div class="steps-math">Draw a parallel line through the bend<br>${m('35 + 50 = 85°')}</div>`,
+  demoNote:'That line splits '+m('x')+' into two parts equal to '+m('35°')+' and '+m('50°')+' (alternate angles).',
+  card:{spot:'Two lines marked with parallel arrows, with a bent line or a transversal between them.',
+        traps:'Subtracting the two angles, or subtracting their sum from '+m('180')+'.',
+        gold:'The angle at the bend = the two end angles added.'},
+  vary:'Alternate and corresponding angles with a transversal, two co-interior angles adding up to '+m('180°')+', or two bends between parallel lines.'},
+g9:{name:'Angles in a circle', short:'An angle on a diameter, and central and inscribed angles.',
+  tryQ:{text:'AB is a diameter of the circle, and point C is on the circle. If angle CAB = '+m('35°')+', what is angle ABC?'},
+  rule:'An angle drawn on a diameter is always a right angle. A central angle = twice the inscribed angle on the same arc.',
+  demo:()=>`<div class="steps-math">Angle C = ${m('90°')}<br>${m('180 − 90 − 35 = 55°')}</div>`,
+  demoNote:'The diameter alone revealed a '+m('90°')+' angle.',
+  card:{spot:'A triangle with one side on a diameter, or two angles standing on the same arc.',
+        traps:'Missing the right angle and choosing '+m('35°')+'.',
+        gold:'Diameter + a point on the circle = a right angle.'},
+  vary:'A central angle of '+m('100°')+' and an inscribed angle of '+m('50°')+' on the same arc, a triangle on the diameter, or comparing two arcs.'},
+g10:{name:'Clock angles', short:'The angle between the hands.',
+  tryQ:{text:'What is the smaller angle between the hands of a clock at half past three?'},
+  rule:'Minute hand: '+m('6°')+' per minute. Hour hand: '+m('30°')+' per hour + '+m(fr(1,2)+'°')+' per minute.',
+  demo:()=>`<div class="steps-math">Minute hand: ${m('30 × 6 = 180°')}<br>Hour hand: ${m('3 × 30 + 30 × '+fr(1,2)+' = 105°')}<br>${m('180 − 105 = 75°')}</div>`,
+  demoNote:'The hour hand does not stay on '+m('3')+'; it moves toward '+m('4')+'.',
+  card:{spot:'A given time, and the question asks for the angle between the hands.',
+        traps:'Ignoring the hour hand’s movement and choosing '+m('90°')+'.',
+        gold:'The hour hand moves too: half a degree every minute.'},
+  vary:'Twenty past twelve ('+m('110°')+'), or how many degrees the minute hand turns in '+m('15')+' minutes ('+m('90°')+').'},
+g11:{name:'Same wire, new shape', short:'Reshaping a wire or a string.',
+  tryQ:{text:'A wire is bent into a square with side '+m('12')+' cm, then reshaped into an equilateral triangle. How long is each side of the triangle?'},
+  rule:'The wire’s length = the perimeter, and it does not change when reshaped.',
+  demo:()=>`<div class="steps-math">Wire length: ${m('4 × 12 = 48')}<br>Triangle side: ${m('48 ÷ 3 = 16')}</div>`,
+  demoNote:'The area changes, but the perimeter stays the same.',
+  card:{spot:'A wire, string or fence that is reshaped.',
+        traps:'Thinking the side stays '+m('12')+'.',
+        gold:'The shape changes; the perimeter does not.'},
+  vary:'A '+m('52')+' cm string forming a rectangle of area '+m('69')+' (sides '+m('23')+' and '+m('3')+'), a fence around a garden, or a square and a triangle with the same perimeter.'},
+g12:{name:'How many cubes or tiles fit', short:'Fitting small pieces inside a shape.',
+  tryQ:{text:'A box measures '+m('10')+' cm by '+m('7')+' cm by '+m('4')+' cm. How many cubes with edge '+m('2')+' cm fit inside it?'},
+  rule:'Divide each dimension by the cube’s edge and keep only the whole number, then multiply. Do not divide the volumes.',
+  demo:()=>`<div class="steps-math">${m('10 ÷ 2 = 5')}, ${m('7 ÷ 2 = 3')} (the rest is wasted), ${m('4 ÷ 2 = 2')}<br>${m('5 × 3 × 2 = 30')}</div>`,
+  demoNote:'Dividing the volumes, '+m('280 ÷ 8 = 35')+', ignores the wasted space.',
+  card:{spot:'Identical small pieces placed inside a larger shape.',
+        traps:'Dividing volume by volume and choosing '+m('35')+'.',
+        gold:'Each dimension separately, and drop the fractions.'},
+  vary:'The largest square tile for a '+m('6 × 12')+' room (greatest common factor '+m('6')+'), how many squares can be cut from a rectangle, or the space left after the cubes are in.'},
+g13:{name:'Volume and water height', short:'Water in a tank or a box.',
+  tryQ:{text:'A tank shaped like a rectangular box has a base of '+m('50')+' cm × '+m('40')+' cm. '+m('30')+' liters of water are poured in. How high is the water, in centimeters?'},
+  rule:'Volume = base area × height. And one liter = '+m('1000')+' cm³.',
+  demo:()=>`<div class="steps-math">${m('30')} liters = ${m('30000')} cm³<br>Base = ${m('50 × 40 = 2000')} cm²<br>${m('30000 ÷ 2000 = 15')} cm</div>`,
+  demoNote:'Converting the liters is the key to this question.',
+  card:{spot:'A liquid poured into a container, or a container being filled.',
+        traps:'Forgetting to turn liters into cm³, and choosing '+m('1.5')+' or '+m('150')+'.',
+        gold:'Convert the units, then height = volume ÷ base.'},
+  vary:'A cylinder (base = πr²), the time a pump takes to fill a tank, or the water that fills a third of a cube-shaped tank.'},
+g14:{name:'Scaling shapes', short:'Lengths multiply: what happens to area and volume?',
+  tryQ:{text:'One cube has edge '+m('2')+' cm and another has edge '+m('6')+' cm. What is the ratio of the smaller volume to the larger?'},
+  rule:'If lengths are multiplied by '+m('k')+': perimeter × '+m('k')+', area × '+m('k<sup>2</sup>')+', volume × '+m('k<sup>3</sup>')+'.',
+  demo:()=>`<div class="steps-math">Edge ratio ${m('1 : 3')}<br>Volume ratio ${m('1<sup>3</sup> : 3<sup>3</sup> = 1 : 27')}</div>`,
+  demoNote:'Check: '+m('8')+' and '+m('216')+'.',
+  card:{spot:'Two similar shapes, or a dimension that is multiplied, with a question about area or volume.',
+        traps:'Using the length ratio '+m('1 : 3')+' for the volume directly.',
+        gold:'Length → '+m('k')+', area → '+m('k<sup>2</sup>')+', volume → '+m('k<sup>3</sup>')+'.'},
+  vary:'Doubling a circle’s radius makes its area '+m('4')+' times bigger, two similar triangles in the ratio '+m('1 : 2')+', or a cylinder whose radius is doubled.'},
+
+/* ===== data analysis ===== */
+d1:{name:'Reading tables and charts', short:'A table or chart before the choices.',
+  tryQ:{text:'The table shows the number of visitors to an exhibition over four days. What is the percentage increase in visitors from Monday to Tuesday?',
+        fig:table(['Day','Sat','Sun','Mon','Tue'],[['Visitors','120','150','90','180']])},
+  rule:'Read the title and the unit, pick out only the row or column you need, then calculate.',
+  demo:()=>`<div class="steps-math">From ${m('90')} to ${m('180')}: an increase of ${m('90')}<br>${m('90 ÷ 90 = 100%')}</div>`,
+  demoNote:'The percentage is of the starting value (Monday).',
+  card:{spot:'A table, pie chart, bar chart or line graph.',
+        traps:'Dividing by '+m('180')+' and choosing '+m('50%')+', or reading the wrong column.',
+        gold:'Data before the choices, and the percentage is of the original value.'},
+  vary:'The trend in the data (rising, falling, up and down), a pie chart (each '+m('1%')+' = '+m('3.6°')+'), or reading a point and comparing two lines on a line graph.'}
+};
+
+/* why each choice is right, or which mistake leads to it (original choice order) */
+const EN_FB={
+ ana:['A match lights a fire; it does not measure light.','A ruler is a tool an engineer uses, not a unit of measurement.','Mercury is the liquid inside a thermometer: same topic, different relationship.','Correct: a gram is a unit for measuring weight, just as a liter is a unit for measuring volume.'],
+ cmpl:['“Plans well” means the result matched the plan, not the contrary.','Planning well does not produce a reality opposite to the plan.','Correct: we plan for the expected stage, and planning well makes reality identical to the plan.','“Identical” is right, but a person plans for the coming stage, not the current one.'],
+ ctx:['Correct: a careful driver on a slippery road “reduces” his speed; he does not increase it.','“Slippery” fits: it is the reason for being careful.','“Avoid” fits: the goal is to prevent an accident.','“Accident” fits: it is what the driver wants to avoid.'],
+ read:['The passage says “some taxes”; it does not mention the taxes local people pay.','Correct: the passage mentions infrastructure and the facilities needed to attract investors.','The passage does not mention selling public property.','Limiting investors is the opposite of the attraction the passage describes.'],
+
+ n1:['You counted '+m('5')+' places instead of '+m('6')+': '+m('3 + 2 + 1 = 6')+'.','Correct: '+m('30')+' with '+m('6')+' decimal places.','You counted '+m('4')+' places instead of '+m('6')+'.','You took '+m('2 × 3 × 5')+' as '+m('3')+' instead of '+m('30')+', which added a place.'],
+ n2:['The rounding is right, but the decimal point is misplaced: '+m('3 × 4 = 12')+'.','Correct: '+m('3 × 4 ÷ 1 = 12')+', approximately.','Dividing by a number close to '+m('1')+' does not make the result ten times bigger.','The decimal point is misplaced: the result is close to '+m('3 × 4')+'.'],
+ n3:['Cubing shrinks a number between '+m('0')+' and '+m('1')+': '+m('(0.5)<sup>3</sup> = 0.125')+'.','Correct: '+m('0.125')+' is smaller than '+m('0.5')+'.','The two values differ: '+m('0.125')+' and '+m('0.5')+'.','There is no letter, so the information is always enough.'],
+ n4:['Correct: '+m('12 + 9 − 3 = 18')+'.','You multiplied before dividing: '+m('24 ÷ 4')+' comes first because it appears first.','You took '+m('3<sup>2</sup>')+' as '+m('6')+'; it is '+m('3 × 3 = 9')+'.','You opened the bracket wrongly: '+m('−(5 − 2) = −3')+'.'],
+ n5:['Correct: the last step is '+m('1 ÷ '+fr(7,4)+' = '+fr(4,7))+'.','You forgot to flip in the last step: '+m('1 ÷ '+fr(7,4)+' = '+fr(4,7))+'.','You stopped halfway: two steps are left.','You mixed up the order of the steps: work up from the bottom one step at a time.'],
+ n6:['That is '+m('(101 − 99)<sup>2</sup>')+', the square of the difference, not the difference of the squares.','A zero is missing: '+m('2 × 200 = 400')+'.','Correct: '+m('(101 − 99)(101 + 99) = 2 × 200')+'.','One zero too many: '+m('2 × 200 = 400')+'.'],
+ n7:['Correct: '+m('10')+' divided by '+m('9')+' leaves '+m('1')+'.','The digits of '+m('2348')+' add up to '+m('17')+', so it is not divisible by '+m('9')+'.','The digits of '+m('2346')+' add up to '+m('15')+', so it is not divisible by '+m('9')+'.','You subtracted the whole digit sum; what matters is its remainder after dividing by '+m('9')+'.'],
+ n8:['Odd + '+m('2')+' = odd: with '+m('n = 1')+' you get '+m('3')+'.','Odd × odd = odd: '+m('3 × 1 = 3')+'.','Correct: the square of an odd number is odd, and adding '+m('1')+' makes it even.',m('2n')+' is even, and adding '+m('1')+' makes it odd.'],
+ n9:[m('26')+' is the middle number; the question asks for the largest.',m('28')+' is the fourth; the largest is one step after it.','Correct: '+m('22')+', '+m('24')+', '+m('26')+', '+m('28')+', '+m('30')+'.','You went past the largest: the numbers end at '+m('30')+'.'],
+ n10:[m('7')+' times give only '+m('14')+' liters, so the tank is not full.','The number of times cannot be a fraction.','Correct: '+m('7.75')+' is rounded up to fill the whole tank.',m('8')+' times are enough: '+m('16')+' liters is more than '+m('15.5')+'.'],
+
+ r1:['Correct: '+m('14')+' is bigger than '+m('10')+'.','Work out each root alone: '+m('6 + 8 = 14')+', and '+m('√100 = 10')+'.','A root does not split over addition: '+m('√36 + √64 ≠ √100')+'.','There is no letter, so the information is enough.'],
+ r2:['Correct: the last root is '+m('√36 = 6')+'.','One root is left: '+m('√36 = 6')+'.','You stopped at the inner root, '+m('√81 = 9')+'.',m('81')+' is the number inside the deepest root, not the answer.'],
+ r3:['You doubled the result; it should be squared: '+m('9<sup>x</sup> = (3<sup>x</sup>)<sup>2</sup>')+'.','You multiplied by '+m('3')+'; it should be '+m('(3<sup>x</sup>)<sup>2</sup> = 5<sup>2</sup>')+'.','Correct: '+m('9<sup>x</sup> = (3<sup>x</sup>)<sup>2</sup> = 25')+'.','You multiplied by '+m('9')+'; it should be squared: '+m('5<sup>2</sup> = 25')+'.'],
+ r4:['Correct: '+m('24 ÷ 4 = 6')+'.','You subtracted the powers as if dividing; take '+m('5<sup>8</sup>')+' out as a common factor.','You divided '+m('5<sup>10</sup>')+' by '+m('5<sup>8</sup>')+' and ignored the subtraction.','You crossed out '+m('5<sup>8</sup>')+' on both sides before taking it out as a factor.'],
+ r5:['The pairs cancel, but there are '+m('51')+' terms, an odd number: '+m('(−1)<sup>51</sup>')+' is left.','Correct: '+m('25')+' pairs add up to '+m('0')+', and '+m('−1')+' is left.','The last term has an odd power, so it is negative.','The terms alternate between '+m('−1')+' and '+m('1')+', so they do not all add up.'],
+ r6:['Correct: '+m('81')+' is bigger than '+m('64')+'.','A bigger base does not mean a bigger result: '+m('4<sup>3</sup> = 64')+'.',m('3<sup>4</sup> = 81')+' and '+m('4<sup>3</sup> = 64')+', so they differ.','There is no letter, so the information is enough.'],
+
+ a1:['Correct: '+m('15 = 5x')+', so '+m('x = 3')+'.',m('15')+' is the sum of the numerators; you still need to divide by '+m('5')+'.',m('5')+' is the given result, not the value of '+m('x')+'.','You flipped the division: '+m('15 = 5x')+' gives '+m('x = 15 ÷ 5')+'.'],
+ a2:['Correct: '+m('2 × 12 + 1 = 25')+'.','You forgot to add the '+m('1')+' at the end.','You did not double: '+m('4x + 6y')+' is twice '+m('2x + 3y')+'.','You doubled twice: '+m('4x + 6y')+' is double only once, which is '+m('24')+'.'],
+ a3:[m('9')+' is the number of 5-riyal notes; the question asks about the 10s.','Correct: '+m('11 × 10 + 9 × 5 = 155')+'.',m('12 × 10 + 8 × 5 = 160')+', not '+m('155')+'.',m('15 × 10 + 5 × 5 = 175')+', not '+m('155')+'.'],
+ a4:['You added '+m('5')+' once, but each of the four gets '+m('5')+' years older.','You forgot the father: there are four people, not three.','Correct: '+m('60 + 4 × 5 = 80')+'.','You counted five people; there are four: the father and three sons.'],
+ a5:['Correct: '+m('3 × 9 − 7 = 20')+'.',m('7')+' is the number subtracted, not the unknown number.','You still need to divide by '+m('3')+': '+m('27 ÷ 3 = 9')+'.','You undid a subtraction with a subtraction: the reverse of “subtract '+m('7')+'” is add '+m('7')+'.'],
+
+ q1:['You divided by the number of brothers; divide by the total of the parts, '+m('9')+'.','Correct: '+m('4 × 400 = 1600')+'.','You divided by '+m('4')+', which is only the largest share’s parts, not the total.',m('400')+' is one part, and the largest share has '+m('4')+' parts.'],
+ q2:['Correct: '+m('2 × 3 = 6')+'.','This is not Ahmad to Saad: make Saad '+m('1')+' and multiply upwards.','You compared the multiples with each other: make Saad '+m('1')+' and multiply upwards.','You added the multiples, '+m('2 + 3')+'; multiples multiply.'],
+ q3:['Correct: '+m('3')+' parts × '+m('6')+'.','You divided '+m('60')+' by '+m('3')+' directly; the parts are '+m('7 + 3 = 10')+'.',m('42')+' is the number of men; the question asks about women.','You split the trip in half, but the ratio is '+m('7 : 3')+', not '+m('1 : 1')+'.'],
+ q4:['Correct: '+m('6 × 10 ÷ 4 = 15')+'.','You used direct proportion, but fewer workers need more time.','You added a day for each missing worker; what stays fixed is '+m('6 × 10 = 60')+'.','You doubled the days as if the workers were halved; they went from '+m('6')+' to '+m('4')+'.'],
+ q5:['You divided '+m('60')+' by '+m(fr(3,4))+'; the '+m('60')+' is the difference, '+m(fr(1,2))+'.','Correct: half the tank is '+m('60')+' liters.','You divided by '+m(fr(1,4))+'; the amount added is half the tank, not a quarter.',m('60')+' is only the amount added, which is half the tank.'],
+ q6:['You added the percentages to '+m('30%')+'; the second discount is from '+m('160')+', not '+m('200')+'.','Correct: '+m('160 × 0.9 = 144')+'.','You applied only the '+m('10%')+' discount; there are two.','You stopped after the first discount.'],
+ q7:[m('16%')+' of '+m('75')+' = '+m('12')+', and the second is '+m('12')+' too.',m('75%')+' of '+m('16')+' = '+m('12')+', and the first is '+m('12')+' too.','Correct: both are '+m('12')+'.','There is no letter, so the information is enough.'],
+ q8:['You divided by the selling price; the percentage is of the buying price.','Correct: '+m('200 ÷ 800 = 25%')+'.','You divided the buying price by the selling price; you need profit ÷ buying price.','This is selling price over buying price; the profit is only the increase.'],
+
+ s1:['Correct: '+m('54 ÷ '+fr(3,4)+' = 72')+'.','You divided by '+m('45')+' minutes; first turn it into '+m(fr(3,4))+' hour.','You multiplied by '+m(fr(3,4))+' instead of dividing.','You took '+m('45')+' minutes as '+m('0.45')+' hour; it is '+m('0.75')+'.'],
+ s2:['Correct: '+m('240')+' km in '+m('5')+' hours.','That is the average of the two speeds, but the slower return took longer.','You divided only the outward distance by the total time; the total distance is there and back.','You added the speeds; an average cannot be more than the faster speed.'],
+ s3:['Correct: '+m('420 ÷ 210 = 2')+'.','You subtracted the speeds; cars driving toward each other add their speeds.','You used one car’s speed, but both cars are moving.','You divided by the average of the speeds; the gap shrinks by their sum.'],
+
+ t1:['Correct: '+m('120 − 80 = 40')+'.','You multiplied the difference of the means by '+m('6')+'; compare the totals.','You added the means, '+m('16 + 20')+'; turn them into totals.',m('20')+' is the new mean, not the teacher’s age.'],
+ t2:['Correct: '+m('(6 + 7) ÷ 2 = 6.5')+'.',m('6')+' is the mean, not the median.',m('3')+' is the mode, the most frequent value.','The count is even, so the median is the mean of the two middle values, '+m('6')+' and '+m('7')+'.'],
+ t3:['Correct: '+m('4 × 3 = 12')+'.','You allowed leaving by the same door; the question says “a different door”.','You ignored the order: in by one door and out by another differs from the reverse.','You added '+m('4 + 3')+'; steps that follow each other multiply.'],
+ t4:['Correct: '+m('5')+' outcomes out of '+m('36')+'.','You counted the possible sums ('+m('11')+'); there are '+m('36')+' outcomes.',m(fr(6,36))+' is the probability of a sum of '+m('7')+', not '+m('8')+'.','You counted '+m('(3, 5)')+' and '+m('(5, 3)')+' as one outcome.'],
+
+ c1:['True for '+m('x = 2')+', but with '+m('x = '+fr(1,2))+' the second wins.','True for '+m('x = '+fr(1,2))+', but with '+m('x = 2')+' the first wins.','They are equal only for '+m('0')+' and '+m('1')+'.','Correct: the winner changes as '+m('x')+' changes.'],
+ c2:[m('x − y')+' is always negative: a negative minus a positive.','Correct: '+m('y − x')+' is always positive.','One is negative and the other is positive.','The condition fixes both signs, so the information is enough.'],
+
+ g1:['Correct: '+m('100 − 78.5 = 21.5')+'.','That is the area of the circle; the shaded part is outside it.','That is the circumference of the circle, not its area.','You doubled the result; the shaded part is just '+m('100 − 78.5')+'.'],
+ g2:['Correct: '+m('45 + 75 = 120°')+'.','That is the third interior angle, and '+m('x')+' is outside the triangle.','You subtracted '+m('75')+' from '+m('180')+'; the exterior angle = the sum of the two far angles.','You subtracted '+m('45')+' from '+m('180')+'; the exterior angle = the sum of the two far angles.'],
+ g3:['Correct: '+m('(180 − 50) ÷ 2 = 65°')+'.',m('50°')+' is the angle at the center; the question asks about the angle at A.','You forgot to divide by '+m('2')+': the angles at A and B are equal.','You divided '+m('50')+' by '+m('2')+'; it should be '+m('(180 − 50) ÷ 2')+'.'],
+ g4:['Correct: half of '+m('8 × 5')+'.','That is the whole rectangle; the triangle is half of it.','You added the sides; area means multiplying.','You divided by '+m('4')+'; the triangle is half the rectangle.'],
+ g5:['Correct: '+m('3 × 5 = 15')+'.','You added the two sides; the hypotenuse is shorter than their sum.',m('13')+' belongs to the triple '+m('(5, 12, 13)')+', but here the sides are '+m('9')+' and '+m('12')+'.',m('17')+' belongs to the triple '+m('(8, 15, 17)')+'; the right one is '+m('(9, 12, 15)')+'.'],
+ g6:['Correct: '+m('36 ÷ 2 = 18')+'.','You squared the diagonal as if it were a side; divide by '+m('2')+'.','You divided by '+m('4')+'; the area is the diagonal squared ÷ '+m('2')+'.','You doubled the diagonal; square it, then divide by '+m('2')+'.'],
+ g7:['Correct: '+m('360 ÷ 36 = 10')+'.','An octagon has angles of '+m('135°')+'.','A '+m('12')+'-sided polygon has angles of '+m('150°')+'.','A nonagon has angles of '+m('140°')+'.'],
+ g8:['Correct: '+m('35 + 50 = 85°')+'.','You subtracted the sum from '+m('180')+'; the angle is '+m('35 + 50')+'.','You subtracted the two angles; add them.','You subtracted '+m('50')+' from '+m('180')+'; the angle is '+m('35 + 50')+'.'],
+ g9:['Correct: '+m('180 − 90 − 35 = 55°')+'.','The angles at A and B are not equal; they add up to '+m('90°')+'.',m('90°')+' is angle C, not angle B.','You only subtracted '+m('35')+' from '+m('180')+' and forgot the right angle at C.'],
+ g10:['Correct: '+m('180 − 105 = 75°')+'.','The hour hand is not exactly on '+m('3')+'; it has moved '+m('15°')+'.','You put the hour hand on '+m('4')+'; it is halfway there.',m('105°')+' is where the hour hand is, not the angle between the hands.'],
+ g11:['Correct: '+m('48 ÷ 3 = 16')+'.','The side changed; the perimeter is what stays the same.','You multiplied by '+m(fr(3,4))+'; the perimeter '+m('48')+' is divided among '+m('3')+' sides.','You divided the perimeter by '+m('2')+'; a triangle has '+m('3')+' sides.'],
+ g12:['Correct: '+m('5 × 3 × 2 = 30')+'.','You divided the volumes, but '+m('1')+' cm is wasted along the '+m('7')+' side.','You rounded '+m('3.5')+' up to '+m('4')+', but the '+m('7')+' side only fits '+m('3')+' cubes.','You counted one layer; the height of '+m('4')+' fits two.'],
+ g13:['Correct: '+m('30000 ÷ 2000 = 15')+'.','You took a liter as '+m('100')+' cm³; it is '+m('1000')+' cm³.','You took a liter as '+m('10000')+' cm³; it is '+m('1000')+' cm³.','You divided by '+m('30 × 40')+'; the base is '+m('50 × 40')+'.'],
+ g14:['Correct: '+m('1<sup>3</sup> : 3<sup>3</sup> = 1 : 27')+'.','That is the length ratio; volume is cubed.','That is the area ratio; volume is cubed, not squared.','The ratio is cubed, not doubled.'],
+
+ d1:['Correct: an increase of '+m('90')+' on a starting value of '+m('90')+'.','You divided by '+m('180')+'; the percentage is of the starting value, '+m('90')+'.',m('90')+' is the increase itself, not its percentage.',m('180')+' is '+m('200%')+' of '+m('90')+'; the increase is '+m('100%')+'.']
+};
+if(EN){
+  PATTERNS.forEach(p=>{const e=EN_P[p.id]; if(!e) return;
+    for(const k in e){ if(k==='tryQ'||k==='card') Object.assign(p[k],e[k]); else p[k]=e[k]; }});
+  Object.assign(FB,EN_FB);
+}
+
 PATTERNS.forEach(p=>{ if(FB[p.id]) p.fb=FB[p.id]; });
 const PAT=Object.fromEntries(PATTERNS.map(p=>[p.id,p]));
 /* vary the position of the correct answer (the fixed comparison choices keep their order) */
@@ -1337,21 +1966,22 @@ PATTERNS.filter(p=>p.area).forEach((p,i)=>{const q=p.tryQ, r=i%4; if(q.choices==
   q.choices=rot(q.choices,r); if(p.fb) p.fb=rot(p.fb,r); q.ans=(q.ans-r+4)%4;});
 /* math areas: each area holds patterns that never repeat a solving idea */
 const AREAS=[
-  {id:'num',  name:'الأعداد والعمليات', n:10},
-  {id:'root', name:'الجذور والأسس', n:6},
-  {id:'alg',  name:'الجبر', n:5},
-  {id:'ratio',name:'النسبة والتناسب والنسب المئوية', n:8},
-  {id:'speed',name:'السرعة والمسافة والزمن', n:3},
-  {id:'stat', name:'الإحصاء والاحتمالات', n:4},
-  {id:'cmpx', name:'المقارنات بالحروف', n:2},
-  {id:'geo',  name:'الهندسة', n:14},
-  {id:'data', name:'تحليل البيانات', n:1}
+  {id:'num',  name:tr('الأعداد والعمليات','Numbers and operations'), n:10},
+  {id:'root', name:tr('الجذور والأسس','Roots and powers'), n:6},
+  {id:'alg',  name:tr('الجبر','Algebra'), n:5},
+  {id:'ratio',name:tr('النسبة والتناسب والنسب المئوية','Ratio and percentages'), n:8},
+  {id:'speed',name:tr('السرعة والمسافة والزمن','Speed, distance and time'), n:3},
+  {id:'stat', name:tr('الإحصاء والاحتمالات','Statistics and probability'), n:4},
+  {id:'cmpx', name:tr('المقارنات بالحروف','Comparisons with letters'), n:2},
+  {id:'geo',  name:tr('الهندسة','Geometry'), n:14},
+  {id:'data', name:tr('تحليل البيانات','Data analysis'), n:1}
 ];
 const inArea=id=>PATTERNS.filter(p=>p.area===id);
 
 /* ---------- shared ---------- */
 const app=document.getElementById('app');
 let view={name:'path'}, timer=null;
+try{ if(sessionStorage.getItem('qv')==='me'){ view={name:'me'}; sessionStorage.removeItem('qv'); } }catch(e){}
 function go(v){clearTimeout(timer);view=v;render();window.scrollTo(0,0);}
 /* a math run never gets separated from the punctuation around it at a line break */
 const tpl=document.createElement('template');
@@ -1369,19 +1999,19 @@ function glue(html){
   });
   /* a number and its unit stay on one line */
   tpl.content.querySelectorAll('.m').forEach(e=>{ const a=e.nextSibling;
-    if(a&&a.nodeType===3) a.data=a.data.replace(/^ (?=(سم|م|كم|لترًا|لتر|ريالًا|ريالات|ريال|دقيقة|دقائق|ساعة|ساعات|سنة|سنوات|أيام|يومًا|شخصًا|طلاب|عمال)(?![\u0621-\u064A]))/,'\u00a0'); });
+    if(a&&a.nodeType===3) a.data=a.data.replace(/^ (?=(سم|م|كم|لترًا|لتر|ريالًا|ريالات|ريال|دقيقة|دقائق|ساعة|ساعات|سنة|سنوات|أيام|يومًا|شخصًا|طلاب|عمال)(?![\u0621-\u064A])|(cm|km|km\/h|m\/s|ml|g|liters?|riyals?|minutes?|hours?|years?|days?|people|students|workers|sides|cubes?|parts?|outcomes?)\b)/,'\u00a0'); });
   return tpl.innerHTML;
 }
 const fx=(p,html)=>p.kind==='math'?glue(M(html)):html;
 /* counts follow the digits setting, with correct Arabic number agreement */
-const num=n=>S.digits==='ar'?nAr(n):String(n);
-const countLabel=n=>n===1?'نمط واحد':n===2?'نمطان':n<=10?`${num(n)} أنماط`:`${num(n)} نمطًا`;
-const areaName=p=>p.area?AREAS.find(a=>a.id===p.area).name:'القسم اللفظي';
+const num=n=>AD()?nAr(n):String(n);
+const countLabel=n=>EN?(n===1?'1 pattern':`${n} patterns`):n===1?'نمط واحد':n===2?'نمطان':n<=10?`${num(n)} أنماط`:`${num(n)} نمطًا`;
+const areaName=p=>p.area?AREAS.find(a=>a.id===p.area).name:tr('القسم اللفظي','Verbal');
 /* quiet glyph per area or category (no emoji) */
 const ICON_BARS=`<svg width="20" height="18" viewBox="0 0 20 18" fill="currentColor" aria-hidden="true"><rect x="1" y="9" width="4.5" height="9" rx="1"/><rect x="7.75" y="4" width="4.5" height="14" rx="1"/><rect x="14.5" y="0" width="4.5" height="18" rx="1"/></svg>`;
 const ICON_TABLE=`<svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1" y="1" width="18" height="16" rx="2.5"/><line x1="1" y1="6.5" x2="19" y2="6.5"/><line x1="7.5" y1="6.5" x2="7.5" y2="17"/></svg>`;
 const ICON_ROOT=`<svg class="icroot" width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 11 L4.5 9.5 L8.5 17.5 L13.5 2.5 H22.5"/></svg>`;
-const AREA_ICON={num:'123',root:ICON_ROOT,alg:'x',ratio:'%',speed:'كم/س',stat:ICON_BARS,cmpx:'&lt;&gt;',geo:'△',data:ICON_TABLE};
+const AREA_ICON={num:'123',root:ICON_ROOT,alg:'x',ratio:'%',speed:tr('كم/س','km/h'),stat:ICON_BARS,cmpx:'&lt;&gt;',geo:'△',data:ICON_TABLE};
 const VERB_ICON={ana:'أ:ب',cmpl:'…',ctx:'≠',read:'نص'};
 const ico=g=>`<span class="ico ${g.length>2&&g[0]!=='<'?'sm':''}">${M(g)}</span>`;
 
@@ -1392,14 +2022,14 @@ function qView(p,q,small){
   if(q.text) h+=`<div class="qtext">${q.text}</div>`;
   if(q.fig) h+=`<div class="fig">${q.fig}</div>`;
   if(q.pair) h+=`<div class="pair">${q.pair}</div>`;
-  else if(q.a) h+=`<div class="cmp"><div><small>القيمة الأولى</small><div class="v">${q.a}</div></div><div><small>القيمة الثانية</small><div class="v">${q.b}</div></div></div>`;
+  else if(q.a) h+=`<div class="cmp"><div><small>${tr('القيمة الأولى','Quantity 1')}</small><div class="v">${q.a}</div></div><div><small>${tr('القيمة الثانية','Quantity 2')}</small><div class="v">${q.b}</div></div></div>`;
   return fx(p,`<div class="q ${small?'small':''}">${h}</div>`);
 }
-const qRef=(p,on)=>`<div class="qref ${on?'focus':'dim'}"><div class="qlab">السؤال</div>${qView(p,p.tryQ,true)}</div>`;
+const qRef=(p,on)=>`<div class="qref ${on?'focus':'dim'}"><div class="qlab">${tr('السؤال','The question')}</div>${qView(p,p.tryQ,true)}</div>`;
 function choicesHTML(p,q){return `<div class="list">${q.choices.map((x,i)=>`<div class="opt" data-c="${i}"><span class="n">${L[i]}</span><span>${fx(p,x)}</span></div>`).join('')}</div>`;}
 const plain=h=>String(h).replace(/<[^>]+>/g,'');
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-const dayLabel=n=>n===1?'يوم واحد':n===2?'يومان':n<=10?`${num(n)} أيام`:`${num(n)} يومًا`;
+const dayLabel=n=>EN?(n===1?'1 day':`${n} days`):n===1?'يوم واحد':n===2?'يومان':n<=10?`${num(n)} أيام`:`${num(n)} يومًا`;
 
 /* ---------- daily habit: streak and daily goal (this phone only) ---------- */
 S.resume=S.resume||{}; S.days=S.days||{}; S.goal=S.goal||2; S.st=S.st||{n:0,best:0,last:''}; S.track=S.track||'math';
@@ -1420,9 +2050,9 @@ const CHECK=`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke=
 const ring=(f,r=8,w=3)=>{const c=2*Math.PI*r, s=r+w/2+1, v=Math.min(Math.max(f,0),1);
   return `<svg width="${2*s}" height="${2*s}" viewBox="0 0 ${2*s} ${2*s}" aria-hidden="true"><circle cx="${s}" cy="${s}" r="${r}" fill="none" stroke="#e8e8e3" stroke-width="${w}"/>${v>0?`<circle cx="${s}" cy="${s}" r="${r}" fill="none" stroke="${v>=1?'#15803d':'#2563eb'}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(c*v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${s} ${s})"/>`:''}</svg>`;};
 const SVGI=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const TABS=[['path','المسار',SVGI('<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/>')],
-            ['rules','القواعد',SVGI('<path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/>')],
-            ['me','تقدمي',SVGI('<path d="M5 20V11M12 20V5M19 20v-6"/>')]];
+const TABS=[['path',tr('المسار','Path'),SVGI('<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/>')],
+            ['rules',tr('القواعد','Rules'),SVGI('<path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/>')],
+            ['me',tr('تقدمي','Progress'),SVGI('<path d="M5 20V11M12 20V5M19 20v-6"/>')]];
 const tabbar=()=>`<div class="tabspace"></div><nav class="tabs">${TABS.map(([id,l,i])=>`<button data-tab="${id}" class="${view.name===id?'on':''}">${i}<span>${l}</span></button>`).join('')}</nav>`;
 function wireTabs(){ app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ if(view.name!==b.dataset.tab) go({name:b.dataset.tab}); }); }
 /* ---------- theme ---------- */
@@ -1433,29 +2063,33 @@ function applyTheme(t){
   const mc=document.querySelector('meta[name=theme-color]'); if(mc) mc.content=t==='dark'?'#121110':'#f2f7ff';
 }
 function setTheme(t){ S.theme=t; save(); applyTheme(t); }
-const tgl=()=>`<button class="tgl" id="tgl" aria-label="${S.theme==='dark'?'المظهر الفاتح':'المظهر الداكن'}">${S.theme==='dark'?SUN:MOON}</button>`;
+const tgl=()=>`<button class="tgl" id="tgl" aria-label="${S.theme==='dark'?tr('المظهر الفاتح','Light look'):tr('المظهر الداكن','Dark look')}">${S.theme==='dark'?SUN:MOON}</button>`;
 function wireTgl(){ const b=app.querySelector('#tgl'); if(b) b.onclick=()=>{ const y=scrollY; setTheme(S.theme==='dark'?'light':'dark'); render(); scrollTo(0,y); }; }
 const PREV={light:{bg:'#f2f7ff',bn:'linear-gradient(135deg,#4aa8ff,#1a66f0)',sh:'0 3px 0 #1450c4',c:['#22b85c','#1f7bff','#e4ebf6'],cs:['#168a43','#1450c4','#c9d5e8'],b:'#1f7bff',bs:'#1450c4',bd:'none'},
             dark:{bg:'#121110',bn:'linear-gradient(135deg,#25211b,#1b1915)',sh:'0 0 0 1.5px #5a4520',c:['#1fe0a0','#ffb020','#25221d'],cs:['#0a7a55','#9a5600','#0b0a09'],b:'#ffb020',bs:'#a85f00',bd:'none'}};
 function welcome(){
-  const t=view.pick||S.theme||'light'; applyTheme(t);
+  const t=view.pick||S.pick||S.theme||'light'; applyTheme(t);
   const card=(id,name,sub)=>{const v=PREV[id];
     return `<button class="pcard ${t===id?'on':''}" data-pick="${id}"><div class="pv" style="background:${v.bg}">
       <div class="bn" style="background:${v.bn};box-shadow:${v.sh}"></div>
       ${v.c.map((c,i)=>`<i style="background:${c};box-shadow:0 4px 0 ${v.cs[i]};transform:translateX(${[0,-18,12][i]}px)"></i>`).join('')}
       <div class="b" style="background:${v.b};box-shadow:0 3px 0 ${v.bs}"></div></div>${name}<small>${sub}</small></button>`;};
-  app.innerHTML=`<div class="screen welcome"><h1>اختر المظهر</h1>
-    <div class="lead">مظهر يريح عينيك أثناء الدراسة. تقدر تغيّره في أي وقت من الزر أعلى الشاشة.</div>
-    <div class="pick">${card('light','فاتح','أزرق ومشرق')}${card('dark','داكن','فحمي وذهبي')}</div>
-    <div class="bottom"><button class="btn" id="go">ابدأ</button></div></div>`;
+  app.innerHTML=`<div class="screen welcome"><h1>${tr('أهلًا بك','Welcome')}</h1>
+    <div class="lead">${tr('اختر لغة التطبيق ومظهره. تقدر تغيّرهما في أي وقت من «تقدمي».','Choose the app’s language and look. You can change both any time in Progress.')}</div>
+    <div class="sech">${tr('اللغة','Language')}</div>
+    <div class="seg langs"><button data-lang="ar" class="${EN?'':'on'}" lang="ar">العربية</button><button data-lang="en" class="${EN?'on':''}" lang="en">English</button></div>
+    <div class="sech">${tr('المظهر','Look')}</div>
+    <div class="pick" style="margin-top:0">${card('light',tr('فاتح','Light'),tr('أزرق ومشرق','Bright blue'))}${card('dark',tr('داكن','Dark'),tr('فحمي وذهبي','Charcoal and gold'))}</div>
+    <div class="bottom"><button class="btn" id="go">${tr('ابدأ','Start')}</button></div></div>`;
   app.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ view.pick=b.dataset.pick; render(); });
-  app.querySelector('#go').onclick=()=>{ setTheme(t); go({name:'path'}); };
+  app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ if((b.dataset.lang==='en')===EN) return; S.lang=b.dataset.lang; S.pick=t; save(); location.reload(); });
+  app.querySelector('#go').onclick=()=>{ delete S.pick; setTheme(t); go({name:'path'}); };
 }
-const hud=title=>`<div class="hud"><h1>${title}</h1><span class="hpill ${streak()?'':'off'}" aria-label="أيام متتالية">${FLAME}${num(streak())}</span>
-  <span class="hpill" aria-label="هدف اليوم">${ring(doneToday()/S.goal)}${num(Math.min(doneToday(),S.goal))} من ${num(S.goal)}</span>${tgl()}</div>`;
+const hud=title=>`<div class="hud"><h1>${title}</h1><span class="hpill ${streak()?'':'off'}" aria-label="${tr('أيام متتالية','Day streak')}">${FLAME}${num(streak())}</span>
+  <span class="hpill" aria-label="${tr('هدف اليوم','Daily goal')}">${ring(doneToday()/S.goal)}${num(Math.min(doneToday(),S.goal))}${tr(' من ',' of ')}${num(S.goal)}</span>${tgl()}</div>`;
 
 /* ---------- chapters ---------- */
-const CHAPTERS=[{id:'verb',name:'القسم اللفظي',track:'verb',icon:'أ:ب'}].concat(AREAS.map(a=>({id:a.id,name:a.name,track:'math',icon:AREA_ICON[a.id]})));
+const CHAPTERS=[{id:'verb',name:tr('القسم اللفظي','Verbal'),track:'verb',icon:tr('أ:ب','A:B')}].concat(AREAS.map(a=>({id:a.id,name:a.name,track:'math',icon:AREA_ICON[a.id]})));
 const chPats=c=>c.id==='verb'?PATTERNS.filter(p=>p.sec==='لفظي'):inArea(c.id);
 const chOf=p=>CHAPTERS.find(c=>c.id===(p.area||'verb'));
 const trackOf=p=>p.area?'math':'verb';
@@ -1475,17 +2109,17 @@ function path(){
   const chs=CHAPTERS.filter(c=>c.track===track).map(c=>{
     const ps=chPats(c), d=ps.filter(p=>S.learned[p.id]).length;
     return `<div class="chap ${d===ps.length?'full':''}">${ico(c.icon)}<div class="tx"><div class="t">${c.name}</div>
-        <div class="s">${d===ps.length?'اكتمل الفصل':d?`أكملت ${num(d)} من ${num(ps.length)}`:countLabel(ps.length)}</div><span class="bar"><i style="width:${d/ps.length*100}%"></i></span></div></div>
+        <div class="s">${d===ps.length?tr('اكتمل الفصل','Chapter complete'):d?tr(`أكملت ${num(d)} من ${num(ps.length)}`,`${d} of ${ps.length} done`):countLabel(ps.length)}</div><span class="bar"><i style="width:${d/ps.length*100}%"></i></span></div></div>
       <div class="nodes">${ps.map((p,i)=>{
         const x=ZZ[(k++)%ZZ.length], done=S.learned[p.id], cur=nx&&p.id===nx.id;
         const node=`<button class="node ${done?'done':cur?'cur':'todo'} ${p.id===sel?'sel':''}" style="transform:translateX(${x}px)" data-node="${p.id}" aria-label="${esc(plain(p.name))}">${done?CHECK:num(i+1)}</button>`;
         const bub=p.id!==sel?'':`<div class="bub" style="--ax:${x}px"><b>${fx(p,p.name)}</b><div class="s">${fx(p,p.short)}</div>
-          <button class="btn ${done?'again':''}" data-open="${p.id}">${done?'أعد الدرس':started(p)?'تابع':'ابدأ'}</button></div>`;
+          <button class="btn ${done?'again':''}" data-open="${p.id}">${done?tr('أعد الدرس','Redo lesson'):started(p)?tr('تابع','Continue'):tr('ابدأ','Start')}</button></div>`;
         return node+bub;}).join('')}</div>`;
   }).join('');
-  app.innerHTML=`${hud('أنماط القدرات')}
-    <div class="tracks" role="tablist"><button data-track="math" class="${track==='math'?'on':''}">القسم الكمي</button><button data-track="verb" class="${track==='verb'?'on':''}">القسم اللفظي</button></div>
-    ${chs}${!nx?'<div class="empty">أكملت كل دروس هذا القسم. يمكنك إعادة أي درس.</div>':''}${tabbar()}`;
+  app.innerHTML=`${hud(tr('أنماط القدرات','Qudurat'))}
+    <div class="tracks" role="tablist"><button data-track="math" class="${track==='math'?'on':''}">${tr('القسم الكمي','Quantitative')}</button><button data-track="verb" class="${track==='verb'?'on':''}">${tr('القسم اللفظي','Verbal')}</button></div>
+    ${chs}${!nx?`<div class="empty">${tr('أكملت كل دروس هذا القسم. يمكنك إعادة أي درس.','You have finished every lesson in this section. You can redo any lesson.')}</div>`:''}${tabbar()}`;
   app.querySelectorAll('[data-track]').forEach(b=>b.onclick=()=>{ S.track=b.dataset.track; save(); go({name:'path'}); });
   app.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{ view.sel=b.dataset.node; view.keep=true; render(); });
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPattern(b.dataset.open));
@@ -1498,26 +2132,26 @@ function path(){
 const stepsOf=p=>['intro','q','method','apply','trap',...(p.vary?['vary']:[]),'rule'];
 function answerBox(p){
   const q=p.tryQ, why=p.fb?p.fb.map((t,i)=>i===q.ans?'':`<div class="why"><b>${L[i]}</b> ${fx(p,t)}</div>`).join(''):'';
-  return `<div class="fb ok"><b>الإجابة: ${L[q.ans]}</b>${p.fb?fx(p,p.fb[q.ans].replace(/^صحيح: /,'')):''}
-    ${why?`<button class="whybtn" id="whyb">لماذا ليست الخيارات الأخرى؟</button><div class="whys" id="whys" hidden>${why}</div>`:''}</div>`;
+  return `<div class="fb ok"><b>${tr('الإجابة','Answer')}: ${L[q.ans]}</b>${p.fb?fx(p,p.fb[q.ans].replace(/^(صحيح|Correct): /,'')):''}
+    ${why?`<button class="whybtn" id="whyb">${tr('لماذا ليست الخيارات الأخرى؟','Why not the other choices?')}</button><div class="whys" id="whys" hidden>${why}</div>`:''}</div>`;
 }
 function lesson(){
   const p=PAT[view.pid], st=stepsOf(p), s=st[view.k], q=p.tryQ;
   S.resume[p.id]={k:view.k,rev:view.rev}; save();
   const tag=(t,c='')=>`<span class="vtag ${c}">${t}</span>`;
-  let h='', label='متابعة';
-  if(s==='intro') h=`${tag('النمط')}<div class="vtitle">${fx(p,p.name)}</div><div style="color:var(--muted)">${chOf(p).name}</div>${tag('كيف تعرفه')}<div class="vline">${fx(p,p.card.spot)}</div>`;
-  if(s==='q'){ h=`<span class="chip">${chOf(p).name}</span><h2>فكّر في السؤال</h2>
-      <p class="hint">خذ وقتك وخمّن الإجابة في ذهنك، ثم اعرضها متى شئت.</p>${qView(p,q)}${choicesHTML(p,q)}<div id="fb">${view.rev?answerBox(p):''}</div>`;
-    if(!view.rev) label='اعرض الإجابة'; }
-  if(s==='method') h=qRef(p,false)+tag('الطريقة')+`<div class="vline">${fx(p,p.rule)}</div>`;
-  if(s==='apply')  h=qRef(p,true)+tag('التطبيق على سؤالك')+`<div class="vdemo">${fx(p,p.demo())}</div><div class="soft">${fx(p,p.demoNote)}</div>`;
-  if(s==='trap')   h=qRef(p,false)+tag('الفخ','trap')+`<div class="vline">${fx(p,p.card.traps)}</div>`;
-  if(s==='vary')   h=qRef(p,false)+tag('كيف يأتي بشكل مختلف')+`<div class="vline">${fx(p,p.vary)}</div>`;
-  if(s==='rule'){  h=tag('القاعدة','gold')+`<div class="vgold">${fx(p,p.card.gold)}</div>`; label='إنهاء الدرس'; }
-  app.innerHTML=`<div class="ltop"><button class="x" id="x" aria-label="خروج">✕</button><div class="prog"><i style="width:${(view.k+1)/st.length*100}%"></i></div></div>
+  let h='', label=tr('متابعة','Continue');
+  if(s==='intro') h=`${tag(tr('النمط','Pattern'))}<div class="vtitle">${fx(p,p.name)}</div><div style="color:var(--muted)">${chOf(p).name}</div>${tag(tr('كيف تعرفه','How to spot it'))}<div class="vline">${fx(p,p.card.spot)}</div>`;
+  if(s==='q'){ h=`<span class="chip">${chOf(p).name}</span><h2>${tr('فكّر في السؤال','Think it through')}</h2>
+      <p class="hint">${tr('خذ وقتك وخمّن الإجابة في ذهنك، ثم اعرضها متى شئت.','Take your time and pick an answer in your head, then show it when you are ready.')}</p>${qView(p,q)}${choicesHTML(p,q)}<div id="fb">${view.rev?answerBox(p):''}</div>`;
+    if(!view.rev) label=tr('اعرض الإجابة','Show the answer'); }
+  if(s==='method') h=qRef(p,false)+tag(tr('الطريقة','Method'))+`<div class="vline">${fx(p,p.rule)}</div>`;
+  if(s==='apply')  h=qRef(p,true)+tag(tr('التطبيق على سؤالك','Applied to your question'))+`<div class="vdemo">${fx(p,p.demo())}</div><div class="soft">${fx(p,p.demoNote)}</div>`;
+  if(s==='trap')   h=qRef(p,false)+tag(tr('الفخ','The trap'),'trap')+`<div class="vline">${fx(p,p.card.traps)}</div>`;
+  if(s==='vary')   h=qRef(p,false)+tag(tr('كيف يأتي بشكل مختلف','How else it appears'))+`<div class="vline">${fx(p,p.vary)}</div>`;
+  if(s==='rule'){  h=tag(tr('القاعدة','The rule'),'gold')+`<div class="vgold">${fx(p,p.card.gold)}</div>`; label=tr('إنهاء الدرس','Finish lesson'); }
+  app.innerHTML=`<div class="ltop"><button class="x" id="x" aria-label="${tr('خروج','Exit')}">✕</button><div class="prog"><i style="width:${(view.k+1)/st.length*100}%"></i></div></div>
     <div class="step ${view.dir||''}">${h}</div>
-    <div class="foot">${view.k>0?'<button class="back" id="back" aria-label="الخطوة السابقة">→</button>':''}<button class="btn" id="next">${label}</button></div>`;
+    <div class="foot">${view.k>0?`<button class="back" id="back" aria-label="${tr('الخطوة السابقة','Previous step')}">${tr('→','←')}</button>`:''}<button class="btn" id="next">${label}</button></div>`;
   view.dir='';
   if(s==='q'&&view.rev){
     app.querySelectorAll('.opt').forEach((o,i)=>o.classList.add(i===q.ans?'ok':'dim'));
@@ -1540,13 +2174,13 @@ function done(){
   const p=PAT[view.pid], i=PATTERNS.indexOf(p);
   const nx=PATTERNS.slice(i+1).find(x=>trackOf(x)===trackOf(p)&&!S.learned[x.id])||PATTERNS.find(x=>!S.learned[x.id]);
   app.innerHTML=`<div class="badge"><i>${CHECK.replace('stroke="currentColor"','stroke="#fff"').replace(/width="26" height="26"/,'width="34" height="34"')}</i></div>
-    <div class="center"><h2 style="font-size:25px;margin:0">اكتمل الدرس</h2><div style="color:var(--muted)">${fx(p,p.name)}</div></div>
-    ${view.hit?'<span class="goalhit">حققت هدف اليوم</span>':''}
-    <div class="vgold" style="margin-top:20px;font-size:18px;padding:14px 16px"><small style="display:block;color:var(--gold);font-size:13px">القاعدة</small>${fx(p,p.card.gold)}</div>
-    <div class="stats"><div class="stat"><b>${dayLabel(streak())}</b><span>متتالية</span></div>
-      <div class="stat"><b>${num(Math.min(doneToday(),S.goal))} من ${num(S.goal)}</b><span>هدف اليوم</span></div>
-      <div class="stat"><b>${num(view.mins)} د</b><span>مدة الدرس</span></div></div>
-    <div class="bottom">${nx?`<button class="btn" id="nx">الدرس التالي: ${fx(nx,nx.name)}</button>`:''}<button class="link" id="home">العودة إلى المسار</button></div>`;
+    <div class="center"><h2 style="font-size:25px;margin:0">${tr('اكتمل الدرس','Lesson complete')}</h2><div style="color:var(--muted)">${fx(p,p.name)}</div></div>
+    ${view.hit?`<span class="goalhit">${tr('حققت هدف اليوم','Daily goal reached')}</span>`:''}
+    <div class="vgold" style="margin-top:20px;font-size:18px;padding:14px 16px"><small style="display:block;color:var(--gold);font-size:13px">${tr('القاعدة','The rule')}</small>${fx(p,p.card.gold)}</div>
+    <div class="stats"><div class="stat"><b>${dayLabel(streak())}</b><span>${tr('متتالية','streak')}</span></div>
+      <div class="stat"><b>${num(Math.min(doneToday(),S.goal))}${tr(' من ',' of ')}${num(S.goal)}</b><span>${tr('هدف اليوم','daily goal')}</span></div>
+      <div class="stat"><b>${num(view.mins)} ${tr('د','min')}</b><span>${tr('مدة الدرس','lesson time')}</span></div></div>
+    <div class="bottom">${nx?`<button class="btn" id="nx">${tr('الدرس التالي','Next lesson')}: ${fx(nx,nx.name)}</button>`:''}<button class="link" id="home">${tr('العودة إلى المسار','Back to the path')}</button></div>`;
   if(nx) document.getElementById('nx').onclick=()=>openPattern(nx.id);
   document.getElementById('home').onclick=()=>go({name:'path',sel:nx&&trackOf(nx)===trackOf(p)?nx.id:p.id});
 }
@@ -1555,17 +2189,17 @@ function done(){
 const norm=t=>plain(t).replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>AR.indexOf(d)).toLowerCase();
 function rules(){
   const n=PATTERNS.filter(p=>S.learned[p.id]).length;
-  app.innerHTML=`${`<div class="hud"><h1>القواعد</h1><span class="hpill sm">تعلمت ${num(n)} من ${num(PATTERNS.length)}</span></div>`}
-    <label class="search">${SVGI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input id="sq" type="search" placeholder="ابحث عن نمط أو قاعدة" value="${esc(view.q||'')}" autocomplete="off"></label>
+  app.innerHTML=`${`<div class="hud"><h1>${tr('القواعد','Rules')}</h1><span class="hpill sm">${tr(`تعلمت ${num(n)} من ${num(PATTERNS.length)}`,`${n} of ${PATTERNS.length} learned`)}</span></div>`}
+    <label class="search">${SVGI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<input id="sq" type="search" placeholder="${tr('ابحث عن نمط أو قاعدة','Search a pattern or rule')}" value="${esc(view.q||'')}" autocomplete="off"></label>
     <div id="rl"></div>${tabbar()}`;
   const draw=()=>{
     const t=norm(view.q||'').trim();
     const html=CHAPTERS.map(c=>{
       const all=chPats(c), ps=all.filter(p=>!t||norm(p.name+' '+p.short+' '+p.card.gold).includes(t)); if(!ps.length) return '';
-      return `<div class="gh"><b>${c.name}</b><span>${num(all.filter(p=>S.learned[p.id]).length)} من ${num(all.length)}</span></div>
-        <div class="rl">${ps.map(p=>`<button class="rr ${S.learned[p.id]?'':'no'}" data-open="${p.id}"><span class="t">${fx(p,p.name)}</span><span class="r">${S.learned[p.id]?fx(p,p.card.gold):'لم تتعلمه بعد'}</span></button>`).join('')}</div>`;
+      return `<div class="gh"><b>${c.name}</b><span>${num(all.filter(p=>S.learned[p.id]).length)}${tr(' من ',' of ')}${num(all.length)}</span></div>
+        <div class="rl">${ps.map(p=>`<button class="rr ${S.learned[p.id]?'':'no'}" data-open="${p.id}"><span class="t">${fx(p,p.name)}</span><span class="r">${S.learned[p.id]?fx(p,p.card.gold):tr('لم تتعلمه بعد','Not learned yet')}</span></button>`).join('')}</div>`;
     }).join('');
-    const box=document.getElementById('rl'); box.innerHTML=html||'<div class="empty">لا توجد نتائج.</div>';
+    const box=document.getElementById('rl'); box.innerHTML=html||`<div class="empty">${tr('لا توجد نتائج.','No results.')}</div>`;
     box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openPattern(b.dataset.open));
   };
   const inp=document.getElementById('sq'); inp.oninput=()=>{ view.q=inp.value; draw(); };
@@ -1573,45 +2207,47 @@ function rules(){
 }
 
 /* ---------- progress and settings ---------- */
-const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const WD=EN?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function me(){
   const s=streak(), studied=Object.keys(S.days).length, total=PATTERNS.filter(p=>S.learned[p.id]).length;
-  const week=[6,5,4,3,2,1,0].map(b=>{const t=Date.now()-b*864e5, k=dkey(t); return `<div><i class="${S.days[k]?'on':''} ${b===0?'today':''}"></i><span>${WD[new Date(t).getDay()].replace('ال','')}</span></div>`;}).join('');
+  const week=[6,5,4,3,2,1,0].map(b=>{const t=Date.now()-b*864e5, k=dkey(t); return `<div><i class="${S.days[k]?'on':''} ${b===0?'today':''}"></i><span>${EN?WD[new Date(t).getDay()]:WD[new Date(t).getDay()].replace('ال','')}</span></div>`;}).join('');
   const dt=doneToday();
-  app.innerHTML=`<div class="hud"><h1>تقدمي</h1></div>
+  app.innerHTML=`<div class="hud"><h1>${tr('تقدمي','Progress')}</h1></div>
     <div class="card"><div class="bigstreak"><svg width="34" height="40" viewBox="0 0 16 18" class="${s?'':'off'}" aria-hidden="true"><path class="flame" d="M8 1c1 3 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 1-2 1-5 1-8z"/></svg>
-      <div><div class="n">${num(s)}</div><div class="l">${s?'أيام متتالية من الدراسة':'أنهِ درسًا اليوم لتبدأ سلسلة جديدة'}</div></div></div>
+      <div><div class="n">${num(s)}</div><div class="l">${s?tr('أيام متتالية من الدراسة','days in a row'):tr('أنهِ درسًا اليوم لتبدأ سلسلة جديدة','Finish a lesson today to start a new streak')}</div></div></div>
       <div class="week">${week}</div>
-      <div class="facts"><div><b>${dayLabel(S.st.best||0)}</b><span>أطول سلسلة</span></div><div><b>${num(studied)}</b><span>أيام الدراسة</span></div><div><b>${num(total)} من ${num(PATTERNS.length)}</b><span>الدروس</span></div></div></div>
-    <div class="sech">هدف اليوم</div>
-    <div class="card"><div class="goalrow">${ring(dt/S.goal,20,6)}<div><b>${dt>=S.goal?'حققت هدف اليوم':`${num(Math.min(dt,S.goal))} من ${num(S.goal)}`}</b><div class="l">كم درسًا تريد في اليوم؟</div></div></div>
-      <div class="seg three">${[1,2,3].map(g=>`<button data-goal="${g}" class="${S.goal===g?'on':''}">${g===1?'درس واحد':g===2?'درسان':`${num(3)} دروس`}<small>${g===1?'هادئ':g===2?'منتظم':'مكثف'}</small></button>`).join('')}</div></div>
-    <div class="sech">الفصول</div>
+      <div class="facts"><div><b>${dayLabel(S.st.best||0)}</b><span>${tr('أطول سلسلة','best streak')}</span></div><div><b>${num(studied)}</b><span>${tr('أيام الدراسة','days studied')}</span></div><div><b>${num(total)}${tr(' من ',' of ')}${num(PATTERNS.length)}</b><span>${tr('الدروس','lessons')}</span></div></div></div>
+    <div class="sech">${tr('هدف اليوم','Daily goal')}</div>
+    <div class="card"><div class="goalrow">${ring(dt/S.goal,20,6)}<div><b>${dt>=S.goal?tr('حققت هدف اليوم','Daily goal reached'):`${num(Math.min(dt,S.goal))}${tr(' من ',' of ')}${num(S.goal)}`}</b><div class="l">${tr('كم درسًا تريد في اليوم؟','How many lessons a day?')}</div></div></div>
+      <div class="seg three">${[1,2,3].map(g=>`<button data-goal="${g}" class="${S.goal===g?'on':''}">${EN?(g===1?'1 lesson':`${g} lessons`):g===1?'درس واحد':g===2?'درسان':`${num(3)} دروس`}<small>${g===1?tr('هادئ','easy'):g===2?tr('منتظم','steady'):tr('مكثف','intense')}</small></button>`).join('')}</div></div>
+    <div class="sech">${tr('الفصول','Chapters')}</div>
     <div class="card" style="padding:4px 16px">${CHAPTERS.map(c=>{const ps=chPats(c), d=ps.filter(p=>S.learned[p.id]).length;
-      return `<button class="chrow" data-ch="${c.id}">${ico(c.icon)}<span class="tx"><span class="t">${c.name}</span><span class="bar"><i style="width:${d/ps.length*100}%"></i></span></span><span class="c">${num(d)} من ${num(ps.length)}</span></button>`;}).join('')}</div>
-    <div class="sech">الإعدادات</div>
-    <div class="card"><h3>شكل الأرقام</h3><div class="seg">
+      return `<button class="chrow" data-ch="${c.id}">${ico(c.icon)}<span class="tx"><span class="t">${c.name}</span><span class="bar"><i style="width:${d/ps.length*100}%"></i></span></span><span class="c">${num(d)}${tr(' من ',' of ')}${num(ps.length)}</span></button>`;}).join('')}</div>
+    <div class="sech">${tr('الإعدادات','Settings')}</div>
+    <div class="card"><h3>${tr('اللغة','Language')}</h3><div class="seg langs"><button data-lang="ar" class="${EN?'':'on'}" lang="ar">العربية<small>${tr('الافتراضي','Arabic')}</small></button><button data-lang="en" class="${EN?'on':''}" lang="en">English<small>${tr('الإنجليزية','Western digits')}</small></button></div>
+    ${EN?'':`<h3 style="margin-top:12px">شكل الأرقام</h3><div class="seg">
         <button data-d="ar" class="${S.digits==='ar'?'on':''}"><span class="m" style="direction:rtl">٣س + ٢</span><small>عربية (الافتراضي)</small></button>
-        <button data-d="en" class="${S.digits==='en'?'on':''}"><span class="m" style="direction:ltr">3x + 2</span><small>إنجليزية</small></button></div>
-      <h3 style="margin-top:12px">الأصوات</h3><div class="seg">
-        <button data-s="on" class="${S.sound!==false?'on':''}">تشغيل<small>أصوات عند الضغط</small></button>
-        <button data-s="off" class="${S.sound===false?'on':''}">إيقاف<small>بدون أصوات</small></button></div>
-      <h3 style="margin-top:12px">المظهر</h3><div class="seg">
-        <button data-th="light" class="${S.theme!=='dark'?'on':''}">فاتح<small>أزرق ومشرق</small></button>
-        <button data-th="dark" class="${S.theme==='dark'?'on':''}">داكن<small>فحمي وذهبي</small></button></div></div>
+        <button data-d="en" class="${S.digits==='en'?'on':''}"><span class="m" style="direction:ltr">3x + 2</span><small>إنجليزية</small></button></div>`}
+      <h3 style="margin-top:12px">${tr('الأصوات','Sound')}</h3><div class="seg">
+        <button data-s="on" class="${S.sound!==false?'on':''}">${tr('تشغيل','On')}<small>${tr('أصوات عند الضغط','tap sounds')}</small></button>
+        <button data-s="off" class="${S.sound===false?'on':''}">${tr('إيقاف','Off')}<small>${tr('بدون أصوات','silent')}</small></button></div>
+      <h3 style="margin-top:12px">${tr('المظهر','Look')}</h3><div class="seg">
+        <button data-th="light" class="${S.theme!=='dark'?'on':''}">${tr('فاتح','Light')}<small>${tr('أزرق ومشرق','bright blue')}</small></button>
+        <button data-th="dark" class="${S.theme==='dark'?'on':''}">${tr('داكن','Dark')}<small>${tr('فحمي وذهبي','charcoal and gold')}</small></button></div></div>
     ${tabbar()}`;
   const keep=()=>{const y=scrollY; render(); scrollTo(0,y);};
   app.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{ S.goal=+b.dataset.goal; save(); keep(); });
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ S.digits=b.dataset.d; save(); keep(); });
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ S.sound=b.dataset.s==='on'; save(); keep(); });
   app.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{ setTheme(b.dataset.th); keep(); });
+  app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ if((b.dataset.lang==='en')===EN) return; S.lang=b.dataset.lang; save(); try{sessionStorage.setItem('qv','me');}catch(e){} location.reload(); });
   app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{ const c=CHAPTERS.find(x=>x.id===b.dataset.ch), ps=chPats(c);
     S.track=c.track; save(); go({name:'path',sel:(ps.find(p=>!S.learned[p.id])||ps[0]).id}); });
   wireTabs();
 }
 
 function render(){
-  document.body.classList.toggle('ar',S.digits==='ar');
+  document.body.classList.toggle('ar',AD());
   if(!S.theme) view={name:'welcome',pick:view.pick};
   else applyTheme(S.theme);
   const V={path,rules,me,lesson,done,welcome};
