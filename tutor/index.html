@@ -98,7 +98,7 @@ h1{font-family:var(--head);font-weight:800;font-size:25px;line-height:1.4}
 .empty .big{font-size:44px;margin-bottom:6px}
 
 /* bottom tabs */
-.tabs{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:2px solid var(--line);
+.tabs{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:2px solid var(--line);
   padding:6px 0 calc(env(safe-area-inset-bottom) + 8px);z-index:5}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--head);font-weight:700;font-size:13px;color:var(--faint);min-height:54px;justify-content:center}
 .tabs button .e{font-size:22px;line-height:1}
@@ -214,6 +214,18 @@ pre.code{direction:ltr;text-align:left;background:#f6f8fb;border:2px solid var(-
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:110px;background:var(--ink);color:#fff;padding:8px 16px;border-radius:14px;font-size:14.5px;
   z-index:30;display:none;max-width:88%;text-align:center}
 .toast.show{display:block}
+.memintro{color:var(--muted);font-size:15px;margin:0 4px 14px}
+.memadd{display:flex;gap:8px;align-items:flex-end;margin-bottom:10px}
+.memadd textarea{flex:1;min-width:0;resize:none;border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 14px;min-height:52px;max-height:120px;outline:0;box-shadow:0 3px 0 var(--line);unicode-bidi:plaintext;line-height:1.45}
+.memadd textarea:focus{border-color:var(--accent)}
+.memadd .btn{width:auto;padding:0 18px;min-height:52px;font-size:17px}
+.memcount{font-size:13px;color:var(--faint);margin:0 4px 14px}
+.memsug{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.memsug button{min-height:40px;padding:4px 12px;border-radius:999px;background:#fff;border:2px dashed #c4dcff;font-size:14px;color:var(--accentInk);text-align:start;line-height:1.4}
+.mem{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mem:last-child{border-bottom:0}
+.mem .tx{flex:1;min-width:0;font-size:15.5px;unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.mem .x{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--badSoft);color:var(--bad);font-weight:800;flex:none}
 .loading{display:grid;place-items:center;flex:1;color:var(--muted)}
 </style>
 </head>
@@ -223,6 +235,7 @@ pre.code{direction:ltr;text-align:left;background:#f6f8fb;border:2px solid var(-
   <section class="screen" id="s-chats"></section>
   <section class="screen" id="s-chat"></section>
   <section class="screen" id="s-settings"></section>
+  <section class="screen" id="s-memory"></section>
   <section class="screen active" id="s-load"><div class="loading"><span class="dots"><i></i><i></i><i></i></span></div></section>
 
   <div class="sheet-bg" id="attSheet">
@@ -352,9 +365,10 @@ function tabsHtml(on){
   return `<nav class="tabs">
     <button class="${on==='chats'?'on':''}" data-go="chats"><span class="e">💬</span><span>${tr('المحادثات','Chats')}</span></button>
     <button class="newtab" data-go="new"><span class="e">＋</span><span>${tr('محادثة جديدة','New chat')}</span></button>
+    <button class="${on==='memory'?'on':''}" data-go="memory"><span class="e">🧩</span><span>${tr('تذكّر عني','Remember me')}</span></button>
     <button class="${on==='settings'?'on':''}" data-go="settings"><span class="e">⚙️</span><span>${tr('الإعدادات','Settings')}</span></button></nav>`;
 }
-function wireTabs(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;g==='chats'?openChats():g==='new'?openChat(null):openSettings();});}
+function wireTabs(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;g==='chats'?openChats():g==='new'?openChat(null):g==='memory'?openMemory():openSettings();});}
 function drawChats(){
   const left=Math.max(0,LIM.photos-USE.photos), mleft=Math.max(0,LIM.msgs-USE.msgs);
   $('s-chats').innerHTML=`<div class="pad">
@@ -638,6 +652,58 @@ function ask(title,text,yes,fn){
 }
 $('askSheet').onclick=e=>{if(e.target.id==='askSheet')e.target.classList.remove('show');};
 
+/* ===================== remember about me ===================== */
+const MEM_MAX=30;
+let MEMS=null;
+async function loadMems(){
+  const c=await sbReady; if(!c) return;
+  const {data,error}=await c.from('st_memories').select('id,text').order('id').limit(MEM_MAX);
+  if(!error) MEMS=data||[];
+}
+function drawMemory(){
+  const list=MEMS||[], full=list.length>=MEM_MAX;
+  const sug=S.lang==='ar'
+    ?['أفضّل الإجابات القصيرة','أنا طالب في الصف العاشر','اشرح بأمثلة من كرة القدم','اكتب المصطلحات بالعربية والإنجليزية','أدرس للجامعة تخصص هندسة']
+    :['I prefer short answers','I am in grade 10','Explain with football examples','Give terms in Arabic and English','I study engineering at university'];
+  $('s-memory').innerHTML=`<div class="pad"><div class="hud"><h1>${tr('تذكّر عني','Remember about me')}</h1></div></div>
+  <div class="scroll">
+    <p class="memintro">${tr('اكتب ما تريد أن يعرفه المعلّم عنك وكيف تحب الشرح. يقرأ المعلّم هذه الملاحظات في كل رسالة، ويمكنك حذفها متى شئت.',
+      'Write what the tutor should know about you and how you like explanations. The tutor reads these notes with every message, and you can remove them any time.')}</p>
+    <div class="memadd"><textarea id="mIn" rows="1" maxlength="300" placeholder="${tr('مثال: أفضّل أمثلة من الحياة اليومية','e.g. I like everyday examples')}" ${full?'disabled':''}></textarea>
+      <button class="btn" id="mAdd" ${full?'disabled':''}>${tr('إضافة','Add')}</button></div>
+    <div class="memcount">${tr(`${list.length} من ${MEM_MAX} ملاحظة`,`${list.length} of ${MEM_MAX} notes`)}${full?' · '+tr('احذف ملاحظة لتضيف أخرى','remove one to add another'):''}</div>
+    ${list.length<3?`<div class="sech">${tr('أفكار','Ideas')}</div><div class="memsug">${sug.map(x=>`<button data-sg="${esc(x)}">＋ ${esc(x)}</button>`).join('')}</div>`:''}
+    <div class="sech">${tr('ملاحظاتي','My notes')}</div>
+    ${MEMS===null?`<div class="loading" style="padding:20px"><span class="dots"><i></i><i></i><i></i></span></div>`
+      :list.length?`<div class="rl">${list.map(m=>`<div class="mem"><span class="tx">${esc(m.text)}</span><button class="x" data-del="${m.id}" aria-label="remove">✕</button></div>`).join('')}</div>`
+      :`<div class="empty"><div class="big">🧩</div>${tr('لا ملاحظات بعد.','No notes yet.')}</div>`}
+  </div>${tabsHtml('memory')}`;
+  const root=$('s-memory'), inp=$('mIn');
+  inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight+4)+'px';};
+  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('mAdd').click();}};
+  $('mAdd').onclick=()=>addMem(inp.value);
+  root.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.sg;inp.focus();inp.dispatchEvent(new Event('input'));});
+  root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delMem(+b.dataset.del));
+  wireTabs(root);
+}
+async function addMem(text){
+  text=String(text||'').replace(/\s+/g,' ').trim().slice(0,300);
+  if(!text) return;
+  if((MEMS||[]).length>=MEM_MAX) return toast(tr('وصلت إلى الحد الأعلى (٣٠ ملاحظة).','You have reached the limit (30 notes).'));
+  const btn=$('mAdd'); if(btn) btn.disabled=true;
+  const c=await sbReady;
+  const {data,error}=await c.from('st_memories').insert({text}).select('id,text').single();
+  if(error||!data){ if(btn) btn.disabled=false; return toast(tr('تعذّر الحفظ. حاول مرة أخرى.','Could not save. Please try again.')); }
+  MEMS=[...(MEMS||[]),data]; drawMemory(); toast(tr('تم الحفظ ✓','Saved ✓'));
+}
+async function delMem(id){
+  const c=await sbReady;
+  const {error}=await c.from('st_memories').delete().eq('id',id);
+  if(error) return toast(tr('تعذّر الحذف.','Could not remove.'));
+  MEMS=(MEMS||[]).filter(m=>m.id!==id); drawMemory();
+}
+async function openMemory(){ drawMemory(); show('memory'); await loadMems(); if(VIEW==='memory') drawMemory(); }
+
 /* ===================== settings ===================== */
 function openSettings(){
   const used=Math.min(LIM.photos,USE.photos);
@@ -665,7 +731,7 @@ function openSettings(){
   root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.level=b.dataset.v;saveS();openSettings();});
   $('sHint').onclick=()=>{S.hints=!S.hints;saveS();openSettings();};
   $('sOut').onclick=()=>ask(tr('تسجيل الخروج؟','Sign out?'),tr('ستبقى محادثاتك محفوظة في حسابك.','Your chats stay saved in your account.'),tr('خروج','Sign out'),async()=>{
-    const c=await sbReady; if(c) await c.auth.signOut(); ME=null; CHATS=[]; authMode='in'; drawAuth();});
+    const c=await sbReady; if(c) await c.auth.signOut(); ME=null; CHATS=[]; MEMS=null; authMode='in'; drawAuth();});
   wireTabs(root);
   show('settings');
 }
