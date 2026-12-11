@@ -128,9 +128,9 @@ html.t-dark .av{background:#28241e!important}
 .empty{text-align:center;color:var(--muted);padding:30px 10px}
 .empty .big{font-size:44px;margin-bottom:6px}
 
-.tabs{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:2px solid var(--line);
+.tabs{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:2px solid var(--line);
   padding:6px 0 calc(env(safe-area-inset-bottom) + 8px);z-index:5}
-.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--head);font-weight:700;font-size:13px;color:var(--faint);min-height:54px;justify-content:center}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--head);font-weight:700;font-size:12px;white-space:nowrap;color:var(--faint);min-height:54px;justify-content:center}
 .tabs button .e{font-size:22px;line-height:1}
 .tabs button.on{color:var(--accent)}
 .tabs .newtab .e{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;color:var(--onAccent);font-size:24px;
@@ -299,6 +299,31 @@ pre.code{direction:ltr;text-align:left;background:var(--codebg);border:2px solid
 .tour .nav .dots2 i.on{background:var(--accent);width:18px;border-radius:4px}
 .tour .nav .btn{width:auto;min-height:46px;padding:0 18px;font-size:16px}
 .tour .nav .back2{width:46px;height:46px;border-radius:14px;border:2px solid var(--line);background:var(--card);box-shadow:0 3px 0 var(--line);color:var(--muted);font-weight:800}
+.pgscroll{flex:1;overflow-y:auto;padding:0 14px 110px}
+.pgseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--track);border-radius:16px;padding:4px;margin-bottom:10px}
+.pgseg button{min-height:42px;border-radius:12px;font-family:var(--head);font-weight:800;font-size:15px;color:var(--muted)}
+.pgseg button.on{background:var(--card);color:var(--accentInk);box-shadow:0 3px 0 var(--trackOn)}
+.ftabs{display:flex;gap:6px;margin-bottom:8px;direction:ltr}
+.ftabs button{min-height:36px;padding:0 14px;border-radius:12px 12px 4px 4px;border:2px solid var(--line);background:var(--card);font-family:Consolas,Menlo,monospace;font-weight:700;font-size:14px;color:var(--muted)}
+.ftabs button.on{border-color:var(--accent);color:var(--accentInk);background:var(--accentSoft)}
+.editor{direction:ltr;text-align:left;width:100%;height:38vh;min-height:220px;resize:vertical;border:2px solid var(--line);border-radius:16px;background:var(--codebg);color:var(--ink);
+  font-family:Consolas,Menlo,"Courier New",monospace;font-size:16px;line-height:1.5;padding:12px;outline:0;white-space:pre;overflow:auto;tab-size:4;box-shadow:0 3px 0 var(--line)}
+.editor:focus{border-color:var(--accent)}
+.keys{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;direction:ltr;scrollbar-width:none}
+.keys::-webkit-scrollbar{display:none}
+.keys button{min-width:40px;height:40px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);box-shadow:0 3px 0 var(--line);font-family:Consolas,Menlo,monospace;font-weight:700;font-size:16px;flex:none}
+.pgact{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin:10px 0}
+.pgact .btn{min-height:48px;font-size:16px;border-radius:16px}
+.pgact .btn.white{font-size:15px}
+.stdin{width:100%;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:8px 12px;min-height:44px;outline:0;font-family:Consolas,Menlo,monospace;font-size:16px;direction:ltr;resize:vertical}
+.out{direction:ltr;text-align:left;background:#0f1420;color:#e6edf7;border-radius:16px;padding:12px;min-height:110px;max-height:40vh;overflow:auto;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text}
+.out .e{color:#ff8a8a}.out .w{color:#ffd76a}.out .m{color:#8fa3bf;font-style:italic}
+.pframe{width:100%;height:42vh;min-height:240px;border:2px solid var(--line);border-radius:16px;background:#fff;display:block;margin-bottom:8px}
+.outlab{font-family:var(--head);font-weight:700;font-size:14px;margin:8px 4px 6px;display:flex;justify-content:space-between;align-items:center}
+.outlab button{font-size:13px;color:var(--accentInk);font-weight:700;min-height:32px;padding:0 6px}
+.cbar{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 6px;direction:ltr}
+.cbar button{min-height:34px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--accentInk)}
+.tb.me .cbar button{background:rgba(255,255,255,.92);border-color:rgba(255,255,255,.5)}
 .loading{display:grid;place-items:center;flex:1;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -310,6 +335,7 @@ pre.code{direction:ltr;text-align:left;background:var(--codebg);border:2px solid
   <section class="screen" id="s-chat"></section>
   <section class="screen" id="s-settings"></section>
   <section class="screen" id="s-memory"></section>
+  <section class="screen" id="s-code"></section>
   <section class="screen active" id="s-load"><div class="loading"><span class="dots"><i></i><i></i><i></i></span></div></section>
 
   <div class="sheet-bg" id="attSheet">
@@ -490,11 +516,12 @@ function when(ts){
 function tabsHtml(on){
   return `<nav class="tabs">
     <button class="${on==='chats'?'on':''}" data-go="chats"><span class="e">💬</span><span>${tr('المحادثات','Chats')}</span></button>
+    <button class="${on==='code'?'on':''}" data-go="code"><span class="e">🧪</span><span>${tr('البرمجة','Code')}</span></button>
     <button class="newtab" data-go="new"><span class="e">＋</span><span>${tr('محادثة جديدة','New chat')}</span></button>
     <button class="${on==='memory'?'on':''}" data-go="memory"><span class="e">🧩</span><span>${tr('تذكّر عني','Remember me')}</span></button>
     <button class="${on==='settings'?'on':''}" data-go="settings"><span class="e">⚙️</span><span>${tr('الإعدادات','Settings')}</span></button></nav>`;
 }
-function wireTabs(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;g==='chats'?openChats():g==='new'?openChat(null):g==='memory'?openMemory():openSettings();});}
+function wireTabs(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;g==='chats'?openChats():g==='new'?openChat(null):g==='memory'?openMemory():g==='code'?openPlayground():openSettings();});}
 function drawChats(){
   const left=Math.max(0,LIM.photos-USE.photos), mleft=Math.max(0,LIM.msgs-USE.msgs);
   $('s-chats').innerHTML=`<div class="pad">
@@ -576,6 +603,7 @@ function drawChat(){
   $('bCam').onclick=()=>$('fCam').click();
   $('bAtt').onclick=()=>openAtt();
   $('pendX').onclick=()=>{PEND=null;drawPend();};
+  $('log').addEventListener('click',e=>{const b=e.target.closest('[data-cb]'); if(b) codeAct(+b.dataset.cb,b.dataset.act);});
   drawPend(); drawLog(true);
 }
 function drawPend(){ const p=$('pend'); if(!p) return; p.classList.toggle('show',!!PEND); if(PEND) $('pendImg').src=PEND.url; }
@@ -597,7 +625,7 @@ function welcomeHtml(){
 /* ---- render tutor markup into bubbles ---- */
 function fmtBot(part){
   const blocks=[];
-  let s=part.replace(/```([\w+#-]*)[ \t]*\n?([\s\S]*?)(```|$)/g,(m,lang,code)=>{blocks.push(`<pre class="code">${esc(code.replace(/\n$/,''))}</pre>`);return `\n\u0000${blocks.length-1}\u0000\n`;});
+  let s=part.replace(/```([\w+#-]*)[ \t]*\n?([\s\S]*?)(```|$)/g,(m,lang,code)=>{blocks.push(codeBox(lang,code.replace(/\n$/,'')));return `\n\u0000${blocks.length-1}\u0000\n`;});
   s=esc(s);
   s=s.replace(/\[\[step\s*(\d+)\s*\/\s*(\d+)\s*:\s*([^\]]*)\]\]/i,(m,a,b,t)=>{blocks.push(`<div><span class="stepno">${tr(`الخطوة ${a} من ${b}`,`Step ${a} of ${b}`)}</span></div><div class="st">${t.trim()}</div>`);return `\n\u0000${blocks.length-1}\u0000\n`;});
   const box=(tag,cls,pre='')=>{s=s.replace(new RegExp(`\\[\\[${tag}\\]\\]([\\s\\S]*?)(\\[\\[\\/${tag}\\]\\]|$)`,'gi'),(m,inner)=>{
@@ -637,7 +665,7 @@ function fmtMe(m){
   else if(m.photo) h+=`<span class="phototag">📷 ${tr('صورة','Photo')}</span><br>`;
   if(m.content){
     const blocks=[];
-    let s=m.content.replace(/```[\w+#-]*[ \t]*\n?([\s\S]*?)(```|$)/g,(x,code)=>{blocks.push(`<pre class="code">${esc(code.replace(/\n$/,''))}</pre>`);return `\u0000${blocks.length-1}\u0000`;});
+    let s=m.content.replace(/```([\w+#-]*)[ \t]*\n?([\s\S]*?)(```|$)/g,(x,lang,code)=>{blocks.push(codeBox(lang,code.replace(/\n$/,'')));return `\u0000${blocks.length-1}\u0000`;});
     s=esc(s).replace(/\n/g,'<br>').replace(/\u0000(\d+)\u0000/g,(x,i)=>blocks[+i]);
     h+=s;
   }
@@ -661,6 +689,7 @@ function drawLog(toEnd){
     log.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{C.subject=b.dataset.s;drawLog();});
     log.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>sendMsg(b.dataset.st));
     return;}
+  CB.length=0;
   const lastBot=C.msgs.map(m=>m.role).lastIndexOf('assistant');
   log.innerHTML=C.msgs.map((m,i)=>`<div class="mg" style="display:contents">${msgHtml(m,i===lastBot&&i===C.msgs.length-1)}</div>`).join('');
   log.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>sendMsg(b.dataset.q));
@@ -832,6 +861,153 @@ async function delMem(id){
 }
 async function openMemory(){ drawMemory(); show('memory'); await loadMems(); if(VIEW==='memory') drawMemory(); }
 
+/* ===================== coding playground ===================== */
+const EXT={python:'py',py:'py',html:'html',css:'css',javascript:'js',js:'js',java:'java',c:'c',cpp:'cpp','c++':'cpp',sql:'sql',json:'json',bash:'sh',sh:'sh',ts:'ts',typescript:'ts'};
+const CB=[];   // code boxes shown in the chat, by index
+function codeBox(lang,code){
+  lang=String(lang||'').toLowerCase(); const i=CB.push({lang,code})-1;
+  const playable=['python','py','html','css','javascript','js'].includes(lang)||(!lang&&/<\w+[\s>]/.test(code));
+  return `<pre class="code">${esc(code)}</pre><div class="cbar"><button data-cb="${i}" data-act="save">⬇️ ${tr('حفظ كملف','Save file')}</button>`+
+    (playable?`<button data-cb="${i}" data-act="play">▶️ ${tr('افتح في ملعب البرمجة','Open in playground')}</button>`:'')+`</div>`;
+}
+function downloadText(name,text,mime){
+  try{
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:mime||'text/plain'}));
+    a.download=name; document.body.append(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
+    toast(tr('تم التنزيل: ','Downloaded: ')+name);
+  }catch(e){toast(tr('تعذّر التنزيل.','Could not download.'));}
+}
+function codeAct(i,act){
+  const c=CB[i]; if(!c) return;
+  let lang=c.lang||(/<\w+[\s>]/.test(c.code)?'html':'');
+  if(act==='save') return downloadText('tutor_code.'+(EXT[lang]||'txt'),c.code,lang==='html'?'text/html':'text/plain');
+  if(lang==='python'||lang==='py'){PG.lang='python';PG.py=c.code;}
+  else{PG.lang='web'; const f=lang==='css'?'css':(lang==='javascript'||lang==='js')?'js':'html'; PG.web[f]=c.code; PG.file=f;}
+  savePG(); openPlayground();
+}
+const PG_DEF={
+  py:`# Write Python here, then tap Run\nname = "Sara"\nfor i in range(1, 4):\n    print(f"Hello {name}! Step {i}")\n`,
+  web:{html:`<h1>Hello!</h1>\n<button id="b">Tap me</button>\n<p id="out">Taps: 0</p>\n`,
+       css:`body { font-family: sans-serif; text-align: center; padding: 20px; }\nbutton { font-size: 20px; padding: 10px 20px; border-radius: 12px; }\n`,
+       js:`let n = 0;\ndocument.getElementById("b").onclick = () => {\n  n++;\n  document.getElementById("out").textContent = "Taps: " + n;\n  console.log("tap", n);\n};\n`}
+};
+const PG=Object.assign({lang:'python',file:'html',py:PG_DEF.py,web:{...PG_DEF.web},stdin:''},store.get('st-pg',{}));
+PG.web=Object.assign({...PG_DEF.web},PG.web||{});
+const savePG=()=>store.set('st-pg',{lang:PG.lang,file:PG.file,py:PG.py,web:PG.web,stdin:PG.stdin});
+let PYW=null, PYREADY=false, PYBUSY=false, PYTIMER=null;
+const PY_URL='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+function pyWorker(){
+  const src=`importScripts('${PY_URL}pyodide.js');
+let py=null,ready=null;
+async function boot(){py=await loadPyodide({indexURL:'${PY_URL}'});
+  py.setStdout({batched:s=>postMessage({o:s})});py.setStderr({batched:s=>postMessage({o:s,err:1})});postMessage({ready:1});}
+onmessage=async e=>{
+  if(!ready)ready=boot();
+  try{await ready;}catch(err){postMessage({fail:1});return;}
+  const lines=(e.data.stdin||'').split('\\n');let k=0;
+  py.setStdin({stdin:()=>k<lines.length?lines[k++]:null});
+  try{await py.loadPackagesFromImports(e.data.code);await py.runPythonAsync(e.data.code);postMessage({done:1});}
+  catch(err){postMessage({o:String(err&&err.message||err),err:1});postMessage({done:1,bad:1});}
+};`;
+  return new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+}
+function outLine(text,cls){const o=$('pgOut'); if(!o) return; const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=text; o.append(d); o.scrollTop=o.scrollHeight;}
+function runPython(){
+  const o=$('pgOut'); if(!o||PYBUSY) return;
+  o.innerHTML=''; PYBUSY=true; drawRunBtn();
+  if(!PYW){PYW=pyWorker(); PYREADY=false; outLine(tr('جارٍ تحميل بايثون… (أول مرة تحتاج بضع ثوانٍ)','Loading Python… (the first time takes a few seconds)'),'m');}
+  PYW.onmessage=e=>{const d=e.data;
+    if(d.ready){PYREADY=true; const m=o.querySelector('.m'); if(m) m.remove();}
+    if(d.o!=null) outLine(d.o,d.err?'e':'');
+    if(d.fail){outLine(tr('تعذّر تحميل بايثون. تحقق من الإنترنت.','Could not load Python. Check your internet.'),'e'); PYW.terminate(); PYW=null; stopDone();}
+    if(d.done){ if(!o.textContent.trim()) outLine(tr('(انتهى التشغيل بدون مخرجات)','(finished with no output)'),'m'); stopDone(); }
+  };
+  PYW.onerror=()=>{outLine(tr('حدث خطأ في التشغيل.','Something went wrong while running.'),'e'); PYW.terminate(); PYW=null; stopDone();};
+  PYW.postMessage({code:PG.py,stdin:PG.stdin});
+}
+function stopPython(){ if(PYW){PYW.terminate();PYW=null;} outLine(tr('⏹ تم الإيقاف.','⏹ Stopped.'),'w'); stopDone(); }
+function stopDone(){PYBUSY=false; drawRunBtn();}
+function drawRunBtn(){const b=$('pgRun'); if(!b) return; b.textContent=PYBUSY?tr('⏹ إيقاف','⏹ Stop'):tr('▶ تشغيل','▶ Run');}
+function webDoc(hook){
+  const {html,css,js}=PG.web;
+  const H=`<script>(function(){var s=function(t,a){try{parent.postMessage({pg:1,t:t,a:[].map.call(a,function(x){try{return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ')},'*')}catch(e){}};['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){s(k,arguments);o.apply(console,arguments)}});addEventListener('error',function(e){s('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')])});})();<\/script>`;
+  const style=`<style>\n${css}\n</style>`, script=`<script>\n${js}\n<\/script>`;
+  if(/<html[\s>]|<body[\s>]/i.test(html)){
+    let d=html;
+    d=/<\/head>/i.test(d)?d.replace(/<\/head>/i,(hook?H:'')+style+'\n</head>'):d.replace(/<body[^>]*>/i,m=>(hook?H:'')+style+'\n'+m);
+    d=/<\/body>/i.test(d)?d.replace(/<\/body>(?![\s\S]*<\/body>)/i,script+'\n</body>'):d+script;
+    return d;
+  }
+  return `<!DOCTYPE html>\n<html>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${hook?H+'\n':''}${style}\n</head>\n<body>\n${html}\n${script}\n</body>\n</html>\n`;
+}
+function runWeb(){
+  const f=$('pgFrame'), o=$('pgOut'); if(!f) return;
+  if(o) o.innerHTML='';
+  f.srcdoc=webDoc(true);
+}
+addEventListener('message',e=>{
+  const f=$('pgFrame'); if(!f||e.source!==f.contentWindow||!e.data||!e.data.pg) return;
+  outLine(e.data.a,e.data.t==='error'?'e':e.data.t==='warn'?'w':'');
+});
+function edInsert(txt){
+  const ed=$('pgEd'); if(!ed) return;
+  const a=ed.selectionStart,b=ed.selectionEnd;
+  ed.setRangeText(txt,a,b,'end'); ed.focus(); ed.dispatchEvent(new Event('input'));
+}
+function openPlayground(){
+  const py=PG.lang==='python', f=PG.file;
+  const keys=py?['⇥','(',')',':','"',"'",'=','[',']','#','+','-','*','/','<','>','_','{','}']
+               :['⇥','<','>','/','"','=','{','}',';',':','(',')','.','#','[',']','!','-','_'];
+  $('s-code').innerHTML=`<div class="pad"><div class="hud"><h1>${tr('ملعب البرمجة','Code playground')}</h1></div>
+    <div class="pgseg"><button data-pl="python" class="${py?'on':''}">🐍 Python</button><button data-pl="web" class="${py?'':'on'}">🌐 Web</button></div></div>
+  <div class="pgscroll">
+    ${py?'':`<div class="ftabs">${['html','css','js'].map(k=>`<button data-f="${k}" class="${f===k?'on':''}">${k.toUpperCase()}</button>`).join('')}</div>`}
+    <textarea class="editor" id="pgEd" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+    <div class="keys">${keys.map(k=>`<button data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+    <div class="pgact">
+      <button class="btn" id="pgRun">▶ ${tr('تشغيل','Run')}</button>
+      <button class="btn white" id="pgDl">⬇️ ${py?'.py':'.html'}</button>
+      <button class="btn white" id="pgAsk">🤖 ${tr('اسأل المعلّم','Ask tutor')}</button>
+    </div>
+    ${py?`<div class="outlab"><span>${tr('مدخلات input() (سطر لكل قيمة، اختياري)','Input for input() (one line each, optional)')}</span></div>
+      <textarea class="stdin" id="pgIn" rows="2" spellcheck="false" autocapitalize="none" placeholder="Sara\n12"></textarea>`
+      :`<div class="outlab"><span>${tr('المعاينة','Preview')}</span></div><iframe class="pframe" id="pgFrame" sandbox="allow-scripts allow-modals" title="preview"></iframe>`}
+    <div class="outlab"><span>${py?tr('المخرجات','Output'):tr('وحدة التحكم (console)','Console')}</span>
+      <span><button id="pgReset">${tr('↺ مثال','↺ Example')}</button> <button id="pgClear">${tr('مسح','Clear')}</button></span></div>
+    <div class="out" id="pgOut"></div>
+  </div>${tabsHtml('code')}`;
+  const root=$('s-code'), ed=$('pgEd');
+  ed.value=py?PG.py:PG.web[f];
+  ed.oninput=()=>{ if(py) PG.py=ed.value; else PG.web[PG.file]=ed.value; savePG(); };
+  ed.onkeydown=e=>{
+    if(e.key==='Tab'){e.preventDefault();edInsert(py?'    ':'  ');}
+    else if(e.key==='Enter'&&!e.isComposing){
+      const v=ed.value, a=ed.selectionStart, ls=v.lastIndexOf('\n',a-1)+1, line=v.slice(ls,a);
+      let ind=(line.match(/^[ \t]*/)||[''])[0];
+      if(py&&/:\s*$/.test(line)) ind+='    '; else if(!py&&/[{(\[>]\s*$/.test(line)&&!/<\//.test(line)) ind+='  ';
+      e.preventDefault(); edInsert('\n'+ind);
+    }
+  };
+  root.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>edInsert(b.dataset.k==='⇥'?(py?'    ':'  '):b.dataset.k);});
+  root.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{PG.lang=b.dataset.pl;savePG();openPlayground();});
+  root.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{PG.file=b.dataset.f;savePG();openPlayground();});
+  $('pgRun').onclick=()=>{ if(py){ PYBUSY?stopPython():runPython(); } else runWeb(); };
+  $('pgDl').onclick=()=>py?downloadText('my_code.py',PG.py,'text/x-python'):downloadText('my_page.html',webDoc(false),'text/html');
+  $('pgAsk').onclick=()=>{
+    const code=py?'```python\n'+PG.py+'\n```':'```html\n'+webDoc(false)+'\n```';
+    openChat(null); C.subject='programming'; drawLog();
+    const inp=$('inp'); inp.value=tr('اشرح لي هذا الكود، وساعدني إن كان فيه خطأ:','Explain this code to me, and help me if there is a mistake:')+'\n'+code; inp.dispatchEvent(new Event('input'));
+  };
+  $('pgReset').onclick=()=>ask(tr('استرجاع المثال؟','Restore the example?'),tr('سيُستبدل الكود الحالي في هذه الصفحة بالمثال.','The code on this page will be replaced by the example.'),tr('استرجاع','Restore'),()=>{
+    if(py) PG.py=PG_DEF.py; else PG.web[PG.file]=PG_DEF.web[PG.file]; savePG(); openPlayground();});
+  $('pgClear').onclick=()=>{$('pgOut').innerHTML='';};
+  if(py){const si=$('pgIn'); si.value=PG.stdin||''; si.oninput=()=>{PG.stdin=si.value;savePG();};}
+  drawRunBtn();
+  wireTabs(root);
+  show('code');
+  if(!py) runWeb();
+}
+
 /* ===================== first-time tour ===================== */
 let TOUR=null;
 function tourSteps(){
@@ -840,6 +1016,7 @@ function tourSteps(){
     {sel:'#s-chats [data-go="new"]',ic:'➕',t:tr('ابدأ محادثة جديدة','Start a new chat'),p:tr('اضغط هنا لتسأل أي سؤال. يمكنك الكتابة، أو إرسال صورة لمسألة أو صفحة درس.','Tap here to ask anything. Type your question, or send a photo of a problem or a lesson page.')},
     {sel:'#s-chats .tracks',ic:'💬',t:tr('محادثاتك محفوظة','Your chats are saved'),p:tr('كل سؤال محادثة مستقلة. ارجع إليها متى شئت، وصفّها حسب المادة.','Each question gets its own chat. Come back any time, and filter them by subject.')},
     {sel:'#s-chats .chap',ic:'📷',t:tr('حدّك اليومي','Your daily limit'),p:tr('هنا ترى كم صورة ورسالة بقيت لك اليوم. يتجدد الحد كل يوم.','See how many photos and messages you have left today. It resets every day.')},
+    {sel:'#s-chats [data-go="code"]',ic:'🧪',t:tr('ملعب البرمجة','Code playground'),p:tr('اكتب وشغّل كود بايثون أو صفحات ويب (HTML وCSS وJS) على هاتفك، ونزّلها كملفات.','Write and run Python or web pages (HTML, CSS, JS) right on your phone, and download them as files.')},
     {sel:'#s-chats [data-go="memory"]',ic:'🧩',t:tr('تذكّر عني','Remember about me'),p:tr('أخبر المعلّم عن نفسك وكيف تحب الشرح، مثل صفّك الدراسي أو أنك تفضّل الإجابات القصيرة.','Tell the tutor about yourself and how you like explanations, like your grade or that you prefer short answers.')},
     {sel:'#s-chats [data-go="settings"]',ic:'⚙️',t:tr('الإعدادات','Settings'),p:tr('غيّر اللغة ولون التطبيق ومستوى الشرح، وشغّل وضع التلميح أو أطفئه.','Change the language, app colour and explanation level, and turn hint mode on or off.')},
     {sel:'#s-chats .inst',ic:'📲',t:tr('ثبّته على شاشتك','Put it on your home screen'),p:tr('ثبّت المعلّم لتفتحه بلمسة واحدة مثل أي تطبيق.','Install the tutor to open it with one tap, like any app.')},
