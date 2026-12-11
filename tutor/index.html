@@ -281,6 +281,24 @@ pre.code{direction:ltr;text-align:left;background:var(--codebg);border:2px solid
 .steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:15.5px;counter-increment:st}
 .steps li:last-child{border-bottom:0}
 .steps li:before{content:counter(st);width:26px;height:26px;border-radius:8px;background:var(--accentSoft);color:var(--accentInk);font-family:var(--head);font-weight:800;display:grid;place-items:center;flex:none;font-size:14px}
+.tour{position:absolute;inset:0;z-index:50;display:none}
+.tour.show{display:block}
+.tour .veil{position:absolute;inset:0;background:transparent}
+.tour .spot{position:absolute;border-radius:18px;box-shadow:0 0 0 9999px rgba(10,14,30,.62);transition:all .28s ease;pointer-events:none;border:3px solid var(--g1)}
+.tour .spot.none{width:0;height:0;left:50%;top:50%;border:0}
+.tour .tip{position:absolute;left:16px;right:16px;max-width:400px;margin:0 auto;background:var(--card);border:2px solid var(--line);box-shadow:0 6px 0 var(--line),0 18px 40px rgba(0,0,0,.25);
+  border-radius:22px;padding:16px 16px 14px;transition:top .28s ease}
+.tour .tip .ic{font-size:30px;line-height:1;margin-bottom:6px}
+.tour .tip h3{font-family:var(--head);font-weight:800;font-size:19px;line-height:1.35;margin-bottom:4px}
+.tour .tip p{color:var(--muted);font-size:15px;line-height:1.6}
+.tour .tip ul{margin:8px 0 0;padding-inline-start:20px;font-size:15px;line-height:1.6}
+.tour .nav{display:flex;align-items:center;gap:8px;margin-top:14px}
+.tour .nav .skip{color:var(--muted);font-weight:700;font-size:14.5px;min-height:44px;padding:0 6px}
+.tour .nav .dots2{flex:1;display:flex;gap:5px;justify-content:center}
+.tour .nav .dots2 i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.tour .nav .dots2 i.on{background:var(--accent);width:18px;border-radius:4px}
+.tour .nav .btn{width:auto;min-height:46px;padding:0 18px;font-size:16px}
+.tour .nav .back2{width:46px;height:46px;border-radius:14px;border:2px solid var(--line);background:var(--card);box-shadow:0 3px 0 var(--line);color:var(--muted);font-weight:800}
 .loading{display:grid;place-items:center;flex:1;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -304,6 +322,7 @@ pre.code{direction:ltr;text-align:left;background:var(--codebg);border:2px solid
   <div class="sheet-bg" id="instSheet">
     <div class="sheet"><div class="grab"></div><h3 id="instT"></h3><ol class="steps" id="instSteps"></ol><button class="btn white" id="instOk"></button></div>
   </div>
+  <div class="tour" id="tour"><div class="veil"></div><div class="spot" id="tSpot"></div><div class="tip" id="tTip"></div></div>
   <div class="toast" id="toast"></div>
   <div class="qwrap" id="qWrap"><div class="qcard" id="qCard"></div></div>
 </div>
@@ -443,7 +462,7 @@ function drawAuth(){
       }
       const {data,error}=await c.auth.signInWithPassword({email:await emailFor(u),password:pinPass(p)});
       if(error||!data.user) return fail(error&&/invalid/i.test(error.message)?tr('اسم المستخدم أو الرمز غير صحيح.','Wrong username or PIN.'):tr('تعذّر تسجيل الدخول. حاول مرة أخرى.','Could not sign in. Please try again.'));
-      setMe(data.user); openChats(true); showQuote();
+      setMe(data.user); openChats(true); if(up) setTimeout(startTour,350); else showQuote();
     }catch(e){fail(tr('تعذّر الاتصال. تحقق من الإنترنت.','Could not connect. Check your internet.'));}
   };
   show('auth');
@@ -813,6 +832,66 @@ async function delMem(id){
 }
 async function openMemory(){ drawMemory(); show('memory'); await loadMems(); if(VIEW==='memory') drawMemory(); }
 
+/* ===================== first-time tour ===================== */
+let TOUR=null;
+function tourSteps(){
+  return [
+    {ic:'👋',t:tr(`أهلاً ${ME&&ME.name||''}!`,`Welcome, ${ME&&ME.name||''}!`),p:tr('سأريك كيف تستخدم المعلّم في أقل من دقيقة.','Let me show you how the tutor works in under a minute.')},
+    {sel:'#s-chats [data-go="new"]',ic:'➕',t:tr('ابدأ محادثة جديدة','Start a new chat'),p:tr('اضغط هنا لتسأل أي سؤال. يمكنك الكتابة، أو إرسال صورة لمسألة أو صفحة درس.','Tap here to ask anything. Type your question, or send a photo of a problem or a lesson page.')},
+    {sel:'#s-chats .tracks',ic:'💬',t:tr('محادثاتك محفوظة','Your chats are saved'),p:tr('كل سؤال محادثة مستقلة. ارجع إليها متى شئت، وصفّها حسب المادة.','Each question gets its own chat. Come back any time, and filter them by subject.')},
+    {sel:'#s-chats .chap',ic:'📷',t:tr('حدّك اليومي','Your daily limit'),p:tr('هنا ترى كم صورة ورسالة بقيت لك اليوم. يتجدد الحد كل يوم.','See how many photos and messages you have left today. It resets every day.')},
+    {sel:'#s-chats [data-go="memory"]',ic:'🧩',t:tr('تذكّر عني','Remember about me'),p:tr('أخبر المعلّم عن نفسك وكيف تحب الشرح، مثل صفّك الدراسي أو أنك تفضّل الإجابات القصيرة.','Tell the tutor about yourself and how you like explanations, like your grade or that you prefer short answers.')},
+    {sel:'#s-chats [data-go="settings"]',ic:'⚙️',t:tr('الإعدادات','Settings'),p:tr('غيّر اللغة ولون التطبيق ومستوى الشرح، وشغّل وضع التلميح أو أطفئه.','Change the language, app colour and explanation level, and turn hint mode on or off.')},
+    {sel:'#s-chats .inst',ic:'📲',t:tr('ثبّته على شاشتك','Put it on your home screen'),p:tr('ثبّت المعلّم لتفتحه بلمسة واحدة مثل أي تطبيق.','Install the tutor to open it with one tap, like any app.')},
+    {ic:'💡',t:tr('نصائح للمحادثة','Chat tips'),list:[
+      tr('عند إرسال صورة، يعرض المعلّم ما قرأه أولاً لتتأكد منه.','When you send a photo, the tutor first shows what it read so you can check it.'),
+      tr('اضغط الأزرار السريعة تحت الرد مثل «الخطوة التالية» أو «لم أفهم».','Tap the quick buttons under a reply, like “Next step” or “I don’t get it”.'),
+      tr('في وضع التلميح تحصل على تلميح أولاً لتجرّب بنفسك.','In hint mode you get a hint first, so you can try it yourself.'),
+      tr('لا يوجد سؤال سخيف، اسأل عن أي شيء يثير فضولك!','There are no silly questions. Ask about anything you are curious about!')],last:true}
+  ];
+}
+function startTour(){
+  if(VIEW!=='chats') openChats(false);
+  TOUR={i:0,steps:tourSteps().filter(st=>!st.sel||document.querySelector(st.sel))};
+  $('tour').classList.add('show'); drawTour();
+}
+function endTour(go){
+  $('tour').classList.remove('show'); TOUR=null; store.set('st-tour-done',true);
+  if(go) openChat(null);
+}
+function drawTour(){
+  if(!TOUR) return;
+  const st=TOUR.steps[TOUR.i], n=TOUR.steps.length, spot=$('tSpot'), tip=$('tTip'), app=$('app').getBoundingClientRect();
+  tip.innerHTML=`<div class="ic">${st.ic}</div><h3>${esc(st.t)}</h3>${st.p?`<p>${esc(st.p)}</p>`:''}
+    ${st.list?`<ul>${st.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    <div class="nav">
+      ${TOUR.i>0?`<button class="back2 flip" id="tBack">←</button>`:`<button class="skip" id="tSkip">${tr('تخطٍّ','Skip')}</button>`}
+      <span class="dots2">${TOUR.steps.map((x,k)=>`<i class="${k===TOUR.i?'on':''}"></i>`).join('')}</span>
+      <button class="btn" id="tNext">${st.last?tr('ابدأ أول محادثة 🚀','Start my first chat 🚀'):TOUR.i===0?tr('هيا بنا','Show me'):tr('التالي','Next')}</button>
+    </div>`;
+  const el=st.sel&&document.querySelector(st.sel);
+  let top;
+  if(el){
+    const r=el.getBoundingClientRect(), pad=6;
+    spot.classList.remove('none');
+    Object.assign(spot.style,{left:(r.left-app.left-pad)+'px',top:(r.top-app.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
+    const below=(r.top+r.height/2)<app.top+app.height/2;
+    tip.style.visibility='hidden'; tip.style.top='0px';
+    const th=tip.offsetHeight;
+    top=below?(r.bottom-app.top+16):(r.top-app.top-th-16);
+    top=Math.max(12,Math.min(app.height-th-12,top));
+  }else{
+    spot.classList.add('none'); spot.removeAttribute('style');
+    tip.style.visibility='hidden'; tip.style.top='0px';
+    top=Math.max(12,(app.height-tip.offsetHeight)/2);
+  }
+  tip.style.top=top+'px'; tip.style.visibility='visible';
+  $('tNext').onclick=()=>{ if(st.last) return endTour(true); TOUR.i++; drawTour(); };
+  if($('tBack')) $('tBack').onclick=()=>{TOUR.i--;drawTour();};
+  if($('tSkip')) $('tSkip').onclick=()=>endTour(false);
+}
+addEventListener('resize',()=>{if(TOUR)drawTour();});
+
 /* ===================== install on home screen ===================== */
 let INST=null;   // Android/Chrome install prompt, when the browser offers one
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -877,6 +956,7 @@ function openSettings(){
     <div class="card"><div class="srow"><span><span>📲 ${tr('التثبيت على الشاشة الرئيسية','Install on home screen')}</span>
       <span class="muted">${isStandalone()?tr('التطبيق مثبّت ويعمل كتطبيق ✓','Installed and running as an app ✓'):tr('افتح المعلّم بلمسة واحدة مثل أي تطبيق.','Open the tutor with one tap, like any app.')}</span></span>
       ${isStandalone()?'':`<button class="btn" id="sInst" style="width:auto;min-height:44px;padding:0 16px;font-size:15px">${tr('تثبيت','Install')}</button>`}</div></div>
+    <button class="btn white" id="sTour" style="margin-bottom:14px">🧭 ${tr('أعد جولة التعريف','Replay the app tour')}</button>
     <button class="btn red" id="sOut">${tr('تسجيل الخروج','Sign out')}</button>
   </div>${tabsHtml('settings')}`;
   const root=$('s-settings');
@@ -884,6 +964,7 @@ function openSettings(){
   root.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;saveS();applyTheme();openSettings();});
   root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.level=b.dataset.v;saveS();openSettings();});
   if($('sInst')) $('sInst').onclick=installApp;
+  $('sTour').onclick=()=>{openChats(false);setTimeout(startTour,150);};
   $('sHint').onclick=()=>{S.hints=!S.hints;saveS();openSettings();};
   $('sOut').onclick=()=>ask(tr('تسجيل الخروج؟','Sign out?'),tr('ستبقى محادثاتك محفوظة في حسابك.','Your chats stay saved in your account.'),tr('خروج','Sign out'),async()=>{
     const c=await sbReady; if(c) await c.auth.signOut(); ME=null; CHATS=[]; MEMS=null; authMode='in'; drawAuth();});
