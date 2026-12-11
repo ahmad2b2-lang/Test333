@@ -50,6 +50,7 @@ html.t-dark{
 }
 :root{--head:"Baloo Bhaijaan 2","IBM Plex Sans Arabic",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
+*,*::before,*::after{touch-action:manipulation}
 html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
 body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);font-size:16px;line-height:1.65;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden;
@@ -749,9 +750,15 @@ function drawLog(toEnd){
 function updLast(){
   const log=$('log'); if(!log) return;
   const groups=log.querySelectorAll('.mg'); const g=groups[groups.length-1]; if(!g) return drawLog();
-  const near=log.scrollHeight-log.scrollTop-log.clientHeight<120;
-  g.innerHTML=msgHtml(C.msgs[C.msgs.length-1],false);
-  if(near) log.scrollTop=log.scrollHeight;
+  const m=C.msgs[C.msgs.length-1];
+  g.innerHTML=msgHtml(m,false);
+  // When the reply begins, bring its first line into view once, then leave the scrolling to the reader.
+  if(m.content&&!m._anchored){
+    m._anchored=true;
+    const first=g.firstElementChild;
+    if(first){ const top=first.getBoundingClientRect().top-log.getBoundingClientRect().top+log.scrollTop-10;
+      if(top>log.scrollTop+log.clientHeight-60||top<log.scrollTop) log.scrollTop=Math.max(0,top); }
+  }
 }
 
 /* ---- send a message (text and/or photo) and stream the reply ---- */
@@ -821,7 +828,10 @@ async function sendMsg(text){
     if(code==='signin'){C.busy=false;setTimeout(()=>{ME=null;drawAuth();},1800);}
   }
   C.busy=false; setState();
-  if(wasNew&&C.id&&gotDone) drawChat(); else drawLog();
+  // Redraw without moving the reader: keep the same scroll position.
+  const keep=$('log')?$('log').scrollTop:0, failedNow=!!code&&code!=='cut'&&code!=='save';
+  if(wasNew&&C.id&&gotDone) drawChat(); else drawLog(false);
+  const lg=$('log'); if(lg) lg.scrollTop=failedNow?lg.scrollHeight:keep;
   loadChats();
 }
 
