@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="robots" content="noindex">
+<title>Step Tutor · API usage</title>
+<style>
+:root{color-scheme:light only;--bg:#f2f7ff;--card:#fff;--ink:#1b2140;--muted:#66708a;--faint:#a7b1c6;--line:#dce6f5;--g1:#4aa8ff;--g2:#1f7bff;--deep:#1450c4;--accent:#1f7bff;--soft:#e3f0ff;--ok:#22b85c;--bad:#e5484d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;padding:calc(env(safe-area-inset-top) + 16px) 16px 40px}
+input{font-size:16px;font-family:inherit;-webkit-user-select:text;user-select:text}
+button{font:inherit;border:0;cursor:pointer}
+.wrap{max-width:520px;margin:0 auto}
+h1{font-size:24px;font-weight:800;margin-bottom:2px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+.card{background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.btn{width:100%;min-height:52px;border-radius:16px;color:#fff;font-weight:800;font-size:17px;background:linear-gradient(180deg,var(--g1),var(--g2));box-shadow:0 5px 0 var(--deep)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
+.pin{width:100%;min-height:54px;border-radius:16px;border:2px solid var(--line);padding:0 14px;font-size:22px;letter-spacing:6px;text-align:center;margin:10px 0 8px;outline:0}
+.pin:focus{border-color:var(--accent)}
+.err{color:var(--bad);font-weight:600;font-size:14px;min-height:22px;text-align:center;margin-bottom:6px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.big .card{margin:0;padding:12px 14px}
+.k{font-size:13px;color:var(--muted);font-weight:600}
+.v{font-size:26px;font-weight:800;line-height:1.3}
+.v small{font-size:13px;color:var(--muted);font-weight:600}
+.hero{background:linear-gradient(135deg,var(--g1),#1a66f0);color:#fff;border:0;box-shadow:0 6px 0 var(--deep)}
+.hero .k{color:rgba(255,255,255,.85)}.hero .v{font-size:32px}
+.hero p{font-size:13.5px;opacity:.92;margin-top:4px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}
+.row b{font-weight:700}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:54px 1fr 62px;gap:8px;align-items:center;font-size:13px}
+.bar .d{color:var(--muted)}
+.bar .t{height:12px;border-radius:6px;background:#e2eaf6;overflow:hidden}
+.bar .t i{display:block;height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));border-radius:6px}
+.bar .c{text-align:right;font-weight:700}
+.note{font-size:13px;color:var(--muted);line-height:1.6}
+.empty{text-align:center;color:var(--muted);padding:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lock{min-height:40px;padding:0 12px;white-space:nowrap;flex:none;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:700;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+const SB_URL='https://bhfgwlkzkbwcwyoypwhy.supabase.co', SB_KEY='sb_publishable_9YylflVQca-62NHsBKSTeA_GY896nj3';
+const $=id=>document.getElementById(id);
+const usd=x=>'$'+(x>=100?x.toFixed(0):x>=1?x.toFixed(2):x.toFixed(3));
+const num=x=>Number(x||0).toLocaleString('en-US');
+const mtok=x=>(Number(x||0)/1e6).toFixed(2)+'M';
+let PIN='';
+
+function lockScreen(msg){
+  $('app').innerHTML=`<h1>API usage</h1><p class="sub">Step-by-Step Tutor · totals only, no names</p>
+    <div class="card"><div class="k">Enter your Plan Review PIN</div>
+      <input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••">
+      <div class="err" id="err">${msg||''}</div>
+      <button class="btn" id="go">Show usage</button></div>`;
+  const go=()=>load($('pin').value.trim());
+  $('go').onclick=go; $('pin').onkeydown=e=>{if(e.key==='Enter')go();}; $('pin').focus();
+}
+async function load(pin){
+  if(!pin) return;
+  const b=$('go'); if(b){b.disabled=true;b.textContent='Loading…';}
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/rpc/st_usage_report',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY,authorization:'Bearer '+SB_KEY},body:JSON.stringify({p_pin:pin})});
+    const j=await r.json();
+    if(!j||!j.ok){const e=j&&j.error;return lockScreen(e==='locked'?'Too many wrong tries. Wait 15 minutes.':e==='no_pin'?'Set your PIN on the Plan Review page first.':'Wrong PIN.');}
+    PIN=pin; render(j);
+  }catch(e){lockScreen('Could not connect. Check your internet.');}
+}
+function sum(days,k){return days.reduce((a,d)=>a+Number(d[k]||0),0);}
+function render(j){
+  const days=j.days||[], today=j.today;
+  const dayStr=d=>String(d).slice(0,10);
+  const td=days.find(d=>dayStr(d.day)===today)||{};
+  const month=today.slice(0,7);
+  const md=days.filter(d=>dayStr(d.day).startsWith(month));
+  const since=new Date(today+'T00:00:00Z'); since.setUTCDate(since.getUTCDate()-29);
+  const d30=days.filter(d=>new Date(dayStr(d.day)+'T00:00:00Z')>=since);
+  const c30=sum(d30,'usd'), cm=sum(md,'usd');
+  const first=days.length?dayStr(days[days.length-1].day):today;
+  const span=Math.max(1,Math.min(30,Math.round((new Date(today)-new Date(first))/864e5)+1));
+  const perDay=c30/span, monthly=perDay*30, keep=Math.max(5,Math.ceil(monthly*1.5/5)*5);
+  const maxU=Math.max(...d30.map(d=>Number(d.usd)),0.0001);
+  $('app').innerHTML=`<div class="top"><div><h1>API usage</h1><p class="sub">Step-by-Step Tutor · totals only, no names</p></div><button class="lock" id="lock">🔒 Lock</button></div>
+    <div class="card hero"><div class="k">Suggested credit to keep on your API account</div><div class="v">${usd(keep)}</div>
+      <p>About ${usd(monthly)} a month at the current pace (${usd(perDay)} a day, based on ${span} day${span>1?'s':''} of data), plus a 50% safety margin.</p></div>
+    <div class="big">
+      <div class="card"><div class="k">Today</div><div class="v">${usd(Number(td.usd||0))}</div><div class="k">${num(td.calls)} AI calls</div></div>
+      <div class="card"><div class="k">This month</div><div class="v">${usd(cm)}</div><div class="k">${num(sum(md,'calls'))} AI calls</div></div>
+    </div>
+    <div class="card"><div class="k" style="margin-bottom:6px">Last 30 days</div>
+      <div class="row"><span>Estimated cost</span><b>${usd(c30)}</b></div>
+      <div class="row"><span>Tutor messages</span><b>${num(sum(d30,'tutor'))}</b></div>
+      <div class="row"><span>Photos</span><b>${num(sum(d30,'photos'))}</b></div>
+      <div class="row"><span>AI coding requests</span><b>${num(sum(d30,'vibes'))}</b></div>
+      <div class="row"><span>Tokens in / out</span><b>${mtok(sum(d30,'tin')+sum(d30,'tcw')+sum(d30,'tcr'))} / ${mtok(sum(d30,'tout'))}</b></div>
+      <div class="row"><span>Most active people on one day</span><b>${Math.max(0,...d30.map(d=>Number(d.people||0)))}</b></div>
+    </div>
+    <div class="card"><div class="k" style="margin-bottom:8px">Daily cost</div>
+      ${d30.length?`<div class="bars">${d30.map(d=>`<div class="bar"><span class="d">${dayStr(d.day).slice(5)}</span><span class="t"><i style="width:${Math.max(2,Number(d.usd)/maxU*100)}%"></i></span><span class="c">${usd(Number(d.usd))}</span></div>`).join('')}</div>`
+        :`<div class="empty">No AI use recorded yet.</div>`}
+    </div>
+    <p class="note">These are estimates from the tokens each request used, priced at Claude Opus 5.5 rates (input $4, output $20, cache write $5, cache read $0.20 per million tokens). Cost tracking started on 11 Dec 2026; earlier use is not included. Your real bill is on your Anthropic API account and may differ slightly. Days run on Riyadh time.</p>`;
+  $('lock').onclick=()=>{PIN='';lockScreen();};
+}
+lockScreen();
+</script>
+</body>
+</html>

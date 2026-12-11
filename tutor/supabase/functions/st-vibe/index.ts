@@ -1,10 +1,10 @@
 // Step-by-Step Tutor: "vibe coding" for the Code playground. The learner describes what they want;
-// Claude writes or changes the program. Uses Sonnet (cheaper than the tutor's Opus) with its own daily limit
+// Claude writes or changes the program. Uses Opus 5.5 with its own daily limit
 // and the shared family-wide cap. Streams NDJSON: {"t":"text"} chunks, {"done":true,"u":{...}} at the end, {"e":"code"} on errors.
 import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
-const MODEL = "claude-sonnet-5-5";
+const MODEL = "claude-opus-5-5";
 const VIBE_LIMIT = 30;          // playground AI requests per user per day
 const FAMILY_LIMIT = 300;       // must match st-tutor
 const MAX_CODE = 60_000;
@@ -101,6 +101,8 @@ Deno.serve(async (req) => {
     `Write the note in ${ui === "ar" ? "simple Modern Standard Arabic" : "English"}. Text shown on the page itself should be in the language the learner used in the request, unless they ask otherwise.`,
   ].filter(Boolean).join("\n\n");
 
+  // Thinking effort: high for bigger programs or detailed requests, medium for everyday changes.
+  const effort = current.length > 6000 || request.length > 400 ? "high" : "medium";
   const client = new Anthropic({ apiKey });
   const enc = new TextEncoder();
   const stream = new ReadableStream({
@@ -114,7 +116,7 @@ Deno.serve(async (req) => {
           betas: ["server-side-fallback-2026-07-01"],
           fallbacks: "default",
           thinking: { type: "adaptive" },
-          output_config: { effort: "low" },
+          output_config: { effort },
           cache_control: { type: "ephemeral" },
           system: kind === "web" ? WEB : PY,
           messages: [{ role: "user", content: userMsg }],
@@ -124,7 +126,7 @@ Deno.serve(async (req) => {
         }
         const final = await reply.finalMessage();
         const u = final.usage as unknown as Record<string, number> | undefined;
-        if (u) await admin.rpc("st_tokens", { p_user: user.id, p_in: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), p_out: u.output_tokens ?? 0 }).then(() => {}, () => {});
+        if (u) await admin.rpc("st_tokens2", { p_user: user.id, p_in: u.input_tokens ?? 0, p_cw: u.cache_creation_input_tokens ?? 0, p_cr: u.cache_read_input_tokens ?? 0, p_out: u.output_tokens ?? 0 }).then(() => {}, () => {});
         if (final.stop_reason === "refusal") failed = "refusal";
         else if (final.stop_reason === "max_tokens") failed = "cut";
       } catch (err) {

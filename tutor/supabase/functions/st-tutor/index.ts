@@ -157,6 +157,8 @@ Deno.serve(async (req) => {
     created ? "This is the FIRST reply of a new chat: start with the [[title: ...]] and [[subject: ...]] lines." : "This chat already has a title: do NOT write [[title]] or [[subject]] lines.",
   ].filter(Boolean).join("\n");
 
+  // Thinking effort: high for photos and detailed explanations (harder reading and solving), medium otherwise.
+  const effort = image || level === "detailed" ? "high" : "medium";
   const client = new Anthropic({ apiKey });
   const enc = new TextEncoder();
   const stream = new ReadableStream({
@@ -173,7 +175,7 @@ Deno.serve(async (req) => {
           betas: ["server-side-fallback-2026-07-01"],
           fallbacks: "default",
           thinking: { type: "adaptive" },
-          output_config: { effort: "medium" },
+          output_config: { effort },
           cache_control: { type: "ephemeral" },
           system: `${SYSTEM}\n\n${settings}`,
           messages,
@@ -186,7 +188,7 @@ Deno.serve(async (req) => {
         }
         const final = await reply.finalMessage();
         const u = final.usage as unknown as Record<string, number> | undefined;
-        if (u) await admin.rpc("st_tokens", { p_user: user.id, p_in: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), p_out: u.output_tokens ?? 0 }).then(() => {}, () => {});
+        if (u) await admin.rpc("st_tokens2", { p_user: user.id, p_in: u.input_tokens ?? 0, p_cw: u.cache_creation_input_tokens ?? 0, p_cr: u.cache_read_input_tokens ?? 0, p_out: u.output_tokens ?? 0 }).then(() => {}, () => {});
         if (final.stop_reason === "refusal") failed = "refusal";
         else if (final.stop_reason === "max_tokens") send({ e: "cut" });
       } catch (err) {
