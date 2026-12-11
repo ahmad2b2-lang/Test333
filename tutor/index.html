@@ -7,6 +7,11 @@
 <meta name="theme-color" content="#f2f7ff" id="mTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Step Tutor">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>معلّم خطوة بخطوة · Step-by-Step Tutor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -265,6 +270,17 @@ pre.code{direction:ltr;text-align:left;background:var(--codebg);border:2px solid
 .mem:last-child{border-bottom:0}
 .mem .tx{flex:1;min-width:0;font-size:15.5px;unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .mem .x{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--badSoft);color:var(--bad);font-weight:800;flex:none}
+.inst{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--soft2);box-shadow:0 4px 0 var(--ring);border-radius:20px;padding:12px 12px 12px 14px;margin-bottom:16px}
+.inst img{width:46px;height:46px;border-radius:12px;flex:none}
+.inst .tx{flex:1;min-width:0;line-height:1.4}
+.inst .tx b{display:block;font-family:var(--head);font-weight:800;font-size:15.5px}
+.inst .tx span{font-size:13px;color:var(--muted)}
+.inst .btn{width:auto;min-height:42px;padding:0 14px;font-size:15px;border-radius:14px}
+.inst .x{width:32px;height:32px;border-radius:10px;color:var(--faint);font-weight:800;flex:none}
+.steps{text-align:start;margin:0 0 16px;padding:0;list-style:none;counter-reset:st}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:15.5px;counter-increment:st}
+.steps li:last-child{border-bottom:0}
+.steps li:before{content:counter(st);width:26px;height:26px;border-radius:8px;background:var(--accentSoft);color:var(--accentInk);font-family:var(--head);font-weight:800;display:grid;place-items:center;flex:none;font-size:14px}
 .loading{display:grid;place-items:center;flex:1;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -284,6 +300,9 @@ pre.code{direction:ltr;text-align:left;background:var(--codebg);border:2px solid
   <div class="sheet-bg" id="askSheet">
     <div class="sheet"><div class="grab"></div><h3 id="askT"></h3><p id="askP"></p>
       <div class="row2"><button class="btn white" id="askNo"></button><button class="btn red" id="askYes"></button></div></div>
+  </div>
+  <div class="sheet-bg" id="instSheet">
+    <div class="sheet"><div class="grab"></div><h3 id="instT"></h3><ol class="steps" id="instSteps"></ol><button class="btn white" id="instOk"></button></div>
   </div>
   <div class="toast" id="toast"></div>
   <div class="qwrap" id="qWrap"><div class="qcard" id="qCard"></div></div>
@@ -466,6 +485,7 @@ function drawChats(){
       <div class="tracks">${FILTERS.map(f=>`<button data-f="${f[0]}" class="${FILTER===f[0]?'on':''}">${tr(f[1],f[2])}</button>`).join('')}</div>
     </div>
     <div class="scroll" id="cScroll">
+      ${installBanner()}
       <div class="chap"><div class="tx"><small>${tr('استخدام اليوم','Today\'s use')}</small>
         <b>${tr(`متبقٍّ ${left} من ${LIM.photos} صورة`,`${left} of ${LIM.photos} photos left`)}</b>
         <span class="s2">${tr(`و${mleft} رسالة`,`and ${mleft} messages`)}</span>
@@ -476,6 +496,7 @@ function drawChats(){
   $('cLang').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';saveS();applyLang();drawChats();};
   $('s-chats').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FILTER=b.dataset.f;drawChats();});
   $('cQ').oninput=e=>{QUERY=e.target.value;drawList();};
+  wireInstall($('s-chats'));
   wireTabs($('s-chats'));
   drawList();
 }
@@ -792,6 +813,45 @@ async function delMem(id){
 }
 async function openMemory(){ drawMemory(); show('memory'); await loadMems(); if(VIEW==='memory') drawMemory(); }
 
+/* ===================== install on home screen ===================== */
+let INST=null;   // Android/Chrome install prompt, when the browser offers one
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;});
+addEventListener('appinstalled',()=>{INST=null;store.set('st-inst-hide',true);toast(tr('تم تثبيت التطبيق على الشاشة الرئيسية ✓','Installed on your home screen ✓'));if(VIEW==='chats')drawChats();if(VIEW==='settings')openSettings();});
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
+async function installApp(){
+  if(INST){
+    INST.prompt();
+    try{const r=await INST.userChoice; if(r&&r.outcome==='accepted'){INST=null;}}catch(e){}
+    return;
+  }
+  const steps=isIOS
+    ?[tr('افتح هذه الصفحة في Safari.','Open this page in Safari.'),
+      tr('اضغط زر المشاركة ⬆️ في أسفل الشاشة.','Tap the Share button ⬆️ at the bottom of the screen.'),
+      tr('اختر «إضافة إلى الشاشة الرئيسية».','Choose “Add to Home Screen”.'),
+      tr('اضغط «إضافة». سيظهر المعلّم كتطبيق على شاشتك.','Tap “Add”. The tutor appears as an app on your screen.')]
+    :[tr('افتح قائمة المتصفح ⋮ في الأعلى.','Open the browser menu ⋮ at the top.'),
+      tr('اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».','Choose “Install app” or “Add to Home screen”.'),
+      tr('اضغط «تثبيت». سيظهر المعلّم كتطبيق على شاشتك.','Tap “Install”. The tutor appears as an app on your screen.')];
+  $('instT').textContent=tr('ثبّت المعلّم على الشاشة الرئيسية','Install the tutor on your home screen');
+  $('instSteps').innerHTML=steps.map(x=>`<li><span>${esc(x)}</span></li>`).join('');
+  $('instOk').textContent=tr('حسناً','Got it');
+  $('instOk').onclick=()=>$('instSheet').classList.remove('show');
+  $('instSheet').classList.add('show');
+}
+$('instSheet').onclick=e=>{if(e.target.id==='instSheet')e.target.classList.remove('show');};
+function installBanner(){
+  if(isStandalone()||store.get('st-inst-hide',false)) return '';
+  return `<div class="inst"><img src="icons/icon-192.png" alt="">
+    <div class="tx"><b>${tr('ثبّته على الشاشة الرئيسية','Add to your home screen')}</b><span>${tr('افتحه كتطبيق بلمسة واحدة.','Open it like an app with one tap.')}</span></div>
+    <button class="btn" id="instGo">${tr('تثبيت','Install')}</button><button class="x" id="instX" aria-label="close">✕</button></div>`;
+}
+function wireInstall(root){
+  const g=root.querySelector('#instGo'); if(g) g.onclick=installApp;
+  const x=root.querySelector('#instX'); if(x) x.onclick=()=>{store.set('st-inst-hide',true);const b=root.querySelector('.inst');if(b)b.remove();};
+}
+
 /* ===================== settings ===================== */
 function openSettings(){
   const used=Math.min(LIM.photos,USE.photos);
@@ -814,12 +874,16 @@ function openSettings(){
     </div>
     <div class="card"><div class="srow"><span style="display:flex;align-items:center;gap:12px"><span class="ava">${esc(([...(ME&&ME.name||'·')][0]||'·').toUpperCase())}</span>
       <span><b>${esc(ME&&ME.name)}</b><span class="muted">${tr('الصور لا تُحفظ أبداً، يُحفظ نص المحادثات فقط.','Photos are never saved; only the chat text is.')}</span></span></span></div></div>
+    <div class="card"><div class="srow"><span><span>📲 ${tr('التثبيت على الشاشة الرئيسية','Install on home screen')}</span>
+      <span class="muted">${isStandalone()?tr('التطبيق مثبّت ويعمل كتطبيق ✓','Installed and running as an app ✓'):tr('افتح المعلّم بلمسة واحدة مثل أي تطبيق.','Open the tutor with one tap, like any app.')}</span></span>
+      ${isStandalone()?'':`<button class="btn" id="sInst" style="width:auto;min-height:44px;padding:0 16px;font-size:15px">${tr('تثبيت','Install')}</button>`}</div></div>
     <button class="btn red" id="sOut">${tr('تسجيل الخروج','Sign out')}</button>
   </div>${tabsHtml('settings')}`;
   const root=$('s-settings');
   root.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;saveS();applyLang();openSettings();});
   root.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;saveS();applyTheme();openSettings();});
   root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.level=b.dataset.v;saveS();openSettings();});
+  if($('sInst')) $('sInst').onclick=installApp;
   $('sHint').onclick=()=>{S.hints=!S.hints;saveS();openSettings();};
   $('sOut').onclick=()=>ask(tr('تسجيل الخروج؟','Sign out?'),tr('ستبقى محادثاتك محفوظة في حسابك.','Your chats stay saved in your account.'),tr('خروج','Sign out'),async()=>{
     const c=await sbReady; if(c) await c.auth.signOut(); ME=null; CHATS=[]; MEMS=null; authMode='in'; drawAuth();});
