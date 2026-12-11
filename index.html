@@ -25,53 +25,83 @@
   .t{font-weight:700;font-size:17px}
   .d{color:#5b6475;font-size:14px;margin-top:3px;line-height:1.35}
   .new{background:#e3f2dc;color:#3c7d34;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+  .hidden{display:none!important}
+  #lockBtn{display:block;margin:18px auto 0;border:0;background:#e9ecf2;color:#3a4252;font:inherit;font-size:15px;font-weight:600;border-radius:12px;padding:10px 20px}
+  #pinView{min-height:calc(100dvh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  #pinView h2{margin:0 0 6px;font-size:22px}
+  #pinMsg{margin:0 0 22px;color:#5b6475;min-height:20px}
+  #pinMsg.err{color:#c0392b}
+  #dots{display:flex;gap:12px;margin-bottom:28px}
+  #dots span{width:14px;height:14px;border-radius:50%;border:2px solid #9aa3b5}
+  #dots span.on{background:#1d2330;border-color:#1d2330}
+  #dots.shake{animation:sh .35s}
+  @keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  #pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+  #pad button{width:72px;height:72px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.07);font:inherit;font-size:26px;color:#1d2330}
+  #pad button:active{background:#e3e7ef}
+  #pad button.ghost{background:none;box-shadow:none;font-size:22px}
 </style>
 </head>
 <body>
-<main>
+<div id="pinView">
+  <h2>🔒 Project Tools Directory</h2>
+  <p id="pinMsg">Enter PIN</p>
+  <div id="dots"></div>
+  <div id="pad"></div>
+</div>
+<main id="main" class="hidden">
   <h1>Project Tools Directory</h1>
   <p class="sub">All the apps hosted on this site.</p>
 
-  <a class="app" href="/tutor/"><div class="ic" style="background:#e3f0ff">∑</div>
-    <div><div class="t">رفيق التعلّم · Learning Companion<span class="new">NEW</span></div><div class="d">Chat with an AI learning companion about Math, Science, Programming or Psychology: type a question or send a photo (Arabic / English).</div></div></a>
-
-  <a class="app" href="/weekly-highlights/"><div class="ic" style="background:#e7effb">📊</div>
-    <div><div class="t">Weekly Highlights<span class="new">NEW</span></div><div class="d">Structured weekly highlights for executives, with a live AI coach and a copy-paste AI review step. Development version.</div></div></a>
-
-  <a class="app" href="/schedule-twin/"><div class="ic" style="background:#e6f2f2">🏗️</div>
-    <div><div class="t">Schedule Twin<span class="new">NEW</span></div><div class="d">Play a pipeline schedule as a time-distance chart (2D) or a 3D digital twin: 5 km gas line sample, or import a .xer.</div></div></a>
-
-  <a class="app" href="/bubble-pop/"><div class="ic" style="background:#e3f3ff">🫧</div>
-    <div><div class="t">Bubble Pop<span class="new">NEW</span></div><div class="d">A gentle tap-and-pop game for little ones (about 3 years old), with music and surprise animals.</div></div></a>
-
-  <a class="app" href="/code-saver/"><div class="ic" style="background:#e8eefc">💾</div>
-    <div><div class="t">حافظ الكود · Code Saver<span class="new">NEW</span></div><div class="d">Paste code and save it as an .html or .txt file, or share it (Arabic / English).</div></div></a>
-
-  <a class="app" href="/ai-quest/"><div class="ic" style="background:#f1ecf9">🎮</div>
-    <div><div class="t">Sana's AI Quest<span class="new">NEW</span></div><div class="d">Puzzles where you do the model's job: tokenize, sample with temperature, and more.</div></div></a>
-
-  <a class="app" href="/family-shop/"><div class="ic" style="background:#fff0e4">🧺</div>
-    <div><div class="t">متسوق العائلة · Family Shop<span class="new">NEW</span></div><div class="d">Family picks the food and drinks they want; one shared shopping list (Arabic / English).</div></div></a>
-
-  <a class="app" href="/qudurat/"><div class="ic" style="background:#e8f0fd">🧠</div>
-    <div><div class="t">أنماط القدرات<span class="new">NEW</span></div><div class="d">Learn the recurring question patterns of the Qudurat exam (Arabic).</div></div></a>
-
-  <a class="app" href="/regret-challenge/"><div class="ic" style="background:#e8f3df">🌱</div>
-    <div><div class="t">Regret Challenge</div><div class="d">Plant your decisions, rate how sure you are, and look back after 1 month, 3 months and 1 year.</div></div></a>
-
-  <a class="app" href="/shop-helper/"><div class="ic" style="background:#e6f4e7">🧑‍🌾</div>
-    <div><div class="t">Shop Helper</div><div class="d">Guide for new shop staff: customer requests and product guides.</div></div></a>
-
-  <a class="app" href="/bot-or-human/"><div class="ic" style="background:#e8eefc">🤖</div>
-    <div><div class="t">Bot or Human?</div><div class="d">Post anything and watch the replies roll in. Then find out who really answered.</div></div></a>
-
-  <a class="app" href="/pipeline/"><div class="ic" style="background:#fdf0e1">🛠️</div>
-    <div><div class="t">Pipeline Progress</div><div class="d">Visual progress of pipeline construction.</div></div></a>
-
-  <a class="app" href="/plans/"><div class="ic" style="background:#f1ecf9">📝</div>
-    <div><div class="t">Plan Review 🔒</div><div class="d">Review and approve new app plans (PIN needed).</div></div></a>
+  <div id="list"></div>
+  <button id="lockBtn" type="button">🔒 Lock</button>
 </main>
 <script>
+  // The app list is encrypted with the PIN (see tools/directory-lock.mjs). No PIN, no list.
+  const LOCKED={"salt":"cMihmcc3NaMyUHsXfl67dQ==","iv":"7VHWwMeut2TVlmBE","ct":"YRO4fTRGwmh/bgCKXJM9bN/mtA2s3CN+zG6xeXVBEhwkBQmpB8DJH8jNKXyd5mFgVHEVF7jq4J6CCFkiVrLXHQnyn6r8O7npvQuyHzFOANnjfBXfgvui75T2fgdfr2D7grBfVSDji3DVqJ35Ajb4MZr8uj48W4uQk1cv8yuHluY1/Ms8HM5zZLK3Ve6APQoAuU6ECQtVfj4WVDe0kgLHh/DGONt/Wq+Ye/FBPF6Jqgd1ZIkfKNTCbcU533kweYdpBbfqTqbvw5KonsMM+B7+1yhYtrrqLJSZ3hcGx2S6cPkWUMEi6NeytEODldL82bs/C3EILUVnCX6IFxSa9FCJ1hEaAtT1daxCNe9HECRHJPJvLNGTYipws559WYLLSlu0WgQQjwNXlLlKW6XGGQXljvgzYm40klteX8HK1SYEOX+c87KwN4JtpPhr9UErRmZAYTumNH6ggsGgjV1ELn/TFHCed0b7duQkCfX1PYvI7nU9fWhon6hsTFjCk3Xgv4WwNjVWTDwerjetyjGXJt0vTyYX8HJyRHinVA8zvJMza3aR2L8e0xOfuphAesDtAp9JynW2o5vHyjYn3HXnNQjIsAA/6iUba+AvrGov9h1pwWbo4Ok94RuG/lSR3CGg6JU2pGrOmYd9jPiAYJBldiwdN4NqOQOxNTiJ97EjildtTAIbtmbyv/0Ev5o3WPSfrsNXal9+M4P3xCUyvQJTgJCK2mQkRjc5491ov2kGRsO/IrzD8VAYeB2xiTrd3Wmrz3nccNNfDiObE9akf9XHr1+91sTk0gEq9jmjSn1hCoQCACKu14nwJG7PjWo9M5Ue8HcKR1Vgih3iCGFnnyR0pJMOwmRWH7gFbs4gf3CWi2WPRwp44x97so6j5SmyFBb+mmldgAuCRGmU6OHKIVxtryZ4g7eW0Jmj1yp5dh7tkZr1fq22dRjFEhH33kTdBq2rg7kX50M29QgE5GLbK2dwWS6bgQ8AKJs5gkUPWXhqzbsjD1QeiSsPp/kwyfz9KVkcfoC1KxJx7J7Q5CQh4E0p4z/qJ8mjrAU2sSNzyhM9Un+rgsfDxj9qvUGmNoOgruBvB2WsHQoswxK85vcOlLnx62z0HsqHWh0RBXLwhQ/E3aMPuCRDpOFvHA9mYqVRvwAJq93V1yB2rMRhwPdbe8hRa31n9bFfUdiS7danM8Xarve4zDgH1+xKm2QSstY65dkmp16NGudu2cWT3uzc12iEKklZyKhWY7AuuesuOO34a70S51VYIZzPl3mp9Jatz+nvxp1KnIcNeQowDa1zGIkLP26rdk9Bk8//Dh5mzSIDqwWGfSlOLesLBV7MYYiRjIaevAOyaGdNb+q28CatisLkzPlkwDJQO01aKOSqAfKjm4BmAsYl3p5pXsXaoiiAeper7PriQqZfgGSuxNwH2v+mQ+HL/y0HG1BEdpfEQmZXj+07C6ziw9p3Xs+1FP9ZZxAbn4Ay0bXeCWCA/j2MK80Ah/6niz+ub21ckLuyAD32cOmUj6MpunLBZJJbGUJkl3pdd+uieXSpTmLnHhKywNCUrI0OxsBVFUAXMXL2SoqVr3WEyjXayJZKxtn5ETi5g1kkrscVV/G6K7DyJ5k5bduv49jko97J+qpyEaQNvj+Hw0tqTw1+fLwERWcfONexVPYLXlE1EKfnTCTOld0iMWHdr7Qfq1wqlhrpi+yD58wQfgxcdTFd5ODiLHiCKZ59R4LrfAYC6OteKvB/HOOj73IfvJoDXyeKOJ7hxU41LoC5h+R4vUcahu2pJAi94ueXpzFryGz0NMQR5qz+PzgRSJT5uwmsb0k0U/jSf8Zx5fxmu8o4Wg+3B2iynJ3xfC5JF0MscGLjg3rQ5vXBTsVSbMljzKN3bKyjDu2ZUnMpTjufFyOvPK9YSBCytQGEBLxp2TqSpSVAUcq2RP6qxMKvHG0dKj4c0yN9yleKW3g+lUUdkDYsLS4ZTi3pOnPqB7k+n/Z8LMQsO3o6Q79aHGqN0+X+DhK9miW4FXW+/RlGTN5qp4n+sza32pdlNQmUg14A/KdkwLMzxUa+XzcejIRt/oH8igJYMYI1BAMBywrkovIhek/ufZlGndvZ6QD4w/Uz4iW2d40GreQ5Qljsa9EOoVoQLpJP+JEO6jOIOByC2Q1cHO4uvbh9hh5Tchpj9vY9HDRMOvkYsftQ3jdBid/4rrfGezPEI+yrdXcjp3tFKf+JpADlfXyWdGk9kcr5wPbTHviyX/OtFRbvCf5Wntmb8P4QtnEgnpGfqtm3/vAUgnLerQqCIzhqJcoOUFwFPR70PppLYTNu+U9tCzlMgrZoYQ45H9bdR7Z6KxCt+SDwPMI7gCuHyVVSmikB/qRAVNx6nCqCS32tZbZGB3IYKsw/wDPa7AFPbZgCDz/2Oo5wp/HaZcVHGHdb5RP72JO7SZVnqWTsTh2geVQzv9wdTJEVarrLizhaxeGertCIU6fD+DhuQ5xTxXHAEe4vBiOhOtc/GuEeUJM/9NufADX5H48xzUjBr4uOsBoihHLvMOcrFzr07Z/KZZrMhCgEdcYWTsK6v8DJ9ULIlVN4MxidZ972PNjWVE2eOqxZQkXpIx/Hd7ohGe5zBw7oXXK0oGG9joOpLqHUR5mwXSe8H5M7HszK6a6/UPsMHHs+fgfbxvWjr3uXsitzIYbWmDyHJ9JieOiLJAB5fOPeBwySYo3+5TxHOYRjwFathljLlH3O/OUxufohEDrNl91McMzEzW8CQDSYHWEo9Jq3af9hMoS5dF1aOi0y8MEG88FtnTwIsAEvvXIOU14Vdbws5qRY/cY4N8yxjt4ui03sVX2hLgfvPIlD1ZqIYtXSRNbgCXT385jrYFOEg2kwcMC3N5EGXtmi1Wg9COh9d8+BDtA2t28BMvo/arD+IFyQ+Z3ztyQZTi4eEfWRZYTtLDiuIusb+PhX+stHOLWyeaTH9ovzBWYKRA68WWkdbg1H1NmqXwbRaTcs0KIQUQ2rjOtHkgHnjM5LYcVGbXOYJz2AxYxeteNUD0z2GFTfjVukDu0jvWaGAcfNr3VlNSpq+ii5p6GRMJ7tFHLPX2LOD/Lkvjm8OGhTjWFE/HjYibRRpU4vJfReR5zN0ANgzEOD9wkoskr76HGh9BMSYcwsW2vobLWWbEB9T2oQMzjbcWBymKwpuJgaNF7J9eBP0+X/AXEE+n0tea2ebHwDaFOggs+KHYXqWh5mfYCCIvZ8P1BzHsdpPDZTt6dp7pyoYla3gKRR2z9gDcgWfdjdf8ivueUFHssIOhIl9uCzfIVOZzTQOYkMHDzPNNPBbl6QcL/ZfUFG4k03C4gGqSxG9YjnG0BY2ivtPCw+bzUfzl2yIfk1f4gB624M4w3a9u+obffwZVvO62P0CXGxsYN/LCfMUBsaWQ8kS6x6NmpP4ty/2hnc8hDPhxOIt7pyVmHBKgvdTeheWBCJ4aY8uh7/ufminfiOf8lHCE2K2rpbl45ZOr9fCN8YBSu+VfMiZ85TSCK8Q9q4W+mBK1/XVqDbw0/ixmA0YZRiw87iscrFxORkNpFVjRS2QyXcYI/HeZRKAOw6E+724hQXx6pJmeSoKfge1Q6YXVPTt9fTFQkLFE1gQS0brvwYbi1/Mn+qNfgSs1KSMO9JSsRJvTjo4VM47BsWCRRPBGzm2bYqRvkwljx89bEW187YeUkJc8NBjVIAddqwUkbKUDbbwcvqyplaFFl6mv4hRTs2HyYYuGZblcYnEu7rsRRE6SCytjBs4e1BF+iEjYUIXbeNwaXYmZ5dc/mJkcKBqTJ+wnIcqD5Lj+0ye19BFny+uo1Fy4fsfWxR4Dx9DTyD9P5tI1uoEJiooznztXwkNCYMw5ePAG84v9wESqwchhguEPz3rZ+lD3Cw3wfjOuEZdeR4k2qgz1YdfRe2b1i0esrCtXNWRMqZ46gB+6/CYmXupnZMRNhRqzfuiOlrGrm+z/gkyFdqi3q5y7k1Tr5VPG/1mlNByS4SQkqQ2G+1+b+axUlpd/8kOOd1x4CUD+caclz0FdvlHKbwCCtcbsQtPGoetJ/Q7Wkt9mC86aTJhiacNpwsV7+fdgoiwEsNWQBi9dD0NaVYbFnBY84IGx6xC4YO3rpYutZaS+vdkYsCWvLQTVQ2mb+kEBh/XHDBkruyD3+QhCGLRqk5WTu7afUCjIi6MOIPyy956BrOO7klCZDd1baJ/L1x8jgPMonF0MoDCkur7L9N5T1QUAQm2xTfAOPEiiFB4UaEz7OZ05XyQ0/Qm0UE25QQKSFb4sfp24E4Tlrq8bKI7SlDp5beIoEadVdys28GOIBXYbDzm7RWoiR+H3ltv3qovYu4RLqoxjogxPV+lwRBItMYvrlwfXCbZSZsvTSHSYe/n0bEeoEAKD5Bcvii0PQ17bM6HrbdkjOYAdn3rlX9m0KrbkDxbuJGizWW5E26evJvMCopf+KlCiBtaQd3R4CmHP795jAb4GYyci9/HB+aoDUuHWNRRlKr9LclXWCS0aD4H5blpHZomopAeLbsS5+s/1rbyoCDxzlfu/yneTQ8qz6pheNjOyP9TXxZH+N7p2HccFReKXB5J4Vn0OnmHXjX4TDt3RPjQxm1aJMo+y5ExJHh+QCAOMrSpxbvqe85ex+5RjiI4OHnslIFHpykrrDGjXXQe7xEBDGLj4xlYE3Dj1uba2Os2utre3g1B4DIcLKPcy0AYKj5bNrtnE6Gbo/jgSpYXqowVUthzy/yb3sOM/MksnZ0e83vaqqsjpEksMxIjqfJX0ul8oKzpvRjy8jhWq2ZCYucVXlgaNIDj1nCWcKdmcSSGuwclNpOre1jV36lBmIvCZ9Z85YrK5D0uaaDLGTjhwk8Xw==","iter":310000};
+  const LEN=7, KEY='dirPin';
+  const $=id=>document.getElementById(id);
+  const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},
+               set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},
+               del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+  const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  async function unlock(pin){
+    try{
+      const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+      const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(LOCKED.salt),iterations:LOCKED.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+      const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(LOCKED.iv)},key,unb64(LOCKED.ct));
+      return new TextDecoder().decode(pt);
+    }catch(e){return null}
+  }
+  function show(html){$('list').innerHTML=html;$('pinView').classList.add('hidden');$('main').classList.remove('hidden');}
+  let buf='', busy=false, fails=0;
+  for(let i=0;i<LEN;i++)$('dots').appendChild(document.createElement('span'));
+  const draw=()=>[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<buf.length));
+  const msg=(t,err)=>{$('pinMsg').textContent=t;$('pinMsg').classList.toggle('err',!!err);};
+  ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k=>{
+    const b=document.createElement('button');b.type='button';b.textContent=k;
+    if(!k){b.style.visibility='hidden';}else if(k==='⌫'){b.className='ghost';}
+    b.addEventListener('click',()=>key(k));$('pad').appendChild(b);
+  });
+  async function key(k){
+    if(busy)return;
+    if(k==='⌫'){buf=buf.slice(0,-1);draw();return;}
+    if(buf.length>=LEN)return;
+    buf+=k;draw();
+    if(buf.length<LEN)return;
+    busy=true;msg('Checking…');
+    const html=await unlock(buf);
+    if(html){store.set(KEY,buf);busy=false;buf='';draw();msg('Enter PIN');show(html);return;}
+    fails++;
+    const wait=fails>=3?Math.min(30,(fails-2)*5):0;
+    $('dots').classList.add('shake');
+    setTimeout(()=>{$('dots').classList.remove('shake');buf='';draw();},350);
+    if(wait){let t=wait;msg('Wrong PIN. Wait '+t+'s',true);
+      const iv=setInterval(()=>{t--;if(t<=0){clearInterval(iv);busy=false;msg('Enter PIN');}else msg('Wrong PIN. Wait '+t+'s',true);},1000);}
+    else{busy=false;msg('Wrong PIN',true);}
+  }
+  $('lockBtn').addEventListener('click',()=>{store.del(KEY);$('list').innerHTML='';$('main').classList.add('hidden');$('pinView').classList.remove('hidden');msg('Enter PIN');});
+  (async()=>{const saved=store.get(KEY);if(saved){const html=await unlock(saved);if(html)show(html);else store.del(KEY);}})();
   ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
   document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
 </script>
