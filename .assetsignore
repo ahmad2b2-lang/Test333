@@ -5,3 +5,4 @@ wrangler.jsonc
 .assetsignore
 .node-version
 qudurat/supabase
+tutor/supabase
