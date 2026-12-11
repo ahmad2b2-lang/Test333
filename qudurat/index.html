@@ -296,6 +296,20 @@
   .wv{font-weight:700}
   .wv:after{content:" ·";font-weight:400;color:var(--faint)}
   @media (max-height:700px){.badge{width:84px;height:84px;margin:20px auto 10px}.badge i{width:56px;height:56px}}
+  /* accounts */
+  .acct h1{font-size:26px;margin-top:6px}
+  .acct .lead{color:var(--muted);font-size:16px;margin:6px 0 14px}
+  .acct .seg{margin-bottom:16px}
+  .fl{display:block;margin-bottom:12px}
+  .fl span{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:0 4px 6px}
+  .fl input{width:100%;min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px;padding:0 14px;outline:0;-webkit-user-select:text;user-select:text}
+  .fl input:focus{border-color:var(--accent)}
+  .anote{font-size:14px;color:var(--muted);margin:0 4px 12px;line-height:1.7}
+  .aerr{min-height:24px;font-size:14.5px;font-weight:600;color:var(--bad,#c2410c);margin:0 4px 8px}
+  .acard .arow{display:flex;align-items:center;gap:12px}
+  .acard .l{color:var(--muted);font-size:14.5px}
+  .acard .link{margin-top:8px;align-self:auto;padding:0}
+  .ava{width:44px;height:44px;border-radius:50%;background:var(--accentSoft);color:var(--accentInk);display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
   /* lesson tutor */
   .askb{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:36px;margin-top:6px;flex:none;font-size:14.5px;font-weight:600;color:var(--accentInk);border-radius:12px}
   .askb svg{flex:none}
@@ -543,7 +557,7 @@ try{
   if(raw) S=Object.assign(S,JSON.parse(raw));
   else for(const k of ['qudurat-detective-v2','qudurat-patterns-v1']){const o=JSON.parse(localStorage.getItem(k)||'null'); if(o&&o.digits){S.digits=o.digits;break;}}
 }catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} if(typeof queuePush==='function') queuePush();}
 /* ---------- language: Arabic (default) or English; English always uses Western digits ---------- */
 const EN=S.lang==='en';
 /* the verbal section is taught in Arabic only, so its lessons stay Arabic and right-to-left in English mode */
@@ -2301,7 +2315,7 @@ function welcome(){
     <div class="bottom"><button class="btn" id="go">${tr('ابدأ','Start')}</button></div></div>`;
   app.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ view.pick=b.dataset.pick; render(); });
   app.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ if((b.dataset.lang==='en')===EN) return; S.lang=b.dataset.lang; S.pick=t; save(); location.reload(); });
-  app.querySelector('#go').onclick=()=>{ delete S.pick; setTheme(t); go({name:'path'}); };
+  app.querySelector('#go').onclick=()=>{ delete S.pick; setTheme(t); if(!ME&&!S.acct){ S.acct=1; save(); go({name:'account',first:true,mode:'up'}); } else go({name:'path'}); };
 }
 const hud=title=>`<div class="hud"><h1>${title}</h1><span class="hpill ${streak()?'':'off'}" aria-label="${tr('أيام متتالية','Day streak')}">${FLAME}${num(streak())}</span>
   <span class="hpill" aria-label="${tr('هدف اليوم','Daily goal')}">${ring(doneToday()/S.goal)}${num(Math.min(doneToday(),S.goal))}${tr(' من ',' of ')}${num(S.goal)}</span>${tgl()}</div>`;
@@ -2399,7 +2413,7 @@ function lesson(){
     const wb=document.getElementById('whyb'); if(wb) wb.onclick=()=>{ view.why=true; render(); };
   }
   fitStep();
-  const ab=document.getElementById('askb'); if(ab) ab.onclick=()=>openTutor(p,s);
+  const ab=document.getElementById('askb'); if(ab) ab.onclick=()=>{ if(ME) openTutor(p,s); else needAccount('tutor',Object.assign({},view,{tutor:true})); };
   document.getElementById('x').onclick=()=>go({name:'path',sel:p.id});
   const bk=document.getElementById('back'); if(bk) bk.onclick=()=>{ view.k--; view.ok=false; view.why=false; view.dir='back'; render(); scrollTo(0,0); };
   document.getElementById('next').onclick=()=>{
@@ -2466,6 +2480,7 @@ function me(){
     <div class="sech">${tr('الفصول','Chapters')}</div>
     <div class="card" style="padding:4px 16px">${CHAPTERS.map(c=>{const ps=chPats(c), d=ps.filter(p=>S.learned[p.id]).length;
       return `<button class="chrow" data-ch="${c.id}">${ico(c.icon)}<span class="tx"><span class="t">${c.name}</span><span class="bar"><i style="width:${d/ps.length*100}%"></i></span></span><span class="c">${num(d)}${tr(' من ',' of ')}${num(ps.length)}</span></button>`;}).join('')}</div>
+    <div class="sech">${tr('الحساب','Account')}</div>${accountCard()}
     <div class="sech">${tr('الإعدادات','Settings')}</div>
     <div class="card"><h3>${tr('اللغة','Language')}</h3><div class="seg langs"><button data-lang="ar" class="${EN?'':'on'}" lang="ar">العربية<small>${tr('الافتراضي','Arabic')}</small></button><button data-lang="en" class="${EN?'on':''}" lang="en">English<small>${tr('الإنجليزية','Western digits')}</small></button></div>
     ${EN?'':`<h3 style="margin-top:12px">شكل الأرقام</h3><div class="seg">
@@ -2479,6 +2494,7 @@ function me(){
         <button data-th="dark" class="${S.theme==='dark'?'on':''}">${tr('داكن','Dark')}<small>${tr('فحمي وذهبي','charcoal and gold')}</small></button></div></div>
     ${tabbar()}`;
   const keep=()=>{const y=scrollY; render(); scrollTo(0,y);};
+  wireAccountCard();
   app.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{ S.goal=+b.dataset.goal; save(); keep(); });
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ S.digits=b.dataset.d; save(); keep(); });
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ S.sound=b.dataset.s==='on'; save(); keep(); });
@@ -2553,13 +2569,17 @@ function openTutor(p,step){
   const MSG={not_configured:tr('المساعد غير مفعّل بعد.','The tutor is not set up yet.'),
     busy:tr('المساعد مشغول الآن. حاول مرة أخرى بعد قليل.','The tutor is busy right now. Please try again in a moment.'),
     refusal:tr('لا أستطيع المساعدة في هذا الطلب. جرّب سؤالًا آخر عن الدرس.','I can\'t help with that request. Try another question about the lesson.'),
-    too_long:tr('المحادثة طويلة. ابدأ محادثة جديدة.','This chat is long. Please start a new chat.')};
+    too_long:tr('المحادثة طويلة. ابدأ محادثة جديدة.','This chat is long. Please start a new chat.'),
+    limit:tr('وصلت إلى حد اليوم من رسائل المساعد. يتجدد الحد غدًا.','You have reached today\'s limit of tutor messages. It resets tomorrow.'),
+    signin:tr('انتهت جلستك. سجّل الدخول مرة أخرى من «تقدمي».','Your session has ended. Please sign in again from Progress.')};
   async function ask(text){
     text=String(text).trim(); if(!text||T.busy) return;
     err=''; T.msgs.push({role:'user',content:text}); const bot={role:'assistant',content:''}; T.msgs.push(bot); T.busy=true; draw();
     let code='';
     try{
-      const r=await fetch('/api/tutor',{method:'POST',headers:{'content-type':'application/json'},
+      const c=await sbReady, ses=c&&(await c.auth.getSession()).data.session;
+      if(!ses) throw 'signin';
+      const r=await fetch(SB_FN+'qudurat-tutor',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY,authorization:'Bearer '+ses.access_token},
         body:JSON.stringify({lang,context,messages:T.msgs.slice(0,-1).map(m=>({role:m.role,content:m.content}))})});
       if(!r.ok||!r.body){ const j=await r.json().catch(()=>({})); throw j.e||'network'; }
       const rd=r.body.getReader(), dec=new TextDecoder(); let buf='';
@@ -2596,13 +2616,130 @@ function closeTutor(){
 }
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('tutor')) closeTutor(); });
 
+/* ---------- accounts (Supabase): username + password, progress saved to the account ---------- */
+const SB_URL='https://bhfgwlkzkbwcwyoypwhy.supabase.co', SB_KEY='sb_publishable_9YylflVQca-62NHsBKSTeA_GY896nj3';
+const SB_FN=SB_URL+'/functions/v1/';
+var sb=null, ME=null, pushT=0, pulling=false;   // var: save() may run before this block
+const sbReady=new Promise(res=>{
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
+  s.onload=()=>{ try{ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'qudurat-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}); }catch(e){ sb=null; } res(sb); };
+  s.onerror=()=>res(null);
+  document.head.append(s);
+});
+const unorm=u=>String(u).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();   // must match the qudurat-signup function
+async function emailFor(u){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(unorm(u)));
+  return 'u'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)+'@students.qudurat.local';
+}
+function setMe(user){ ME=user?{id:user.id,name:(user.user_metadata&&user.user_metadata.username)||''}:null; }
+const SYNC=['learned','resume','days','st','goal','track'];
+const dnum=s=>{ const p=String(s||'').split('-').map(Number); return p.length===3?new Date(p[0],p[1]-1,p[2]).getTime():0; };
+function mergeProgress(r){
+  if(!r||typeof r!=='object') return;
+  const hadLocal=Object.keys(S.learned).length>0;
+  S.learned=Object.assign({},r.learned||{},S.learned);
+  const days=Object.assign({},r.days||{}); for(const k in S.days) days[k]=Math.max(days[k]||0,S.days[k]); S.days=days;
+  const a=S.st||{n:0,best:0,last:''}, b=r.st||{n:0,best:0,last:''}, later=dnum(b.last)>dnum(a.last)?b:a;
+  S.st={n:later.n||0,last:later.last||'',best:Math.max(a.best||0,b.best||0)};
+  S.resume=Object.assign({},r.resume||{},S.resume);
+  if(!hadLocal){ if(r.goal) S.goal=r.goal; if(r.track) S.track=r.track; }
+}
+function queuePush(){ if(!ME||!sb||pulling) return; clearTimeout(pushT); pushT=setTimeout(pushNow,1200); }
+async function pushNow(){
+  if(!ME||!sb) return; clearTimeout(pushT);
+  const data={}; SYNC.forEach(k=>data[k]=S[k]);
+  try{ await sb.from('qd_progress').upsert({user_id:ME.id,data,updated_at:new Date().toISOString()}); }catch(e){}
+}
+async function pullProgress(){
+  if(!ME||!sb) return;
+  pulling=true;
+  try{ const {data}=await sb.from('qd_progress').select('data').maybeSingle(); mergeProgress(data&&data.data); }catch(e){}
+  pulling=false; save(); pushNow();
+  if(['path','rules','me'].includes(view.name)){ const y=scrollY; render(); scrollTo(0,y); }
+}
+sbReady.then(async c=>{
+  if(!c) return;
+  try{ const {data}=await c.auth.getSession(); if(data.session){ setMe(data.session.user); await pullProgress(); } }catch(e){}
+  c.auth.onAuthStateChange((ev,sess)=>{ if(ev==='SIGNED_OUT') ME=null; else if(sess&&sess.user&&!ME) setMe(sess.user); });
+  if(view.name==='me'){ const y=scrollY; render(); scrollTo(0,y); }
+});
+addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&ME) pushNow(); });
+async function signOut(){
+  await pushNow(); try{ if(sb) await sb.auth.signOut(); }catch(e){}
+  ME=null; S.learned={}; S.resume={}; S.days={}; S.st={n:0,best:0,last:''}; save();
+  for(const k in TUTS) delete TUTS[k];
+}
+function needAccount(why,then){ go({name:'account',why,then,mode:'in'}); }
+
+function account(){
+  const mode=view.mode||'in', up=mode==='up';
+  const lead=view.why==='tutor'?tr('سجّل الدخول لتستخدم مساعد الدرس. حسابك يحفظ تقدمك أيضًا.','Sign in to use the lesson tutor. Your account also saves your progress.')
+    :tr('احفظ تقدمك وتابع من أي جهاز، واستخدم مساعد الدرس عندما تحتاج شرحًا إضافيًا.','Save your progress, continue on any device, and use the lesson tutor when you need more help.');
+  app.innerHTML=`<div class="screen acct">${view.first?'':`<div class="ltop"><button class="x" id="ax" aria-label="${tr('رجوع','Back')}">✕</button></div>`}
+    <h1>${up?tr('إنشاء حساب','Create an account'):tr('تسجيل الدخول','Sign in')}</h1>
+    <div class="lead">${lead}</div>
+    <div class="seg"><button data-m="in" class="${up?'':'on'}">${tr('لدي حساب','I have an account')}</button><button data-m="up" class="${up?'on':''}">${tr('حساب جديد','New account')}</button></div>
+    <form id="af" novalidate>
+      <label class="fl"><span>${tr('اسم المستخدم','Username')}</span><input id="au" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" value="${esc(view.u||'')}"></label>
+      <label class="fl"><span>${tr('كلمة المرور','Password')}</span><input id="ap" type="password" autocomplete="${up?'new-password':'current-password'}" maxlength="72"></label>
+      ${up?`<p class="anote">${tr('لا نطلب بريدًا إلكترونيًا. اختر كلمة مرور من ٦ أحرف أو أكثر واحفظها، فلا يمكن استعادتها.','No email needed. Choose a password of 6 or more characters and keep it safe: it cannot be recovered.')}</p>`:''}
+      <div class="aerr" id="ae" role="alert"></div>
+      <button class="btn" id="ago" type="submit">${up?tr('إنشاء الحساب','Create account'):tr('دخول','Sign in')}</button>
+    </form>
+    <div class="bottom"><button class="link" id="askip">${view.first?tr('المتابعة بدون حساب','Continue without an account'):tr('ليس الآن','Not now')}</button></div></div>`;
+  const leave=()=>{ const t=view.then; if(t){ view=Object.assign({},t,{tutor:false}); render(); } else go({name:view.first?'path':'me'}); };
+  const ax=app.querySelector('#ax'); if(ax) ax.onclick=leave;
+  app.querySelector('#askip').onclick=leave;
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ view.mode=b.dataset.m; view.u=app.querySelector('#au').value; render(); });
+  const au=app.querySelector('#au'), ap=app.querySelector('#ap'), ae=app.querySelector('#ae'), go_=app.querySelector('#ago');
+  const fail=t=>{ ae.textContent=t; go_.disabled=false; go_.textContent=up?tr('إنشاء الحساب','Create account'):tr('دخول','Sign in'); };
+  app.querySelector('#af').onsubmit=async e=>{
+    e.preventDefault(); ae.textContent='';
+    const u=unorm(au.value), p=ap.value;
+    if([...u].length<3||[...u].length>30||u.includes('@')) return fail(tr('اسم المستخدم من ٣ إلى ٣٠ حرفًا، بدون الرمز @.','Usernames are 3 to 30 characters, without @.'));
+    if(p.length<6) return fail(tr('كلمة المرور ٦ أحرف على الأقل.','The password needs at least 6 characters.'));
+    go_.disabled=true; go_.textContent=tr('لحظة…','One moment…');
+    const c=await sbReady; if(!c) return fail(tr('تعذّر الاتصال. تحقق من الإنترنت ثم حاول مرة أخرى.','Could not connect. Check your internet and try again.'));
+    try{
+      if(up){
+        const r=await fetch(SB_FN+'qudurat-signup',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY},body:JSON.stringify({username:u,password:p})});
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok) return fail(j.error==='username_taken'?tr('اسم المستخدم مستخدم. اختر اسمًا آخر.','That username is taken. Choose another one.')
+          :j.error==='bad_password'?tr('كلمة المرور ٦ أحرف على الأقل.','The password needs at least 6 characters.')
+          :j.error==='bad_username'?tr('اسم المستخدم من ٣ إلى ٣٠ حرفًا، بدون الرمز @.','Usernames are 3 to 30 characters, without @.')
+          :tr('تعذّر إنشاء الحساب. حاول مرة أخرى.','Could not create the account. Please try again.'));
+      }
+      const {data,error}=await c.auth.signInWithPassword({email:await emailFor(u),password:p});
+      if(error||!data.user) return fail(error&&/invalid/i.test(error.message)?tr('اسم المستخدم أو كلمة المرور غير صحيحة.','Wrong username or password.'):tr('تعذّر تسجيل الدخول. حاول مرة أخرى.','Could not sign in. Please try again.'));
+      setMe(data.user); await pullProgress();
+      const t=view.then;
+      if(t){ view=Object.assign({},t); render(); if(t.tutor&&PAT[t.pid]) openTutor(PAT[t.pid],stepsOf(PAT[t.pid])[t.k]); }
+      else go({name:view.first?'path':'me'});
+    }catch(err){ fail(tr('تعذّر الاتصال. تحقق من الإنترنت ثم حاول مرة أخرى.','Could not connect. Check your internet and try again.')); }
+  };
+}
+function accountCard(){
+  if(ME) return `<div class="card acard"><div class="arow"><span class="ava">${esc([...ME.name][0]||'·').toUpperCase()}</span><div><b>${esc(ME.name)}</b><div class="l">${tr('تقدمك محفوظ في حسابك.','Your progress is saved to your account.')}</div></div></div>
+      <button class="link" id="aout">${tr('تسجيل الخروج','Sign out')}</button></div>`;
+  return `<div class="card acard"><div class="l">${tr('سجّل الدخول لتحفظ تقدمك وتتابع من أي جهاز، ولتستخدم مساعد الدرس.','Sign in to save your progress, continue on any device, and use the lesson tutor.')}</div>
+      <button class="btn" id="ain" style="margin-top:12px">${tr('تسجيل الدخول أو إنشاء حساب','Sign in or create an account')}</button></div>`;
+}
+function wireAccountCard(){
+  const i=app.querySelector('#ain'); if(i) i.onclick=()=>go({name:'account',mode:'in'});
+  const o=app.querySelector('#aout'); if(o) o.onclick=async()=>{
+    if(!o.dataset.sure){ o.dataset.sure=1; o.textContent=tr('اضغط مرة أخرى للخروج. سيبقى تقدمك محفوظًا في حسابك.','Tap again to sign out. Your progress stays saved in your account.'); return; }
+    o.disabled=true; await signOut(); const y=scrollY; render(); scrollTo(0,y);
+  };
+}
+
 function render(){
   document.body.classList.toggle('ar',AD());
   AR_VIEW=EN&&(view.name==='lesson'||view.name==='done')&&!!PAT[view.pid]&&PAT[view.pid].kind==='verb';
   document.documentElement.dir=ENV()?'ltr':'rtl'; document.documentElement.lang=ENV()?'en':'ar';
   if(!S.theme) view={name:'welcome',pick:view.pick};
   else applyTheme(S.theme);
-  const V={path,rules,me,lesson,done,welcome};
+  const V={path,rules,me,lesson,done,welcome,account};
   if(!V[view.name]) view={name:'path'};
   const fit=view.name==='lesson'; app.classList.toggle('fit',fit); if(!fit) app.classList.remove('f1','f2'); document.body.classList.toggle('noscroll',fit);
   V[view.name]();

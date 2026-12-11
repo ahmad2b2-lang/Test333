@@ -1,17 +1,28 @@
-// Worker for the site. Static files are served straight from the assets;
-// only /api/* reaches this code (see run_worker_first in wrangler.jsonc).
-//
-// POST /api/tutor  — the Qudurat "I still don't understand" lesson tutor.
-// Holds the Anthropic API key server-side (secret ANTHROPIC_API_KEY) and
-// streams the reply back to the page as NDJSON lines: {"t":"text"} for
-// text and {"e":"code"} if something went wrong.
-import Anthropic from "@anthropic-ai/sdk";
+// Qudurat Patterns lesson tutor ("I still don't understand the problem").
+// Only signed-in Qudurat students may use it, with a daily message limit.
+// Holds the Anthropic API key server-side (secret ANTHROPIC_API_KEY) and streams
+// the reply back as NDJSON lines: {"t":"text"} for text, {"e":"code"} on errors.
+import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
 const MODEL = "claude-opus-5-5";
-const MAX_MESSAGES = 30;      // turns in one conversation
+const DAILY_LIMIT = 40;        // tutor messages per student per day (Riyadh time)
+const MAX_MESSAGES = 30;       // turns in one conversation
 const MAX_STUDENT_CHARS = 1200;
 const MAX_TUTOR_CHARS = 6000;
 const MAX_CONTEXT_CHARS = 8000;
+
+const ALLOWED = ["https://project-tools-directory.com", "https://www.project-tools-directory.com"];
+function cors(req: Request) {
+  const o = req.headers.get("origin") ?? "";
+  const ok = ALLOWED.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+  return {
+    "Access-Control-Allow-Origin": ok ? o : ALLOWED[0],
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+}
 
 const SYSTEM = `You are a patient tutor inside "Qudurat Patterns", a mobile app that teaches the question patterns of the Saudi General Aptitude Test (Qudurat). The student has just studied one lesson and pressed "I still don't understand the problem". The lesson's content is given below in <lesson>.
 
@@ -31,48 +42,48 @@ Formatting (the reply is shown as plain text in a small chat bubble):
 - No headings, tables, bullet lists longer than 3 items, code blocks or LaTeX. Write math inline with ordinary symbols: × ÷ − = √ ² ½ and fractions like 3/4.
 - Always write numbers with Western digits (0-9); the app converts them for display.`;
 
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname === "/api/tutor") return tutor(request, env, url);
-    if (url.pathname.startsWith("/api/")) return json({ e: "not_found" }, 404);
-    return env.ASSETS.fetch(request);
-  },
-};
+Deno.serve(async (req) => {
+  const h = cors(req);
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...h, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: h });
+  if (req.method !== "POST") return json({ e: "method" }, 405);
 
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
+  if (!apiKey) return json({ e: "not_configured" }, 503);
+
+  // Who is asking? Only signed-in Qudurat students.
+  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false, autoRefreshToken: false },
   });
-}
+  const { data: who } = token ? await admin.auth.getUser(token) : { data: { user: null } };
+  const user = who?.user;
+  if (!user) return json({ e: "signin" }, 401);
+  const { data: student } = await admin.from("qd_students").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (!student) return json({ e: "signin" }, 403);
 
-async function tutor(request, env, url) {
-  if (request.method !== "POST") return json({ e: "method" }, 405);
-
-  // Only the site's own pages may use the tutor.
-  const origin = request.headers.get("origin");
-  let sameOrigin = false;
-  try { sameOrigin = !!origin && new URL(origin).host === url.host; } catch {}
-  if (!sameOrigin) return json({ e: "forbidden" }, 403);
-
-  if (!env.ANTHROPIC_API_KEY) return json({ e: "not_configured" }, 503);
-
-  let body;
-  try { body = await request.json(); } catch { return json({ e: "bad_request" }, 400); }
+  let body: unknown;
+  try { body = await req.json(); } catch { return json({ e: "bad_request" }, 400); }
   const checked = validate(body);
   if (typeof checked === "string") return json({ e: checked }, 400);
   const { lang, context, messages } = checked;
+
+  const { data: count, error: hitErr } = await admin.rpc("qd_tutor_hit", { p_user: user.id, p_limit: DAILY_LIMIT });
+  if (hitErr) { console.error("usage count failed", hitErr); return json({ e: "api" }, 500); }
+  if (count === -1) return json({ e: "limit" }, 429);
+  const refund = () => admin.rpc("qd_tutor_refund", { p_user: user.id }).then(() => {}, () => {});
 
   const language = lang === "en"
     ? "Reply in English. If the lesson is from the verbal section (Arabic text), discuss the Arabic words in Arabic but explain in English."
     : "Reply in clear Modern Standard Arabic (فصحى بسيطة). In math, name unknowns with Arabic letters as the app does (س، ص) rather than x and y.";
 
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined });
+  const client = new Anthropic({ apiKey });
   const enc = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
-      const send = (obj) => controller.enqueue(enc.encode(JSON.stringify(obj) + "\n"));
+      const send = (obj: unknown) => controller.enqueue(enc.encode(JSON.stringify(obj) + "\n"));
+      let wrote = false;
       try {
         const reply = client.beta.messages.stream({
           model: MODEL,
@@ -87,11 +98,12 @@ async function tutor(request, env, url) {
         });
         for await (const event of reply) {
           if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+            wrote = true;
             send({ t: event.delta.text });
           }
         }
         const final = await reply.finalMessage();
-        if (final.stop_reason === "refusal") send({ e: "refusal" });
+        if (final.stop_reason === "refusal") { send({ e: "refusal" }); if (!wrote) await refund(); }
         else if (final.stop_reason === "max_tokens") send({ e: "cut" });
       } catch (err) {
         let code = "network";
@@ -99,7 +111,8 @@ async function tutor(request, env, url) {
         else if (err instanceof Anthropic.RateLimitError) code = "busy";
         else if (err instanceof Anthropic.BadRequestError) code = "bad_request";
         else if (err instanceof Anthropic.APIError) code = err.status === 529 ? "busy" : "api";
-        console.error("tutor error", code, err && err.message);
+        console.error("tutor error", code, (err as Error)?.message);
+        if (!wrote) await refund();
         send({ e: code });
       } finally {
         controller.close();
@@ -107,21 +120,23 @@ async function tutor(request, env, url) {
     },
   });
   return new Response(stream, {
-    headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" },
+    headers: { ...h, "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
   });
-}
+});
 
-function validate(body) {
+type Msg = { role: "user" | "assistant"; content: string };
+function validate(body: unknown): string | { lang: string; context: string; messages: Msg[] } {
   if (!body || typeof body !== "object") return "bad_request";
-  const lang = body.lang === "en" ? "en" : "ar";
-  const context = typeof body.context === "string" ? body.context.slice(0, MAX_CONTEXT_CHARS) : "";
+  const b = body as Record<string, unknown>;
+  const lang = b.lang === "en" ? "en" : "ar";
+  const context = typeof b.context === "string" ? b.context.slice(0, MAX_CONTEXT_CHARS) : "";
   if (!context) return "no_context";
-  const list = Array.isArray(body.messages) ? body.messages : null;
+  const list = Array.isArray(b.messages) ? b.messages : null;
   if (!list || !list.length) return "no_messages";
   if (list.length > MAX_MESSAGES) return "too_long";
-  const messages = [];
+  const messages: Msg[] = [];
   for (let i = 0; i < list.length; i++) {
-    const m = list[i];
+    const m = list[i] as Record<string, unknown>;
     const role = i % 2 === 0 ? "user" : "assistant"; // must alternate, starting with the student
     if (!m || m.role !== role || typeof m.content !== "string") return "bad_messages";
     const text = m.content.trim();
