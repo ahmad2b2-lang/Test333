@@ -1,0 +1,6 @@
+{
+  // Static site: every app is plain files served from the repo root. No Worker code.
+  "name": "test333",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "." }
+}
