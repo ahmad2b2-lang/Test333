@@ -332,7 +332,31 @@ pre.code{direction:ltr;text-align:left;background:var(--codebg);border:2px solid
 .busy small{font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:500;color:var(--muted);font-size:13px}
 .busy .spark{font-size:34px;animation:spin 2.4s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.pgbot{flex:none;padding:6px 12px calc(env(safe-area-inset-bottom) + 76px)}
+.pgbot{flex:none;padding:6px 12px calc(env(safe-area-inset-bottom) + 10px)}
+.pghead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pghead h1{flex:1;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pchip{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:14px;padding:4px 10px;min-height:44px;text-align:start;flex:none}
+.pchip b{display:block;font-family:var(--head);font-weight:800;font-size:14px;line-height:1.2}
+.pchip small{display:block;font-size:11px;color:var(--muted);line-height:1.2}
+.mtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--track);border-radius:16px;padding:4px}
+.mtabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-family:var(--head);font-weight:800;font-size:14.5px;color:var(--muted);line-height:1.25}
+.mtabs button small{font-family:"IBM Plex Sans Arabic",sans-serif;font-size:11.5px;font-weight:500}
+.mtabs button.on{background:var(--card);color:var(--accentInk);box-shadow:0 3px 0 var(--trackOn)}
+.rlab{display:flex;align-items:center;justify-content:space-between;font-family:var(--head);font-weight:700;font-size:12.5px;color:var(--muted);letter-spacing:.3px;flex:none}
+.rlab button{color:var(--accentInk);font-weight:700;font-size:13px;min-height:30px;padding:0 4px}
+.acts{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;flex:none}
+.acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;border-radius:14px;background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-size:12.5px;font-weight:700;line-height:1.2}
+.acts button i{font-style:normal;font-size:19px}
+.acts button.run{background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--onAccent);border-color:var(--gb);box-shadow:0 3px 0 var(--deep)}
+.acts button:active{transform:translateY(2px)}
+.mitem{display:flex;gap:12px;align-items:center;width:100%;text-align:start;padding:11px 2px;border-bottom:1px solid var(--line)}
+.mitem:last-child{border-bottom:0}
+.mitem:disabled{opacity:.45}
+.mitem i{font-style:normal;font-size:21px;width:44px;height:44px;border-radius:14px;background:var(--accentSoft);display:grid;place-items:center;flex:none}
+.mitem b{display:block;font-size:15.5px}
+.mitem small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+.guide li{margin:0 0 8px;padding-inline-start:4px;font-size:15px;line-height:1.55}
+.guide{padding-inline-start:22px;margin:4px 0 14px}
 .keys{display:flex;gap:5px;overflow-x:auto;direction:ltr;scrollbar-width:none}
 .keys::-webkit-scrollbar{display:none}
 .keys button{min-width:38px;height:38px;padding:0 9px;border-radius:11px;border:2px solid var(--line);background:var(--card);box-shadow:0 2px 0 var(--line);font-family:Consolas,Menlo,monospace;font-weight:700;font-size:16px;flex:none}
@@ -373,6 +397,7 @@ pre.code{direction:ltr;text-align:left;background:var(--codebg);border:2px solid
     <div class="sheet"><div class="grab"></div><h3 id="instT"></h3><ol class="steps" id="instSteps"></ol><button class="btn white" id="instOk"></button></div>
   </div>
   <div class="tour" id="tour"><div class="veil"></div><div class="spot" id="tSpot"></div><div class="tip" id="tTip"></div></div>
+  <div class="sheet-bg" id="pgSheet"><div class="sheet"><div class="grab"></div><h3 id="pgSheetT"></h3><div id="pgSheetB"></div></div></div>
   <div class="toast" id="toast"></div>
   <div class="qwrap" id="qWrap"><div class="qcard" id="qCard"></div></div>
 </div>
@@ -962,7 +987,7 @@ function runPython(){
 }
 function stopPython(){ if(PYW){PYW.terminate();PYW=null;} outLine(tr('⏹ تم الإيقاف.','⏹ Stopped.'),'w'); stopDone(); }
 function stopDone(){PYBUSY=false; drawRunBtn();}
-function drawRunBtn(){const b=$('pgRun'); if(!b) return; b.textContent=PYBUSY?tr('⏹ إيقاف','⏹ Stop'):tr('▶ تشغيل','▶ Run');}
+function drawRunBtn(){const b=$('pgRun'); if(!b) return; b.innerHTML=PYBUSY?`<i>⏹</i>${tr('إيقاف','Stop')}`:`<i>▶</i>${PG.lang==='python'||PG.file==='view'||PG.mode==='vibe'?tr('تشغيل مجدداً','Run again'):tr('تشغيل','Run')}`;}
 function webDoc(hook){
   const {html,css,js}=PG.web;
   const H=`<script>(function(){var s=function(t,a){try{parent.postMessage({pg:1,t:t,a:[].map.call(a,function(x){try{return typeof x==='object'?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(' ')},'*')}catch(e){}};['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){s(k,arguments);o.apply(console,arguments)}});addEventListener('error',function(e){s('error',[e.message+(e.lineno?' (line '+e.lineno+')':'')])});})();<\/script>`;
@@ -1019,6 +1044,45 @@ async function vibeSend(text){
   }
 }
 
+function pgSheet(title,html){ $('pgSheetT').textContent=title; $('pgSheetB').innerHTML=html; $('pgSheet').classList.add('show'); }
+function pgSheetClose(){ $('pgSheet').classList.remove('show'); }
+$('pgSheet').onclick=e=>{if(e.target.id==='pgSheet')pgSheetClose();};
+function pgItem(id,ic,t,sub,dis){return `<button class="mitem" data-mi="${id}" ${dis?'disabled':''}><i>${ic}</i><span><b>${t}</b><small>${sub}</small></span></button>`;}
+function pgPickType(){
+  pgSheet(tr('نوع المشروع','Project type'),
+    pgItem('web','🌐',tr('صفحة ويب','Web page'),tr('HTML وCSS وJavaScript مع معاينة مباشرة','HTML, CSS and JavaScript with a live preview'))+
+    pgItem('python','🐍','Python',tr('برنامج نصي يعمل على هاتفك','A text program that runs on your phone')));
+  $('pgSheetB').querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>{pgSheetClose();PG.lang=b.dataset.mi;savePG();openPlayground();});
+}
+function pgMore(){
+  const py=PG.lang==='python', n=PG.hist[PG.lang].length;
+  pgSheet(tr('المزيد','More'),
+    pgItem('undo','↶',tr('تراجع عن آخر تغيير','Undo last change'),n?tr(`يمكنك التراجع ${n} مرة`,`${n} step${n>1?'s':''} you can undo`):tr('لا يوجد ما يُتراجع عنه بعد','Nothing to undo yet'),!n)+
+    pgItem('ask','🤖',tr('اشرح لي هذا الكود','Explain this code'),tr('يفتح محادثة يشرح فيها رفيقك الكود','Opens a chat where your companion explains it'))+
+    pgItem('switch',py?'🌐':'🐍',py?tr('التبديل إلى صفحة ويب','Switch to a web page'):tr('التبديل إلى Python','Switch to Python'),tr('لكل نوع مشروعه المحفوظ','Each type keeps its own project'))+
+    pgItem('new','🗑️',tr('ابدأ مشروعاً جديداً','Start a new project'),tr('يمسح هذا المشروع (ويمكنك التراجع)','Clears this one (you can still undo)'))+
+    pgItem('help','❓',tr('كيف يعمل ملعب البرمجة؟','How the playground works'),tr('دليل قصير','A short guide')));
+  $('pgSheetB').querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.mi; pgSheetClose();
+    if(k==='undo') undoPG();
+    else if(k==='ask'){
+      const code=py?'```python\n'+PG.py+'\n```':'```html\n'+webDoc(false)+'\n```';
+      openChat(null); C.subject='programming'; drawLog();
+      const inp=$('inp'); inp.value=tr('اشرح لي هذا الكود، وساعدني إن كان فيه خطأ:','Explain this code to me, and help me if there is a mistake:')+'\n'+code; inp.dispatchEvent(new Event('input'));
+    }
+    else if(k==='switch'){PG.lang=py?'web':'python';savePG();openPlayground();}
+    else if(k==='new') ask(tr('البدء بمشروع جديد؟','Start a new project?'),tr('سيُستبدل الكود الحالي بالمثال. يمكنك التراجع من «المزيد».','The current code will be replaced by the example. You can undo from “More”.'),tr('ابدأ من جديد','Start over'),()=>{
+      pushHist(); if(py) PG.py=PG_DEF.py; else PG.web={...PG_DEF.web}; PG.req[PG.lang]=[]; PG.note[PG.lang]=''; savePG(); openPlayground();});
+    else if(k==='help') pgSheet(tr('كيف يعمل ملعب البرمجة؟','How the playground works'),
+      `<ol class="guide"><li>${tr('اختر نوع المشروع من الزر في الأعلى: صفحة ويب أو Python.','Pick the project type with the button at the top: a web page or Python.')}</li>
+       <li>${tr('في «اصنع بالذكاء»: صف ما تريد، وسيكتب الذكاء الكود ويعرض النتيجة. اطلب تعديلات بنفس الطريقة.','In “Build with AI”: describe what you want and the AI writes the code and shows the result. Ask for changes the same way.')}</li>
+       <li>${tr('في «اكتب الكود بنفسي»: عدّل الكود بيدك، ثم اضغط «تشغيل».','In “Write code myself”: edit the code by hand, then tap Run.')}</li>
+       <li>${tr('«حفظ كملف» ينزّل مشروعك على هاتفك.','“Save file” downloads your project to your phone.')}</li>
+       <li>${tr('إن لم يعجبك تغيير، استخدم «تراجع» من «المزيد».','If you don’t like a change, use Undo in “More”.')}</li></ol>
+       <button class="btn white" id="gOk">${tr('حسناً','Got it')}</button>`), $('gOk')&&($('gOk').onclick=pgSheetClose);
+  });
+}
+
 function openPlayground(autoRun){
   const py=PG.lang==='python', vibe=PG.mode==='vibe', f=PG.file;
   const keys=py?['⇥','(',')',':','"',"'",'=','[',']','#','+','-','*','/','<','>','_','{','}']
@@ -1028,29 +1092,26 @@ function openPlayground(autoRun){
   let main='';
   if(py){
     main=(vibe?'':`<textarea class="editor" id="pgEd" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" wrap="off"></textarea>`)+
-      `<div class="outbar"><span>${tr('المخرجات','Output')}</span><span class="sp"></span>
-        <button id="pgInT">input() ${PG.stdin?'✓':'▸'}</button><button id="pgClear">${tr('مسح','Clear')}</button></div>
+      `<div class="rlab"><span>${tr('النتيجة','RESULT')}</span><span><button id="pgInT">${tr('مدخلات','input()')} ${PG.stdin?'✓':'▸'}</button> <button id="pgClear">${tr('مسح','Clear')}</button></span></div>
        <textarea class="stdin" id="pgIn" rows="2" spellcheck="false" autocapitalize="none" placeholder="${tr('قيمة لكل سطر','one value per line')}"></textarea>
        <div class="out${vibe?'':' small'}" id="pgOut" style="${vibe?'':'flex:1'}"></div>`;
   }else{
-    main=(vibe?'':`<div class="ftabs">${['html','css','js'].map(k=>`<button data-f="${k}" class="${f===k?'on':''}">${k.toUpperCase()}</button>`).join('')}<button data-f="view" class="${f==='view'?'on':''}">👁 ${tr('معاينة','Preview')}</button></div>`)+
-      (preview?`<iframe class="pframe" id="pgFrame" sandbox="allow-scripts allow-modals" title="preview"></iframe>
-        <div class="outbar"><button id="pgConT">${conOpen?'▾':'▸'} ${tr('وحدة التحكم','Console')} (<span id="pgConN">0</span>)</button><span class="sp"></span><button id="pgClear">${tr('مسح','Clear')}</button></div>
+    main=(vibe?'':`<div class="ftabs">${['html','css','js'].map(k=>`<button data-f="${k}" class="${f===k?'on':''}">${k.toUpperCase()}</button>`).join('')}<button data-f="view" class="${f==='view'?'on':''}">👁 ${tr('النتيجة','Result')}</button></div>`)+
+      (preview?`<div class="rlab"><span>${tr('النتيجة','RESULT')}</span><button id="pgConT">${tr('وحدة التحكم','Console')} (<span id="pgConN">0</span>) ${conOpen?'▾':'▸'}</button></div>
+        <iframe class="pframe" id="pgFrame" sandbox="allow-scripts allow-modals" title="preview"></iframe>
         <div class="out small" id="pgOut" style="${conOpen?'':'display:none'}"></div>`
       :`<textarea class="editor" id="pgEd" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" wrap="off"></textarea>`);
   }
+  main+=`<div class="acts"><button class="run" id="pgRun"></button>
+      <button id="pgDl"><i>⬇️</i>${tr('حفظ كملف','Save file')}</button>
+      <button id="pgMore"><i>⋯</i>${tr('المزيد','More')}</button></div>`;
   const ideas=VIBE_IDEAS[py?'python':'web'];
   const note=PG.note[PG.lang];
   $('s-code').innerHTML=`<div class="pgtop">
-      <div class="pgr1"><h1>${tr('ملعب البرمجة','Playground')}</h1>
-        <div class="mseg"><button data-m="vibe" class="${vibe?'on':''}">✨ ${tr('بالذكاء','AI')}</button><button data-m="manual" class="${vibe?'':'on'}">✍️ ${tr('يدوي','Manual')}</button></div></div>
-      <div class="pgr2"><div class="mseg"><button data-pl="python" class="${py?'on':''}">🐍 Py</button><button data-pl="web" class="${py?'':'on'}">🌐 Web</button></div>
-        <span class="sp"></span>
-        <button class="ib2 run" id="pgRun">▶ ${tr('تشغيل','Run')}</button>
-        <button class="ib2" id="pgUndo" title="undo" ${PG.hist[PG.lang].length?'':'disabled'}>↶</button>
-        <button class="ib2" id="pgDl" title="download">⬇️</button>
-        <button class="ib2" id="pgAsk" title="ask the companion">🤖</button>
-        <button class="ib2" id="pgNew" title="start over">🗑️</button></div>
+      <div class="pghead"><button class="sq flip" id="pgBack" aria-label="back">←</button><h1>${tr('ملعب البرمجة','Playground')}</h1>
+        <button class="pchip" id="pgType">${py?'🐍':'🌐'}<span><b>${py?'Python':tr('صفحة ويب','Web page')}</b><small>${tr('اضغط للتغيير','tap to change')}</small></span> ▾</button></div>
+      <div class="mtabs"><button data-m="vibe" class="${vibe?'on':''}">✨ ${tr('اصنع بالذكاء','Build with AI')}<small>${tr('صِف ما تريد ويكتبه الذكاء','describe it, AI codes it')}</small></button>
+        <button data-m="manual" class="${vibe?'':'on'}">✍️ ${tr('اكتب الكود بنفسي','Write code myself')}<small>${tr('عدّل الكود بيدك','edit the code by hand')}</small></button></div>
     </div>
     <div class="pgmain">${main}
       <div class="busy" id="pgBusy"><span class="spark">✨</span><span id="pgBusyT"></span><small>${tr('قد يستغرق ذلك نصف دقيقة','This can take half a minute')}</small></div></div>
@@ -1060,7 +1121,7 @@ function openPlayground(autoRun){
       <div class="vbar"><textarea id="vIn" rows="1" maxlength="2000" placeholder="${PG.req[PG.lang].length?tr('ماذا تريد أن تغيّر؟','What should I change?'):tr('صف ما تريد أن تصنعه…','Describe what you want to make…')}"></textarea>
         <button class="tsend flip" id="vSend">➤</button></div>`
       :`<div class="keys">${keys.map(k=>`<button data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>`}
-    </div>${tabsHtml('code')}`;
+    </div>`;
   const root=$('s-code'), ed=$('pgEd');
   if(ed){
     ed.value=py?PG.py:PG.web[f];
@@ -1077,20 +1138,14 @@ function openPlayground(autoRun){
   }
   root.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>edInsert(b.dataset.k==='⇥'?(py?'    ':'  '):b.dataset.k);});
   root.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{PG.mode=b.dataset.m; if(PG.mode==='manual'&&PG.file==='view') PG.file='html'; savePG();openPlayground();});
-  root.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{PG.lang=b.dataset.pl;savePG();openPlayground();});
   root.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{PG.file=b.dataset.f;savePG();openPlayground();});
+  $('pgBack').onclick=()=>{ if(PYBUSY) stopPython(); openChats(); };
+  $('pgType').onclick=pgPickType;
+  $('pgMore').onclick=pgMore;
   $('pgRun').onclick=()=>{ if(py){ PYBUSY?stopPython():runPython(); } else { if(!preview){PG.file='view';savePG();openPlayground();} else runWeb(); } };
-  $('pgUndo').onclick=undoPG;
   $('pgDl').onclick=()=>py?downloadText('my_code.py',PG.py,'text/x-python'):downloadText('my_page.html',webDoc(false),'text/html');
-  $('pgAsk').onclick=()=>{
-    const code=py?'```python\n'+PG.py+'\n```':'```html\n'+webDoc(false)+'\n```';
-    openChat(null); C.subject='programming'; drawLog();
-    const inp=$('inp'); inp.value=tr('اشرح لي هذا الكود، وساعدني إن كان فيه خطأ:','Explain this code to me, and help me if there is a mistake:')+'\n'+code; inp.dispatchEvent(new Event('input'));
-  };
-  $('pgNew').onclick=()=>ask(tr('البدء من جديد؟','Start over?'),tr('سيُستبدل الكود الحالي بالمثال. يمكنك التراجع بزر ↶.','The current code will be replaced by the example. You can undo with ↶.'),tr('ابدأ من جديد','Start over'),()=>{
-    pushHist(); if(py) PG.py=PG_DEF.py; else PG.web={...PG_DEF.web}; PG.req[PG.lang]=[]; PG.note[PG.lang]=''; savePG(); openPlayground();});
-  const clr=$('pgClear'); if(clr) clr.onclick=()=>{$('pgOut').innerHTML='';const c=$('pgConN'); if(c) c.textContent='0';};
-  const ct=$('pgConT'); if(ct) ct.onclick=()=>{PG.con=!PG.con;savePG();const o=$('pgOut');o.style.display=PG.con?'':'none';ct.firstChild.textContent=(PG.con?'▾':'▸')+' ';};
+  const clr=$('pgClear'); if(clr) clr.onclick=()=>{$('pgOut').innerHTML='';};
+  const ct=$('pgConT'); if(ct) ct.onclick=()=>{PG.con=!PG.con;savePG();openPlayground();};
   const si=$('pgIn'), sit=$('pgInT');
   if(si){si.value=PG.stdin||''; si.oninput=()=>{PG.stdin=si.value;savePG();}; sit.onclick=()=>si.classList.toggle('show');}
   const vi=$('vIn');
@@ -1101,7 +1156,6 @@ function openPlayground(autoRun){
     root.querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>vibeSend(b.dataset.idea));
   }
   drawRunBtn();
-  wireTabs(root);
   show('code');
   if(preview) runWeb();
   if(py&&autoRun) runPython();
