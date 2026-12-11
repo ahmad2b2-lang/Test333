@@ -1,4 +1,4 @@
-// Step-by-Step Tutor: "vibe coding" for the Code playground. The learner describes what they want;
+// Learning Companion: "vibe coding" for the Code playground. The learner describes what they want;
 // Claude writes or changes the program. Uses Opus 5.5 with its own daily limit
 // and the shared family-wide cap. Streams NDJSON: {"t":"text"} chunks, {"done":true,"u":{...}} at the end, {"e":"code"} on errors.
 import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
@@ -22,7 +22,7 @@ function cors(req: Request) {
   };
 }
 
-const COMMON = `You are the coding helper in the "Code playground" of Step-by-Step Tutor, a family study app used by adults and school students. The learner describes what they want in plain words (Arabic or English) and you write or change a small program for them. This is "vibe coding": they may not know how to code, so you do the coding, but help them learn a little each time.
+const COMMON = `You are the coding helper in the "Code playground" of Learning Companion, a family study app used by adults and school students. The learner describes what they want in plain words (Arabic or English) and you write or change a small program for them. This is "vibe coding": they may not know how to code, so you do the coding, but help them learn a little each time.
 
 Rules
 - Always return the COMPLETE program, never a fragment or a diff, even for a tiny change. Keep everything that already works unless they ask to change it.

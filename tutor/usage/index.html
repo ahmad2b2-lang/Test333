@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light only">
 <meta name="robots" content="noindex">
-<title>Step Tutor · API usage</title>
+<title>Learning Companion · API usage</title>
 <style>
 :root{color-scheme:light only;--bg:#f2f7ff;--card:#fff;--ink:#1b2140;--muted:#66708a;--faint:#a7b1c6;--line:#dce6f5;--g1:#4aa8ff;--g2:#1f7bff;--deep:#1450c4;--accent:#1f7bff;--soft:#e3f0ff;--ok:#22b85c;--bad:#e5484d}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -59,7 +59,7 @@ const mtok=x=>(Number(x||0)/1e6).toFixed(2)+'M';
 let PIN='';
 
 function lockScreen(msg){
-  $('app').innerHTML=`<h1>API usage</h1><p class="sub">Step-by-Step Tutor · totals only, no names</p>
+  $('app').innerHTML=`<h1>API usage</h1><p class="sub">Learning Companion · totals only, no names</p>
     <div class="card"><div class="k">Enter your Plan Review PIN</div>
       <input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••">
       <div class="err" id="err">${msg||''}</div>
@@ -91,7 +91,7 @@ function render(j){
   const span=Math.max(1,Math.min(30,Math.round((new Date(today)-new Date(first))/864e5)+1));
   const perDay=c30/span, monthly=perDay*30, keep=Math.max(5,Math.ceil(monthly*1.5/5)*5);
   const maxU=Math.max(...d30.map(d=>Number(d.usd)),0.0001);
-  $('app').innerHTML=`<div class="top"><div><h1>API usage</h1><p class="sub">Step-by-Step Tutor · totals only, no names</p></div><button class="lock" id="lock">🔒 Lock</button></div>
+  $('app').innerHTML=`<div class="top"><div><h1>API usage</h1><p class="sub">Learning Companion · totals only, no names</p></div><button class="lock" id="lock">🔒 Lock</button></div>
     <div class="card hero"><div class="k">Suggested credit to keep on your API account</div><div class="v">${usd(keep)}</div>
       <p>About ${usd(monthly)} a month at the current pace (${usd(perDay)} a day, based on ${span} day${span>1?'s':''} of data), plus a 50% safety margin.</p></div>
     <div class="big">

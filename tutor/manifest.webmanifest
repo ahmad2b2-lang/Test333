@@ -1,7 +1,7 @@
 {
-  "name": "معلّم خطوة بخطوة · Step-by-Step Tutor",
-  "short_name": "Step Tutor",
-  "description": "Chat with an AI tutor about Math, Science, Programming and Psychology (Arabic / English).",
+  "name": "رفيق التعلّم · Learning Companion",
+  "short_name": "Companion",
+  "description": "Chat with an AI learning companion about Math, Science, Programming and Psychology (Arabic / English).",
   "id": "/tutor/",
   "start_url": "/tutor/",
   "scope": "/tutor/",

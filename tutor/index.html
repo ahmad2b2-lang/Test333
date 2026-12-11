@@ -7,12 +7,12 @@
 <meta name="theme-color" content="#f2f7ff" id="mTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Step Tutor">
+<meta name="apple-mobile-web-app-title" content="Companion">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>معلّم خطوة بخطوة · Step-by-Step Tutor</title>
+<title>رفيق التعلّم · Learning Companion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -438,6 +438,8 @@ const QUOTES=[
  {en:'That\'s one small step for a man, one giant leap for mankind.',ar:'إنها خطوة صغيرة لإنسان، وقفزة عملاقة للبشرية.',w:['نيل أرمسترونغ','Neil Armstrong'],r:['أول من مشى على القمر','First person to walk on the Moon']},
 ];
 function showQuote(){
+  if(store.get('st-qday','')===riyadhDay()) return;
+  store.set('st-qday',riyadhDay());
   let seen=store.get('st-qseen',[]); if(!Array.isArray(seen)) seen=[];
   const pool=QUOTES.map((q,i)=>i).filter(i=>!seen.includes(i));
   const i=(pool.length?pool:QUOTES.map((q,k)=>k))[Math.floor(Math.random()*(pool.length||QUOTES.length))];
@@ -483,7 +485,7 @@ function drawAuth(){
   $('s-auth').innerHTML=`<div class="acct">
     <div style="display:flex;justify-content:flex-end"><button class="hpill lang" id="aLang">${S.lang==='ar'?'English':'عربي'}</button></div>
     <div class="logo">∑</div>
-    <h1>${tr('معلّم خطوة بخطوة','Step-by-Step Tutor')}</h1>
+    <h1>${tr('رفيق التعلّم','Learning Companion')}</h1>
     <p class="lead">${tr('اسأل بالكتابة أو بالصورة، وافهم خطوة بخطوة','Ask by text or photo. Understand it step by step.')}</p>
     <label class="fl"><span>${tr('اسم المستخدم','Username')}</span><input id="aU" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label class="fl"><span>${up?tr('اختر رمزاً سرياً (٤ إلى ٨ أرقام)','Choose a PIN (4 to 8 digits)'):tr('الرمز السري','PIN')}</span>
@@ -602,7 +604,7 @@ function drawChat(){
   $('s-chat').innerHTML=`<div class="thead">
       <button class="sq flip" id="hBack">←</button>
       ${C.id?`<span class="av s-${esc(C.subject)}" id="hAv">${s.e}</span>`:''}
-      <div class="tt"><b id="hTitle">${esc(C.title||tr('محادثة جديدة','New chat'))}</b><small id="hState">${tr('المعلّم متصل','Tutor online')}</small></div>
+      <div class="tt"><b id="hTitle">${esc(C.title||tr('محادثة جديدة','New chat'))}</b><small id="hState">${tr('رفيقك متصل','Companion online')}</small></div>
       ${C.id?`<button class="sq" id="hDel" aria-label="delete">🗑️</button>`:''}
     </div>
     <div class="tlog" id="log"></div>
@@ -631,7 +633,7 @@ function drawChat(){
   drawPend(); drawLog(true);
 }
 function drawPend(){ const p=$('pend'); if(!p) return; p.classList.toggle('show',!!PEND); if(PEND) $('pendImg').src=PEND.url; }
-function setState(){ const h=$('hState'); if(h) h.textContent=C&&C.busy?tr('يكتب…','typing…'):tr('المعلّم متصل','Tutor online'); }
+function setState(){ const h=$('hState'); if(h) h.textContent=C&&C.busy?tr('يكتب…','typing…'):tr('رفيقك متصل','Companion online'); }
 
 function welcomeHtml(){
   const pick=C.subject;
@@ -732,7 +734,7 @@ const ERR={
   signin:()=>tr('انتهت جلستك. سجّل الدخول مرة أخرى.','Your session has ended. Please sign in again.'),
   limit:()=>tr('وصلت إلى حد الرسائل اليومي. يتجدد غداً.','You have reached today\'s message limit. It resets tomorrow.'),
   photo_limit:()=>tr('وصلت إلى حد الصور اليومي (٢٠). يمكنك الكتابة بدلاً من ذلك.','You have reached today\'s photo limit (20). You can still type your question.'),
-  busy:()=>tr('المعلّم مشغول الآن. حاول بعد قليل.','The tutor is busy right now. Please try again in a moment.'),
+  busy:()=>tr('رفيق التعلّم مشغول الآن. حاول بعد قليل.','Your companion is busy right now. Please try again in a moment.'),
   refusal:()=>tr('لا أستطيع المساعدة في هذا الطلب. جرّب سؤالاً دراسياً آخر.','I can\'t help with that request. Try another study question.'),
   too_long:()=>tr('الرسالة طويلة جداً. اختصرها قليلاً.','That message is too long. Please shorten it.'),
   bad_image:()=>tr('تعذّرت قراءة الصورة. جرّب صورة أخرى.','Could not read that photo. Try another one.'),
@@ -740,8 +742,8 @@ const ERR={
   family_limit:()=>tr('وصلت العائلة إلى الحد اليومي المشترك. يتجدد غداً.','The family has reached today\'s shared limit. It resets tomorrow.'),
   vibe_limit:()=>tr('وصلت إلى حد طلبات البرمجة بالذكاء اليوم (٣٠). يمكنك البرمجة يدوياً.','You have reached today\'s AI coding limit (30). You can still code manually.'),
   cut:()=>tr('كان البرنامج طويلاً جداً. اطلب نسخة أبسط.','The program was too long. Ask for a simpler version.'),
-  not_configured:()=>tr('المعلّم غير مُعدّ بعد.','The tutor is not set up yet.'),
-  auth:()=>tr('مفتاح المعلّم غير صالح. أخبر صاحب التطبيق.','The tutor key is not valid. Tell the app owner.'),
+  not_configured:()=>tr('رفيق التعلّم غير مُعدّ بعد.','Your companion is not set up yet.'),
+  auth:()=>tr('مفتاح رفيق التعلّم غير صالح. أخبر صاحب التطبيق.','Your companion key is not valid. Tell the app owner.'),
 };
 const errText=code=>(ERR[code]||(()=>tr('تعذّر الاتصال. تحقق من الإنترنت ثم حاول مرة أخرى.','Could not connect. Check your internet and try again.')))();
 
@@ -851,8 +853,8 @@ function drawMemory(){
     :['I prefer short answers','I am in grade 10','Explain with football examples','Give terms in Arabic and English','I study engineering at university'];
   $('s-memory').innerHTML=`<div class="pad"><div class="hud"><h1>${tr('تذكّر عني','Remember about me')}</h1></div></div>
   <div class="scroll">
-    <p class="memintro">${tr('اكتب ما تريد أن يعرفه المعلّم عنك وكيف تحب الشرح. يقرأ المعلّم هذه الملاحظات في كل رسالة، ويمكنك حذفها متى شئت.',
-      'Write what the tutor should know about you and how you like explanations. The tutor reads these notes with every message, and you can remove them any time.')}</p>
+    <p class="memintro">${tr('اكتب ما تريد أن يعرفه رفيق التعلّم عنك وكيف تحب الشرح. يقرأ رفيق التعلّم هذه الملاحظات في كل رسالة، ويمكنك حذفها متى شئت.',
+      'Write what the companion should know about you and how you like explanations. Your companion reads these notes with every message, and you can remove them any time.')}</p>
     <div class="memadd"><textarea id="mIn" rows="1" maxlength="300" placeholder="${tr('مثال: أفضّل أمثلة من الحياة اليومية','e.g. I like everyday examples')}" ${full?'disabled':''}></textarea>
       <button class="btn" id="mAdd" ${full?'disabled':''}>${tr('إضافة','Add')}</button></div>
     <div class="memcount">${tr(`${list.length} من ${MEM_MAX} ملاحظة`,`${list.length} of ${MEM_MAX} notes`)}${full?' · '+tr('احذف ملاحظة لتضيف أخرى','remove one to add another'):''}</div>
@@ -907,7 +909,7 @@ function downloadText(name,text,mime){
 function codeAct(i,act){
   const c=CB[i]; if(!c) return;
   let lang=c.lang||(/<\w+[\s>]/.test(c.code)?'html':'');
-  if(act==='save') return downloadText('tutor_code.'+(EXT[lang]||'txt'),c.code,lang==='html'?'text/html':'text/plain');
+  if(act==='save') return downloadText('my_code.'+(EXT[lang]||'txt'),c.code,lang==='html'?'text/html':'text/plain');
   if(lang==='python'||lang==='py'){PG.lang='python';PG.py=c.code;}
   else{PG.lang='web'; const f=lang==='css'?'css':(lang==='javascript'||lang==='js')?'js':'html'; PG.web[f]=c.code; PG.file=f;}
   savePG(); openPlayground();
@@ -1047,7 +1049,7 @@ function openPlayground(autoRun){
         <button class="ib2 run" id="pgRun">▶ ${tr('تشغيل','Run')}</button>
         <button class="ib2" id="pgUndo" title="undo" ${PG.hist[PG.lang].length?'':'disabled'}>↶</button>
         <button class="ib2" id="pgDl" title="download">⬇️</button>
-        <button class="ib2" id="pgAsk" title="ask tutor">🤖</button>
+        <button class="ib2" id="pgAsk" title="ask the companion">🤖</button>
         <button class="ib2" id="pgNew" title="start over">🗑️</button></div>
     </div>
     <div class="pgmain">${main}
@@ -1109,16 +1111,16 @@ function openPlayground(autoRun){
 let TOUR=null;
 function tourSteps(){
   return [
-    {ic:'👋',t:tr(`أهلاً ${ME&&ME.name||''}!`,`Welcome, ${ME&&ME.name||''}!`),p:tr('سأريك كيف تستخدم المعلّم في أقل من دقيقة.','Let me show you how the tutor works in under a minute.')},
+    {ic:'👋',t:tr(`أهلاً ${ME&&ME.name||''}!`,`Welcome, ${ME&&ME.name||''}!`),p:tr('سأريك كيف تستخدم رفيق التعلّم في أقل من دقيقة.','Let me show you how the companion works in under a minute.')},
     {sel:'#s-chats [data-go="new"]',ic:'➕',t:tr('ابدأ محادثة جديدة','Start a new chat'),p:tr('اضغط هنا لتسأل أي سؤال. يمكنك الكتابة، أو إرسال صورة لمسألة أو صفحة درس.','Tap here to ask anything. Type your question, or send a photo of a problem or a lesson page.')},
     {sel:'#s-chats .tracks',ic:'💬',t:tr('محادثاتك محفوظة','Your chats are saved'),p:tr('كل سؤال محادثة مستقلة. ارجع إليها متى شئت، وصفّها حسب المادة.','Each question gets its own chat. Come back any time, and filter them by subject.')},
     {sel:'#s-chats .chap',ic:'📷',t:tr('حدّك اليومي','Your daily limit'),p:tr('هنا ترى كم صورة ورسالة بقيت لك اليوم. يتجدد الحد كل يوم.','See how many photos and messages you have left today. It resets every day.')},
     {sel:'#s-chats [data-go="code"]',ic:'🧪',t:tr('ملعب البرمجة','Code playground'),p:tr('اكتب وشغّل كود بايثون أو صفحات ويب (HTML وCSS وJS) على هاتفك، ونزّلها كملفات.','Write and run Python or web pages (HTML, CSS, JS) right on your phone, and download them as files.')},
-    {sel:'#s-chats [data-go="memory"]',ic:'🧩',t:tr('تذكّر عني','Remember about me'),p:tr('أخبر المعلّم عن نفسك وكيف تحب الشرح، مثل صفّك الدراسي أو أنك تفضّل الإجابات القصيرة.','Tell the tutor about yourself and how you like explanations, like your grade or that you prefer short answers.')},
+    {sel:'#s-chats [data-go="memory"]',ic:'🧩',t:tr('تذكّر عني','Remember about me'),p:tr('أخبر رفيق التعلّم عن نفسك وكيف تحب الشرح، مثل صفّك الدراسي أو أنك تفضّل الإجابات القصيرة.','Tell the companion about yourself and how you like explanations, like your grade or that you prefer short answers.')},
     {sel:'#s-chats [data-go="settings"]',ic:'⚙️',t:tr('الإعدادات','Settings'),p:tr('غيّر اللغة ولون التطبيق ومستوى الشرح، وشغّل وضع التلميح أو أطفئه.','Change the language, app colour and explanation level, and turn hint mode on or off.')},
-    {sel:'#s-chats .inst',ic:'📲',t:tr('ثبّته على شاشتك','Put it on your home screen'),p:tr('ثبّت المعلّم لتفتحه بلمسة واحدة مثل أي تطبيق.','Install the tutor to open it with one tap, like any app.')},
+    {sel:'#s-chats .inst',ic:'📲',t:tr('ثبّته على شاشتك','Put it on your home screen'),p:tr('ثبّت رفيق التعلّم لتفتحه بلمسة واحدة مثل أي تطبيق.','Install the companion to open it with one tap, like any app.')},
     {ic:'💡',t:tr('نصائح للمحادثة','Chat tips'),list:[
-      tr('عند إرسال صورة، يعرض المعلّم ما قرأه أولاً لتتأكد منه.','When you send a photo, the tutor first shows what it read so you can check it.'),
+      tr('عند إرسال صورة، يعرض رفيق التعلّم ما قرأه أولاً لتتأكد منه.','When you send a photo, the companion first shows what it read so you can check it.'),
       tr('اضغط الأزرار السريعة تحت الرد مثل «الخطوة التالية» أو «لم أفهم».','Tap the quick buttons under a reply, like “Next step” or “I don’t get it”.'),
       tr('في وضع التلميح تحصل على تلميح أولاً لتجرّب بنفسك.','In hint mode you get a hint first, so you can try it yourself.'),
       tr('لا يوجد سؤال سخيف، اسأل عن أي شيء يثير فضولك!','There are no silly questions. Ask about anything you are curious about!')],last:true}
@@ -1183,11 +1185,11 @@ async function installApp(){
     ?[tr('افتح هذه الصفحة في Safari.','Open this page in Safari.'),
       tr('اضغط زر المشاركة ⬆️ في أسفل الشاشة.','Tap the Share button ⬆️ at the bottom of the screen.'),
       tr('اختر «إضافة إلى الشاشة الرئيسية».','Choose “Add to Home Screen”.'),
-      tr('اضغط «إضافة». سيظهر المعلّم كتطبيق على شاشتك.','Tap “Add”. The tutor appears as an app on your screen.')]
+      tr('اضغط «إضافة». سيظهر رفيق التعلّم كتطبيق على شاشتك.','Tap “Add”. Your companion appears as an app on your screen.')]
     :[tr('افتح قائمة المتصفح ⋮ في الأعلى.','Open the browser menu ⋮ at the top.'),
       tr('اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».','Choose “Install app” or “Add to Home screen”.'),
-      tr('اضغط «تثبيت». سيظهر المعلّم كتطبيق على شاشتك.','Tap “Install”. The tutor appears as an app on your screen.')];
-  $('instT').textContent=tr('ثبّت المعلّم على الشاشة الرئيسية','Install the tutor on your home screen');
+      tr('اضغط «تثبيت». سيظهر رفيق التعلّم كتطبيق على شاشتك.','Tap “Install”. Your companion appears as an app on your screen.')];
+  $('instT').textContent=tr('ثبّت رفيق التعلّم على الشاشة الرئيسية','Install the companion on your home screen');
   $('instSteps').innerHTML=steps.map(x=>`<li><span>${esc(x)}</span></li>`).join('');
   $('instOk').textContent=tr('حسناً','Got it');
   $('instOk').onclick=()=>$('instSheet').classList.remove('show');
@@ -1228,7 +1230,7 @@ function openSettings(){
     <div class="card"><div class="srow"><span style="display:flex;align-items:center;gap:12px"><span class="ava">${esc(([...(ME&&ME.name||'·')][0]||'·').toUpperCase())}</span>
       <span><b>${esc(ME&&ME.name)}</b><span class="muted">${tr('الصور لا تُحفظ أبداً، يُحفظ نص المحادثات فقط.','Photos are never saved; only the chat text is.')}</span></span></span></div></div>
     <div class="card"><div class="srow"><span><span>📲 ${tr('التثبيت على الشاشة الرئيسية','Install on home screen')}</span>
-      <span class="muted">${isStandalone()?tr('التطبيق مثبّت ويعمل كتطبيق ✓','Installed and running as an app ✓'):tr('افتح المعلّم بلمسة واحدة مثل أي تطبيق.','Open the tutor with one tap, like any app.')}</span></span>
+      <span class="muted">${isStandalone()?tr('التطبيق مثبّت ويعمل كتطبيق ✓','Installed and running as an app ✓'):tr('افتح رفيق التعلّم بلمسة واحدة مثل أي تطبيق.','Open the companion with one tap, like any app.')}</span></span>
       ${isStandalone()?'':`<button class="btn" id="sInst" style="width:auto;min-height:44px;padding:0 16px;font-size:15px">${tr('تثبيت','Install')}</button>`}</div></div>
     <button class="btn white" id="sTour" style="margin-bottom:14px">🧭 ${tr('أعد جولة التعريف','Replay the app tour')}</button>
     <button class="btn red" id="sOut">${tr('تسجيل الخروج','Sign out')}</button>
