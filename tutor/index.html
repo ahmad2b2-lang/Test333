@@ -299,28 +299,52 @@ pre.code{direction:ltr;text-align:left;background:var(--codebg);border:2px solid
 .tour .nav .dots2 i.on{background:var(--accent);width:18px;border-radius:4px}
 .tour .nav .btn{width:auto;min-height:46px;padding:0 18px;font-size:16px}
 .tour .nav .back2{width:46px;height:46px;border-radius:14px;border:2px solid var(--line);background:var(--card);box-shadow:0 3px 0 var(--line);color:var(--muted);font-weight:800}
-.pgscroll{flex:1;overflow-y:auto;padding:0 14px 110px}
-.pgseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--track);border-radius:16px;padding:4px;margin-bottom:10px}
-.pgseg button{min-height:42px;border-radius:12px;font-family:var(--head);font-weight:800;font-size:15px;color:var(--muted)}
-.pgseg button.on{background:var(--card);color:var(--accentInk);box-shadow:0 3px 0 var(--trackOn)}
-.ftabs{display:flex;gap:6px;margin-bottom:8px;direction:ltr}
-.ftabs button{min-height:36px;padding:0 14px;border-radius:12px 12px 4px 4px;border:2px solid var(--line);background:var(--card);font-family:Consolas,Menlo,monospace;font-weight:700;font-size:14px;color:var(--muted)}
+.pgtop{padding:calc(env(safe-area-inset-top) + 8px) 12px 6px;flex:none}
+.pgr1{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pgr1 h1{flex:1;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mseg{display:flex;background:var(--track);border-radius:14px;padding:3px;flex:none}
+.mseg button{min-height:36px;padding:0 10px;border-radius:11px;font-family:var(--head);font-weight:800;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.mseg button.on{background:var(--card);color:var(--accentInk);box-shadow:0 2px 0 var(--trackOn)}
+.pgr2{display:flex;align-items:center;gap:5px}
+.pgr2 .mseg button{padding:0 8px}
+.pgr2 .sp{flex:1}
+.ib2{width:36px;height:38px;border-radius:11px;border:2px solid var(--line);background:var(--card);box-shadow:0 3px 0 var(--line);font-size:17px;display:grid;place-items:center;flex:none}
+.ib2.run{width:auto;padding:0 10px;background:linear-gradient(180deg,var(--g1),var(--g2));border-color:var(--gb);box-shadow:0 3px 0 var(--deep);color:var(--onAccent);font-family:var(--head);font-weight:800;font-size:15px}
+.ib2:disabled{opacity:.4}
+.pgmain{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:0 12px;position:relative}
+.ftabs{display:flex;gap:5px;direction:ltr;flex:none}
+.ftabs button{min-height:34px;padding:0 12px;border-radius:11px;border:2px solid var(--line);background:var(--card);font-family:Consolas,Menlo,monospace;font-weight:700;font-size:13.5px;color:var(--muted)}
 .ftabs button.on{border-color:var(--accent);color:var(--accentInk);background:var(--accentSoft)}
-.editor{direction:ltr;text-align:left;width:100%;height:38vh;min-height:220px;resize:vertical;border:2px solid var(--line);border-radius:16px;background:var(--codebg);color:var(--ink);
-  font-family:Consolas,Menlo,"Courier New",monospace;font-size:16px;line-height:1.5;padding:12px;outline:0;white-space:pre;overflow:auto;tab-size:4;box-shadow:0 3px 0 var(--line)}
+.editor{direction:ltr;text-align:left;width:100%;flex:1.6;min-height:0;resize:none;border:2px solid var(--line);border-radius:14px;background:var(--codebg);color:var(--ink);
+  font-family:Consolas,Menlo,"Courier New",monospace;font-size:16px;line-height:1.45;padding:10px;outline:0;white-space:pre;overflow:auto;tab-size:4}
 .editor:focus{border-color:var(--accent)}
-.keys{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;direction:ltr;scrollbar-width:none}
-.keys::-webkit-scrollbar{display:none}
-.keys button{min-width:40px;height:40px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);box-shadow:0 3px 0 var(--line);font-family:Consolas,Menlo,monospace;font-weight:700;font-size:16px;flex:none}
-.pgact{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin:10px 0}
-.pgact .btn{min-height:48px;font-size:16px;border-radius:16px}
-.pgact .btn.white{font-size:15px}
-.stdin{width:100%;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:8px 12px;min-height:44px;outline:0;font-family:Consolas,Menlo,monospace;font-size:16px;direction:ltr;resize:vertical}
-.out{direction:ltr;text-align:left;background:#0f1420;color:#e6edf7;border-radius:16px;padding:12px;min-height:110px;max-height:40vh;overflow:auto;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text}
+.pframe{width:100%;flex:1;min-height:0;border:2px solid var(--line);border-radius:14px;background:#fff;display:block}
+.out{direction:ltr;text-align:left;background:#0f1420;color:#e6edf7;border-radius:14px;padding:10px 12px;flex:1;min-height:0;overflow:auto;font-family:Consolas,Menlo,monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text}
+.out.small{flex:none;height:22%;min-height:70px}
 .out .e{color:#ff8a8a}.out .w{color:#ffd76a}.out .m{color:#8fa3bf;font-style:italic}
-.pframe{width:100%;height:42vh;min-height:240px;border:2px solid var(--line);border-radius:16px;background:#fff;display:block;margin-bottom:8px}
-.outlab{font-family:var(--head);font-weight:700;font-size:14px;margin:8px 4px 6px;display:flex;justify-content:space-between;align-items:center}
-.outlab button{font-size:13px;color:var(--accentInk);font-weight:700;min-height:32px;padding:0 6px}
+.outbar{display:flex;align-items:center;gap:8px;font-family:var(--head);font-weight:700;font-size:13px;color:var(--muted);flex:none;min-height:30px}
+.outbar .sp{flex:1}
+.outbar button{color:var(--accentInk);font-weight:700;min-height:30px;padding:0 4px;font-size:13px}
+.stdin{width:100%;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px 10px;min-height:40px;outline:0;font-family:Consolas,Menlo,monospace;font-size:16px;direction:ltr;resize:none;flex:none;display:none}
+.stdin.show{display:block}
+.busy{position:absolute;inset:0 12px;border-radius:14px;background:color-mix(in srgb,var(--card) 82%,transparent);display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:3;text-align:center;font-family:var(--head);font-weight:800;font-size:17px}
+.busy.show{display:flex}
+.busy small{font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:500;color:var(--muted);font-size:13px}
+.busy .spark{font-size:34px;animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pgbot{flex:none;padding:6px 12px calc(env(safe-area-inset-bottom) + 76px)}
+.keys{display:flex;gap:5px;overflow-x:auto;direction:ltr;scrollbar-width:none}
+.keys::-webkit-scrollbar{display:none}
+.keys button{min-width:38px;height:38px;padding:0 9px;border-radius:11px;border:2px solid var(--line);background:var(--card);box-shadow:0 2px 0 var(--line);font-family:Consolas,Menlo,monospace;font-weight:700;font-size:16px;flex:none}
+.vnote{display:flex;gap:8px;align-items:flex-start;background:var(--accentSoft);border:2px solid var(--soft2);border-radius:14px;padding:6px 10px;margin-bottom:6px;font-size:14px;line-height:1.5;max-height:66px;overflow:auto;unicode-bidi:plaintext}
+.vnote b{flex:none}
+.vchips{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;scrollbar-width:none}
+.vchips::-webkit-scrollbar{display:none}
+.vchips button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:2px dashed var(--soft2);background:var(--card);color:var(--accentInk);font-size:13.5px;font-weight:700;white-space:nowrap}
+.vbar{display:flex;gap:8px;align-items:flex-end}
+.vbar textarea{flex:1;min-width:0;resize:none;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:9px 14px;min-height:46px;max-height:110px;outline:0;line-height:1.4;unicode-bidi:plaintext;box-shadow:0 3px 0 var(--line)}
+.vbar textarea:focus{border-color:var(--accent)}
+.vbar .tsend{width:48px;height:48px}
 .cbar{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 6px;direction:ltr}
 .cbar button{min-height:34px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--accentInk)}
 .tb.me .cbar button{background:rgba(255,255,255,.92);border-color:rgba(255,255,255,.5)}
@@ -449,7 +473,7 @@ async function emailFor(u){
 }
 const pinPass=p=>'st-pin:'+p;
 const riyadhDay=()=>new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
-const LIM={msgs:150,photos:20};
+const LIM={msgs:100,photos:20};
 let USE={msgs:0,photos:0};
 
 /* ===================== account ===================== */
@@ -713,6 +737,9 @@ const ERR={
   too_long:()=>tr('الرسالة طويلة جداً. اختصرها قليلاً.','That message is too long. Please shorten it.'),
   bad_image:()=>tr('تعذّرت قراءة الصورة. جرّب صورة أخرى.','Could not read that photo. Try another one.'),
   no_chat:()=>tr('هذه المحادثة لم تعد موجودة.','This chat no longer exists.'),
+  family_limit:()=>tr('وصلت العائلة إلى الحد اليومي المشترك. يتجدد غداً.','The family has reached today\'s shared limit. It resets tomorrow.'),
+  vibe_limit:()=>tr('وصلت إلى حد طلبات البرمجة بالذكاء اليوم (٣٠). يمكنك البرمجة يدوياً.','You have reached today\'s AI coding limit (30). You can still code manually.'),
+  cut:()=>tr('كان البرنامج طويلاً جداً. اطلب نسخة أبسط.','The program was too long. Ask for a simpler version.'),
   not_configured:()=>tr('المعلّم غير مُعدّ بعد.','The tutor is not set up yet.'),
   auth:()=>tr('مفتاح المعلّم غير صالح. أخبر صاحب التطبيق.','The tutor key is not valid. Tell the app owner.'),
 };
@@ -891,10 +918,15 @@ const PG_DEF={
        css:`body { font-family: sans-serif; text-align: center; padding: 20px; }\nbutton { font-size: 20px; padding: 10px 20px; border-radius: 12px; }\n`,
        js:`let n = 0;\ndocument.getElementById("b").onclick = () => {\n  n++;\n  document.getElementById("out").textContent = "Taps: " + n;\n  console.log("tap", n);\n};\n`}
 };
-const PG=Object.assign({lang:'python',file:'html',py:PG_DEF.py,web:{...PG_DEF.web},stdin:''},store.get('st-pg',{}));
+const PG=Object.assign({mode:'vibe',lang:'web',file:'html',py:PG_DEF.py,web:{...PG_DEF.web},stdin:'',hist:{python:[],web:[]},req:{python:[],web:[]},note:{python:'',web:''},con:false},store.get('st-pg',{}));
 PG.web=Object.assign({...PG_DEF.web},PG.web||{});
-const savePG=()=>store.set('st-pg',{lang:PG.lang,file:PG.file,py:PG.py,web:PG.web,stdin:PG.stdin});
-let PYW=null, PYREADY=false, PYBUSY=false, PYTIMER=null;
+['hist','req','note'].forEach(k=>{PG[k]=Object.assign(k==='note'?{python:'',web:''}:{python:[],web:[]},PG[k]||{});});
+const savePG=()=>store.set('st-pg',{mode:PG.mode,lang:PG.lang,file:PG.file,py:PG.py,web:PG.web,stdin:PG.stdin,hist:PG.hist,req:PG.req,note:PG.note,con:PG.con});
+const snapCode=()=>PG.lang==='python'?{py:PG.py}:{web:{...PG.web}};
+function pushHist(){const h=PG.hist[PG.lang]; h.push(snapCode()); while(h.length>10) h.shift();}
+function undoPG(){const h=PG.hist[PG.lang]; if(!h.length) return toast(tr('لا يوجد ما يُتراجع عنه.','Nothing to undo.'));
+  const v=h.pop(); if(v.py!=null) PG.py=v.py; if(v.web) PG.web=v.web; savePG(); openPlayground(); toast(tr('تم التراجع ↶','Undone ↶'));}
+let PYW=null, PYBUSY=false, VBUSY=false;
 const PY_URL='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 function pyWorker(){
   const src=`importScripts('${PY_URL}pyodide.js');
@@ -911,18 +943,19 @@ onmessage=async e=>{
 };`;
   return new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
 }
-function outLine(text,cls){const o=$('pgOut'); if(!o) return; const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=text; o.append(d); o.scrollTop=o.scrollHeight;}
+function outLine(text,cls){const o=$('pgOut'); if(!o) return; const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=text; o.append(d); o.scrollTop=o.scrollHeight;
+  const c=$('pgConN'); if(c) c.textContent=o.childElementCount;}
 function runPython(){
   const o=$('pgOut'); if(!o||PYBUSY) return;
   o.innerHTML=''; PYBUSY=true; drawRunBtn();
-  if(!PYW){PYW=pyWorker(); PYREADY=false; outLine(tr('جارٍ تحميل بايثون… (أول مرة تحتاج بضع ثوانٍ)','Loading Python… (the first time takes a few seconds)'),'m');}
+  if(!PYW){PYW=pyWorker(); outLine(tr('جارٍ تحميل بايثون… (أول مرة تحتاج بضع ثوانٍ)','Loading Python… (the first time takes a few seconds)'),'m');}
   PYW.onmessage=e=>{const d=e.data;
-    if(d.ready){PYREADY=true; const m=o.querySelector('.m'); if(m) m.remove();}
+    if(d.ready){const m=o.querySelector('.m'); if(m) m.remove();}
     if(d.o!=null) outLine(d.o,d.err?'e':'');
     if(d.fail){outLine(tr('تعذّر تحميل بايثون. تحقق من الإنترنت.','Could not load Python. Check your internet.'),'e'); PYW.terminate(); PYW=null; stopDone();}
     if(d.done){ if(!o.textContent.trim()) outLine(tr('(انتهى التشغيل بدون مخرجات)','(finished with no output)'),'m'); stopDone(); }
   };
-  PYW.onerror=()=>{outLine(tr('حدث خطأ في التشغيل.','Something went wrong while running.'),'e'); PYW.terminate(); PYW=null; stopDone();};
+  PYW.onerror=()=>{outLine(tr('حدث خطأ في التشغيل.','Something went wrong while running.'),'e'); if(PYW)PYW.terminate(); PYW=null; stopDone();};
   PYW.postMessage({code:PG.py,stdin:PG.stdin});
 }
 function stopPython(){ if(PYW){PYW.terminate();PYW=null;} outLine(tr('⏹ تم الإيقاف.','⏹ Stopped.'),'w'); stopDone(); }
@@ -940,72 +973,136 @@ function webDoc(hook){
   }
   return `<!DOCTYPE html>\n<html>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${hook?H+'\n':''}${style}\n</head>\n<body>\n${html}\n${script}\n</body>\n</html>\n`;
 }
-function runWeb(){
-  const f=$('pgFrame'), o=$('pgOut'); if(!f) return;
-  if(o) o.innerHTML='';
-  f.srcdoc=webDoc(true);
-}
+function runWeb(){const f=$('pgFrame'), o=$('pgOut'); if(!f) return; if(o) o.innerHTML=''; const c=$('pgConN'); if(c) c.textContent='0'; f.srcdoc=webDoc(true);}
 addEventListener('message',e=>{
   const f=$('pgFrame'); if(!f||e.source!==f.contentWindow||!e.data||!e.data.pg) return;
   outLine(e.data.a,e.data.t==='error'?'e':e.data.t==='warn'?'w':'');
 });
-function edInsert(txt){
-  const ed=$('pgEd'); if(!ed) return;
-  const a=ed.selectionStart,b=ed.selectionEnd;
-  ed.setRangeText(txt,a,b,'end'); ed.focus(); ed.dispatchEvent(new Event('input'));
+function edInsert(txt){const ed=$('pgEd'); if(!ed) return; const a=ed.selectionStart,b=ed.selectionEnd; ed.setRangeText(txt,a,b,'end'); ed.focus(); ed.dispatchEvent(new Event('input'));}
+
+/* ---- AI (vibe) coding ---- */
+const VIBE_IDEAS={
+  web:[['لعبة نقرات مع مؤقت ١٠ ثوانٍ','A tap game with a 10-second timer'],['اختبار عن الكواكب من ٥ أسئلة','A 5-question quiz about planets'],['آلة حاسبة ملوّنة','A colourful calculator'],['قائمة مهام بسيطة','A simple to-do list'],['ساعة رقمية جميلة','A pretty digital clock']],
+  python:[['اختبار جدول الضرب','A times-table quiz'],['تحويل درجات الحرارة','Convert temperatures'],['الأعداد الأولية حتى ١٠٠','Prime numbers up to 100'],['لعبة خمّن الرقم','A guess-the-number game'],['رسم مثلث من النجوم','Draw a triangle of stars']]
+};
+const tagv=(s,t)=>{const m=s.match(new RegExp(`<${t}>\\n?([\\s\\S]*?)\\n?(?:</${t}>|$)`,'i'));return m?m[1]:null;};
+async function vibeSend(text){
+  text=String(text||'').trim(); if(!text||VBUSY) return;
+  const py=PG.lang==='python';
+  VBUSY=true; $('pgBusy').classList.add('show'); $('pgBusyT').textContent=tr('يكتب الكود…','Writing the code…'); $('vSend').disabled=true;
+  let full='', code='';
+  try{
+    const c=await sbReady; const ses=c&&(await c.auth.getSession()).data.session; if(!ses) throw 'signin';
+    const r=await fetch(SB_FN+'st-vibe',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY,authorization:'Bearer '+ses.access_token},
+      body:JSON.stringify({lang:PG.lang,ui:S.lang,request:text,history:PG.req[PG.lang],code:py?{py:PG.py}:PG.web})});
+    if(!r.ok||!r.body){const j=await r.json().catch(()=>({}));throw j.e||'network';}
+    const rd=r.body.getReader(), dec=new TextDecoder(); let buf='';
+    for(;;){const {value,done}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true});
+      let i; while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(!line) continue;
+        let o; try{o=JSON.parse(line);}catch(e){continue;}
+        if(o.t){full+=o.t; const n=(full.match(/\n/g)||[]).length; $('pgBusyT').textContent=tr(`يكتب الكود… ${n} سطراً`,`Writing the code… ${n} lines`);}
+        if(o.e) code=o.e;
+      }}
+    if(code) throw code;
+    const note=tagv(full,'note')||'';
+    if(py){const p=tagv(full,'python'); if(p==null||!p.trim()) throw 'parse'; pushHist(); PG.py=p.replace(/\s+$/,'')+'\n';}
+    else{const h=tagv(full,'html'),cs=tagv(full,'css'),j=tagv(full,'js'); if(h==null) throw 'parse'; pushHist(); PG.web={html:h,css:cs||'',js:j||''};}
+    PG.note[PG.lang]=note.trim(); PG.req[PG.lang]=[...PG.req[PG.lang],text].slice(-6);
+    savePG(); VBUSY=false; openPlayground(true);
+  }catch(e){
+    VBUSY=false; const b=$('pgBusy'); if(b) b.classList.remove('show'); const s2=$('vSend'); if(s2) s2.disabled=false;
+    const inp=$('vIn'); if(inp&&!inp.value) inp.value=text;
+    const k=typeof e==='string'?e:'network';
+    toast(k==='parse'?tr('لم يكتمل الكود. حاول مرة أخرى.','The code came back incomplete. Please try again.'):errText(k));
+  }
 }
-function openPlayground(){
-  const py=PG.lang==='python', f=PG.file;
+
+function openPlayground(autoRun){
+  const py=PG.lang==='python', vibe=PG.mode==='vibe', f=PG.file;
   const keys=py?['⇥','(',')',':','"',"'",'=','[',']','#','+','-','*','/','<','>','_','{','}']
                :['⇥','<','>','/','"','=','{','}',';',':','(',')','.','#','[',']','!','-','_'];
-  $('s-code').innerHTML=`<div class="pad"><div class="hud"><h1>${tr('ملعب البرمجة','Code playground')}</h1></div>
-    <div class="pgseg"><button data-pl="python" class="${py?'on':''}">🐍 Python</button><button data-pl="web" class="${py?'':'on'}">🌐 Web</button></div></div>
-  <div class="pgscroll">
-    ${py?'':`<div class="ftabs">${['html','css','js'].map(k=>`<button data-f="${k}" class="${f===k?'on':''}">${k.toUpperCase()}</button>`).join('')}</div>`}
-    <textarea class="editor" id="pgEd" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" wrap="off"></textarea>
-    <div class="keys">${keys.map(k=>`<button data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>
-    <div class="pgact">
-      <button class="btn" id="pgRun">▶ ${tr('تشغيل','Run')}</button>
-      <button class="btn white" id="pgDl">⬇️ ${py?'.py':'.html'}</button>
-      <button class="btn white" id="pgAsk">🤖 ${tr('اسأل المعلّم','Ask tutor')}</button>
+  const preview=!py&&(vibe||f==='view');
+  const conOpen=PG.con;
+  let main='';
+  if(py){
+    main=(vibe?'':`<textarea class="editor" id="pgEd" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" wrap="off"></textarea>`)+
+      `<div class="outbar"><span>${tr('المخرجات','Output')}</span><span class="sp"></span>
+        <button id="pgInT">input() ${PG.stdin?'✓':'▸'}</button><button id="pgClear">${tr('مسح','Clear')}</button></div>
+       <textarea class="stdin" id="pgIn" rows="2" spellcheck="false" autocapitalize="none" placeholder="${tr('قيمة لكل سطر','one value per line')}"></textarea>
+       <div class="out${vibe?'':' small'}" id="pgOut" style="${vibe?'':'flex:1'}"></div>`;
+  }else{
+    main=(vibe?'':`<div class="ftabs">${['html','css','js'].map(k=>`<button data-f="${k}" class="${f===k?'on':''}">${k.toUpperCase()}</button>`).join('')}<button data-f="view" class="${f==='view'?'on':''}">👁 ${tr('معاينة','Preview')}</button></div>`)+
+      (preview?`<iframe class="pframe" id="pgFrame" sandbox="allow-scripts allow-modals" title="preview"></iframe>
+        <div class="outbar"><button id="pgConT">${conOpen?'▾':'▸'} ${tr('وحدة التحكم','Console')} (<span id="pgConN">0</span>)</button><span class="sp"></span><button id="pgClear">${tr('مسح','Clear')}</button></div>
+        <div class="out small" id="pgOut" style="${conOpen?'':'display:none'}"></div>`
+      :`<textarea class="editor" id="pgEd" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" wrap="off"></textarea>`);
+  }
+  const ideas=VIBE_IDEAS[py?'python':'web'];
+  const note=PG.note[PG.lang];
+  $('s-code').innerHTML=`<div class="pgtop">
+      <div class="pgr1"><h1>${tr('ملعب البرمجة','Playground')}</h1>
+        <div class="mseg"><button data-m="vibe" class="${vibe?'on':''}">✨ ${tr('بالذكاء','AI')}</button><button data-m="manual" class="${vibe?'':'on'}">✍️ ${tr('يدوي','Manual')}</button></div></div>
+      <div class="pgr2"><div class="mseg"><button data-pl="python" class="${py?'on':''}">🐍 Py</button><button data-pl="web" class="${py?'':'on'}">🌐 Web</button></div>
+        <span class="sp"></span>
+        <button class="ib2 run" id="pgRun">▶ ${tr('تشغيل','Run')}</button>
+        <button class="ib2" id="pgUndo" title="undo" ${PG.hist[PG.lang].length?'':'disabled'}>↶</button>
+        <button class="ib2" id="pgDl" title="download">⬇️</button>
+        <button class="ib2" id="pgAsk" title="ask tutor">🤖</button>
+        <button class="ib2" id="pgNew" title="start over">🗑️</button></div>
     </div>
-    ${py?`<div class="outlab"><span>${tr('مدخلات input() (سطر لكل قيمة، اختياري)','Input for input() (one line each, optional)')}</span></div>
-      <textarea class="stdin" id="pgIn" rows="2" spellcheck="false" autocapitalize="none" placeholder="Sara\n12"></textarea>`
-      :`<div class="outlab"><span>${tr('المعاينة','Preview')}</span></div><iframe class="pframe" id="pgFrame" sandbox="allow-scripts allow-modals" title="preview"></iframe>`}
-    <div class="outlab"><span>${py?tr('المخرجات','Output'):tr('وحدة التحكم (console)','Console')}</span>
-      <span><button id="pgReset">${tr('↺ مثال','↺ Example')}</button> <button id="pgClear">${tr('مسح','Clear')}</button></span></div>
-    <div class="out" id="pgOut"></div>
-  </div>${tabsHtml('code')}`;
+    <div class="pgmain">${main}
+      <div class="busy" id="pgBusy"><span class="spark">✨</span><span id="pgBusyT"></span><small>${tr('قد يستغرق ذلك نصف دقيقة','This can take half a minute')}</small></div></div>
+    <div class="pgbot">${vibe?`
+      ${note?`<div class="vnote"><b>✨</b><span>${esc(note)}</span></div>`:''}
+      ${PG.req[PG.lang].length<2?`<div class="vchips">${ideas.map(x=>`<button data-idea="${esc(tr(x[0],x[1]))}">💡 ${esc(tr(x[0],x[1]))}</button>`).join('')}</div>`:''}
+      <div class="vbar"><textarea id="vIn" rows="1" maxlength="2000" placeholder="${PG.req[PG.lang].length?tr('ماذا تريد أن تغيّر؟','What should I change?'):tr('صف ما تريد أن تصنعه…','Describe what you want to make…')}"></textarea>
+        <button class="tsend flip" id="vSend">➤</button></div>`
+      :`<div class="keys">${keys.map(k=>`<button data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>`}
+    </div>${tabsHtml('code')}`;
   const root=$('s-code'), ed=$('pgEd');
-  ed.value=py?PG.py:PG.web[f];
-  ed.oninput=()=>{ if(py) PG.py=ed.value; else PG.web[PG.file]=ed.value; savePG(); };
-  ed.onkeydown=e=>{
-    if(e.key==='Tab'){e.preventDefault();edInsert(py?'    ':'  ');}
-    else if(e.key==='Enter'&&!e.isComposing){
-      const v=ed.value, a=ed.selectionStart, ls=v.lastIndexOf('\n',a-1)+1, line=v.slice(ls,a);
-      let ind=(line.match(/^[ \t]*/)||[''])[0];
-      if(py&&/:\s*$/.test(line)) ind+='    '; else if(!py&&/[{(\[>]\s*$/.test(line)&&!/<\//.test(line)) ind+='  ';
-      e.preventDefault(); edInsert('\n'+ind);
-    }
-  };
+  if(ed){
+    ed.value=py?PG.py:PG.web[f];
+    ed.oninput=()=>{ if(py) PG.py=ed.value; else PG.web[PG.file]=ed.value; savePG(); };
+    ed.onkeydown=e=>{
+      if(e.key==='Tab'){e.preventDefault();edInsert(py?'    ':'  ');}
+      else if(e.key==='Enter'&&!e.isComposing){
+        const v=ed.value, a=ed.selectionStart, ls=v.lastIndexOf('\n',a-1)+1, line=v.slice(ls,a);
+        let ind=(line.match(/^[ \t]*/)||[''])[0];
+        if(py&&/:\s*$/.test(line)) ind+='    '; else if(!py&&/[{(\[>]\s*$/.test(line)&&!/<\//.test(line)) ind+='  ';
+        e.preventDefault(); edInsert('\n'+ind);
+      }
+    };
+  }
   root.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>e.preventDefault(); b.onclick=()=>edInsert(b.dataset.k==='⇥'?(py?'    ':'  '):b.dataset.k);});
+  root.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{PG.mode=b.dataset.m; if(PG.mode==='manual'&&PG.file==='view') PG.file='html'; savePG();openPlayground();});
   root.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{PG.lang=b.dataset.pl;savePG();openPlayground();});
   root.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{PG.file=b.dataset.f;savePG();openPlayground();});
-  $('pgRun').onclick=()=>{ if(py){ PYBUSY?stopPython():runPython(); } else runWeb(); };
+  $('pgRun').onclick=()=>{ if(py){ PYBUSY?stopPython():runPython(); } else { if(!preview){PG.file='view';savePG();openPlayground();} else runWeb(); } };
+  $('pgUndo').onclick=undoPG;
   $('pgDl').onclick=()=>py?downloadText('my_code.py',PG.py,'text/x-python'):downloadText('my_page.html',webDoc(false),'text/html');
   $('pgAsk').onclick=()=>{
     const code=py?'```python\n'+PG.py+'\n```':'```html\n'+webDoc(false)+'\n```';
     openChat(null); C.subject='programming'; drawLog();
     const inp=$('inp'); inp.value=tr('اشرح لي هذا الكود، وساعدني إن كان فيه خطأ:','Explain this code to me, and help me if there is a mistake:')+'\n'+code; inp.dispatchEvent(new Event('input'));
   };
-  $('pgReset').onclick=()=>ask(tr('استرجاع المثال؟','Restore the example?'),tr('سيُستبدل الكود الحالي في هذه الصفحة بالمثال.','The code on this page will be replaced by the example.'),tr('استرجاع','Restore'),()=>{
-    if(py) PG.py=PG_DEF.py; else PG.web[PG.file]=PG_DEF.web[PG.file]; savePG(); openPlayground();});
-  $('pgClear').onclick=()=>{$('pgOut').innerHTML='';};
-  if(py){const si=$('pgIn'); si.value=PG.stdin||''; si.oninput=()=>{PG.stdin=si.value;savePG();};}
+  $('pgNew').onclick=()=>ask(tr('البدء من جديد؟','Start over?'),tr('سيُستبدل الكود الحالي بالمثال. يمكنك التراجع بزر ↶.','The current code will be replaced by the example. You can undo with ↶.'),tr('ابدأ من جديد','Start over'),()=>{
+    pushHist(); if(py) PG.py=PG_DEF.py; else PG.web={...PG_DEF.web}; PG.req[PG.lang]=[]; PG.note[PG.lang]=''; savePG(); openPlayground();});
+  const clr=$('pgClear'); if(clr) clr.onclick=()=>{$('pgOut').innerHTML='';const c=$('pgConN'); if(c) c.textContent='0';};
+  const ct=$('pgConT'); if(ct) ct.onclick=()=>{PG.con=!PG.con;savePG();const o=$('pgOut');o.style.display=PG.con?'':'none';ct.firstChild.textContent=(PG.con?'▾':'▸')+' ';};
+  const si=$('pgIn'), sit=$('pgInT');
+  if(si){si.value=PG.stdin||''; si.oninput=()=>{PG.stdin=si.value;savePG();}; sit.onclick=()=>si.classList.toggle('show');}
+  const vi=$('vIn');
+  if(vi){
+    vi.oninput=()=>{vi.style.height='auto';vi.style.height=Math.min(110,vi.scrollHeight+4)+'px';};
+    vi.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();$('vSend').click();}};
+    $('vSend').onclick=()=>{const t=vi.value; vi.value=''; vibeSend(t);};
+    root.querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>vibeSend(b.dataset.idea));
+  }
   drawRunBtn();
   wireTabs(root);
   show('code');
-  if(!py) runWeb();
+  if(preview) runWeb();
+  if(py&&autoRun) runPython();
 }
 
 /* ===================== first-time tour ===================== */

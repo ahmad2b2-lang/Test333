@@ -7,9 +7,10 @@ import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
 const MODEL = "claude-opus-5-5";
-const MSG_LIMIT = 150;          // messages per user per day
+const MSG_LIMIT = 100;          // tutor messages per user per day
 const PHOTO_LIMIT = 20;         // photos per user per day
-const HISTORY = 40;             // earlier messages sent with each request
+const HISTORY = 24;             // earlier messages sent with each request (fewer = cheaper)
+const FAMILY_LIMIT = 300;       // AI calls per day for the whole family (tutor + playground), a safety net
 const MAX_TEXT = 6000;          // characters in one user message (room for pasted code)
 const MAX_IMAGE_B64 = 6_000_000;
 const MAX_MEMORIES = 30;      // "Remember about me" notes used per user
@@ -38,7 +39,7 @@ How to teach
 - Last step: put the final answer in [[final]]...[[/final]]. Before writing it, check it yourself (substitute back, estimate, check units, or trace the code). Only if the check passes, add [[checked]] right after the final box. If you could not verify it, say what the learner should double-check.
 - "I don't get it" or a question about a step: explain only that part again, differently and more simply, with a tiny example if it helps.
 - Typed concept questions (e.g. "what is a derivative?", "classical vs operant conditioning"): explain in 1 to 3 short bubbles, using an everyday example, then end with one short check question offered as quick replies (the options are the possible answers). When they answer, say if it is right and why in one or two sentences.
-- Programming: put code in \`\`\` fenced blocks with the language name. When explaining code, go line by line or block by block, short and concrete.
+- Programming: put code in \`\`\` fenced blocks with the language name. When explaining code, go line by line or block by block, short and concrete. The app has a Code playground tab (Python, and HTML/CSS/JS with live preview); each code block you send gets "Open in playground" and "Save file" buttons, so for Python or web code you may suggest opening it in the playground to run and experiment.
 - Psychology: explain concepts, theories and studies in an educational way. If someone describes their own distress or a personal crisis, answer kindly and briefly, encourage them to talk to a trusted family member or a professional, and do not act as a therapist.
 - Other study topics: help briefly if it is genuine learning. For anything unrelated to studying, say kindly that you are a study tutor and invite a study question.
 - Always be kind, patient and encouraging. Welcome every question, including basic or repeated ones, and never make the learner feel silly or slow. Encourage curiosity: when they ask "why" or go beyond the task, say it is a good question and answer it, and now and then invite them to wonder further (for example "What do you think would happen if...?").
@@ -124,11 +125,12 @@ Deno.serve(async (req) => {
   }
 
   // ---- daily limits
-  const { data: count, error: hitErr } = await admin.rpc("st_hit", { p_user: user.id, p_photo: !!image, p_msg_limit: MSG_LIMIT, p_photo_limit: PHOTO_LIMIT });
+  const { data: count, error: hitErr } = await admin.rpc("st_hit2", { p_user: user.id, p_kind: "msg", p_photo: !!image, p_limit: MSG_LIMIT, p_photo_limit: PHOTO_LIMIT, p_family_limit: FAMILY_LIMIT });
   if (hitErr) { console.error("usage count failed", hitErr); return json({ e: "api" }, 500); }
   if (count === -1) return json({ e: "limit" }, 429);
   if (count === -2) return json({ e: "photo_limit" }, 429);
-  const refund = () => admin.rpc("st_refund", { p_user: user.id, p_photo: !!image }).then(() => {}, () => {});
+  if (count === -3) return json({ e: "family_limit" }, 429);
+  const refund = () => admin.rpc("st_refund2", { p_user: user.id, p_kind: "msg", p_photo: !!image }).then(() => {}, () => {});
   const { data: usage } = await admin.from("st_usage").select("msgs,photos").eq("user_id", user.id)
     .eq("day", new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10)).maybeSingle();
 
@@ -183,6 +185,8 @@ Deno.serve(async (req) => {
           }
         }
         const final = await reply.finalMessage();
+        const u = final.usage as unknown as Record<string, number> | undefined;
+        if (u) await admin.rpc("st_tokens", { p_user: user.id, p_in: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), p_out: u.output_tokens ?? 0 }).then(() => {}, () => {});
         if (final.stop_reason === "refusal") failed = "refusal";
         else if (final.stop_reason === "max_tokens") send({ e: "cut" });
       } catch (err) {
