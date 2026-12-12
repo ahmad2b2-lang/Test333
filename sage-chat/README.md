@@ -68,7 +68,6 @@ In the repo: **Settings > Secrets and variables > Actions**.
 | Kind | Name | Value |
 |---|---|---|
 | Secret | `SUPABASE_ACCESS_TOKEN` | the access token from step 1 |
-| Secret | `SUPABASE_DB_PASSWORD` | the database password |
 | Secret | `DEEPSEEK_API_KEY` | your DeepSeek key |
 | Secret | `SIGNUP_CODE` | *optional:* an invite code so others can make accounts |
 | Variable | `SUPABASE_PROJECT_REF` | the project ref |
