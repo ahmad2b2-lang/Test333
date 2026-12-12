@@ -504,6 +504,45 @@ const riyadhDay=()=>new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
 const LIM={msgs:100,photos:20};
 let USE={msgs:0,photos:0};
 
+/* ===================== privacy: messages are encrypted on this phone ===================== */
+// The key is made from the user's PIN (PBKDF2) and never leaves the phone. Stored message text looks like "enc1:<base64>".
+let KEY=null;
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pin,uid){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pin)),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('st-enc-v1:'+uid),iterations:210000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+}
+async function keepKey(uid,k){try{localStorage.setItem('st-key-'+uid,b64(new Uint8Array(await crypto.subtle.exportKey('raw',k))));}catch(e){}}
+async function readKey(uid){try{const s=localStorage.getItem('st-key-'+uid); return s?await crypto.subtle.importKey('raw',unb64(s),{name:'AES-GCM'},true,['encrypt','decrypt']):null;}catch(e){return null;}}
+function dropKey(uid){try{localStorage.removeItem('st-key-'+uid);}catch(e){} KEY=null;}
+async function enc(text){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,new TextEncoder().encode(String(text))));
+  const all=new Uint8Array(12+ct.length); all.set(iv); all.set(ct,12); return 'enc1:'+b64(all);
+}
+async function dec(s){
+  if(typeof s!=='string'||!s.startsWith('enc1:')) return s||'';
+  try{const a=unb64(s.slice(5)); return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},KEY,a.slice(12)));}
+  catch(e){return null;}
+}
+const LOCKED=()=>'🔒 '+tr('تعذّر فتح هذه الرسالة.','This message could not be unlocked.');
+function previewOf(t){
+  return String(t).replace(/\[\[(title|subject|quick|checked)[^\]]*\]\]/gi,' ').replace(/\[\[step\s+[^:\]]*:\s*([^\]]*)\]\]/gi,'$1: ')
+    .replace(/\[\[\/?(math|hint|final|read)\]\]/gi,' ').replace(/```[\s\S]*?```/g,' [code] ').replace(/\*\*/g,'').replace(/^===$/gm,' ').replace(/\s+/g,' ').trim().slice(0,120);
+}
+// Encrypt any of this user's older messages and previews that were saved as plain text (runs once after sign-in).
+async function migratePlain(){
+  const c=await sbReady; if(!c||!KEY||!ME) return;
+  try{
+    const {data:ms}=await c.from('st_messages').select('id,content').not('content','like','enc1:%').limit(2000);
+    for(const m of ms||[]) await c.from('st_messages').update({content:await enc(m.content)}).eq('id',m.id);
+    const {data:cs}=await c.from('st_chats').select('id,preview').neq('preview','').not('preview','like','enc1:%').limit(500);
+    for(const x of cs||[]) await c.from('st_chats').update({preview:await enc(x.preview)}).eq('id',x.id);
+  }catch(e){}
+}
+let AUTH_NOTE='';
+
 /* ===================== account ===================== */
 let authMode='in';
 function drawAuth(){
@@ -516,7 +555,7 @@ function drawAuth(){
     <label class="fl"><span>${tr('اسم المستخدم','Username')}</span><input id="aU" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label class="fl"><span>${up?tr('اختر رمزاً سرياً (٤ إلى ٨ أرقام)','Choose a PIN (4 to 8 digits)'):tr('الرمز السري','PIN')}</span>
       <input id="aP" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="${up?'new-password':'current-password'}" placeholder="••••"></label>
-    <div class="aerr" id="aErr"></div>
+    <div class="aerr" id="aErr" style="${AUTH_NOTE?'color:var(--accentInk)':''}">${esc(AUTH_NOTE)}</div>
     <button class="btn" id="aGo">${up?tr('إنشاء الحساب','Create account'):tr('دخول','Sign in')}</button>
     <button class="link" id="aSw">${up?tr('لديّ حساب، تسجيل الدخول','I have an account, sign in'):tr('إنشاء حساب جديد','Create a new account')}</button>
   </div>`;
@@ -540,7 +579,10 @@ function drawAuth(){
       }
       const {data,error}=await c.auth.signInWithPassword({email:await emailFor(u),password:pinPass(p)});
       if(error||!data.user) return fail(error&&/invalid/i.test(error.message)?tr('اسم المستخدم أو الرمز غير صحيح.','Wrong username or PIN.'):tr('تعذّر تسجيل الدخول. حاول مرة أخرى.','Could not sign in. Please try again.'));
-      setMe(data.user); openChats(true); if(up) setTimeout(startTour,350); else showQuote();
+      setMe(data.user);
+      KEY=await deriveKey(p,data.user.id); await keepKey(data.user.id,KEY); AUTH_NOTE='';
+      await migratePlain();
+      openChats(true); if(up) setTimeout(startTour,350); else showQuote();
     }catch(e){fail(tr('تعذّر الاتصال. تحقق من الإنترنت.','Could not connect. Check your internet.'));}
   };
   show('auth');
@@ -555,7 +597,7 @@ async function loadChats(){
     c.from('st_chats').select('id,title,subject,preview,updated_at').order('updated_at',{ascending:false}).limit(300),
     c.from('st_usage').select('msgs,photos').eq('day',riyadhDay()).maybeSingle()
   ]);
-  if(data) CHATS=data;
+  if(data){ for(const x of data){ const t=await dec(x.preview); x.ptext=t==null?'🔒':t; } CHATS=data; }
   USE={msgs:u?u.msgs:0,photos:u?u.photos:0};
 }
 function when(ts){
@@ -600,11 +642,11 @@ function drawChats(){
 }
 function drawList(){
   const f=FILTERS.find(x=>x[0]===FILTER), q=QUERY.trim().toLowerCase();
-  const list=CHATS.filter(c=>(!f[3]||f[3].includes(c.subject))&&(!q||(c.title+' '+c.preview).toLowerCase().includes(q)));
+  const list=CHATS.filter(c=>(!f[3]||f[3].includes(c.subject))&&(!q||(c.title+' '+(c.ptext||'')).toLowerCase().includes(q)));
   $('cList').innerHTML=list.length?`<div class="sech">${tr('الأخيرة','Recent')}</div><div class="rl">${list.map(c=>{const s=subjOf(c.subject);return `
     <button class="row" data-id="${c.id}"><span class="av s-${esc(c.subject)}">${s.e}</span>
       <span class="mid"><span class="tp"><span class="t">${esc(c.title||tr('محادثة','Chat'))}</span><span class="time">${when(c.updated_at)}</span></span>
-      <span class="p">${esc(String(c.preview||'').replace(/\s*===\s*/g,' '))}</span></span></button>`;}).join('')}</div>`
+      <span class="p">${esc(String(c.ptext||'').replace(/\s*===\s*/g,' '))}</span></span></button>`;}).join('')}</div>`
     :`<div class="empty"><div class="big">💬</div>${CHATS.length?tr('لا توجد محادثات مطابقة.','No matching chats.'):tr('لا محادثات بعد. اضغط «محادثة جديدة» لتبدأ.','No chats yet. Tap “New chat” to start.')}</div>`;
   $('cList').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openChat(b.dataset.id));
 }
@@ -621,7 +663,8 @@ async function openChat(id){
     const c=await sbReady;
     const {data,error}=await c.from('st_messages').select('id,role,content,photo').eq('chat_id',id).order('id').limit(500);
     if(!C||C.id!==id) return;
-    C.loading=false; if(!error&&data) C.msgs=data.map(m=>({role:m.role,content:m.content,photo:m.photo}));
+    if(!error&&data){ const out=[]; for(const m of data){ const t=await dec(m.content); out.push({role:m.role,content:t==null?LOCKED():t,photo:m.photo,locked:t==null}); } if(!C||C.id!==id) return; C.msgs=out; }
+    C.loading=false;
     drawLog(true);
   }
 }
@@ -797,6 +840,7 @@ async function sendMsg(text){
     const c=await sbReady; const ses=c&&(await c.auth.getSession()).data.session;
     if(!ses) throw 'signin';
     const body={text,lang:S.lang,level:S.level,hints:S.hints};
+    if(C.id) body.history=C.msgs.slice(0,-2).filter(m=>!m.err&&!m.locked&&(m.content||m.photo)).slice(-24).map(m=>({role:m.role,content:m.content||'',photo:!!m.photo}));
     if(C.id) body.chat_id=C.id; else body.subject=C.subject;
     if(photo) body.image={data:photo.data,type:photo.type};
     const r=await fetch(SB_FN+'st-tutor',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY,authorization:'Bearer '+ses.access_token},body:JSON.stringify(body)});
@@ -815,9 +859,17 @@ async function sendMsg(text){
         if(o.e) code=o.e;
       }
     }
+    if(code&&code!=='cut'&&code!=='save'||!bot.content.trim()) throw code||'network';
     if(code==='cut') bot.note=tr('توقف الرد قبل اكتماله. اكتب «أكمل».','The reply stopped early. Type “continue”.');
-    else if(code==='save') bot.note=tr('تعذّر حفظ هذه الرسائل.','These messages could not be saved.');
-    else if(code||!bot.content.trim()) throw code||'network';
+    // Save both messages encrypted (the photo itself is never stored).
+    try{
+      const c2=await sbReady;
+      const r1=await c2.from('st_messages').insert([
+        {chat_id:C.id,user_id:ME.id,role:'user',content:await enc(text),photo:!!photo},
+        {chat_id:C.id,user_id:ME.id,role:'assistant',content:await enc(bot.content),photo:false}]);
+      if(r1.error) throw r1.error;
+      await c2.from('st_chats').update({preview:await enc(previewOf(bot.content))}).eq('id',C.id);
+    }catch(err){ bot.note=(bot.note?bot.note+' ':'')+tr('تعذّر حفظ هذه الرسائل.','These messages could not be saved.'); }
   }catch(e){
     code=typeof e==='string'?e:'network';
     C.msgs.splice(C.msgs.indexOf(me),2);
@@ -1307,7 +1359,7 @@ function openSettings(){
   $('sTour').onclick=()=>{openChats(false);setTimeout(startTour,150);};
   $('sHint').onclick=()=>{S.hints=!S.hints;saveS();openSettings();};
   $('sOut').onclick=()=>ask(tr('تسجيل الخروج؟','Sign out?'),tr('ستبقى محادثاتك محفوظة في حسابك.','Your chats stay saved in your account.'),tr('خروج','Sign out'),async()=>{
-    const c=await sbReady; if(c) await c.auth.signOut(); ME=null; CHATS=[]; MEMS=null; authMode='in'; drawAuth();});
+    const c=await sbReady; if(ME) dropKey(ME.id); if(c) await c.auth.signOut(); ME=null; CHATS=[]; MEMS=null; authMode='in'; drawAuth();});
   wireTabs(root);
   show('settings');
 }
@@ -1322,7 +1374,13 @@ if(vv){const fit=()=>{$('app').style.height=vv.height+'px';window.scrollTo(0,0);
   const c=await sbReady;
   if(!c){$('s-load').innerHTML=`<div class="loading">${tr('تعذّر الاتصال. تحقق من الإنترنت ثم أعد فتح الصفحة.','Could not connect. Check your internet and reopen the page.')}</div>`;return;}
   const {data}=await c.auth.getSession();
-  if(data.session&&data.session.user&&(data.session.user.user_metadata||{}).app==='step-tutor'){setMe(data.session.user);openChats(true);showQuote();}
+  if(data.session&&data.session.user&&(data.session.user.user_metadata||{}).app==='step-tutor'){
+    const u=data.session.user; KEY=await readKey(u.id);
+    if(KEY){setMe(u);openChats(true);showQuote();}
+    else{ const name=(u.user_metadata||{}).username||''; await c.auth.signOut(); authMode='in';
+      AUTH_NOTE=tr('🔒 لحماية خصوصيتك، سجّل الدخول مرة أخرى لفتح محادثاتك.','🔒 For your privacy, please sign in once more to unlock your chats.');
+      drawAuth(); const ui=$('aU'); if(ui) ui.value=name; const pi=$('aP'); if(pi) pi.focus(); }
+  }
   else drawAuth();
 })();
 </script>

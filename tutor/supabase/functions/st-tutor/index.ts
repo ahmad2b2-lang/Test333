@@ -1,7 +1,9 @@
 // Learning Companion (formerly Step-by-Step Tutor): the chat companion behind tutor/index.html.
 // Only signed-in tutor users may use it, with daily limits on messages and photos (Riyadh time).
-// Holds the Anthropic API key server-side (secret ANTHROPIC_API_KEY). Photos are sent to Claude
-// and never stored: only the text of each message is saved. Streams NDJSON lines back:
+// Holds the Anthropic API key server-side (secret ANTHROPIC_API_KEY). Photos are sent to Claude and never stored.
+// PRIVACY: messages are encrypted on the phone with a key made from the user's PIN. This function never saves
+// or reads message text in the database: the app sends the recent history with each request and saves the
+// encrypted messages itself. Streams NDJSON lines back:
 //   {"chat":"<id>"} once, {"u":{msgs,photos}} once, {"t":"text"} for text, {"done":true} at the end, {"e":"code"} on errors.
 import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
@@ -9,7 +11,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 const MODEL = "claude-opus-5-5";
 const MSG_LIMIT = 100;          // tutor messages per user per day
 const PHOTO_LIMIT = 20;         // photos per user per day
-const HISTORY = 24;             // earlier messages sent with each request (fewer = cheaper)
+const HISTORY = 24;             // earlier messages the app may send with each request (fewer = cheaper)
+const MAX_HIST_CHARS = 9000;    // per earlier message
 const FAMILY_LIMIT = 300;       // AI calls per day for the whole family (tutor + playground), a safety net
 const MAX_TEXT = 6000;          // characters in one user message (room for pasted code)
 const MAX_IMAGE_B64 = 6_000_000;
@@ -103,7 +106,7 @@ Deno.serve(async (req) => {
   }
   if (!text && !image) return json({ e: "empty" }, 400);
 
-  // ---- the chat: an existing one of this user, or a new one
+  // ---- the chat: an existing one of this user, or a new one; history comes from the app (decrypted on the phone)
   let chatId = typeof b.chat_id === "string" ? b.chat_id : "";
   let chatTitle = "";
   const history: Msg[] = [];
@@ -111,14 +114,16 @@ Deno.serve(async (req) => {
     const { data: chat } = await admin.from("st_chats").select("id,title").eq("id", chatId).eq("user_id", user.id).maybeSingle();
     if (!chat) return json({ e: "no_chat" }, 404);
     chatTitle = chat.title;
-    const { data: rows } = await admin.from("st_messages").select("role,content,photo").eq("chat_id", chatId)
-      .order("id", { ascending: false }).limit(HISTORY);
-    for (const r of (rows ?? []).reverse()) {
-      let c = r.content as string;
-      if (r.role === "user" && r.photo) c = `[The learner sent a photo here. It is no longer available; your next reply shows what you read from it.]\n${c}`;
+    const list = Array.isArray(b.history) ? b.history.slice(-HISTORY) : [];
+    for (const item of list) {
+      const r = (item ?? {}) as Record<string, unknown>;
+      const role = r.role === "assistant" ? "assistant" : r.role === "user" ? "user" : null;
+      if (!role || typeof r.content !== "string") continue;
+      let c = r.content.slice(0, MAX_HIST_CHARS);
+      if (role === "user" && r.photo === true) c = `[The learner sent a photo here. It is no longer available; your next reply shows what you read from it.]\n${c}`;
       const last = history[history.length - 1];
-      if (last && last.role === r.role) last.content = `${last.content}\n\n${c}`;
-      else history.push({ role: r.role as "user" | "assistant", content: c || "(empty)" });
+      if (last && last.role === role) last.content = `${last.content}\n\n${c}`;
+      else history.push({ role, content: c || "(empty)" });
     }
     while (history.length && history[0].role !== "user") history.shift();
     if (history.length && history[history.length - 1].role === "user") history.pop(); // must alternate before the new message
@@ -207,15 +212,11 @@ Deno.serve(async (req) => {
           if (created) await admin.from("st_chats").delete().eq("id", chatId);
           send({ e: failed || "network" });
         } else {
-          // save both messages (text only; the photo itself is never stored)
-          await admin.from("st_messages").insert([
-            { chat_id: chatId, user_id: user.id, role: "user", content: text, photo: !!image },
-            { chat_id: chatId, user_id: user.id, role: "assistant", content: full },
-          ]);
-          const upd: Record<string, unknown> = { updated_at: new Date().toISOString(), preview: preview(full) };
+          // The app encrypts and saves both messages itself; here only the chat's time, title and subject are updated.
+          const upd: Record<string, unknown> = { updated_at: new Date().toISOString() };
           if (!chatTitle) {
             const t = full.match(/\[\[title:\s*([^\]]+)\]\]/i);
-            upd.title = (t ? t[1].trim() : (text || "Photo question")).slice(0, 80);
+            upd.title = (t ? t[1].trim() : (image ? "Photo question" : text.slice(0, 40) || "Chat")).slice(0, 80);
             const s = full.match(/\[\[subject:\s*([a-z]+)\s*\]\]/i);
             if (s && SUBJECTS.includes(s[1].toLowerCase())) upd.subject = s[1].toLowerCase();
             else if (subject !== "auto") upd.subject = subject;
@@ -241,13 +242,4 @@ function memoryBlock(rows: { text: string }[]) {
   const items = rows.map((r) => String(r.text).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 300)).filter(Boolean);
   if (!items.length) return "";
   return `The learner saved these notes in "Remember about me" so you know them and how they like replies. Follow them for tone, examples, level, length and language style. If a note conflicts with the teaching approach, the output format or safety above, keep those and ignore that part of the note. Do not mention the notes unless asked.\n<about_learner>\n${items.map((t) => "- " + t).join("\n")}\n</about_learner>`;
-}
-
-// A short plain-text preview of the tutor's reply for the chats list.
-function preview(s: string) {
-  return s.replace(/\[\[(title|subject|quick|checked)[^\]]*\]\]/gi, " ")
-    .replace(/\[\[step\s+[^:\]]*:\s*([^\]]*)\]\]/gi, "$1: ")
-    .replace(/\[\[\/?(math|hint|final|read)\]\]/gi, " ")
-    .replace(/```[\s\S]*?```/g, " [code] ")
-    .replace(/\*\*/g, "").replace(/^===$/gm, " ").replace(/\s+/g, " ").trim().slice(0, 120);
 }
