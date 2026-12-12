@@ -11,8 +11,13 @@ chats are saved in your own Supabase project, and replies stream in live from De
 - Settings: your name, how the AI should respond, Fast or Thinking model
 - Arabic and English, with text direction picked automatically
 - Feels like a phone app (no zoom, slide-in menu); side menu always visible on desktop
+- **Work on your own projects:** each person can link their own GitHub and Supabase
+  accounts. The AI reads code, commits on branches, opens pull requests, checks GitHub
+  Actions, looks at tables and logs, changes the database and deploys functions. Every
+  change waits for your **Approve**, with an exact preview first (see
+  [Linking GitHub and Supabase](#linking-github-and-supabase)).
 
-It's plain HTML, CSS and JavaScript (no build step), plus two Supabase Edge Functions.
+It's plain HTML, CSS and JavaScript (no build step), plus four Supabase Edge Functions.
 
 ```
 web/                    the app (this is what gets published)
@@ -21,6 +26,8 @@ supabase/
   migrations/           database tables and security rules
   functions/chat/       talks to the AI with your secret key
   functions/signup/     creates accounts (username + PIN)
+  functions/connect/    links a person's own GitHub / Supabase accounts
+  functions/tools/      the AI's GitHub and Supabase actions
 .github/workflows/      publish to GitHub Pages, deploy to Supabase
 ```
 
@@ -69,6 +76,11 @@ In the repo: **Settings > Secrets and variables > Actions**.
 | Variable | `SUPABASE_ANON_KEY` | the anon / publishable key (it is meant to be public) |
 | Variable | `APP_NAME` | *optional:* a different name than Sage |
 | Variable | `ALLOWED_ORIGINS` | *optional:* your site address, e.g. `https://you.github.io` |
+| Secret | `TOKEN_ENCRYPTION_KEY` | *recommended:* a long random string; encrypts the GitHub / Supabase access people link |
+
+For the **Connect with GitHub / Supabase** buttons, also add the values from
+[Registering the sign-in apps](#registering-the-sign-in-apps-once) (optional: without
+them, people can still link by pasting an access token).
 
 Then turn on Pages: **Settings > Pages > Source: GitHub Actions**.
 
@@ -97,17 +109,106 @@ get a profile.
 ## Setting it up by hand (without GitHub Actions)
 
 1. **Database:** in Supabase, open **SQL Editor**, paste the contents of
-   `supabase/migrations/20261212000000_init.sql` and run it.
+   `supabase/migrations/20261212000000_init.sql` and run it, then do the same with
+   `supabase/migrations/20261213000000_connections.sql`.
 2. **Functions:** with the [Supabase CLI](https://supabase.com/docs/guides/cli):
    ```bash
    supabase link --project-ref <ref>
    supabase secrets set DEEPSEEK_API_KEY=sk-... SIGNUP_CODE=your-code
    supabase functions deploy chat --no-verify-jwt
    supabase functions deploy signup --no-verify-jwt
+   supabase functions deploy connect --no-verify-jwt
+   supabase functions deploy tools --no-verify-jwt
    ```
    (You can also add secrets in the dashboard: **Edge Functions > Secrets**.)
 3. **App:** fill in `web/config.js` with your Project URL and anon / publishable key, then
    host the `web` folder anywhere static: GitHub Pages, Netlify, Cloudflare Pages, Vercel…
+
+## Linking GitHub and Supabase
+
+Each person links **their own** accounts in **Settings > Connections**. Nothing is shared
+between people, and the person running the app never sees anyone's access.
+
+**Two ways to link:**
+
+- **Connect with GitHub / Connect with Supabase:** the usual sign-in page. On GitHub you then
+  pick **all or only some repositories** (Connections > *Choose repositories*). Needs the
+  one-time app registration below.
+- **Use an access token instead:** paste a GitHub fine-grained token or a Supabase access
+  token. Works without any registration. The Connections screen shows which permissions to give.
+
+Access is encrypted on the server (AES-GCM) and never sent back to the browser. Sign-in
+access is renewed automatically when it expires. **Disconnect** deletes it.
+
+**In a chat:** once something is linked, chips above the message box let you pick the chat's
+repository (and working branch) and Supabase project. Then just ask, for example *"Find
+why the sign-up page crashes and fix it"*. You'll see each step as a short line (tap it for
+details):
+
+- **Looking around runs on its own:** listing and reading files, searching code, issues and
+  pull requests, GitHub Actions results and logs, tables, read-only queries, edge functions
+  and logs.
+- **Every change asks first** with an *Approve / Deny* card and an exact preview: file
+  changes side by side (one column on a phone), or the SQL. This covers commits, new
+  branches, pull requests, new repositories, database changes, function deploys and secrets.
+  *Allow for the rest of this chat* skips the question in that chat (tap the chip to turn it
+  off again).
+- **The main branch is protected:** the AI works on a new branch and opens a pull request.
+  To allow commits straight to the main branch, switch it on for that repository in the
+  repository picker.
+- **Stop** works at any point. A change that is waiting for you survives a page reload.
+- The AI **can't run code** itself; to test, it pushes a branch and reads the GitHub
+  Actions results.
+- **Settings > Activity** lists everything the AI did in your accounts, including what you
+  denied.
+
+### Registering the sign-in apps (once)
+
+Whoever runs a copy of Sage does this once. `<ref>` is your Supabase project ref and
+`<app>` is where the web app is hosted (for example `https://you.github.io/sage/`).
+
+**GitHub App** (for *Connect with GitHub*): <https://github.com/settings/apps/new>
+
+1. **Name:** anything (for example *Sage for Alice*). **Homepage URL:** `<app>`.
+2. **Callback URL:** `https://<ref>.supabase.co/functions/v1/connect/callback/github`.
+   Keep **Expire user authorization tokens** ticked. Leave **Request user authorization
+   (OAuth) during installation** unticked.
+3. **Setup URL:** `<app>#/connections`, and tick **Redirect on update**, so people come back
+   to the app after choosing repositories.
+4. **Webhook:** untick **Active**.
+5. **Repository permissions:** Contents, Pull requests and Workflows: *Read and write*;
+   Issues, Actions and Metadata: *Read-only*. To let the AI create repositories, also
+   Administration: *Read and write*.
+6. **Where can this GitHub App be installed?** *Only on this account* for yourself, or
+   *Any account* if other people use your copy.
+7. Create it. Copy the **Client ID**, click **Generate a new client secret**, and note the
+   app's short name from its page address (`github.com/apps/<slug>`).
+
+Save them as `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET` (secrets) and
+`GITHUB_APP_SLUG` (variable).
+
+**Supabase OAuth app** (for *Connect with Supabase*): in the Supabase dashboard, open your
+**organization settings > OAuth Apps > Add application**.
+
+1. **Website:** `<app>`. **Redirect URI:**
+   `https://<ref>.supabase.co/functions/v1/connect/callback/supabase`.
+2. **Permissions:** read access to organizations, projects and analytics (logs); read and
+   write access to database, edge functions and secrets.
+3. Save, then copy the **Client ID** and **Client secret** into `SB_OAUTH_CLIENT_ID` and
+   `SB_OAUTH_CLIENT_SECRET` (secrets). (Supabase doesn't allow secret names that start with
+   `SUPABASE_`, hence `SB_`.)
+
+Also set `ALLOWED_ORIGINS` to your app's address: sign-in only returns people to sites on
+that list (or to `localhost`).
+
+**Good to know:**
+
+- Database changes use Supabase's migrations endpoint when your plan has it, and otherwise
+  run as a normal query (still only after you approve).
+- A new repository the AI creates may need to be added under *Choose repositories* before
+  the AI can open it (unless the app has access to all repositories).
+- The AI needs a model that supports tool calls. DeepSeek's chat models do; if you switch
+  `AI_BASE_URL` to another provider, pick a model with "function calling" / "tools".
 
 ## AI settings
 
@@ -123,7 +224,10 @@ These are Supabase secrets (Edge Functions > Secrets), or GitHub variables if yo
 | `APP_NAME` | `Sage` | The name the AI uses for itself. |
 | `MAX_INPUT_CHARS` | `200000` | Longest history sent. Older messages are dropped first. |
 | `SIGNUP_CODE` | none | Invite code for accounts after the first. |
-| `ALLOWED_ORIGINS` | any | Comma-separated sites allowed to call the functions. |
+| `ALLOWED_ORIGINS` | any | Comma-separated sites allowed to call the functions (and to return to after GitHub / Supabase sign-in). |
+| `TOKEN_ENCRYPTION_KEY` | derived from the service key | Encrypts linked GitHub / Supabase access. Changing it means everyone links again. |
+| `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_SLUG` | none | Turn on *Connect with GitHub*. |
+| `SB_OAUTH_CLIENT_ID`, `SB_OAUTH_CLIENT_SECRET` | none | Turn on *Connect with Supabase*. |
 
 DeepSeek changes model names from time to time. If replies fail with a model error, check
 the model list in your DeepSeek dashboard and set `AI_MODEL` (and `AI_THINKING_MODEL`).

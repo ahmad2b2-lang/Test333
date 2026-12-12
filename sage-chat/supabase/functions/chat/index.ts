@@ -11,12 +11,17 @@
 //                      "off" leaves it out (for other providers).
 //   APP_NAME           default Sage
 //   MAX_INPUT_CHARS    longest chat history accepted, default 200000
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { corsHeaders, env, json, serviceKey } from "../_shared/http.ts";
+import { admin, HttpError, requireUser } from "../_shared/auth.ts";
+import { corsHeaders, env, json } from "../_shared/http.ts";
+import { toolDefinitions } from "../_shared/tools.ts";
+import type { Provider } from "../_shared/providers.ts";
 
 type Msg = { role: "user" | "assistant"; content: string };
+// deno-lint-ignore no-explicit-any
+type AnyMsg = Record<string, any>;
 type Body = {
-  task?: "chat" | "title";
+  task?: "chat" | "title" | "agent";
+  context?: unknown;
   mode?: "fast" | "think";
   messages?: unknown;
   name?: unknown;
@@ -30,10 +35,6 @@ const THINK_MODEL = env("AI_THINKING_MODEL", MODEL);
 const THINK_PARAM = env("AI_THINKING_PARAM", "on").toLowerCase() !== "off";
 const APP_NAME = env("APP_NAME", "Sage");
 const MAX_INPUT = Number(env("MAX_INPUT_CHARS", "200000")) || 200000;
-
-const admin = createClient(env("SUPABASE_URL"), serviceKey(), {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
 
 function cleanMessages(raw: unknown): Msg[] | null {
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > 500) return null;
@@ -55,6 +56,59 @@ function cleanMessages(raw: unknown): Msg[] | null {
   // Most APIs want the history to start with a user turn.
   while (out.length && out[0].role !== "user") out.shift();
   return out;
+}
+
+// Messages for agent mode: user / assistant (with tool calls) / tool results.
+function cleanAgentMessages(raw: unknown): AnyMsg[] | null {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 800) return null;
+  const out: AnyMsg[] = [];
+  for (const m of raw) {
+    if (!m || typeof m !== "object") return null;
+    if (m.role === "user" && typeof m.content === "string") out.push({ role: "user", content: m.content });
+    else if (m.role === "assistant") {
+      const msg: AnyMsg = { role: "assistant", content: typeof m.content === "string" ? m.content : "" };
+      if (Array.isArray(m.tool_calls) && m.tool_calls.length) {
+        msg.tool_calls = m.tool_calls.map((c: AnyMsg) => ({
+          id: String(c.id), type: "function",
+          function: { name: String(c.function?.name ?? ""), arguments: String(c.function?.arguments ?? "{}") },
+        }));
+        // DeepSeek's thinking mode wants its reasoning passed back on tool-call turns.
+        msg.reasoning_content = typeof m.reasoning_content === "string" ? m.reasoning_content : "";
+      }
+      out.push(msg);
+    } else if (m.role === "tool" && typeof m.tool_call_id === "string" && typeof m.content === "string") {
+      out.push({ role: "tool", tool_call_id: m.tool_call_id, content: m.content });
+    } else return null;
+  }
+  // Too long: drop whole older turns (up to the next user message).
+  const size = () => JSON.stringify(out).length;
+  while (size() > MAX_INPUT) {
+    const next = out.findIndex((m, i) => i > 0 && m.role === "user");
+    if (next <= 0) return null;
+    out.splice(0, next);
+  }
+  while (out.length && out[0].role !== "user") out.shift();
+  return out.length ? out : null;
+}
+
+function agentPrompt(context: AnyMsg, services: Set<Provider>): string {
+  const lines: string[] = ["", "You can work on the user's own projects with tools:"];
+  if (services.has("github")) lines.push("- GitHub: look at repositories, files, issues and GitHub Actions; commit changes on branches and open pull requests.");
+  if (services.has("supabase")) lines.push("- Supabase: look at projects, tables, data (read-only queries) and logs; change the database with migrations, deploy edge functions, set secrets.");
+  if (context?.repo) lines.push(`This chat's GitHub repository: ${context.repo}${context.branch ? ` (working branch: ${context.branch})` : ""}.`);
+  if (context?.project?.ref) lines.push(`This chat's Supabase project: ${context.project.name || context.project.ref} (ref ${context.project.ref}).`);
+  lines.push(
+    "How to work:",
+    "- Look before you change: list and read the files involved before editing. Never guess file contents.",
+    "- Keep changes focused on what was asked. Group related file changes into one commit.",
+    "- Put code changes on a new branch (for example sage/short-topic) and open a pull request, unless the user asks otherwise.",
+    "- Every change (commit, pull request, database change, deploy, secrets) is shown to the user to approve first. If they deny it, ask what they would like instead.",
+    "- You can't run code. To test, push to a branch and check the GitHub Actions results.",
+    "- New database tables need row level security and policies.",
+    "- Finish with a short summary of what you did, with links.",
+  );
+  if (!services.size) lines.splice(0, lines.length);
+  return lines.join("\n");
 }
 
 function systemPrompt(name: string, instructions: string): string {
@@ -110,15 +164,14 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json(req, 405, { error: "Method not allowed" });
   if (!API_KEY) return json(req, 500, { error: "The DEEPSEEK_API_KEY secret is not set in Supabase." });
 
-  // Only signed-in users of this project may use the key.
-  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  if (!token) return json(req, 401, { error: "Please sign in again." });
-  const { data: auth, error: authErr } = await admin.auth.getUser(token);
-  if (authErr || !auth?.user) return json(req, 401, { error: "Please sign in again." });
-  // Accounts get a profile only through the signup function (which checks the
-  // invite code), so this blocks accounts made any other way.
-  const { data: profile } = await admin.from("profiles").select("user_id").eq("user_id", auth.user.id).maybeSingle();
-  if (!profile) return json(req, 403, { error: "This account is not set up for the app." });
+  // Only signed-in users with a profile may use the key.
+  let uid: string;
+  try {
+    uid = await requireUser(req);
+  } catch (e) {
+    if (e instanceof HttpError) return json(req, e.status, { error: e.message });
+    throw e;
+  }
 
   let body: Body;
   try {
@@ -126,11 +179,35 @@ Deno.serve(async (req) => {
   } catch {
     return json(req, 400, { error: "Bad request" });
   }
+  const name0 = typeof body.name === "string" ? body.name.slice(0, 80) : "";
+  const instr0 = typeof body.instructions === "string" ? body.instructions.slice(0, 4000) : "";
+
+  // ----- agent step: may call GitHub / Supabase tools -----
+  if (body.task === "agent") {
+    const msgs = cleanAgentMessages(body.messages);
+    if (!msgs) return json(req, 400, { error: "The conversation is too long or malformed. Start a new chat." });
+    const { data: rows } = await admin.from("connections").select("provider").eq("user_id", uid);
+    const services = new Set<Provider>((rows ?? []).map((r: { provider: Provider }) => r.provider));
+    const tools = toolDefinitions(services);
+    const think = body.mode === "think";
+    const ctxObj = body.context && typeof body.context === "object" ? body.context as AnyMsg : {};
+    const res = await callApi({
+      model: think ? THINK_MODEL : MODEL,
+      stream: true,
+      messages: [{ role: "system", content: systemPrompt(name0, instr0) + agentPrompt(ctxObj, services) }, ...msgs],
+      ...(tools.length ? { tools, tool_choice: "auto" } : {}),
+    }, think, req.signal);
+    if (!res.ok || !res.body) return upstreamError(req, res);
+    return new Response(res.body, {
+      headers: { ...corsHeaders(req), "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache" },
+    });
+  }
+
   const messages = cleanMessages(body.messages);
   if (!messages) return json(req, 400, { error: "The message could not be sent (empty or too long)." });
 
-  const name = typeof body.name === "string" ? body.name.slice(0, 80) : "";
-  const instructions = typeof body.instructions === "string" ? body.instructions.slice(0, 4000) : "";
+  const name = name0;
+  const instructions = instr0;
 
   // ----- short title for a new chat -----
   if (body.task === "title") {

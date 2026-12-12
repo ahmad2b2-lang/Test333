@@ -109,14 +109,27 @@ export class SupabaseStore {
 
   async listChats() {
     const { data, error } = await this.sb.from("conversations")
-      .select("id, title, created_at, updated_at").order("updated_at", { ascending: false }).limit(1000);
+      .select("id, title, context, auto_approve, created_at, updated_at").order("updated_at", { ascending: false }).limit(1000);
     fail(error, "Could not load your chats.");
     return data;
   }
 
-  async createChat(title = "New chat") {
-    const { data, error } = await this.sb.from("conversations").insert({ id: uuid(), title }).select("*").single();
+  async createChat(title = "New chat", extra = {}) {
+    const { data, error } = await this.sb.from("conversations").insert({ id: uuid(), title, ...extra }).select("*").single();
     fail(error, "Could not start a new chat.");
+    return data;
+  }
+
+  async updateChat(id, patch) {
+    const { error } = await this.sb.from("conversations").update(patch).eq("id", id);
+    fail(error, "Could not save the chat.");
+  }
+
+  async listToolRuns(limit = 100) {
+    const { data, error } = await this.sb.from("tool_runs")
+      .select("id, conversation_id, tool, title, kind, status, link, detail, created_at")
+      .order("created_at", { ascending: false }).limit(limit);
+    fail(error, "Could not load the activity log.");
     return data;
   }
 
@@ -202,9 +215,14 @@ export class LocalStore {
   async listChats() {
     return [...this.db.chats].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).map((c) => ({ ...c }));
   }
-  async createChat(title = "New chat") {
+  async updateChat(id, patch) {
+    const c = this.db.chats.find((x) => x.id === id);
+    if (c) { Object.assign(c, patch); this.save(); }
+  }
+  async listToolRuns() { return []; }
+  async createChat(title = "New chat", extra = {}) {
     const t = this.now();
-    const chat = { id: uuid(), title, created_at: t, updated_at: t };
+    const chat = { id: uuid(), title, context: {}, auto_approve: false, ...extra, created_at: t, updated_at: t };
     this.db.chats.push(chat); this.save();
     return { ...chat };
   }

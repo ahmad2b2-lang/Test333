@@ -1,4 +1,4 @@
-# Sets up your Supabase project: database tables + the two edge functions,
+# Sets up your Supabase project: database tables + the edge functions,
 # and stores the AI key as a Supabase secret.
 #
 # One-time setup in your GitHub repo (Settings > Secrets and variables > Actions):
@@ -11,6 +11,12 @@
 #     SUPABASE_DB_PASSWORD   the database password you chose for the project
 #     DEEPSEEK_API_KEY       from platform.deepseek.com > API keys
 #     SIGNUP_CODE            optional invite code for extra accounts
+#     TOKEN_ENCRYPTION_KEY   optional: a long random string used to encrypt the
+#                            GitHub / Supabase access people link (recommended)
+#   For "Connect with GitHub / Supabase" sign-in (optional, see README):
+#     Variables: GITHUB_APP_SLUG
+#     Secrets:   GITHUB_APP_CLIENT_ID, GITHUB_APP_CLIENT_SECRET,
+#                SB_OAUTH_CLIENT_ID, SB_OAUTH_CLIENT_SECRET
 # The workflow does nothing until SUPABASE_PROJECT_REF is set.
 name: Deploy Supabase
 
@@ -53,9 +59,17 @@ jobs:
           AI_MODEL: ${{ vars.AI_MODEL }}
           AI_THINKING_MODEL: ${{ vars.AI_THINKING_MODEL }}
           AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          TOKEN_ENCRYPTION_KEY: ${{ secrets.TOKEN_ENCRYPTION_KEY }}
+          GITHUB_APP_SLUG: ${{ vars.GITHUB_APP_SLUG }}
+          GITHUB_APP_CLIENT_ID: ${{ secrets.GITHUB_APP_CLIENT_ID }}
+          GITHUB_APP_CLIENT_SECRET: ${{ secrets.GITHUB_APP_CLIENT_SECRET }}
+          SB_OAUTH_CLIENT_ID: ${{ secrets.SB_OAUTH_CLIENT_ID }}
+          SB_OAUTH_CLIENT_SECRET: ${{ secrets.SB_OAUTH_CLIENT_SECRET }}
         run: |
           args=()
-          for name in DEEPSEEK_API_KEY SIGNUP_CODE ALLOWED_ORIGINS AI_MODEL AI_THINKING_MODEL AI_BASE_URL; do
+          for name in DEEPSEEK_API_KEY SIGNUP_CODE ALLOWED_ORIGINS AI_MODEL AI_THINKING_MODEL AI_BASE_URL \
+                      TOKEN_ENCRYPTION_KEY GITHUB_APP_SLUG GITHUB_APP_CLIENT_ID GITHUB_APP_CLIENT_SECRET \
+                      SB_OAUTH_CLIENT_ID SB_OAUTH_CLIENT_SECRET; do
             if [ -n "${!name}" ]; then args+=("$name=${!name}"); fi
           done
           if [ ${#args[@]} -gt 0 ]; then
@@ -66,5 +80,6 @@ jobs:
 
       - name: Deploy edge functions
         run: |
-          supabase functions deploy chat   --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
-          supabase functions deploy signup --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
+          for fn in chat signup connect tools; do
+            supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
+          done

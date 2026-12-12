@@ -20,6 +20,7 @@ export async function readEventStream(body, onDelta) {
     const d = ch.delta || {};
     if (d.reasoning_content) onDelta({ reasoning: d.reasoning_content });
     if (d.content) onDelta({ content: d.content });
+    if (Array.isArray(d.tool_calls) && d.tool_calls.length) onDelta({ toolCalls: d.tool_calls });
     if (ch.finish_reason) finish = ch.finish_reason;
   };
   for (;;) {
@@ -72,6 +73,57 @@ export class RemoteAI {
     }
     if (!res.ok || !res.body) throw await errorFrom(res);
     return readEventStream(res.body, onDelta);
+  }
+
+  // One step of the agent: the reply text plus any tool calls it wants to make.
+  async agentStep({ messages, mode, name, instructions, context, signal, onDelta }) {
+    let res;
+    try {
+      res = await fetch(this.store.functionUrl("chat"), {
+        method: "POST",
+        headers: await this.headers(),
+        body: JSON.stringify({ task: "agent", mode, messages, name, instructions, context }),
+        signal,
+      });
+    } catch (e) {
+      if (e.name === "AbortError") throw e;
+      throw new Error("Could not reach the server. Check your connection.");
+    }
+    if (!res.ok || !res.body) throw await errorFrom(res);
+    const out = { content: "", reasoning: "", toolCalls: [], finish: null };
+    const calls = [];
+    out.finish = await readEventStream(res.body, (d) => {
+      if (d.content) out.content += d.content;
+      if (d.reasoning) out.reasoning += d.reasoning;
+      if (d.toolCalls) {
+        for (const tc of d.toolCalls) {
+          const i = tc.index ?? calls.length;
+          const c = calls[i] || (calls[i] = { id: "", type: "function", function: { name: "", arguments: "" } });
+          if (tc.id) c.id = tc.id;
+          if (tc.function?.name) c.function.name += tc.function.name;
+          if (tc.function?.arguments) c.function.arguments += tc.function.arguments;
+        }
+      }
+      onDelta?.(d);
+    });
+    out.toolCalls = calls.filter(Boolean).map((c, i) => ({ ...c, id: c.id || `call_${Date.now()}_${i}` }));
+    return out;
+  }
+
+  // POST to one of the server functions ("tools", "connect/status", …) and return its JSON.
+  async call(fn, body = {}, signal) {
+    let res;
+    try {
+      res = await fetch(this.store.functionUrl(fn), {
+        method: "POST", headers: await this.headers(), body: JSON.stringify(body), signal,
+      });
+    } catch (e) {
+      if (e.name === "AbortError") throw e;
+      throw new Error("Could not reach the server. Check your connection.");
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Something went wrong (${res.status}).`);
+    return data;
   }
 
   async title(firstMessage) {
