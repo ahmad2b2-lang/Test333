@@ -504,7 +504,7 @@ const riyadhDay=()=>new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
 const LIM={msgs:100,photos:20};
 let USE={msgs:0,photos:0};
 
-/* ===================== privacy: messages are encrypted on this phone ===================== */
+/* ===================== privacy: messages, titles, subjects and notes are encrypted on this phone ===================== */
 // The key is made from the user's PIN (PBKDF2) and never leaves the phone. Stored message text looks like "enc1:<base64>".
 let KEY=null;
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);};
@@ -539,6 +539,13 @@ async function migratePlain(){
     for(const m of ms||[]) await c.from('st_messages').update({content:await enc(m.content)}).eq('id',m.id);
     const {data:cs}=await c.from('st_chats').select('id,preview').neq('preview','').not('preview','like','enc1:%').limit(500);
     for(const x of cs||[]) await c.from('st_chats').update({preview:await enc(x.preview)}).eq('id',x.id);
+    const {data:ts}=await c.from('st_chats').select('id,title,subject').limit(500);
+    for(const x of ts||[]){ const u={};
+      if(x.title&&!x.title.startsWith('enc1:')) u.title=await enc(x.title);
+      if(!x.subject.startsWith('enc1:')) u.subject=await enc(x.subject==='auto'?'other':x.subject);
+      if(Object.keys(u).length) await c.from('st_chats').update(u).eq('id',x.id); }
+    const {data:ns}=await c.from('st_memories').select('id,text').not('text','like','enc1:%').limit(50);
+    for(const n of ns||[]) await c.from('st_memories').update({text:await enc(n.text)}).eq('id',n.id);
   }catch(e){}
 }
 let AUTH_NOTE='';
@@ -597,7 +604,11 @@ async function loadChats(){
     c.from('st_chats').select('id,title,subject,preview,updated_at').order('updated_at',{ascending:false}).limit(300),
     c.from('st_usage').select('msgs,photos').eq('day',riyadhDay()).maybeSingle()
   ]);
-  if(data){ for(const x of data){ const t=await dec(x.preview); x.ptext=t==null?'🔒':t; } CHATS=data; }
+  if(data){ for(const x of data){
+    const t=await dec(x.preview); x.ptext=t==null?'🔒':t;
+    const ti=await dec(x.title); x.title=ti==null?'🔒':ti;
+    const su=await dec(x.subject); x.subject=su&&SUBJ[su]?su:'other';
+  } CHATS=data; }
   USE={msgs:u?u.msgs:0,photos:u?u.photos:0};
 }
 function when(ts){
@@ -842,6 +853,8 @@ async function sendMsg(text){
     const body={text,lang:S.lang,level:S.level,hints:S.hints};
     if(C.id) body.history=C.msgs.slice(0,-2).filter(m=>!m.err&&!m.locked&&(m.content||m.photo)).slice(-24).map(m=>({role:m.role,content:m.content||'',photo:!!m.photo}));
     if(C.id) body.chat_id=C.id; else body.subject=C.subject;
+    if(MEMS===null) await loadMems();
+    if(MEMS&&MEMS.length) body.notes=MEMS.filter(m=>!m.locked).map(m=>m.text);
     if(photo) body.image={data:photo.data,type:photo.type};
     const r=await fetch(SB_FN+'st-tutor',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY,authorization:'Bearer '+ses.access_token},body:JSON.stringify(body)});
     if(!r.ok||!r.body){const j=await r.json().catch(()=>({}));throw j.e||'network';}
@@ -868,7 +881,9 @@ async function sendMsg(text){
         {chat_id:C.id,user_id:ME.id,role:'user',content:await enc(text),photo:!!photo},
         {chat_id:C.id,user_id:ME.id,role:'assistant',content:await enc(bot.content),photo:false}]);
       if(r1.error) throw r1.error;
-      await c2.from('st_chats').update({preview:await enc(previewOf(bot.content))}).eq('id',C.id);
+      const cu={preview:await enc(previewOf(bot.content))};
+      if(wasNew){ if(C.title) cu.title=await enc(C.title); cu.subject=await enc(SUBJ[C.subject]?C.subject:'other'); }
+      await c2.from('st_chats').update(cu).eq('id',C.id);
     }catch(err){ bot.note=(bot.note?bot.note+' ':'')+tr('تعذّر حفظ هذه الرسائل.','These messages could not be saved.'); }
   }catch(e){
     code=typeof e==='string'?e:'network';
@@ -931,7 +946,7 @@ let MEMS=null;
 async function loadMems(){
   const c=await sbReady; if(!c) return;
   const {data,error}=await c.from('st_memories').select('id,text').order('id').limit(MEM_MAX);
-  if(!error) MEMS=data||[];
+  if(!error){ const out=[]; for(const m of data||[]){ const t=await dec(m.text); out.push(t==null?{id:m.id,text:'🔒',locked:true}:{id:m.id,text:t}); } MEMS=out; }
 }
 function drawMemory(){
   const list=MEMS||[], full=list.length>=MEM_MAX;
@@ -965,9 +980,9 @@ async function addMem(text){
   if((MEMS||[]).length>=MEM_MAX) return toast(tr('وصلت إلى الحد الأعلى (٣٠ ملاحظة).','You have reached the limit (30 notes).'));
   const btn=$('mAdd'); if(btn) btn.disabled=true;
   const c=await sbReady;
-  const {data,error}=await c.from('st_memories').insert({text}).select('id,text').single();
+  const {data,error}=await c.from('st_memories').insert({text:await enc(text)}).select('id').single();
   if(error||!data){ if(btn) btn.disabled=false; return toast(tr('تعذّر الحفظ. حاول مرة أخرى.','Could not save. Please try again.')); }
-  MEMS=[...(MEMS||[]),data]; drawMemory(); toast(tr('تم الحفظ ✓','Saved ✓'));
+  MEMS=[...(MEMS||[]),{id:data.id,text}]; drawMemory(); toast(tr('تم الحفظ ✓','Saved ✓'));
 }
 async function delMem(id){
   const c=await sbReady;
@@ -1376,7 +1391,7 @@ if(vv){const fit=()=>{$('app').style.height=vv.height+'px';window.scrollTo(0,0);
   const {data}=await c.auth.getSession();
   if(data.session&&data.session.user&&(data.session.user.user_metadata||{}).app==='step-tutor'){
     const u=data.session.user; KEY=await readKey(u.id);
-    if(KEY){setMe(u);openChats(true);showQuote();}
+    if(KEY){setMe(u); if(store.get('st-mig2-'+u.id)!=='1'){ await migratePlain(); store.set('st-mig2-'+u.id,'1'); } openChats(true);showQuote();}
     else{ const name=(u.user_metadata||{}).username||''; await c.auth.signOut(); authMode='in';
       AUTH_NOTE=tr('🔒 لحماية خصوصيتك، سجّل الدخول مرة أخرى لفتح محادثاتك.','🔒 For your privacy, please sign in once more to unlock your chats.');
       drawAuth(); const ui=$('aU'); if(ui) ui.value=name; const pi=$('aP'); if(pi) pi.focus(); }

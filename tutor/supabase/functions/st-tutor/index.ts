@@ -1,10 +1,10 @@
 // Learning Companion (formerly Step-by-Step Tutor): the chat companion behind tutor/index.html.
 // Only signed-in tutor users may use it, with daily limits on messages and photos (Riyadh time).
 // Holds the Anthropic API key server-side (secret ANTHROPIC_API_KEY). Photos are sent to Claude and never stored.
-// PRIVACY: messages are encrypted on the phone with a key made from the user's PIN. This function never saves
-// or reads message text in the database: the app sends the recent history with each request and saves the
-// encrypted messages itself. Streams NDJSON lines back:
-//   {"chat":"<id>"} once, {"u":{msgs,photos}} once, {"t":"text"} for text, {"done":true} at the end, {"e":"code"} on errors.
+// PRIVACY: messages, chat titles, subjects and "Remember about me" notes are encrypted on the phone with a key
+// made from the user's PIN. This function never saves or reads any of them in the database: the app sends the
+// recent history and the notes with each request, and saves everything encrypted itself. Streams NDJSON lines back:
+//   {"chat":"<id>"} once, {"u":{msgs,photos}} once, {"t":"text"} for text, {"done":true,title?,subject?} at the end (title/subject only for a new chat), {"e":"code"} on errors.
 import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
@@ -86,7 +86,6 @@ Deno.serve(async (req) => {
   if (!user) return json({ e: "signin" }, 401);
   const { data: member } = await admin.from("st_users").select("user_id").eq("user_id", user.id).maybeSingle();
   if (!member) return json({ e: "signin" }, 403);
-  const memP = admin.from("st_memories").select("text").eq("user_id", user.id).order("id").limit(MAX_MEMORIES);
 
   // ---- read and check the request
   let b: Record<string, unknown>;
@@ -105,15 +104,15 @@ Deno.serve(async (req) => {
     image = { data: im.data, type };
   }
   if (!text && !image) return json({ e: "empty" }, 400);
+  // "Remember about me" notes are stored encrypted, so the app decrypts them and sends them with each message.
+  const notes = (Array.isArray(b.notes) ? b.notes : []).filter((t): t is string => typeof t === "string").slice(0, MAX_MEMORIES);
 
   // ---- the chat: an existing one of this user, or a new one; history comes from the app (decrypted on the phone)
   let chatId = typeof b.chat_id === "string" ? b.chat_id : "";
-  let chatTitle = "";
   const history: Msg[] = [];
   if (chatId) {
-    const { data: chat } = await admin.from("st_chats").select("id,title").eq("id", chatId).eq("user_id", user.id).maybeSingle();
+    const { data: chat } = await admin.from("st_chats").select("id").eq("id", chatId).eq("user_id", user.id).maybeSingle();
     if (!chat) return json({ e: "no_chat" }, 404);
-    chatTitle = chat.title;
     const list = Array.isArray(b.history) ? b.history.slice(-HISTORY) : [];
     for (const item of list) {
       const r = (item ?? {}) as Record<string, unknown>;
@@ -141,7 +140,7 @@ Deno.serve(async (req) => {
 
   let created = false;
   if (!chatId) {
-    const { data: chat, error } = await admin.from("st_chats").insert({ user_id: user.id, subject: subject === "auto" ? "other" : subject }).select("id").single();
+    const { data: chat, error } = await admin.from("st_chats").insert({ user_id: user.id }).select("id").single();
     if (error || !chat) { await refund(); console.error("chat insert failed", error); return json({ e: "api" }, 500); }
     chatId = chat.id; created = true;
   }
@@ -158,7 +157,7 @@ Deno.serve(async (req) => {
     LEVEL[level],
     `Hint mode: ${hints ? "ON" : "OFF"}.`,
     subject === "auto" ? "Subject: detect it." : `Subject chosen by the learner: ${subject}.`,
-    memoryBlock((await memP).data ?? []),
+    memoryBlock(notes.map((t) => ({ text: t }))),
     created ? "This is the FIRST reply of a new chat: start with the [[title: ...]] and [[subject: ...]] lines." : "This chat already has a title: do NOT write [[title]] or [[subject]] lines.",
   ].filter(Boolean).join("\n");
 
@@ -212,17 +211,16 @@ Deno.serve(async (req) => {
           if (created) await admin.from("st_chats").delete().eq("id", chatId);
           send({ e: failed || "network" });
         } else {
-          // The app encrypts and saves both messages itself; here only the chat's time, title and subject are updated.
-          const upd: Record<string, unknown> = { updated_at: new Date().toISOString() };
-          if (!chatTitle) {
+          // The app encrypts and saves the messages, title and subject itself; here only the chat's time is updated.
+          await admin.from("st_chats").update({ updated_at: new Date().toISOString() }).eq("id", chatId);
+          let title: string | undefined, subj: string | undefined;
+          if (created) {
             const t = full.match(/\[\[title:\s*([^\]]+)\]\]/i);
-            upd.title = (t ? t[1].trim() : (image ? "Photo question" : text.slice(0, 40) || "Chat")).slice(0, 80);
+            title = (t ? t[1].trim() : (image ? "Photo question" : text.slice(0, 40) || "Chat")).slice(0, 80);
             const s = full.match(/\[\[subject:\s*([a-z]+)\s*\]\]/i);
-            if (s && SUBJECTS.includes(s[1].toLowerCase())) upd.subject = s[1].toLowerCase();
-            else if (subject !== "auto") upd.subject = subject;
+            subj = s && SUBJECTS.includes(s[1].toLowerCase()) ? s[1].toLowerCase() : subject !== "auto" ? subject : "other";
           }
-          await admin.from("st_chats").update(upd).eq("id", chatId);
-          send({ done: true, title: upd.title ?? chatTitle, subject: upd.subject });
+          send({ done: true, title, subject: subj });
         }
       } catch (err) {
         console.error("save failed", (err as Error)?.message);
