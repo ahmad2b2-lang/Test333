@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light only">
 <meta name="theme-color" content="#f2f7ff">
-<title>JS Journey – Chapter 1</title>
+<title>JS Journey</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -187,6 +187,121 @@ h1{font-size:25px;font-weight:800;margin:0;line-height:1.3}
 .dlg h2{font-family:var(--display);margin:0 0 6px;font-size:21px}
 .dlg p{margin:0 0 16px;color:var(--muted);font-size:15.5px}
 .dlg .foot{padding-top:0}
+
+/* ===== Chapter 2 additions: Program Forest (forest-green accent) ===== */
+:root{
+  --forest:#17936a;--forestInk:#0f7354;--forestSoft:#e2f5ec;--forestLine:#b9e6cf;--forestDeep:#0e6b4e;
+}
+/* region switcher */
+.regions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.reg{position:relative;display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 12px;border-radius:18px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);text-align:start}
+.reg .rn{font-family:var(--display);font-weight:800;font-size:15px;line-height:1.25}
+.reg .rs{font-size:12px;color:var(--muted);line-height:1.3}
+.reg .re{font-size:24px;flex:none}
+.reg.on{border-color:var(--accent);background:var(--accentSoft);box-shadow:0 4px 0 #a9cdff}
+.reg.on .rn{color:var(--accentInk)}
+.forest .reg.on{border-color:var(--forest);background:var(--forestSoft);box-shadow:0 4px 0 var(--forestLine)}
+.forest .reg.on .rn{color:var(--forestInk)}
+.reg .medal{position:absolute;top:-10px;right:-6px;font-size:22px}
+.reg.off{opacity:.6}
+
+/* forest banner + nodes */
+.chap.forest{background:linear-gradient(135deg,#34c48f,#12805d);box-shadow:0 6px 0 var(--forestDeep)}
+.chap.forest .ico{font-size:13px}
+.trees{position:absolute;right:66px;bottom:-6px;font-size:26px;opacity:.35;letter-spacing:-4px;pointer-events:none}
+.forest-path .node.cur{background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 7px 0 var(--forestDeep),0 0 0 8px rgba(23,147,106,.18)}
+.forest-path .node.sel{outline-color:#bfead6}
+.forest-path .bub .btn{background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 5px 0 var(--forestDeep);border-color:#8fdcbc}
+.tree-dot{align-self:center;font-size:20px;opacity:.5;margin:-8px 0}
+
+/* locked region */
+.lockcard{margin-top:18px;text-align:center;background:#fff;border:2px solid var(--line);box-shadow:0 6px 0 var(--line);border-radius:22px;padding:22px 18px}
+.lockcard .big{font-size:52px;line-height:1.1}
+.lockcard h2{font-family:var(--display);margin:8px 0 4px;font-size:22px}
+.lockcard p{margin:0;color:var(--muted);font-size:15.5px}
+.lockcard .prog{margin:16px 0 6px}
+.lockcard .prog i{background:linear-gradient(180deg,#5cb2ff,#1f7bff)}
+.misty{filter:grayscale(1);opacity:.45;pointer-events:none}
+
+/* tag in forest colour */
+.vtag.forest{color:var(--forestInk);background:var(--forestSoft);border-color:var(--forestLine)}
+
+/* loop animation in lessons */
+.mill{display:flex;align-items:center;gap:14px;margin-top:14px;background:var(--forestSoft);border:2px solid var(--forestLine);box-shadow:0 5px 0 var(--forestLine);border-radius:20px;padding:12px 14px}
+.mill .wheel{font-size:34px;animation:spin 3s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mill .cnt{flex:1}
+.mill .cnt small{display:block;font-size:13px;color:var(--forestInk);font-weight:700;font-family:var(--display)}
+.ticks{display:flex;gap:6px;margin-top:6px}
+.ticks span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:15px;background:#fff;border:2px solid var(--forestLine);color:var(--faint)}
+.ticks span.done{background:var(--forest);border-color:var(--forest);color:#fff}
+.ticks span.now{border-color:var(--forest);color:var(--forestInk);animation:pop 1s ease-in-out infinite}
+.code .hlline{display:inline-block;width:calc(100% + 28px);margin:0 -14px;padding:0 14px;background:#fff7d1;box-shadow:inset 4px 0 0 #f5b400}
+
+/* trace the loop */
+.trace{width:100%;border-collapse:separate;border-spacing:0;margin-top:12px;background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px}
+.trace th{font-family:var(--display);font-weight:800;font-size:13.5px;color:var(--muted);background:#f5f8fe;padding:8px 6px;border-bottom:2px solid var(--line)}
+.trace td{text-align:center;padding:8px 6px;font-family:var(--mono);font-weight:600;border-bottom:1px solid #eef2f9}
+.trace tr:last-child td{border-bottom:0}
+.trace td.q{color:var(--faint)}
+.trace tr.now td{background:var(--forestSoft);color:var(--forestInk)}
+.stepper{display:flex;gap:8px;margin-top:10px}
+.stepper button{flex:1;min-height:46px;border-radius:14px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-family:var(--display);font-weight:800;font-size:15px}
+.stepper button.go{border-color:var(--forest);color:var(--forestInk);background:var(--forestSoft);box-shadow:0 4px 0 var(--forestLine)}
+.stepper button:disabled{color:var(--faint)}
+.ask{font-family:var(--display);font-weight:800;font-size:17px;margin:16px 0 0}
+
+/* order the lines */
+.slots{display:flex;flex-direction:column;gap:8px;margin-top:12px;background:#f5f8fe;border:2px dashed #c9d6eb;border-radius:18px;padding:10px}
+.slot{display:flex;align-items:center;gap:8px;min-height:48px}
+.slot .no{width:26px;font-family:var(--mono);font-size:13px;color:var(--faint);text-align:center;flex:none}
+.slot .empty{flex:1;min-height:46px;border-radius:12px;border:2px dashed #d3ddee}
+.tile{flex:1;touch-action:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:14px;font-family:var(--mono);font-size:15px;font-weight:600;white-space:pre;text-align:start}
+.tile .grip{color:var(--faint);font-size:18px;letter-spacing:-2px;font-family:system-ui}
+.tile.lift{border-color:var(--forest);box-shadow:0 10px 22px rgba(23,147,106,.25);transform:rotate(-1.5deg) translateY(-2px)}
+.pool{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.pool-h{font-family:var(--display);font-weight:800;font-size:14px;color:var(--muted);margin:16px 4px 0}
+
+/* guided exercise */
+.gsteps{display:flex;gap:6px;margin:4px 0 2px}
+.gsteps i{flex:1;height:8px;border-radius:8px;background:#e2eaf6}
+.gsteps i.done{background:var(--ok)}
+.gsteps i.now{background:var(--forest)}
+.blank{display:inline-block;width:62px;min-height:32px;vertical-align:middle;border:0;border-bottom:3px solid var(--forest);background:var(--forestSoft);border-radius:8px 8px 0 0;font-family:var(--mono);font-size:15.5px;font-weight:700;color:var(--forestInk);text-align:center;padding:0 4px;outline:0}
+.blank.w2{width:44px}
+.console{margin-top:12px;background:#fbfcff;border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.console .bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#f5f8fe;border-bottom:2px solid var(--line);font-family:var(--display);font-weight:800;font-size:13.5px;color:var(--muted)}
+.console .bar .dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.console pre{margin:0;padding:10px 14px;font-family:var(--mono);font-size:15px;line-height:1.55;color:var(--ink)}
+.tools{display:flex;gap:8px;margin-top:12px}
+.tbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-family:var(--display);font-weight:800;font-size:14.5px}
+.tbtn.hint{border-color:#ffe08a;background:var(--goldSoft);color:var(--gold);box-shadow:0 4px 0 #f5d36b}
+.tbtn:disabled{color:var(--faint);box-shadow:none;background:#f3f6fb}
+.tbtn small{font-weight:600;font-size:12px}
+.btn.forest{background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 5px 0 var(--forestDeep);border-color:#8fdcbc}
+.btn.forest:active{box-shadow:0 1px 0 var(--forestDeep)}
+.goal{font-size:15.5px;line-height:1.6;color:var(--muted);margin:6px 0 0}
+
+.tile.ghost{position:fixed;z-index:50;pointer-events:none;margin:0}
+.tile.okt{border-color:var(--ok);background:var(--okSoft);box-shadow:0 4px 0 #9fe0b6}
+.tile.not{border-color:var(--bad);background:var(--badSoft);box-shadow:0 4px 0 #ffc0c3}
+.ticks{flex-wrap:wrap}
+.console .bar .dot.off{background:var(--faint)}
+.console pre.wait{color:var(--faint);font-family:inherit;font-size:14.5px}
+.blank:disabled{opacity:1;-webkit-text-fill-color:var(--forestInk)}
+.code.big{white-space:pre}
+/* Region 2 theme: forest green accent */
+.forest .btn:not(.green):not(.red):not(.white):not(.blue):not(:disabled){background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 5px 0 var(--forestDeep);border-color:#8fdcbc}
+.forest .btn:not(.green):not(.red):not(.white):not(.blue):not(:disabled):active{box-shadow:0 1px 0 var(--forestDeep)}
+.forest .prog i{background:linear-gradient(180deg,#34c48f,var(--forest))}
+.forest .lockcard .prog i{background:linear-gradient(180deg,#5cb2ff,#1f7bff)}
+.forest .node.cur{background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 7px 0 var(--forestDeep),0 0 0 8px rgba(23,147,106,.18)}
+.forest .node.sel{outline-color:#bfead6}
+.forest .vtag:not(.gold){color:var(--forestInk);background:var(--forestSoft);border-color:var(--forestLine)}
+.forest .tabs button.on{color:var(--forest)}
+.forest .chap{background:linear-gradient(135deg,#34c48f,#12805d);box-shadow:0 6px 0 var(--forestDeep)}
+.forest code{background:var(--forestSoft);color:var(--forestInk)}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -197,7 +312,7 @@ h1{font-size:25px;font-weight:800;margin:0;line-height:1.3}
 /* ===================== CONTENT (Chapter 1, in my own words) ===================== */
 const BOOK='https://eloquentjavascript.net/01_values.html';
 const CHAPTERS=[{
- id:'ch1', name:'Values, Types & Operators', icon:'1+1',
+ id:'ch1', num:1, region:'Values & Types', emoji:'🏘️', book:BOOK, name:'Values, Types & Operators', icon:'1+1',
  stops:[
  {id:'bits',emoji:'🏘️',name:'Bits Village',blurb:'What a value is, and how it is stored',sec:'Values',
   learned:['Computers store everything as bits (0 or 1)','Bits can be read as numbers, e.g. 1101 = 13','A value is a piece of data with a type','Write a value directly to create it'],
@@ -360,15 +475,197 @@ const CHAPTERS=[{
   ]}
  ]}];
 
+/* ===================== CONTENT (Chapter 2, in my own words) ===================== */
+CHAPTERS.push({
+ id:'ch2', num:2, name:'Program Structure', region:'Program Forest', emoji:'🌲', icon:'{ }', theme:'forest',
+ book:'https://eloquentjavascript.net/02_program_structure.html',
+ stops:[
+ {id:'c2-expr',emoji:'⛲',name:'Expression Spring',blurb:'Expressions, statements and the semicolon',sec:'Expressions and statements',
+  learned:['An expression is code that produces a value','A statement is a full instruction, like a whole sentence','Statements usually end with a semicolon ;','A program is a list of statements, run from top to bottom'],
+  lessons:[
+   {t:'Expressions make values',p:'Any piece of code that produces a value is an <b>expression</b>. <code>22</code> is one, and so is <code>"psycho" + "logy"</code>. Expressions can sit inside bigger expressions, like words inside a sentence.',code:'22\n(1 + 2) * 3\n!false'},
+   {t:'Statements are full instructions',p:'If an expression is a piece of a sentence, a <b>statement</b> is the whole sentence. A program is simply a list of statements, run one after another from the top.',code:'let mood = "happy";\nconsole.log(mood);'},
+   {t:'The semicolon',p:'Most statements end with a semicolon <code>;</code>. JavaScript can sometimes add a missing one for you, but its rules are tricky, so it is safer to always write it yourself.',tip:'A statement like 1; is allowed but useless: it makes a value and throws it away. Useful statements change something, like showing text or storing a value.'}
+  ],
+  qs:[
+   {k:'Pick one',q:'Which of these is an <b>expression</b>?',o:['3 * 4','let','if (','{'],a:0,why:'3 * 4 produces a value (12). The others are only parts of code.'},
+   {k:'Pick one',q:'What is a program mainly made of?',o:['A list of statements','One big expression','Only numbers','Only comments'],a:0,txt:true,one:true,why:'A program is a list of statements that run from top to bottom.'},
+   {k:'Pick one',q:'What usually ends a statement?',o:[';',':','.',','],a:0,why:'Statements usually end with a semicolon.'},
+   {k:'What will this print?',code:'console.log(2 + 3 * 2);',o:['8','10','5','2 + 3 * 2'],a:0,why:'* goes first: 3 * 2 = 6, then 2 + 6 = 8.'},
+   {k:'Spot the bug',q:'This should print 7. What is wrong?',code:'let total = 3 + 4;\nconsole.log(totl);',o:['totl is misspelled – the binding is total','3 + 4 is not 7','console.log needs quotes','let should be const'],a:0,txt:true,one:true,why:'The binding is called total, but the last line asks for totl, which does not exist.'},
+   {k:'Pick one',q:'Is <code>1;</code> a useful statement?',o:['No – it makes a value and throws it away','Yes – it prints 1','Yes – it saves 1','It causes an error'],a:0,txt:true,one:true,why:'It is allowed, but nothing happens with the value.'}
+  ]},
+ {id:'c2-bind',emoji:'🏕️',name:'Binding Camp',blurb:'let, const and var, and changing what a binding holds',sec:'Bindings',
+  learned:['let creates a binding: a name that holds on to a value','= gives an existing binding a new value','const bindings can never get a new value','var is the old way – use let and const','A binding with no value yet holds undefined'],
+  lessons:[
+   {t:'Giving a value a name',p:'To keep a value for later, give it a name with <code>let</code>. This name is called a <b>binding</b>. After that, the name stands for the value.',code:'let caught = 5 * 5;\nconsole.log(caught);\n// → 25'},
+   {t:'Changing a binding',p:'Use <code>=</code> again to point an existing binding at a new value. You do not write <code>let</code> the second time.',code:'let mood = "calm";\nmood = "busy";\nconsole.log(mood);\n// → busy',tip:'Think of a binding as a tentacle that grabs a value, not a box that holds it. Two bindings can grab the same value.'},
+   {t:'Using the old value',p:'The right side of <code>=</code> is worked out first, so a binding can use its own old value to make the new one.',code:'let debt = 140;\ndebt = debt - 35;\nconsole.log(debt);\n// → 105'},
+   {t:'const and var',p:'<code>const</code> makes a binding that keeps the same value forever. <code>var</code> is the older way to make a binding; you will see it in old code, but use <code>let</code> and <code>const</code>.',code:'const greeting = "Hello ";\nconsole.log(greeting + "Ali");\n// → Hello Ali',tip:'A binding made without a value (let x;) holds undefined until you give it one.'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'let ten = 10;\nconsole.log(ten * ten);',o:['100','20','tenten','10'],a:0,why:'ten holds 10, and 10 * 10 = 100.'},
+   {k:'What will this print?',code:'let mood = "calm";\nmood = "busy";\nconsole.log(mood);',o:['busy','calm','calmbusy','undefined'],a:0,why:'The second line points mood at a new value, "busy".'},
+   {k:'Fill the blank',q:'Which word makes a binding that can never get a new value?',code:'___ pi = 3.14;',o:['const','let','var','fixed'],a:0,why:'const bindings keep their first value.'},
+   {k:'Spot the bug',q:'Why does this cause an error?',code:'const score = 10;\nscore = 15;',o:['A const binding cannot get a new value','15 is too big','score needs quotes','There must be a space after ='],a:0,txt:true,one:true,why:'score was made with const, so it can\'t be changed. Use let if it needs to change.'},
+   {k:'What will this print?',code:'let x;\nconsole.log(x);',o:['undefined','null','0','Error'],a:0,why:'A binding with no value yet holds undefined.'},
+   {k:'Order the lines',type:'order',q:'Put the lines in order so the program prints 30.',lines:['let price = 10;','price = price * 3;','console.log(price);'],why:'Make the binding first, then change it, then print it.'}
+  ]},
+ {id:'c2-names',emoji:'🪨',name:'Name Stones',blurb:'Good binding names, reserved words, camelCase and comments',sec:'Binding names',
+  learned:['Names use letters, digits, $ and _ – but no spaces, and no digit first','Reserved words like let, if and class cannot be names','camelCase: fuzzyLittleTurtle','// hides the rest of a line; /* */ hides a whole section'],
+  lessons:[
+   {t:'Rules for names',p:'A binding name can be any word made of letters, digits, <code>$</code> and <code>_</code>. It may not start with a digit, and it may not contain spaces.',code:'let catch22 = 1;   // fine\nlet $price = 2;    // fine\nlet _hidden = 3;   // fine\n// let 22catch = 4;   not allowed'},
+   {t:'Reserved words',p:'Words that already mean something in JavaScript, like <code>let</code>, <code>if</code>, <code>for</code>, <code>return</code> and <code>class</code>, are <b>reserved</b>. You cannot use them as names.',tip:'If you get a strange "unexpected token" error, check whether one of your names is a reserved word.'},
+   {t:'camelCase',p:'Since names can\'t have spaces, long names are written in <b>camelCase</b>: start small, then give every next word a capital letter.',code:'let fuzzyLittleTurtle = "Bob";\nlet totalPrice = 40;'},
+   {t:'Comments',p:'Comments are notes for people; JavaScript skips them. <code>//</code> hides the rest of the line. <code>/* */</code> hides everything in between, even several lines.',code:'let balance = 100; // in riyals\n/* This part works out\n   the monthly total */'}
+  ],
+  qs:[
+   {k:'Pick one',q:'Which is an allowed binding name?',o:['total_2','2total','my total','let'],a:0,why:'Letters, digits and _ are fine, as long as it doesn\'t start with a digit, has no spaces and isn\'t a reserved word.'},
+   {k:'Pick one',q:'Why is <code>let if = 3;</code> not allowed?',o:['if is a reserved word','3 is too small','Names must be long','Names need a $'],a:0,txt:true,one:true,why:'if already means something in JavaScript.'},
+   {k:'Pick one',q:'Which name is written in camelCase?',o:['monthlyPrice','monthly_price','MONTHLYPRICE','Monthly price'],a:0,why:'camelCase starts small and capitalises each next word.'},
+   {k:'What will this print?',code:'// console.log(1);\nconsole.log(2);',o:['2','1','1 and 2','Nothing'],a:0,txt:true,why:'The first line is a comment, so only console.log(2) runs.'},
+   {k:'What will this print?',code:'console.log(5 /* + 10 */ + 1);',o:['6','16','5','Error'],a:0,why:'/* + 10 */ is a comment, so it is really 5 + 1.'},
+   {k:'Spot the bug',q:'Why is this line an error?',code:'let first name = "Sara";',o:['A name cannot contain a space','"Sara" needs single quotes','let needs a capital L','Names cannot contain letters'],a:0,txt:true,one:true,why:'Use firstName instead – names can\'t have spaces.'}
+  ]},
+ {id:'c2-func',emoji:'🪣',name:'Function Well',blurb:'Calling functions, arguments, console.log and return values',sec:'Functions',
+  learned:['A function is a piece of program wrapped in a value','Call a function by putting ( ) after its name','Values inside the ( ) are arguments','console.log writes values to the console','Some functions return a value, like Math.max'],
+  lessons:[
+   {t:'What is a function?',p:'A <b>function</b> is a piece of program wrapped up in a value, ready to run whenever you ask. The bindings that already exist when a program starts (like <code>console</code> and <code>Math</code>) are called the <b>environment</b>.'},
+   {t:'Calling with ( )',p:'To run – or <b>call</b> – a function, put brackets after its name. The values inside the brackets are its <b>arguments</b>. Some functions take one, some take several, some take none.',code:'console.log("Hi");\nMath.max(2, 4);'},
+   {t:'console.log',p:'<code>console.log</code> writes its arguments to the console, a hidden text area. In a browser you see it in the developer tools. Several arguments are printed with spaces between them.',code:'let x = 30;\nconsole.log("the value of x is", x);\n// → the value of x is 30'},
+   {t:'Return values',p:'Some functions hand back a value. This is called <b>returning</b> it. A returned value can be used inside a bigger expression.',code:'console.log(Math.max(2, 4));\n// → 4\nconsole.log(Math.min(2, 4) + 100);\n// → 102',tip:'Showing text on screen is a side effect. Returning is giving a value back to the code that called the function.'}
+  ],
+  qs:[
+   {k:'Pick one',q:'How do you call (run) a function named <code>greet</code>?',o:['greet()','greet','call greet','greet[]'],a:0,why:'Brackets after the name call the function.'},
+   {k:'Pick one',q:'In <code>Math.max(2, 9)</code>, what are 2 and 9?',o:['Arguments','Bindings','Comments','Statements'],a:0,txt:true,why:'Values given to a function inside its brackets are arguments.'},
+   {k:'What will this print?',code:'console.log(Math.max(3, 8, 5));',o:['8','3','5','16'],a:0,why:'Math.max returns the biggest argument.'},
+   {k:'What will this print?',code:'console.log(Math.min(2, 4) + 100);',o:['102','104','2','6'],a:0,why:'Math.min(2, 4) returns 2, then 2 + 100 = 102.'},
+   {k:'What will this print?',code:'let x = 30;\nconsole.log("x is", x);',o:['x is 30','"x is", 30','x is x','x is30'],a:0,txt:true,one:true,why:'console.log prints its arguments with a space between them.'},
+   {k:'Fill the blank',q:'Which word fills the gap to print 7?',code:'console.___(7);',o:['log','print','show','write'],a:0,why:'The function is console.log.'},
+   {k:'Spot the bug',q:'Why does this line fail?',code:'console.log "Hello";',o:['The brackets are missing, so the function isn\'t called','"Hello" needs single quotes','console must start with a capital C','Semicolons are not allowed here'],a:0,txt:true,one:true,why:'Arguments go inside brackets: console.log("Hello");'}
+  ]},
+ {id:'c2-if',emoji:'🔀',name:'If/Else Fork',blurb:'if, else if, else, and turning text into a number',sec:'Conditional execution',
+  learned:['if runs code only when its condition is true','else runs when the condition is false','else if tests another condition; the first true one wins','Number() turns text into a number (or NaN)','{ } braces group statements into a block'],
+  lessons:[
+   {t:'Choosing a path',p:'Programs don\'t have to go in a straight line. <code>if</code> runs its code only when the condition in the brackets is <b>true</b>.',code:'let age = 20;\nif (age >= 18) {\n  console.log("Welcome");\n}'},
+   {t:'Otherwise: else',p:'Add <code>else</code> for the code that should run when the condition is false. Exactly one of the two paths runs.',code:'if (age >= 18) {\n  console.log("Welcome");\n} else {\n  console.log("Too young");\n}'},
+   {t:'More paths: else if',p:'Chain <code>else if</code> to test several conditions in order. The first one that is true wins, and the rest are skipped.',code:'let num = 75;\nif (num < 10) {\n  console.log("Small");\n} else if (num < 100) {\n  console.log("Medium");\n} else {\n  console.log("Large");\n}\n// → Medium'},
+   {t:'Text to number',p:'What a person types arrives as text. <code>Number()</code> turns it into a number. If the text isn\'t a number, you get <code>NaN</code>, and <code>Number.isNaN()</code> can check for that.',code:'Number("42")       // → 42\nNumber("hello")    // → NaN\nNumber.isNaN(Number("hi"))  // → true',tip:'Braces { } group statements into a block. With a single statement they are optional, but keeping them avoids mistakes.'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'let n = 5;\nif (n > 3) {\n  console.log("big");\n} else {\n  console.log("small");\n}',o:['big','small','big small','Nothing'],a:0,txt:true,why:'5 > 3 is true, so only the first path runs.'},
+   {k:'What will this print?',code:'let num = 150;\nif (num < 10) {\n  console.log("Small");\n} else if (num < 100) {\n  console.log("Medium");\n} else {\n  console.log("Large");\n}',o:['Large','Medium','Small','Medium Large'],a:0,txt:true,why:'150 is not below 10 or 100, so the final else runs.'},
+   {k:'What will this give?',code:'Number("12") + 3',o:['15','"123"','123','NaN'],a:0,why:'Number("12") is the number 12, so this is 12 + 3.'},
+   {k:'What will this give?',code:'Number("twelve")',o:['NaN','12','0','"twelve"'],a:0,why:'"twelve" isn\'t written as digits, so Number() gives NaN.'},
+   {k:'Fill the blank',q:'Which word goes in the gap so "No" prints when the test is false?',code:'if (ok) {\n  console.log("Yes");\n} ___ {\n  console.log("No");\n}',o:['else','then','or','if'],a:0,why:'else holds the code for when the condition is false.'},
+   {k:'Spot the bug',q:'This should print "Even" for 4. Which line is wrong?',code:'let n = 4;\nif (n % 2 = 0) {\n  console.log("Even");\n}',o:['Line 2: = should be ===','Line 1: 4 needs quotes','Line 3: "Even" needs no quotes','Line 4: the } is not needed'],a:0,txt:true,one:true,why:'A single = gives a value. To compare, use === (or ==).'}
+  ]},
+ {id:'c2-while',emoji:'⚙️',name:'While Mill',blurb:'while and do loops, and loops that never end',sec:'While and do loops',
+  learned:['while repeats its body as long as its condition is true','The condition is checked before every round','do runs the body first, so it runs at least once','Something in the loop must change, or it never ends'],
+  lessons:[
+   {t:'Doing things again',p:'Printing 0, 2, 4… up to 12 with one line each would be painful. A <b>loop</b> runs the same piece of code again and again, so you write it once.'},
+   {t:'Going round with while',p:'A <code>while</code> loop checks its condition, runs the body, then checks again. It keeps going round as long as the condition is <b>true</b>.',code:'let n = 1;\nwhile (n <= 5) {\n  console.log(n);\n  n = n + 1;\n}',anim:{line:2,vals:[1,2,3,4,5],say:'Round {i} · n is {v} · prints {v}'},tip:'Something inside the loop must change, or the condition stays true and the loop never ends.'},
+   {t:'Building a result',p:'A loop can build up a result. This one works out 2 to the power of 10 by doubling <code>result</code> ten times.',code:'let result = 1;\nlet counter = 0;\nwhile (counter < 10) {\n  result = result * 2;\n  counter = counter + 1;\n}\nconsole.log(result);\n// → 1024',anim:{line:3,vals:[2,4,8,16,32,64,128,256,512,1024],say:'Round {i} · result is now {v}'}},
+   {t:'do: at least once',p:'A <code>do</code> loop runs its body <b>first</b> and checks the condition afterwards. So it always runs at least once.',code:'let tries = 0;\ndo {\n  tries = tries + 1;\n} while (tries < 3);\nconsole.log(tries);\n// → 3',tip:'The book uses do to keep asking for a name until the person actually types one.'}
+  ],
+  qs:[
+   {k:'Trace the loop',type:'trace',q:'Step through the loop. How many times does it print?',code:'let n = 0;\nwhile (n < 3) {\n  console.log(n);\n  n = n + 1;\n}',head:['Round','n','n < 3?','prints'],rows:[['1','0','yes','0'],['2','1','yes','1'],['3','2','yes','2'],['–','3','no','stops']],ask:'Number of times it prints',o:['3','4','2','Forever'],a:0,why:'It prints 0, 1 and 2. When n reaches 3, n < 3 is false and the loop stops.'},
+   {k:'Trace the loop',type:'trace',q:'Step through the loop. What does it print at the end?',code:'let x = 1;\nwhile (x < 20) {\n  x = x * 3;\n}\nconsole.log(x);',head:['Round','x < 20?','x after'],rows:[['1','yes (1)','3'],['2','yes (3)','9'],['3','yes (9)','27'],['–','no (27)','stops']],hide:2,ask:'What prints?',o:['27','9','20','81'],a:0,why:'x goes 1 → 3 → 9 → 27. 27 is not below 20, so the loop stops and 27 is printed.'},
+   {k:'Spot the bug',q:'This loop never ends. Why?',code:'let i = 0;\nwhile (i < 5) {\n  console.log(i);\n}',o:['i never changes, so i < 5 stays true','console.log stops loops','Loops can\'t start at 0','while needs a semicolon'],a:0,txt:true,one:true,why:'Add i = i + 1 inside the loop so the condition can become false.'},
+   {k:'Pick one',q:'How many times does a <code>do</code> loop run, at the very least?',o:['Once','Zero times','Twice','Ten times'],a:0,txt:true,why:'The body runs before the first check.'},
+   {k:'What will this print?',code:'let n = 10;\ndo {\n  n = n + 1;\n} while (n < 5);\nconsole.log(n);',o:['11','10','5','Nothing'],a:0,why:'The body runs once (n becomes 11). Then 11 < 5 is false, so it stops.'},
+   {k:'Order the lines',type:'order',q:'Put the lines in order so the program prints 1, 2, 3.',lines:['let n = 1;','while (n <= 3) {','  console.log(n);','  n = n + 1;','}'],why:'Make n, open the loop, print, add one, then close the loop.'}
+  ]},
+ {id:'c2-for',emoji:'🌉',name:'For Bridge',blurb:'for loops, indentation, break and continue',sec:'For loops',
+  learned:['for (start; check; update) keeps all loop parts in one place','The check runs before every round, the update after','Indentation shows which code is inside a block','break leaves a loop at once; continue skips to the next round'],
+  lessons:[
+   {t:'for loops',p:'Most loops follow one pattern: make a counter, check it, update it. A <code>for</code> loop puts all three in its brackets, separated by semicolons.',code:'for (let i = 0; i <= 6; i = i + 2) {\n  console.log(i);\n}\n// → 0 2 4 6',anim:{line:1,vals:[0,2,4,6],say:'Round {i} · i is {v} · prints {v}'}},
+   {t:'The three parts',p:'Part <b>1</b> runs once at the start. Part <b>2</b> is checked before every round – the loop stops when it is false. Part <b>3</b> runs after every round.',code:'for (let i = 0;   // 1. start\n     i < 3;       // 2. check\n     i = i + 1) { // 3. update\n  console.log(i);\n}'},
+   {t:'Indenting',p:'Spaces at the start of a line don\'t change what the program does, but they show which code sits inside which block. Each new block moves a couple of spaces in.',code:'if (false != true) {\n  console.log("That makes sense.");\n  if (1 < 2) {\n    console.log("No surprise there.");\n  }\n}'},
+   {t:'break and continue',p:'<code>break</code> jumps straight out of the loop. <code>continue</code> skips the rest of this round and moves on to the next one.',code:'for (let current = 20; ; current = current + 1) {\n  if (current % 7 == 0) {\n    console.log(current);\n    break;\n  }\n}\n// → 21',tip:'That loop has no check part, so only break can stop it. Without break it would run forever.'}
+  ],
+  qs:[
+   {k:'Trace the loop',type:'trace',q:'Step through the loop. What does <code>total</code> hold at the end?',code:'let total = 0;\nfor (let i = 1; i <= 4; i = i + 1) {\n  total = total + i;\n}',head:['Round','i','i <= 4?','total'],rows:[['1','1','yes','1'],['2','2','yes','3'],['3','3','yes','6'],['4','4','yes','10'],['–','5','no','stops']],hide:3,ask:'Final value of total',o:['10','4','6','15'],a:0,why:'total adds 1 + 2 + 3 + 4 = 10. Then i is 5, the check fails and the loop stops.'},
+   {k:'Trace the loop',type:'trace',q:'Step through the loop. How many times does it run?',code:'for (let i = 10; i > 0; i = i - 3) {\n  console.log(i);\n}',head:['Round','i','i > 0?'],rows:[['1','10','yes'],['2','7','yes'],['3','4','yes'],['4','1','yes'],['–','-2','no']],ask:'Number of rounds',o:['4','3','10','5'],a:0,why:'i is 10, 7, 4, 1. The next value, -2, fails the check.'},
+   {k:'What will this print?',code:'for (let i = 1; i <= 10; i = i + 1) {\n  if (i == 4) break;\n  console.log(i);\n}',o:['1 2 3','1 2 3 4','4','1 to 10'],a:0,why:'When i reaches 4, break leaves the loop before printing.'},
+   {k:'What will this print?',code:'for (let i = 1; i <= 4; i = i + 1) {\n  if (i == 2) continue;\n  console.log(i);\n}',o:['1 3 4','1 2 3 4','1','3 4'],a:0,why:'continue skips the print only for round 2.'},
+   {k:'Pick one',q:'In <code>for (let i = 0; i &lt; 5; i = i + 1)</code>, which part decides when the loop stops?',o:['i < 5','let i = 0','i = i + 1','for'],a:0,why:'The middle part is the check. When it is false, the loop stops.'},
+   {k:'Spot the bug',q:'This should print 1 to 3, but it prints nothing. Why?',code:'for (let i = 1; i > 3; i = i + 1) {\n  console.log(i);\n}',o:['The check should be i <= 3','i should start at 0','console.log must be outside','The update should be i - 1'],a:0,txt:true,one:true,why:'1 > 3 is false straight away, so the loop never runs.'},
+   {k:'Order the lines',type:'order',q:'Put the lines in order so the program prints 0, 1, 2.',lines:['let stop = 3;','for (let i = 0; i < stop; i = i + 1) {','  console.log(i);','}'],why:'stop has to exist before the loop uses it.'}
+  ]},
+ {id:'c2-short',emoji:'🕳️',name:'Shortcut Tunnel',blurb:'+=, -=, *=, ++ and --',sec:'Updating bindings succinctly',
+  learned:['x += 5 is short for x = x + 5','-=, *= and /= work the same way','x++ adds 1 and x-- takes 1 away','Shortcuts make loops neater: i++'],
+  lessons:[
+   {t:'Short ways to update',p:'Changing a binding based on its old value is so common that JavaScript has shortcuts. <code>+=</code> adds to what is already there.',code:'let counter = 0;\ncounter += 1;   // same as counter = counter + 1\nconsole.log(counter);\n// → 1'},
+   {t:'The whole family',p:'The same trick works with the other maths operators.',code:'let n = 10;\nn -= 4;   // n is 6\nn *= 2;   // n is 12\nn /= 3;   // n is 4'},
+   {t:'++ and --',p:'Adding or taking away exactly one is even shorter: <code>++</code> and <code>--</code>.',code:'let lives = 3;\nlives--;   // 2\nlives++;   // 3'},
+   {t:'Neater loops',p:'With these shortcuts, loops become shorter and easier to read.',code:'for (let number = 0; number <= 12; number += 2) {\n  console.log(number);\n}\n// → 0 2 4 6 8 10 12',tip:'i++ is the update you will see most often in for loops.'}
+  ],
+  qs:[
+   {k:'What will this give?',q:'What does <code>x</code> hold after these lines?',code:'let x = 7;\nx += 3;',o:['10','7','3','73'],a:0,why:'x += 3 means x = x + 3.'},
+   {k:'What will this give?',q:'What does <code>n</code> hold after these lines?',code:'let n = 5;\nn *= 4;\nn -= 2;',o:['18','20','12','10'],a:0,why:'5 × 4 = 20, then 20 − 2 = 18.'},
+   {k:'What will this give?',q:'What does <code>lives</code> hold after these lines?',code:'let lives = 3;\nlives--;\nlives--;\nlives++;',o:['2','1','3','4'],a:0,why:'3 → 2 → 1 → 2.'},
+   {k:'Fill the blank',q:'Which shortcut means <code>score = score - 5</code>?',code:'score ___ 5;',o:['-=','=-','--','-5'],a:0,why:'-= takes the value away from what is already there.'},
+   {k:'Trace the loop',type:'trace',q:'Step through the loop. What does it print?',code:'let n = 1;\nfor (let i = 0; i < 4; i++) {\n  n *= 2;\n}\nconsole.log(n);',head:['Round','i','n after'],rows:[['1','0','2'],['2','1','4'],['3','2','8'],['4','3','16'],['–','4','stops']],hide:2,ask:'What prints?',o:['16','8','32','4'],a:0,why:'n doubles four times: 2, 4, 8, 16.'},
+   {k:'Order the lines',type:'order',q:'Put the lines in order so the program prints 3, 2, 1.',lines:['let count = 3;','while (count > 0) {','  console.log(count);','  count--;','}'],why:'Print first, then take one away, until count reaches 0.'}
+  ]},
+ {id:'c2-switch',emoji:'🚦',name:'Switch Junction',blurb:'switch, case, break and default',sec:'Dispatching on a value with switch',
+  learned:['switch jumps to the case that matches one value','Each case usually ends with break','Without break, the code falls into the next case','default runs when no case matches'],
+  lessons:[
+   {t:'One value, many paths',p:'A long chain of <code>if</code> / <code>else if</code> that keeps checking one value can be written as a <code>switch</code>. It jumps to the <code>case</code> whose label matches.',code:'let weather = "rainy";\nswitch (weather) {\n  case "rainy":\n    console.log("Take an umbrella.");\n    break;\n  case "sunny":\n    console.log("Wear light clothes.");\n    break;\n}'},
+   {t:'Don\'t forget break',p:'After jumping to a case, JavaScript keeps running downwards – even into the next case – until it meets <code>break</code>. This is called <b>falling through</b>.',code:'switch ("sunny") {\n  case "sunny":\n    console.log("Light clothes.");\n  case "cloudy":\n    console.log("Go outside.");\n    break;\n}\n// → Light clothes.\n// → Go outside.',tip:'Falling through can be handy when two cases share code, but more often a missing break is a bug.'},
+   {t:'default',p:'<code>default</code> runs when no case matches. It works like the final <code>else</code>.',code:'switch ("snowy") {\n  case "rainy":\n    console.log("Umbrella");\n    break;\n  default:\n    console.log("Unknown weather!");\n    break;\n}\n// → Unknown weather!'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'switch (2) {\n  case 1:\n    console.log("one");\n    break;\n  case 2:\n    console.log("two");\n    break;\n  default:\n    console.log("other");\n}',o:['two','one','other','two other'],a:0,why:'The value is 2, so it jumps to case 2, prints, then break stops it.'},
+   {k:'What will this print?',code:'switch ("b") {\n  case "a":\n    console.log("A");\n    break;\n  default:\n    console.log("?");\n}',o:['?','A','b','Nothing'],a:0,why:'No case matches "b", so default runs.'},
+   {k:'What will this print?',code:'switch (1) {\n  case 1:\n    console.log("one");\n  case 2:\n    console.log("two");\n    break;\n  case 3:\n    console.log("three");\n}',o:['one two','one','one two three','two'],a:0,why:'case 1 has no break, so it falls into case 2, then break stops it.'},
+   {k:'Pick one',q:'When does <code>default</code> run?',o:['When no case matches','Always, first','Only after a break','When the value is 0'],a:0,txt:true,one:true,why:'default is the fallback, like a final else.'},
+   {k:'Fill the blank',q:'Which word stops the code from falling into the next case?',code:'case "red":\n  console.log("Stop");\n  ___;',o:['break','stop','end','exit'],a:0,why:'break leaves the switch.'},
+   {k:'Spot the bug',q:'For "tea" this prints "Hot drink" and also "Cold drink". What is missing?',code:'switch (drink) {\n  case "tea":\n    console.log("Hot drink");\n  case "juice":\n    console.log("Cold drink");\n    break;\n}',o:['A break after the "Hot drink" line','A default case','Quotes around drink','A semicolon after switch'],a:0,txt:true,one:true,why:'Without break, "tea" falls through into the "juice" case.'}
+  ]},
+ {id:'c2-castle',emoji:'🏰',name:'Forest Castle',boss:true,guided:true,blurb:'Build the book\'s 3 exercises step by step',sec:'Exercises',
+  learned:['You finished Chapter 2: program structure!','You built a triangle loop, FizzBuzz and a chessboard','Next in the book: Chapter 3 – Functions'],
+  lessons:[
+   {t:'The Forest Castle',p:'The book ends Chapter 2 with three small programs: <b>Looping a Triangle</b>, <b>FizzBuzz</b> and <b>Chessboard</b>. Here you build each one step by step: fill the gaps, press <b>Run</b>, and see what it prints.',tip:'Stuck? A hint costs one star. After 3 wrong tries you can see the solution (also one star). Finish all three to earn the Chapter 2 badge.'}
+  ],
+  ex:[
+   {name:'Looping a Triangle',goal:'Print a triangle of # signs, 7 lines tall. Line 1 has one #, line 7 has seven.',
+    steps:[
+     {say:'Strings know how long they are. Fill the gap to print how many characters "###" has.',code:'console.log("###".[[0]]);',ans:[['length']],out:'3',hint:'It is a property whose name ends in "th".'},
+     {say:'Now a loop that prints a line 7 times.',code:'for (let n = 1; n <= [[0]]; n++) {\n  console.log("#");\n}',ans:[['7']],out:'#\n#\n#\n#\n#\n#\n#',hint:'n counts from 1. How many lines do you want?'},
+     {say:'Make the line grow: start at "#" and add one more # every round. Stop after 7 lines.',code:'for (let line = "#"; line.length < [[0]]; line += [[1]]) {\n  console.log(line);\n}',ans:[['8'],['"#"']],out:'#\n##\n###\n####\n#####\n######\n#######',hint:'The last line has 7 characters, so the loop must stop when the length reaches 8. Add a string with one # in quotes.'}
+    ]},
+   {name:'FizzBuzz',goal:'Print the numbers 1 to 100. Numbers divisible by 3 become "Fizz", by 5 become "Buzz", and by both become "FizzBuzz".',
+    steps:[
+     {say:'First, a loop that prints 1 to 100.',code:'for (let n = 1; n <= [[0]]; n++) {\n  console.log(n);\n}',ans:[['100']],out:'1\n2\n3\n4\n5\n…\n100',hint:'The last number to print is 100.'},
+     {say:'Swap numbers divisible by 3 for "Fizz" and by 5 for "Buzz". The % operator gives the remainder.',code:'for (let n = 1; n <= 100; n++) {\n  if (n % [[0]] == 0) console.log("Fizz");\n  else if (n % [[1]] == 0) console.log("Buzz");\n  else console.log(n);\n}',ans:[['3'],['5']],out:'1\n2\nFizz\n4\nBuzz\nFizz\n7\n…',hint:'A number is divisible by 3 when n % 3 is 0.'},
+     {say:'Check "both" first, so 15 prints FizzBuzz. Divisible by 3 and by 5 means divisible by 15.',code:'for (let n = 1; n <= 100; n++) {\n  if (n % [[0]] == 0) console.log("FizzBuzz");\n  else if (n % 3 == 0) console.log("Fizz");\n  else if (n % 5 == 0) console.log("Buzz");\n  else console.log(n);\n}',ans:[['15']],out:'1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n…',hint:'The smallest number that 3 and 5 both divide into.'}
+    ]},
+   {name:'Chessboard',goal:'Build one string that shows an 8×8 grid of spaces and # signs, with a new line after each row, so it looks like a chessboard.',
+    steps:[
+     {say:'Start with the size and an empty string for the board.',code:'let size = [[0]];\nlet board = [[1]];',ans:[['8'],['""']],out:'(nothing printed yet)',hint:'An empty string is two quotes with nothing between them.'},
+     {say:'Two loops: y for rows, x for columns. When x + y is even add a space, otherwise a #. End each row with a new line.',code:'for (let y = 0; y < size; y++) {\n  for (let x = 0; x < size; x++) {\n    if ((x + y) % [[0]] == 0) board += " ";\n    else board += "#";\n  }\n  board += [[1]];\n}',ans:[['2'],['"\\n"']],out:'(the board is built – print it next)',hint:'Even numbers leave remainder 0 when divided by 2. A new line is written "\\n".'},
+     {say:'Print the board.',code:'console.log([[0]]);',ans:[['board']],out:' # # # #\n# # # # \n # # # #\n# # # # \n # # # #\n# # # # \n # # # #\n# # # # ',hint:'Print the binding that holds the whole grid.'}
+    ]}
+  ]}
+ ]});
+
 /* ===================== STATE & SAVING ===================== */
 const LS='jsj-progress-v1';
 let S={stops:{},updated:0};   // stops[id] = {stars, done:true, plays}
 try{ const r=JSON.parse(localStorage.getItem(LS)||'null'); if(r&&r.stops) S=r; }catch(e){}
 function save(){ S.updated=Date.now(); try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){} queuePush(); }
 
-const CH=CHAPTERS[0], STOPS=CH.stops;
+const RK='jsj-region';
+let CI=0, CH=CHAPTERS[0], STOPS=CH.stops;
+function setChapter(i){ CI=i; CH=CHAPTERS[i]; STOPS=CH.stops; try{ localStorage.setItem(RK,String(i)); }catch(e){} }
+try{ const r=+localStorage.getItem(RK); if(r>0&&r<CHAPTERS.length){ CI=r; CH=CHAPTERS[r]; STOPS=CH.stops; } }catch(e){}
+const ALL=()=>CHAPTERS.flatMap(c=>c.stops);
+const chDone=c=>c.stops.every(s=>S.stops[s.id]&&S.stops[s.id].done);
+const chOpen=i=>i===0||chDone(CHAPTERS[i-1]);
 const doneCount=()=>STOPS.filter(s=>S.stops[s.id]&&S.stops[s.id].done).length;
-const starTotal=()=>STOPS.reduce((n,s)=>n+((S.stops[s.id]&&S.stops[s.id].stars)||0),0);
+const starTotal=()=>ALL().reduce((n,s)=>n+((S.stops[s.id]&&S.stops[s.id].stars)||0),0);
 const curIndex=()=>{ const i=STOPS.findIndex(s=>!(S.stops[s.id]&&S.stops[s.id].done)); return i<0?STOPS.length:i; };
 
 /* ===================== SUPABASE (same accounts as Qudurat Patterns) ===================== */
@@ -420,10 +717,10 @@ addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'
 /* ===================== HELPERS ===================== */
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KW=/^(typeof|true|false|null|undefined|NaN|Infinity|let|const)$/;
+const KW=/^(typeof|true|false|null|undefined|NaN|Infinity|let|const|var|if|else|while|do|for|switch|case|break|continue|default|function|return)$/;
 function hl(src){
   let out='', i=0;
-  const re=/(\/\/[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?(?:e\d+)?\b)|([A-Za-z_]\w*)|(===|!==|==|!=|>=|<=|&&|\|\||\?\?|[+\-*/%<>!?:])/g;
+  const re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?(?:e\d+)?\b)|([A-Za-z_]\w*)|(===|!==|==|!=|>=|<=|&&|\|\||\?\?|[+\-*/%<>!?:])/g;
   let m;
   while((m=re.exec(src))){
     out+=esc(src.slice(i,m.index)); i=re.lastIndex;
@@ -439,10 +736,11 @@ const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.rand
 const stars=(n,cls='')=>'★'.repeat(n)+`<span class="off">${'★'.repeat(3-n)}</span>`;
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 
-let view={name:'map'}, lastArrive=null;
+let view={name:'map'}, lastArrive=null, animT=0;
 function go(v){ view=v; render(); scrollTo(0,0); }
 function render(){
-  ({map,notes,progress,account,lesson,quiz,result,fail}[view.name]||map)();
+  clearInterval(animT); app.className=CH.theme||'';
+  ({map,notes,progress,account,lesson,quiz,guided,result,fail}[view.name]||map)();
 }
 
 /* ===================== MAP ===================== */
@@ -457,14 +755,24 @@ function bindTabs(){ app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=
 function hud(title){
   return `<div class="hud"><h1>${title}</h1><span class="hpill">⭐ ${starTotal()}</span></div>`;
 }
+function regions(){
+  return `<div class="regions">${CHAPTERS.map((c,i)=>{
+    const open=chOpen(i), done=chDone(c);
+    return `<button class="reg ${i===CI?'on':''} ${open?'':'off'}" data-reg="${i}"><span class="re">${open?c.emoji:'🔒'}</span><span><span class="rn">Chapter ${c.num}</span><br><span class="rs">${esc(c.region)}</span></span>${done?'<span class="medal">🏅</span>':''}</button>`;
+  }).join('')}</div>`;
+}
+function bindRegions(){
+  app.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.reg; if(i===CI) return; setChapter(i); lastArrive=null; go({name:'map'}); });
+}
 function map(){
+  if(!chOpen(CI)) return lockedMap();
   const cur=curIndex(), dc=doneCount(), sel=view.sel!=null?view.sel:Math.min(cur,STOPS.length-1);
   let rows='';
   STOPS.forEach((s,i)=>{
     const st=S.stops[s.id]||{}, done=!!st.done, isCur=i===cur, locked=i>cur;
     const cls=done?'done':isCur?'cur':'todo';
     const label=s.boss&&!done?'🏰':done?'✓':i+1;
-    const sub=done?`<span class="stars">${starTxt(st.stars||0)}</span>`:isCur?'<small>You are here</small>':`<small>${s.boss?'Final challenge':'Locked'}</small>`;
+    const sub=done?`<span class="stars">${starTxt(st.stars||0)}</span>`:isCur?'<small>You are here</small>':`<small>${s.boss?(s.guided?'Final challenge · 3 exercises':'Final challenge'):'Locked'}</small>`;
     rows+=`<button class="row ${locked?'todo':''}" data-i="${i}" style="margin-left:${OFFS[i%OFFS.length]}%">
       <div class="node ${cls} ${s.boss?'boss':''} ${i===sel?'sel':''} ${lastArrive===i?'arrive':''}">${label}${isCur?'<span class="me">🧭</span>':''}</div>
       <div class="place"><b>${s.boss?'':s.emoji+' '}${esc(s.name)}</b>${sub}</div></button>`;
@@ -477,19 +785,41 @@ function map(){
             ${done2?`<button class="btn white" data-lessons="${i}">Read the lessons</button>`:''}</div>`;
     }
   });
-  if(cur>=STOPS.length) rows+=`<div class="card center" style="margin-top:6px"><div class="sech">🏅 Chapter 1 badge earned</div><p>You finished the whole journey. Replay any stop to sharpen up.</p></div>`;
-  app.innerHTML=`<div class="screen">${hud('JS Journey')}
-    <div class="chap"><div class="tx"><div class="lvl">Chapter 1</div><div class="t">${esc(CH.name)}</div>
+  if(cur>=STOPS.length){
+    const nx=CHAPTERS[CI+1];
+    rows+=`<div class="card center" style="margin-top:6px"><div class="sech">🏅 Chapter ${CH.num} badge earned</div><p>You finished this region. Replay any stop to sharpen up.</p>${nx?`<button class="btn" data-next style="margin-top:12px">Go to ${esc(nx.region)}</button>`:''}</div>`;
+  }
+  app.innerHTML=`<div class="screen">${hud('JS Journey')}${regions()}
+    <div class="chap"><div class="tx"><div class="lvl">Chapter ${CH.num}${CI>0?' · Region '+(CI+1):''}</div><div class="t">${esc(CH.name)}</div>
       <div class="s">${dc} of ${STOPS.length} stops cleared</div><span class="bar"><i style="width:${dc/STOPS.length*100}%"></i></span></div>
+      ${CH.theme==='forest'?'<span class="trees">🌲🌲🌳</span>':''}
       <div class="ico">${CH.icon}</div></div>
     <div class="path">${rows}</div>${tabs('map')}</div>`;
   app.querySelectorAll('.row').forEach(r=>r.onclick=()=>{ view.sel=+r.dataset.i; lastArrive=null; render(); });
   const b=app.querySelector('[data-start]'); if(b) b.onclick=()=>startStop(+b.dataset.start);
   const l=app.querySelector('[data-lessons]'); if(l) l.onclick=()=>go({name:'lesson',i:+l.dataset.lessons,k:0,review:true});
-  bindTabs();
+  const nb=app.querySelector('[data-next]'); if(nb) nb.onclick=()=>{ setChapter(CI+1); go({name:'map'}); };
+  bindTabs(); bindRegions();
   const target=app.querySelector('.node.sel');
   if(target&&view.scroll!==false){ target.scrollIntoView({block:'center'}); view.scroll=false; }
   lastArrive=null;
+}
+function lockedMap(){
+  const prev=CHAPTERS[CI-1], pd=prev.stops.filter(s=>S.stops[s.id]&&S.stops[s.id].done).length;
+  app.innerHTML=`<div class="screen">${hud('JS Journey')}${regions()}
+    <div class="lockcard">
+      <div class="big">${CH.emoji}🔒${CH.emoji}</div>
+      <h2>${esc(CH.region)} is locked</h2>
+      <p>Earn the Chapter ${prev.num} badge to open this region. Beat the final challenge at the end of Chapter ${prev.num}.</p>
+      <div class="prog"><i style="width:${pd/prev.stops.length*100}%"></i></div>
+      <p style="font-size:13.5px">Chapter ${prev.num}: ${pd} of ${prev.stops.length} stops cleared</p>
+      <div class="foot"><button class="btn blue" id="backch">Back to Chapter ${prev.num}</button></div>
+    </div>
+    <div class="path misty" style="margin-top:22px;padding-bottom:0">
+      ${STOPS.slice(0,2).map((s,i)=>`<div class="row" style="margin-left:${OFFS[i]}%"><div class="node todo">${i+1}</div><div class="place"><b>${s.emoji} ${esc(s.name)}</b></div></div>`).join('')}
+    </div>${tabs('map')}</div>`;
+  app.querySelector('#backch').onclick=()=>{ setChapter(CI-1); go({name:'map'}); };
+  bindTabs(); bindRegions();
 }
 function startStop(i){
   const done=S.stops[STOPS[i].id]&&S.stops[STOPS[i].id].done;
@@ -497,17 +827,22 @@ function startStop(i){
 }
 
 /* ===================== LESSON ===================== */
+function codeLines(src,line){
+  return src.split('\n').map((t,j)=>j===line?`<span class="hlline">${hl(t)||' '}</span>`:hl(t)).join('\n');
+}
 function lesson(){
-  const s=STOPS[view.i], L=s.lessons, k=view.k, c=L[k];
+  const s=STOPS[view.i], L=s.lessons, k=view.k, c=L[k], an=c.anim;
+  const ticks=an?an.vals.map((v,j)=>`<span data-t="${j}">${esc(v)}</span>`).join(''):'';
   app.innerHTML=`<div class="screen">
     <div class="ltop"><div class="prog"><i style="width:${(k+1)/L.length*100}%"></i></div><button class="x" id="close" aria-label="Close">✕</button></div>
     <div class="step" style="display:flex;flex-direction:column">
       <span class="vtag">${s.boss?'🏰':s.emoji} ${esc(s.name)} · ${k+1} of ${L.length}</span>
       <h2 class="vtitle">${esc(c.t)}</h2>
       <p class="vline">${c.p}</p>
-      ${c.code?`<div class="code">${hl(c.code)}</div>`:''}
+      ${c.code?`<div class="code">${an?codeLines(c.code,an.line):hl(c.code)}</div>`:''}
+      ${an?`<div class="mill"><span class="wheel">⚙️</span><div class="cnt"><small id="say">&nbsp;</small><div class="ticks">${ticks}</div></div></div>`:''}
       ${c.tip?`<div class="tip"><span>💡</span><span>${esc(c.tip)}</span></div>`:''}
-      <div class="book">📖 Read more: <a href="${BOOK}" target="_blank" rel="noopener">Eloquent JavaScript · Ch. 1 · ${esc(s.sec)}</a></div>
+      <div class="book">📖 Read more: <a href="${CH.book}" target="_blank" rel="noopener">Eloquent JavaScript · Ch. ${CH.num} · ${esc(s.sec)}</a></div>
     </div>
     <div class="foot">
       ${k>0?'<button class="back" id="prev" aria-label="Back">←</button>':''}
@@ -520,50 +855,142 @@ function lesson(){
     else if(view.review) go({name:'map',sel:view.i});
     else startQuiz(view.i,false);
   };
+  if(an){
+    let r=0; const say=app.querySelector('#say'), tk=[...app.querySelectorAll('[data-t]')];
+    const tick=()=>{
+      tk.forEach((t,j)=>t.className=j<r?'done':j===r?'now':'');
+      if(r<an.vals.length) say.textContent=an.say.replace('{i}',r+1).replace(/\{v\}/g,an.vals[r]);
+      else say.textContent='Condition is false – the loop stops';
+      r=r>an.vals.length?0:r+1;
+    };
+    tick(); animT=setInterval(tick,1200);
+  }
 }
 
 /* ===================== CHALLENGE ===================== */
 function startQuiz(i,replay){
   const s=STOPS[i];
+  if(s.guided) return go({name:'guided',i,e:0,s:0,tries:0,solved:false,hint:false,sol:false,cost:0,replay,vals:[]});
   const qs=(replay?shuffle(s.qs):s.qs).map(q=>{
+    if(q.type==='order'){
+      let pool; do{ pool=shuffle(q.lines.map((t,j)=>j)); }while(q.lines.length>1&&pool.every((v,j)=>q.lines[v]===q.lines[j]));
+      return Object.assign({},q,{pool,placed:q.lines.map(()=>null)});
+    }
     const order=shuffle(q.o.map((t,j)=>({t,right:j===q.a})));
-    return Object.assign({},q,{opts:order});
+    return Object.assign({},q,{opts:order,tr:1});
   });
   go({name:'quiz',i,qs,n:0,hearts:3,wrong:0,right:0,picked:null,replay});
+}
+function answer(right,pick){
+  view.picked=pick;
+  if(right) view.right++; else { view.wrong++; view.hearts--; view.justLost=true; }
+  render();
+  const c=app.querySelector('#cont'); if(c) c.scrollIntoView({block:'end',behavior:'smooth'});
+}
+function traceBox(q,answered){
+  const shown=answered?q.rows.length:q.tr, max=q.rows.length-1;
+  const rows=q.rows.map((r,j)=>`<tr class="${!answered&&j===shown-1?'now':''}">${r.map((c,x)=>{
+    const vis=j<shown&&(answered||x!==q.hide||x===0);
+    return `<td class="${vis?'':'q'}">${vis?esc(c):x===0?esc(c):'?'}</td>`;
+  }).join('')}</tr>`).join('');
+  return `<table class="trace"><tr>${q.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows}</table>
+    ${answered?'':`<div class="stepper"><button id="tb" ${q.tr<=1?'disabled':''}>◀ Back</button><button class="go" id="tn" ${q.tr>=max?'disabled':''}>Next round ▶</button></div>`}`;
+}
+function orderBox(q,answered){
+  const tile=(j,where,k)=>`<div class="tile ${answered?(view.picked==='ok'?'okt':'not'):''}" data-line="${j}" data-from="${where}" data-k="${k}"><span class="grip">⋮⋮</span>${hl(q.lines[j])}</div>`;
+  const slots=q.placed.map((j,k)=>`<div class="slot" data-slot="${k}"><span class="no">${k+1}</span>${j==null?'<div class="empty"></div>':tile(j,'slot',k)}</div>`).join('');
+  const pool=q.pool.map((j,k)=>tile(j,'pool',k)).join('');
+  return `<div class="slots">${slots}</div>
+    ${answered?(view.picked==='no'?`<div class="pool-h">Right order</div><div class="code" style="margin-top:8px">${hl(q.lines.join('\n'))}</div>`:''):`<div class="pool-h">Lines to place · tap or drag</div><div class="pool" data-pool>${pool||'<p class="sub" style="margin:0 4px;font-size:14px">All lines placed. Tap a line to take it back.</p>'}</div>`}`;
+}
+function moveLine(q,from,k,toSlot){
+  // take the line out of where it was
+  let j;
+  if(from==='pool'){ j=q.pool[k]; q.pool.splice(k,1); } else { j=q.placed[k]; q.placed[k]=null; }
+  if(toSlot==null){ // tap: pool → first empty slot, slot → pool
+    if(from==='pool'){ const e=q.placed.indexOf(null); q.placed[e]=j; } else q.pool.push(j);
+  } else if(toSlot==='pool'){ q.pool.push(j); }
+  else {
+    const old=q.placed[toSlot]; q.placed[toSlot]=j;
+    if(old!=null){ if(from==='slot') q.placed[k]=old; else q.pool.push(old); }
+  }
+}
+function bindOrder(q){
+  app.querySelectorAll('.tile[data-line]').forEach(t=>{
+    t.onpointerdown=e=>{
+      e.preventDefault();
+      const from=t.dataset.from, k=+t.dataset.k, x0=e.clientX, y0=e.clientY, r=t.getBoundingClientRect();
+      let ghost=null;
+      const mv=ev=>{
+        if(!ghost&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>8){
+          ghost=t.cloneNode(true); ghost.classList.add('lift','ghost');
+          Object.assign(ghost.style,{width:r.width+'px',left:r.left+'px',top:r.top+'px'}); document.body.append(ghost); t.style.opacity='.3';
+        }
+        if(ghost){ ghost.style.left=(r.left+ev.clientX-x0)+'px'; ghost.style.top=(r.top+ev.clientY-y0)+'px'; }
+      };
+      const up=ev=>{
+        removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',up);
+        if(!ghost){ moveLine(q,from,k,null); return render(); }
+        ghost.remove();
+        const el=document.elementFromPoint(ev.clientX,ev.clientY), sl=el&&el.closest('[data-slot]'), pl=el&&el.closest('[data-pool]');
+        if(sl) moveLine(q,from,k,+sl.dataset.slot);
+        else if(pl&&from==='slot') moveLine(q,from,k,'pool');
+        render();
+      };
+      addEventListener('pointermove',mv); addEventListener('pointerup',up); addEventListener('pointercancel',up);
+    };
+  });
 }
 function quiz(){
   const s=STOPS[view.i], q=view.qs[view.n], total=view.qs.length, answered=view.picked!=null;
   const hearts='❤️'.repeat(view.hearts)+'🤍'.repeat(3-view.hearts);
-  const one=q.one||q.opts.some(o=>o.t.length>14);
-  const opts=q.opts.map((o,j)=>{
-    let cls='';
-    if(answered){ if(o.right) cls='ok'; else if(j===view.picked) cls='no'; else cls='dim'; }
-    return `<button class="opt ${q.txt?'txt':''} ${cls}" data-j="${j}" ${answered?'disabled':''}><span class="n">${'ABCD'[j]}</span>${esc(o.t)}</button>`;
-  }).join('');
-  const gotIt=answered&&q.opts[view.picked].right;
+  const gotIt=answered&&(q.type==='order'?view.picked==='ok':q.opts[view.picked].right);
+  let body='';
+  if(q.type==='order'){
+    body=`<div class="q" style="margin-top:12px"><div class="qtext">${q.q}</div>${orderBox(q,answered)}</div>
+      ${answered?'':`<div class="foot"><button class="btn" id="check" ${q.placed.includes(null)?'disabled':''}>Check</button></div>`}`;
+  } else {
+    const one=q.one||q.opts.some(o=>o.t.length>14);
+    const opts=q.opts.map((o,j)=>{
+      let cls='';
+      if(answered){ if(o.right) cls='ok'; else if(j===view.picked) cls='no'; else cls='dim'; }
+      return `<button class="opt ${q.txt?'txt':''} ${cls}" data-j="${j}" ${answered?'disabled':''}><span class="n">${'ABCD'[j]}</span>${esc(o.t)}</button>`;
+    }).join('');
+    body=`<div class="q" style="margin-top:12px">
+      ${q.q?`<div class="qtext">${q.q}</div>`:'<div class="qtext">Which value does this produce?</div>'}
+      ${q.code?`<div class="code ${q.type==='trace'||q.code.includes('\n')?'':'big'}">${hl(q.code)}</div>`:''}
+      ${q.type==='trace'?traceBox(q,answered):''}
+    </div>
+    ${q.ask?`<p class="ask">${esc(q.ask)}</p>`:''}
+    <div class="list ${one?'one':''}">${opts}</div>`;
+  }
   app.innerHTML=`<div class="screen">
     <div class="ltop"><div class="prog"><i style="width:${(view.n+(answered?1:0))/total*100}%"></i></div>
       <span class="hpill ${view.justLost?'heart-lost':''}">${hearts}</span><button class="x" id="quit" aria-label="Quit">✕</button></div>
     <span class="vtag gold">${esc(q.k)}</span>
-    <h1>${s.boss?'Castle Exam':esc(s.name)} · ${view.n+1} of ${total}</h1>
-    <div class="q" style="margin-top:12px">
-      ${q.q?`<div class="qtext">${q.q}</div>`:'<div class="qtext">Which value does this produce?</div>'}
-      ${q.code?`<div class="code big">${hl(q.code)}</div>`:''}
-    </div>
-    <div class="list ${one?'one':''}">${opts}</div>
+    <h1>${esc(s.name)} · ${view.n+1} of ${total}</h1>
+    ${body}
     ${answered?`<div class="fb ${gotIt?'ok':'no'}"><b>${gotIt?'Correct!':view.hearts>0?'Not quite – you lost a heart':'Out of hearts'}</b>${esc(q.why)}</div>`:''}
     ${answered?`<div class="foot"><button class="btn ${gotIt?'green':'red'}" id="cont">${view.hearts===0?'See result':view.n<total-1?'Continue':'Finish'}</button></div>`:''}
   </div>`;
   view.justLost=false;
   app.querySelector('#quit').onclick=()=>confirmBox('Leave the challenge?','Your answers in this round will be lost.','Leave',()=>go({name:'map',sel:view.i}));
-  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-    if(view.picked!=null) return;
-    view.picked=+b.dataset.j;
-    if(q.opts[view.picked].right) view.right++;
-    else { view.wrong++; view.hearts--; view.justLost=true; }
-    render();
-    const c=app.querySelector('#cont'); if(c) c.scrollIntoView({block:'end',behavior:'smooth'});
-  });
+  if(q.type==='order'){
+    if(!answered){
+      bindOrder(q);
+      const ck=app.querySelector('#check');
+      if(ck) ck.onclick=()=>{ const r=q.placed.every((j,k)=>q.lines[j]===q.lines[k]); answer(r,r?'ok':'no'); };
+    }
+  } else {
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(view.picked!=null) return;
+      const j=+b.dataset.j;
+      answer(q.opts[j].right,j);
+    });
+    const tb=app.querySelector('#tb'), tn=app.querySelector('#tn');
+    if(tb) tb.onclick=()=>{ q.tr--; render(); };
+    if(tn) tn.onclick=()=>{ q.tr++; render(); };
+  }
   const c=app.querySelector('#cont');
   if(c) c.onclick=()=>{
     if(view.hearts===0) return go({name:'fail',i:view.i,right:view.right,total});
@@ -571,27 +998,87 @@ function quiz(){
     else finishStop();
   };
 }
-function finishStop(){
+
+/* ===================== GUIDED BUILD (Forest Castle) ===================== */
+const norm=t=>String(t).replace(/\s+/g,'').replace(/'/g,'"');
+function guided(){
+  const s=STOPS[view.i], X=s.ex[view.e], P=X.steps[view.s], ok=view.solved;
+  let n=0;
+  const code=P.code.split(/\[\[(\d+)\]\]/).map((part,j)=>{
+    if(j%2===0) return hl(part);
+    const b=+part, w=Math.max(2,...P.ans[b].map(a=>a.length))+1, v=view.vals[b]!=null?view.vals[b]:'';
+    return `<input class="blank" data-b="${b}" style="width:${w+1.5}ch" value="${esc(v)}" ${ok?'disabled':''} autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Gap ${b+1}">`;
+  }).join('');
+  const bars=X.steps.map((t,j)=>`<i class="${j<view.s||(j===view.s&&ok)?'done':j===view.s?'now':''}"></i>`).join('');
+  const last=view.s===X.steps.length-1, lastEx=view.e===s.ex.length-1;
+  app.innerHTML=`<div class="screen">
+    <div class="ltop"><div class="prog"><i style="width:${(view.e+(view.s+(ok?1:0))/X.steps.length)/s.ex.length*100}%"></i></div>
+      <span class="hpill">⭐ ${Math.max(1,3-view.cost)}</span><button class="x" id="quit" aria-label="Quit">✕</button></div>
+    <span class="vtag gold">🏰 ${esc(s.name)} · Exercise ${view.e+1} of ${s.ex.length}</span>
+    <h2 class="vtitle" style="font-size:24px;margin:0">${esc(X.name)}</h2>
+    <p class="goal">${esc(X.goal)}</p>
+    <div class="q" style="margin-top:12px">
+      <div class="gsteps">${bars}</div>
+      <div class="qtext" style="font-size:16px;margin-top:6px"><b>Step ${view.s+1} of ${X.steps.length}:</b> ${esc(P.say)}</div>
+      <div class="code" style="white-space:pre-wrap">${code}</div>
+      ${view.hint&&!ok?`<div class="tip"><span>💡</span><span>${esc(P.hint)}</span></div>`:''}
+      <div class="console"><div class="bar"><span class="dot ${ok?'':'off'}"></span>Output</div><pre class="${ok?'':'wait'}">${ok?esc(P.out):'Fill the gaps, then press Run.'}</pre></div>
+      ${ok?'':`<div class="tools">
+        <button class="tbtn hint" id="hint" ${view.hint?'disabled':''}>💡 Hint <small>(−1 ⭐)</small></button>
+        <button class="tbtn" id="sol" ${view.tries<3?'disabled':''}>👀 Solution <small>${view.tries<3?'after 3 tries':'(−1 ⭐)'}</small></button></div>`}
+    </div>
+    ${view.msg?`<div class="fb ${ok?'ok':'no'}"><b>${ok?(view.sol?'Here is the solution':'Nice – that works!'):'Not quite yet'}</b>${esc(view.msg)}</div>`:''}
+    <div class="foot">${ok
+      ?`<button class="btn green" id="nx">${!last?'Next step':!lastEx?'Next exercise':'Finish the castle'}</button>`
+      :`<button class="btn white" id="run" style="flex:0 0 40%">▶ Run</button><button class="btn" disabled>Next step</button>`}</div>
+    <div class="book">Exercise from <a href="${CH.book}" target="_blank" rel="noopener">Eloquent JavaScript · Ch. ${CH.num} · Exercises</a> by Marijn Haverbeke (free online).</div>
+  </div>`;
+  app.querySelectorAll('.blank').forEach(inp=>inp.oninput=()=>{ view.vals[+inp.dataset.b]=inp.value; });
+  app.querySelector('#quit').onclick=()=>confirmBox('Leave the castle?','Your progress in the castle will be lost.','Leave',()=>go({name:'map',sel:view.i}));
+  const run=app.querySelector('#run');
+  if(run) run.onclick=()=>{
+    const good=P.ans.every((acc,b)=>acc.some(a=>norm(a)===norm(view.vals[b]||'')));
+    if(good){ view.solved=true; view.msg=''; }
+    else { view.tries++; view.msg=P.ans.some((acc,b)=>!(view.vals[b]||'').trim())?'Fill in every gap first.':view.tries>=3?'You can try again, or open the solution.':'Check the gaps and run it again (try '+view.tries+').'; }
+    render();
+  };
+  const h=app.querySelector('#hint'); if(h) h.onclick=()=>{ if(!view.hint){ view.hint=true; view.cost++; render(); } };
+  const so=app.querySelector('#sol'); if(so) so.onclick=()=>{
+    view.vals=P.ans.map(a=>a[0]); view.solved=true; view.sol=true; view.cost++;
+    view.msg='Read the filled-in code to see why it works, then carry on.'; render();
+  };
+  const nx=app.querySelector('#nx');
+  if(nx) nx.onclick=()=>{
+    Object.assign(view,{tries:0,solved:false,hint:false,sol:false,msg:'',vals:[]});
+    if(!last) view.s++;
+    else if(!lastEx){ view.e++; view.s=0; }
+    else return finishStop(Math.max(1,3-view.cost),{right:s.ex.length,total:s.ex.length,hearts:'–'});
+    render(); scrollTo(0,0);
+  };
+}
+
+function finishStop(earnedIn,extra){
   const s=STOPS[view.i], st=S.stops[s.id]||{}, was=!!st.done;
-  const earned=Math.max(1,3-view.wrong);
+  const earned=earnedIn||Math.max(1,3-view.wrong);
   const before=st.stars||0;
   S.stops[s.id]={done:true,stars:Math.max(before,earned),plays:(st.plays||0)+1};
   save();
-  go({name:'result',i:view.i,earned,gain:Math.max(0,earned-before),right:view.right,total:view.qs.length,hearts:view.hearts,first:!was});
+  const x=extra||{right:view.right,total:view.qs.length,hearts:view.hearts};
+  go({name:'result',i:view.i,earned,gain:Math.max(0,earned-before),right:x.right,total:x.total,hearts:x.hearts,guided:!!extra,first:!was});
 }
 
 /* ===================== RESULT / FAIL ===================== */
 function result(){
-  const s=STOPS[view.i], next=STOPS[view.i+1];
+  const s=STOPS[view.i], next=STOPS[view.i+1], nch=s.boss&&view.first?CHAPTERS[CI+1]:null;
   app.innerHTML=`<div class="screen">
     <div class="center">
       <div class="badge"><i>${s.boss?'🏅':s.emoji}</i></div>
       <div class="bigstars">${stars(view.earned)}</div>
-      <h1>${s.boss?'Chapter 1 complete!':esc(s.name)+' cleared!'}</h1>
-      <p class="sub">${s.boss?'You earned the Chapter 1 badge.':view.first&&next?'The path to '+esc(next.name)+' is open.':'Nice review!'}</p>
+      <h1>${s.boss?'Chapter '+CH.num+' complete!':esc(s.name)+' cleared!'}</h1>
+      <p class="sub">${s.boss?'You earned the Chapter '+CH.num+' badge.'+(nch?' '+esc(nch.region)+' is now open.':''):view.first&&next?'The path to '+esc(next.name)+' is open.':'Nice review!'}</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>${view.right}/${view.total}</b><span>Correct</span></div>
+      <div class="stat"><b>${view.right}/${view.total}</b><span>${view.guided?'Exercises':'Correct'}</span></div>
       <div class="stat"><b>${view.hearts}</b><span>Hearts left</span></div>
       <div class="stat"><b>+${view.gain}</b><span>Stars</span></div>
     </div>
@@ -599,10 +1086,11 @@ function result(){
     ${!ME?`<div class="card"><p>💾 Progress is saved on this phone only. <b style="color:var(--accentInk)">Sign in</b> on the Progress tab to save it to your account.</p></div>`:''}
     <div class="foot">
       <button class="back" id="again" aria-label="Replay">↻</button>
-      <button class="btn green" id="go">${next&&view.first?'Next stop':'Back to map'}</button>
+      <button class="btn green" id="go">${nch?'Enter '+esc(nch.region):next&&view.first?'Next stop':'Back to map'}</button>
     </div></div>`;
   app.querySelector('#again').onclick=()=>startQuiz(view.i,true);
   app.querySelector('#go').onclick=()=>{
+    if(nch){ setChapter(CI+1); lastArrive=0; return go({name:'map',sel:0}); }
     const ni=view.first&&next?view.i+1:view.i;
     if(view.first&&next) lastArrive=ni;
     go({name:'map',sel:ni});
@@ -627,19 +1115,19 @@ function fail(){
 
 /* ===================== NOTES ===================== */
 function notes(){
-  const cards=STOPS.map(s=>{
+  const cards=CHAPTERS.map(c=>`<div class="sech" style="margin:22px 4px 0">${c.emoji} Chapter ${c.num} · ${esc(c.region)}</div>`+c.stops.map(s=>{
     const done=S.stops[s.id]&&S.stops[s.id].done;
     return done
-      ? `<div class="card"><div class="sech">${s.boss?'🏰':s.emoji} ${esc(s.name)}</div><ul>${s.learned.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`
-      : `<div class="card locked"><div class="sech">🔒 ${esc(s.name)}</div><p>Clear this stop to unlock its notes.</p></div>`;
-  }).join('');
+      ? `<div class="card" style="margin-top:12px"><div class="sech">${s.boss?'🏰':s.emoji} ${esc(s.name)}</div><ul>${s.learned.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`
+      : `<div class="card locked" style="margin-top:12px"><div class="sech">🔒 ${esc(s.name)}</div><p>Clear this stop to unlock its notes.</p></div>`;
+  }).join('')).join('');
   app.innerHTML=`<div class="screen">${hud('Notes')}<p class="sub" style="margin:0">A cheat sheet that grows as you travel.</p>${cards}${tabs('notes')}</div>`;
   bindTabs();
 }
 
 /* ===================== PROGRESS / ACCOUNT ===================== */
 function progress(){
-  const dc=doneCount(), st=starTotal();
+  const all=ALL(), dc=all.filter(s=>S.stops[s.id]&&S.stops[s.id].done).length, st=starTotal(), badges=CHAPTERS.filter(chDone).length;
   const acct=ME
     ? `<div class="card"><div class="arow"><div class="ava">${esc((ME.name||'?')[0].toUpperCase())}</div>
         <div style="flex:1"><b>${esc(ME.name)}</b><div class="sync">${syncState==='fail'?'⚠️ Could not save to your account – will retry':'☁️ Progress saved to your account'}</div></div></div>
@@ -648,14 +1136,14 @@ function progress(){
         <button class="btn" id="in">Sign in or create account</button></div>`;
   app.innerHTML=`<div class="screen">${hud('Progress')}
     <div class="stats">
-      <div class="stat"><b>${dc}/${STOPS.length}</b><span>Stops</span></div>
-      <div class="stat"><b>${st}/${STOPS.length*3}</b><span>Stars</span></div>
-      <div class="stat"><b>${dc===STOPS.length?'🏅':'–'}</b><span>Badge</span></div>
+      <div class="stat"><b>${dc}/${all.length}</b><span>Stops</span></div>
+      <div class="stat"><b>${st}/${all.length*3}</b><span>Stars</span></div>
+      <div class="stat"><b>${badges?'🏅'.repeat(badges):'–'}</b><span>Badges</span></div>
     </div>
     ${acct}
-    <div class="card"><div class="sech">Stops</div>
-      ${STOPS.map(s=>{ const x=S.stops[s.id]||{}; return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px"><span>${s.boss?'🏰':s.emoji} ${esc(s.name)}</span><span style="color:${x.done?'#f5b400':'var(--faint)'}">${x.done?starTxt(x.stars||0):'—'}</span></div>`; }).join('')}
-    </div>
+    ${CHAPTERS.map(c=>`<div class="card"><div class="sech">${c.emoji} Chapter ${c.num} · ${esc(c.region)}${chDone(c)?' 🏅':''}</div>
+      ${c.stops.map(s=>{ const x=S.stops[s.id]||{}; return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px"><span>${s.boss?'🏰':s.emoji} ${esc(s.name)}</span><span style="color:${x.done?'#f5b400':'var(--faint)'}">${x.done?starTxt(x.stars||0):'—'}</span></div>`; }).join('')}
+    </div>`).join('')}
     <div class="book" style="margin-top:18px">Lessons are based on <a href="https://eloquentjavascript.net/" target="_blank" rel="noopener">Eloquent JavaScript</a> by Marijn Haverbeke (free online).</div>
     ${tabs('progress')}</div>`;
   bindTabs();
