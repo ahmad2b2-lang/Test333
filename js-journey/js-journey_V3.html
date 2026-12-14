@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#f2f7ff">
+<title>JS Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Theme: "Quest" light (from the Qudurat themes) */
+:root{
+  color-scheme:light only;
+  --bg:#f2f7ff;--card:#fff;--ink:#1b2140;--muted:#66708a;--faint:#a7b1c6;--line:#dce6f5;
+  --accent:#1f7bff;--accentInk:#1460e0;--accentSoft:#e3f0ff;
+  --ok:#22b85c;--okSoft:#e4f8eb;--bad:#e5484d;--badSoft:#ffe9ea;
+  --gold:#a86400;--goldSoft:#fff1c9;
+  --display:"Baloo Bhaijaan 2","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;touch-action:manipulation}
+html,body{margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.6;color:var(--ink);
+  min-height:100dvh;
+  background:
+   radial-gradient(circle at 12% 18%,#cfe2ff 0 3px,transparent 4px),
+   radial-gradient(circle at 82% 30%,#cfe9ff 0 3px,transparent 4px),
+   radial-gradient(circle at 60% 78%,#d9f5c9 0 3px,transparent 4px),
+   radial-gradient(circle at 30% 62%,#ead9ff 0 2.5px,transparent 3.5px),
+   var(--bg);
+  background-size:260px 260px,300px 300px,240px 240px,280px 280px,auto;background-attachment:fixed;
+}
+input{font-size:16px;-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:disabled{cursor:default}
+code{white-space:nowrap;font-family:var(--mono);font-size:.9em;background:var(--accentSoft);color:var(--accentInk);padding:1px 6px;border-radius:6px}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 18px)}
+.screen{flex:1;display:flex;flex-direction:column;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+
+h1,h2,.btn,.node,.hpill,.chap .t,.bub b,.stat b,.vtag,.fb>b:first-child,.opt .n,.tabs button,.vtitle,.sech,.place b,.seg button{font-family:var(--display)}
+h1{font-size:25px;font-weight:800;margin:0;line-height:1.3}
+
+/* shared */
+.hud{display:flex;align-items:center;gap:6px;min-height:48px;margin-bottom:6px}
+.hud h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpill{display:inline-flex;align-items:center;gap:5px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:999px;padding:3px 10px;font-weight:800;font-size:15px;white-space:nowrap}
+.x{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted);flex:none;font-size:18px}
+.prog{flex:1;height:12px;border-radius:12px;background:#e2eaf6;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:12px;background:linear-gradient(180deg,#5cb2ff,#1f7bff);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);transition:width .3s}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;color:#fff;
+  background:linear-gradient(180deg,#4aa8ff,#1f7bff);box-shadow:0 5px 0 #1450c4;border:2px solid #7cc0ff;border-radius:18px;font-weight:800;font-size:19px;letter-spacing:.2px}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #1450c4}
+.btn.green{background:linear-gradient(180deg,#3ad06f,#22b85c);box-shadow:0 5px 0 #168a43;border-color:#8be3ab}
+.btn.red{background:linear-gradient(180deg,#f2686c,#e5484d);box-shadow:0 5px 0 #b8343a;border-color:#ffaaad}
+.btn.white{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.btn:disabled{background:var(--line);color:var(--faint);box-shadow:none;border-color:transparent}
+.back{width:58px;min-height:56px;border-radius:18px;background:#fff;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);font-size:22px;font-weight:700;color:var(--muted);flex:none}
+.back:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.foot{margin-top:auto;display:flex;gap:10px;padding-top:18px}
+.foot .btn{flex:1}
+.link{min-height:44px;color:var(--muted);font-weight:600;font-size:15px;align-self:center;padding:0 12px}
+.vtag{align-self:flex-start;font-size:14px;font-weight:700;color:var(--accentInk);background:var(--accentSoft);border:2px solid #c4dcff;border-radius:999px;padding:1px 12px;margin:14px 0 8px}
+.vtag.gold{color:var(--gold);background:var(--goldSoft);border-color:#ffe08a}
+.code{font-family:var(--mono);font-size:15.5px;line-height:1.7;background:#f5f8fe;border:2px solid var(--line);border-radius:16px;padding:12px 14px;white-space:pre;overflow-x:auto;color:var(--ink)}
+.code.big{font-size:20px;text-align:center}
+.k{color:#7b3fe4}.n{color:#d0611b}.s{color:#16934a}.c{color:#98a2b8;font-style:italic}.o{color:#1460e0;font-weight:600}
+
+/* map */
+.chap{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:14px 0 26px;padding:16px 18px;border-radius:22px;color:#fff;
+  background:linear-gradient(135deg,#4aa8ff,#1a66f0);box-shadow:0 6px 0 #1450c4}
+.chap:after{content:"";position:absolute;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12);right:-40px;top:-60px}
+.chap .tx{flex:1;min-width:0}
+.chap .lvl{font-family:var(--display);font-size:12.5px;font-weight:700;opacity:.85;line-height:1.3}
+.chap .t{font-size:19px;font-weight:800;line-height:1.35}
+.chap .s{font-size:13.5px;font-weight:600;color:rgba(255,255,255,.9)}
+.chap .bar{display:block;height:8px;border-radius:8px;background:rgba(0,0,0,.15);overflow:hidden;margin-top:6px;max-width:190px}
+.chap .bar i{display:block;height:100%;background:#fff;transition:width .4s}
+.chap .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:15px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.35);flex:none}
+.path{display:flex;flex-direction:column;gap:18px;padding-bottom:110px}
+.row{display:flex;align-items:center;gap:12px;text-align:start}
+.node{position:relative;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;border:4px solid rgba(255,255,255,.55);flex:none}
+.node.done{background:linear-gradient(180deg,#3ad06f,#22b85c);box-shadow:0 6px 0 #168a43;color:#fff}
+.node.cur{width:82px;height:82px;background:linear-gradient(180deg,#4aa8ff,#1f7bff);color:#fff;box-shadow:0 7px 0 #1450c4,0 0 0 8px rgba(31,123,255,.18);animation:bob 1.6s ease-in-out infinite}
+.node.todo{background:#e4ebf6;color:#9aa6bd;box-shadow:0 6px 0 #c9d5e8;border-color:rgba(255,255,255,.7)}
+.node.boss{border-radius:24px}
+.node.sel{outline:4px solid #b9d8ff;outline-offset:4px}
+.node.done.sel{outline-color:#bdeccd}
+.node .me{position:absolute;top:-22px;right:-14px;font-size:26px;animation:none}
+.node.arrive{animation:arrive .7s ease}
+@keyframes bob{50%{translate:0 -4px}}
+@keyframes arrive{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:none}}
+.row:active .node{translate:0 4px}
+.place{display:flex;flex-direction:column;line-height:1.3}
+.place b{font-size:15.5px;font-weight:700}
+.place small{font-size:12.5px;color:var(--muted)}
+.place .stars{color:#f5b400;font-size:13px;letter-spacing:1px}
+.row.todo .place b{color:#9aa6bd}
+.row.todo .place small{color:var(--faint)}
+.bub{position:relative;width:min(300px,100%);align-self:center;margin-top:-4px;text-align:center;background:#fff;border:2px solid var(--line);
+  box-shadow:0 6px 0 var(--line),0 14px 30px rgba(30,60,120,.12);border-radius:20px;padding:12px 16px 14px;animation:fade .2s}
+.bub:before{content:"";position:absolute;bottom:100%;left:calc(50% - 9px);border:9px solid transparent;border-bottom-color:var(--line)}
+.bub b{display:block;font-size:19px;font-weight:800;line-height:1.4}
+.bub .s{font-size:14.5px;color:var(--muted)}
+.bub .btn{min-height:46px;margin-top:10px;font-size:17px}
+.bub .btn.white{margin-top:8px}
+.tabspace{height:80px;flex:none}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:2px solid var(--line);padding:6px 0 calc(env(safe-area-inset-bottom) + 8px)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;font-size:13px;font-weight:700;color:var(--faint)}
+.tabs button.on{color:var(--accent)}
+.tabs span{font-size:20px;line-height:1}
+
+/* lesson */
+.ltop{display:flex;align-items:center;gap:10px;min-height:48px}
+.vtitle{font-size:28px;font-weight:800;line-height:1.3;margin:0 0 8px}
+.vline{font-size:18px;line-height:1.75;margin:0 0 14px}
+.tip{display:flex;gap:10px;margin-top:14px;background:var(--goldSoft);border:2px solid #ffe08a;box-shadow:0 5px 0 #f5d36b;border-radius:20px;padding:12px 14px;font-size:15.5px;line-height:1.6;color:#6a4300}
+.book{margin-top:16px;font-size:14px;color:var(--muted);text-align:center}
+.book a{color:var(--accentInk);font-weight:700;text-decoration:none}
+.step{animation:slide .28s ease}
+@keyframes slide{from{opacity:0;transform:translateX(22px)}}
+
+/* challenge */
+.q{background:#fff;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:22px;padding:18px}
+.q .qtext{font-size:18px;line-height:1.7}
+.q .qtext + .code{margin-top:12px}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.list.one{grid-template-columns:1fr}
+.opt{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;text-align:start;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:16px;font-family:var(--mono);font-size:16px;font-weight:600;min-width:0;word-break:break-word}
+.opt.txt{font-family:inherit;font-weight:500}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.opt .n{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#e8f2ff;color:var(--accentInk);font-size:15px;font-weight:800;flex:none}
+.opt.ok{border-color:var(--ok);background:var(--okSoft);box-shadow:0 4px 0 #9fe0b6}
+.opt.ok .n{background:var(--ok);color:#fff}
+.opt.no{border-color:var(--bad);background:var(--badSoft);box-shadow:0 4px 0 #ffc0c3;animation:nudge .36s ease}
+.opt.no .n{background:var(--bad);color:#fff}
+.opt.dim{opacity:.5}
+@keyframes nudge{20%{transform:translateX(-4px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.fb{margin-top:14px;border-radius:18px;padding:12px 16px;font-size:15.5px;line-height:1.7;animation:fade .25s}
+.fb.no{background:var(--badSoft);border:2px solid #ffc9cb}
+.fb.ok{background:var(--okSoft);border:2px solid #b5ebc8}
+.fb>b:first-child{display:block;font-size:17px}
+.fb.no>b:first-child{color:var(--bad)}
+.fb.ok>b:first-child{color:var(--ok)}
+.heart-lost{animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* result */
+.center{text-align:center}
+.badge{width:110px;height:110px;border-radius:50%;background:var(--okSoft);display:grid;place-items:center;margin:34px auto 10px;animation:arrive .5s ease}
+.badge i{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:36px;background:linear-gradient(180deg,#3ad06f,#22b85c);box-shadow:0 6px 0 #168a43}
+.badge.sad{background:var(--badSoft)}
+.badge.sad i{background:linear-gradient(180deg,#f2686c,#e5484d);box-shadow:0 6px 0 #b8343a}
+.bigstars{font-size:40px;letter-spacing:6px;color:#f5b400;line-height:1.2}
+.bigstars .off{color:#d4ddeb}
+.sub{color:var(--muted);font-size:16px;margin:4px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stat{background:#fff;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:800;line-height:1.4}
+.stat span{font-size:12.5px;color:var(--muted)}
+.card{background:#fff;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:14px 16px;margin-top:18px}
+.sech{font-size:16px;font-weight:800;margin:0 0 6px}
+.card ul{margin:0;padding-left:20px;font-size:15px;line-height:1.8}
+.card p{margin:0;font-size:15px;color:var(--muted)}
+.card.locked{opacity:.55}
+
+/* account */
+.lead{color:var(--muted);font-size:16px;margin:6px 0 16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px}
+.seg button{min-height:52px;border-radius:14px;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);background:#fff;font-weight:700}
+.seg button.on{border-color:var(--accent);background:var(--accentSoft);box-shadow:0 4px 0 #a9cdff}
+.fl{display:block;margin-bottom:12px}
+.fl span{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:0 4px 6px}
+.fl input{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:17px;padding:0 14px;outline:0}
+.fl input:focus{border-color:var(--accent)}
+.anote{font-size:14px;color:var(--muted);margin:0 4px 12px;line-height:1.6}
+.aerr{min-height:24px;font-size:14.5px;font-weight:600;color:var(--bad);margin:0 4px 8px}
+.ava{width:48px;height:48px;border-radius:50%;background:var(--accentSoft);color:var(--accentInk);display:grid;place-items:center;font-weight:800;font-size:20px;flex:none;font-family:var(--display)}
+.arow{display:flex;align-items:center;gap:12px}
+.sync{font-size:13px;color:var(--muted)}
+.dlg-bg{position:fixed;inset:0;background:rgba(27,33,64,.35);z-index:40;display:grid;place-items:center;padding:20px;animation:fade .15s}
+.dlg{background:#fff;border-radius:22px;padding:20px;max-width:340px;width:100%;border:2px solid var(--line);box-shadow:0 6px 0 var(--line)}
+.dlg h2{font-family:var(--display);margin:0 0 6px;font-size:21px}
+.dlg p{margin:0 0 16px;color:var(--muted);font-size:15.5px}
+.dlg .foot{padding-top:0}
+
+/* ===== Chapter 2 additions: Program Forest (forest-green accent) ===== */
+:root{
+  --forest:#17936a;--forestInk:#0f7354;--forestSoft:#e2f5ec;--forestLine:#b9e6cf;--forestDeep:#0e6b4e;
+}
+/* region switcher */
+.regions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.reg{position:relative;display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 12px;border-radius:18px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);text-align:start}
+.reg .rn{font-family:var(--display);font-weight:800;font-size:15px;line-height:1.25}
+.reg .rs{font-size:12px;color:var(--muted);line-height:1.3}
+.reg .re{font-size:24px;flex:none}
+.reg.on{border-color:var(--accent);background:var(--accentSoft);box-shadow:0 4px 0 #a9cdff}
+.reg.on .rn{color:var(--accentInk)}
+.forest .reg.on{border-color:var(--forest);background:var(--forestSoft);box-shadow:0 4px 0 var(--forestLine)}
+.forest .reg.on .rn{color:var(--forestInk)}
+.reg .medal{position:absolute;top:-10px;right:-6px;font-size:22px}
+.reg.off{opacity:.6}
+
+/* forest banner + nodes */
+.chap.forest{background:linear-gradient(135deg,#34c48f,#12805d);box-shadow:0 6px 0 var(--forestDeep)}
+.chap.forest .ico{font-size:13px}
+.trees{position:absolute;right:66px;bottom:-6px;font-size:26px;opacity:.35;letter-spacing:-4px;pointer-events:none}
+.forest-path .node.cur{background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 7px 0 var(--forestDeep),0 0 0 8px rgba(23,147,106,.18)}
+.forest-path .node.sel{outline-color:#bfead6}
+.forest-path .bub .btn{background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 5px 0 var(--forestDeep);border-color:#8fdcbc}
+.tree-dot{align-self:center;font-size:20px;opacity:.5;margin:-8px 0}
+
+/* locked region */
+.lockcard{margin-top:18px;text-align:center;background:#fff;border:2px solid var(--line);box-shadow:0 6px 0 var(--line);border-radius:22px;padding:22px 18px}
+.lockcard .big{font-size:52px;line-height:1.1}
+.lockcard h2{font-family:var(--display);margin:8px 0 4px;font-size:22px}
+.lockcard p{margin:0;color:var(--muted);font-size:15.5px}
+.lockcard .prog{margin:16px 0 6px}
+.lockcard .prog i{background:linear-gradient(180deg,#5cb2ff,#1f7bff)}
+.misty{filter:grayscale(1);opacity:.45;pointer-events:none}
+
+/* tag in forest colour */
+.vtag.forest{color:var(--forestInk);background:var(--forestSoft);border-color:var(--forestLine)}
+
+/* loop animation in lessons */
+.mill{display:flex;align-items:center;gap:14px;margin-top:14px;background:var(--forestSoft);border:2px solid var(--forestLine);box-shadow:0 5px 0 var(--forestLine);border-radius:20px;padding:12px 14px}
+.mill .wheel{font-size:34px;animation:spin 3s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mill .cnt{flex:1}
+.mill .cnt small{display:block;font-size:13px;color:var(--forestInk);font-weight:700;font-family:var(--display)}
+.ticks{display:flex;gap:6px;margin-top:6px}
+.ticks span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:15px;background:#fff;border:2px solid var(--forestLine);color:var(--faint)}
+.ticks span.done{background:var(--forest);border-color:var(--forest);color:#fff}
+.ticks span.now{border-color:var(--forest);color:var(--forestInk);animation:pop 1s ease-in-out infinite}
+.code .hlline{display:inline-block;width:calc(100% + 28px);margin:0 -14px;padding:0 14px;background:#fff7d1;box-shadow:inset 4px 0 0 #f5b400}
+
+/* trace the loop */
+.trace{width:100%;border-collapse:separate;border-spacing:0;margin-top:12px;background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px}
+.trace th{font-family:var(--display);font-weight:800;font-size:13.5px;color:var(--muted);background:#f5f8fe;padding:8px 6px;border-bottom:2px solid var(--line)}
+.trace td{text-align:center;padding:8px 6px;font-family:var(--mono);font-weight:600;border-bottom:1px solid #eef2f9}
+.trace tr:last-child td{border-bottom:0}
+.trace td.q{color:var(--faint)}
+.trace tr.now td{background:var(--forestSoft);color:var(--forestInk)}
+.stepper{display:flex;gap:8px;margin-top:10px}
+.stepper button{flex:1;min-height:46px;border-radius:14px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-family:var(--display);font-weight:800;font-size:15px}
+.stepper button.go{border-color:var(--forest);color:var(--forestInk);background:var(--forestSoft);box-shadow:0 4px 0 var(--forestLine)}
+.stepper button:disabled{color:var(--faint)}
+.ask{font-family:var(--display);font-weight:800;font-size:17px;margin:16px 0 0}
+
+/* order the lines */
+.slots{display:flex;flex-direction:column;gap:8px;margin-top:12px;background:#f5f8fe;border:2px dashed #c9d6eb;border-radius:18px;padding:10px}
+.slot{display:flex;align-items:center;gap:8px;min-height:48px}
+.slot .no{width:26px;font-family:var(--mono);font-size:13px;color:var(--faint);text-align:center;flex:none}
+.slot .empty{flex:1;min-height:46px;border-radius:12px;border:2px dashed #d3ddee}
+.tile{flex:1;touch-action:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:14px;font-family:var(--mono);font-size:15px;font-weight:600;white-space:pre;text-align:start}
+.tile .grip{color:var(--faint);font-size:18px;letter-spacing:-2px;font-family:system-ui}
+.tile.lift{border-color:var(--forest);box-shadow:0 10px 22px rgba(23,147,106,.25);transform:rotate(-1.5deg) translateY(-2px)}
+.pool{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.pool-h{font-family:var(--display);font-weight:800;font-size:14px;color:var(--muted);margin:16px 4px 0}
+
+/* guided exercise */
+.gsteps{display:flex;gap:6px;margin:4px 0 2px}
+.gsteps i{flex:1;height:8px;border-radius:8px;background:#e2eaf6}
+.gsteps i.done{background:var(--ok)}
+.gsteps i.now{background:var(--forest)}
+.blank{display:inline-block;width:62px;min-height:32px;vertical-align:middle;border:0;border-bottom:3px solid var(--forest);background:var(--forestSoft);border-radius:8px 8px 0 0;font-family:var(--mono);font-size:15.5px;font-weight:700;color:var(--forestInk);text-align:center;padding:0 4px;outline:0}
+.blank.w2{width:44px}
+.console{margin-top:12px;background:#fbfcff;border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.console .bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#f5f8fe;border-bottom:2px solid var(--line);font-family:var(--display);font-weight:800;font-size:13.5px;color:var(--muted)}
+.console .bar .dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.console pre{margin:0;padding:10px 14px;font-family:var(--mono);font-size:15px;line-height:1.55;color:var(--ink)}
+.tools{display:flex;gap:8px;margin-top:12px}
+.tbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-family:var(--display);font-weight:800;font-size:14.5px}
+.tbtn.hint{border-color:#ffe08a;background:var(--goldSoft);color:var(--gold);box-shadow:0 4px 0 #f5d36b}
+.tbtn:disabled{color:var(--faint);box-shadow:none;background:#f3f6fb}
+.tbtn small{font-weight:600;font-size:12px}
+.btn.forest{background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 5px 0 var(--forestDeep);border-color:#8fdcbc}
+.btn.forest:active{box-shadow:0 1px 0 var(--forestDeep)}
+.goal{font-size:15.5px;line-height:1.6;color:var(--muted);margin:6px 0 0}
+
+.tile.ghost{position:fixed;z-index:50;pointer-events:none;margin:0}
+.tile.okt{border-color:var(--ok);background:var(--okSoft);box-shadow:0 4px 0 #9fe0b6}
+.tile.not{border-color:var(--bad);background:var(--badSoft);box-shadow:0 4px 0 #ffc0c3}
+.ticks{flex-wrap:wrap}
+.console .bar .dot.off{background:var(--faint)}
+.console pre.wait{color:var(--faint);font-family:inherit;font-size:14.5px}
+.blank:disabled{opacity:1;-webkit-text-fill-color:var(--forestInk)}
+.code.big{white-space:pre}
+/* Region 2 theme: forest green accent */
+.forest .btn:not(.green):not(.red):not(.white):not(.blue):not(:disabled){background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 5px 0 var(--forestDeep);border-color:#8fdcbc}
+.forest .btn:not(.green):not(.red):not(.white):not(.blue):not(:disabled):active{box-shadow:0 1px 0 var(--forestDeep)}
+.forest .prog i{background:linear-gradient(180deg,#34c48f,var(--forest))}
+.forest .lockcard .prog i{background:linear-gradient(180deg,#5cb2ff,#1f7bff)}
+.forest .node.cur{background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 7px 0 var(--forestDeep),0 0 0 8px rgba(23,147,106,.18)}
+.forest .node.sel{outline-color:#bfead6}
+.forest .vtag:not(.gold){color:var(--forestInk);background:var(--forestSoft);border-color:var(--forestLine)}
+.forest .tabs button.on{color:var(--forest)}
+.forest .chap{background:linear-gradient(135deg,#34c48f,#12805d);box-shadow:0 6px 0 var(--forestDeep)}
+.forest code{background:var(--forestSoft);color:var(--forestInk)}
+
+/* ===== Chapters 3 & 4: Function Mountains (purple) and Data Harbor (sea blue) ===== */
+/* A region theme is "th" plus its name. --th* colours drive everything; the Chapter 2 widgets
+   (loop counter, trace table, blanks, order tiles) pick them up through the --forest* names. */
+.mountain{--th:#7a4fd6;--thInk:#5b35b5;--thSoft:#f0e9ff;--thLine:#d8c8fb;--thDeep:#4a2a9c;--thTop:#9d78f0;--thHalo:rgba(122,79,214,.18)}
+.harbor{--th:#0d8fb0;--thInk:#0a6c86;--thSoft:#e0f5fa;--thLine:#b2e2ee;--thDeep:#075e75;--thTop:#2fbbdb;--thHalo:rgba(13,143,176,.18)}
+.th{--forest:var(--th);--forestInk:var(--thInk);--forestSoft:var(--thSoft);--forestLine:var(--thLine);--forestDeep:var(--thDeep)}
+.th .reg.on{border-color:var(--th);background:var(--thSoft);box-shadow:0 4px 0 var(--thLine)}
+.th .reg.on .rn{color:var(--thInk)}
+.th .regions{grid-template-columns:1fr 1fr}
+.th .chap{background:linear-gradient(135deg,var(--thTop),var(--thDeep));box-shadow:0 6px 0 var(--thDeep)}
+.th .chap .ico{font-size:14px}
+.th .btn:not(.green):not(.red):not(.white):not(.blue):not(:disabled){background:linear-gradient(180deg,var(--thTop),var(--th));box-shadow:0 5px 0 var(--thDeep);border-color:var(--thLine)}
+.th .btn:not(.green):not(.red):not(.white):not(.blue):not(:disabled):active{box-shadow:0 1px 0 var(--thDeep)}
+.th .prog i{background:linear-gradient(180deg,var(--thTop),var(--th))}
+.mountain .lockcard .prog i{background:linear-gradient(180deg,#34c48f,#17936a)}
+.harbor .lockcard .prog i{background:linear-gradient(180deg,#9d78f0,#7a4fd6)}
+.mountain .lockcard .btn.blue{background:linear-gradient(180deg,#34c48f,#17936a);box-shadow:0 5px 0 #0e6b4e;border-color:#8fdcbc}
+.harbor .lockcard .btn.blue{background:linear-gradient(180deg,#9d78f0,#7a4fd6);box-shadow:0 5px 0 #4a2a9c;border-color:#d8c8fb}
+.th .node.cur{background:linear-gradient(180deg,var(--thTop),var(--th));box-shadow:0 7px 0 var(--thDeep),0 0 0 8px var(--thHalo)}
+.th .node.sel{outline-color:var(--thLine)}
+.th .node.done.sel{outline-color:#bdeccd}
+.th .vtag:not(.gold){color:var(--thInk);background:var(--thSoft);border-color:var(--thLine)}
+.th .tabs button.on{color:var(--th)}
+.th code{background:var(--thSoft);color:var(--thInk)}
+.th .opt .n{background:var(--thSoft);color:var(--thInk)}
+.th .opt.ok .n{background:var(--ok);color:#fff}
+.th .opt.no .n{background:var(--bad);color:#fff}
+.deco{position:absolute;right:66px;bottom:-4px;font-size:26px;opacity:.38;letter-spacing:-2px;pointer-events:none}
+.deco-dot{align-self:center;font-size:20px;opacity:.5;margin:-8px 0}
+
+/* call stack animation (lessons) */
+.stackwrap{margin-top:14px;background:var(--thSoft);border:2px solid var(--thLine);box-shadow:0 5px 0 var(--thLine);border-radius:20px;padding:12px}
+.stack-h{display:flex;justify-content:space-between;font-family:var(--display);font-weight:800;font-size:13.5px;color:var(--thInk);margin:0 2px 8px}
+.stack{display:flex;flex-direction:column-reverse;gap:6px;min-height:186px;justify-content:flex-start}
+.frame{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px;border-radius:12px;background:#fff;border:2px solid var(--thLine);font-family:var(--mono);font-weight:600;font-size:14.5px}
+.frame small{margin-left:auto;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:12.5px;color:var(--muted);font-weight:600}
+.frame.top{border-color:var(--th);color:var(--thInk);box-shadow:0 4px 0 var(--thLine)}
+.frame.base{background:#f5f8fe;color:var(--muted)}
+.frame.leave{opacity:.4;border-style:dashed}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+.say{margin:10px 2px 0;font-size:15px;line-height:1.6;color:var(--ink)}
+.say b{color:var(--thInk)}
+
+/* scope spotter */
+.code .mark{display:inline-block;width:calc(100% + 28px);margin:0 -14px;padding:0 14px;background:var(--thSoft);box-shadow:inset 4px 0 0 var(--th)}
+.code .pin{float:right;font-family:var(--display);font-size:12.5px;font-weight:800;color:var(--thInk)}
+.code .blk{display:inline-block;width:calc(100% + 28px);margin:0 -14px;padding:0 14px;background:rgba(122,79,214,.05)}
+
+/* array and object boxes */
+.boxes{margin-top:14px;background:#fff;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:12px 14px}
+.boxes-h{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--display);font-weight:800;font-size:14px;color:var(--thInk);margin:2px 2px 8px}
+.boxes-h small{font-family:var(--mono);font-size:13px;color:var(--muted);font-weight:600}
+.arr{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.arr::-webkit-scrollbar{display:none}
+.cell{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cell b{min-width:64px;min-height:44px;padding:0 10px;display:grid;place-items:center;border-radius:12px;background:var(--thSoft);border:2px solid var(--thLine);font-family:var(--mono);font-size:14px;font-weight:600;color:var(--ink)}
+.cell small{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.cell.new b{border-color:var(--th);background:#fff;color:var(--thInk);animation:arrive .6s ease}
+.cell.new small{color:var(--thInk);font-weight:700}
+.obj{margin-top:12px;border:2px solid var(--thLine);border-radius:16px;overflow:hidden}
+.obj .prop{display:flex;align-items:center;min-height:42px;border-top:1px solid var(--thLine);font-family:var(--mono);font-size:14.5px}
+.obj .prop:first-of-type{border-top:0}
+.obj .key{width:42%;padding:6px 12px;background:var(--thSoft);color:var(--thInk);font-weight:700;align-self:stretch;display:flex;align-items:center}
+.obj .val{flex:1;padding:6px 12px;font-weight:600}
+.obj .prop.new{animation:arrive .6s ease}
+.obj .prop.new .key{background:var(--th);color:#fff}
+
+/* pick the method */
+.xform{display:flex;align-items:center;gap:8px;margin-top:12px}
+.xform .side{flex:1;min-width:0;text-align:center}
+.xform .side small{display:block;font-family:var(--display);font-weight:800;font-size:12.5px;color:var(--muted)}
+.xform .val{display:block;margin-top:4px;padding:10px 6px;border-radius:14px;background:#f5f8fe;border:2px solid var(--line);font-family:var(--mono);font-weight:700;font-size:15px;white-space:pre;overflow-x:auto}
+.xform .mid{flex:none;display:flex;flex-direction:column;align-items:center;font-family:var(--mono);font-weight:700;color:var(--thInk)}
+.xform .mid span{min-width:44px;min-height:34px;display:grid;place-items:center;border-radius:10px;border:2px dashed var(--th);background:var(--thSoft);padding:0 6px}
+.xform .side.out .val{background:var(--okSoft);border-color:#b5ebc8}
+.frame.top{animation:drop .35s ease}
+.cell.hi b{border-color:var(--th);background:#fff;color:var(--thInk);box-shadow:0 0 0 4px var(--thHalo)}
+.cell.hi small{color:var(--thInk);font-weight:700}
+.cell.gone b{opacity:.45;border-style:dashed;background:#fff;text-decoration:line-through}
+.cell.gone small{color:var(--bad)}
+.cell.empty b{min-width:120px;background:#fff;border-style:dashed;color:var(--faint);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:13px}
+.obj .prop.gone{opacity:.45}
+.obj .prop.gone .key,.obj .prop.gone .val{text-decoration:line-through}
+.single{display:flex;align-items:center;gap:10px;margin-top:12px;font-family:var(--mono);font-size:14.5px}
+.single b{padding:8px 14px;border-radius:12px;background:var(--thSoft);border:2px solid var(--th);color:var(--thInk);font-weight:700}
+.boxes .stepper,.stackwrap .stepper{margin-top:12px}
+.opt.mono{font-family:var(--mono);font-size:15px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ===================== CONTENT (Chapter 1, in my own words) ===================== */
+const BOOK='https://eloquentjavascript.net/01_values.html';
+const CHAPTERS=[{
+ id:'ch1', num:1, region:'Values & Types', emoji:'🏘️', book:BOOK, name:'Values, Types & Operators', icon:'1+1',
+ stops:[
+ {id:'bits',emoji:'🏘️',name:'Bits Village',blurb:'What a value is, and how it is stored',sec:'Values',
+  learned:['Computers store everything as bits (0 or 1)','Bits can be read as numbers, e.g. 1101 = 13','A value is a piece of data with a type','Write a value directly to create it'],
+  lessons:[
+   {t:'Everything is bits',p:'Inside a computer, all data is stored as <b>bits</b>. A bit is anything with two states: on/off, high/low, <b>1</b> or <b>0</b>.',tip:'Text, pictures and numbers all end up as long rows of 0s and 1s.'},
+   {t:'Reading bits as a number',p:'Each place in a binary number is worth double the place to its right: 1, 2, 4, 8, 16… Add up the places that hold a 1.',code:'// 8 4 2 1\n//  1 1 0 1  → 8 + 4 + 1 = 13',tip:'8 bits can make 2×2×2×2×2×2×2×2 = 256 different patterns.'},
+   {t:'Values',p:'JavaScript splits that sea of bits into chunks called <b>values</b>. Every value has a <b>type</b> that decides what it is and what you can do with it.',code:'42        // a number\n"hello"   // a string (text)\ntrue      // a boolean'},
+   {t:'Making a value',p:'To create a value you simply write it. You never have to ask for space – JavaScript finds room for it and tidies up values you stop using.',tip:'In this chapter you meet numbers, strings, booleans and the two "empty" values: null and undefined.'}
+  ],
+  qs:[
+   {k:'Pick one',q:'How many states can a single bit have?',o:['2','8','10','256'],a:0,why:'A bit is just on or off – 1 or 0.'},
+   {k:'What will this give?',q:'What number is the binary pattern <code>1101</code>?',o:['13','11','1101','4'],a:0,why:'8 + 4 + 0 + 1 = 13.'},
+   {k:'What will this give?',q:'What number is the binary pattern <code>101</code>?',o:['5','3','101','6'],a:0,why:'4 + 0 + 1 = 5.'},
+   {k:'Pick one',q:'Which of these is a <b>string</b>?',o:['"42"','42','true','null'],a:0,why:'Quotes make it text. Without them, 42 is a number.'},
+   {k:'Pick one',q:'Which of these is a <b>boolean</b>?',o:['false','"false"','0','"yes"'],a:0,why:'Booleans are only true or false, written without quotes. "false" in quotes is a string.'},
+   {k:'Pick one',q:'How many different patterns can 8 bits make?',o:['256','8','64','255'],a:0,why:'Each bit doubles the count: 2⁸ = 256.'}
+  ]},
+ {id:'numbers',emoji:'🔢',name:'Number Valley',blurb:'Numbers, maths and the % remainder',sec:'Numbers',
+  learned:['Numbers can be whole, decimal or written like 2.998e8','Decimal maths is slightly inexact (0.1 + 0.2)','* and / go before + and −; brackets go first','% gives the remainder of a division'],
+  lessons:[
+   {t:'Writing numbers',p:'Write whole numbers as they are, use a dot for decimals, and use <code>e</code> for very big or small numbers ("times ten to the power of").',code:'13\n9.81\n2.998e8   // = 299,800,000'},
+   {t:'Decimals are a bit fuzzy',p:'JavaScript stores numbers in 64 bits. Whole numbers are exact, but many decimals can only be stored approximately.',code:'0.1 + 0.2\n// → 0.30000000000000004',tip:'So never expect decimal results to be perfectly exact.'},
+   {t:'Arithmetic and order',p:'<code>+ − * /</code> work as in school. <code>*</code> and <code>/</code> are done before <code>+</code> and <code>−</code>. Same-level operators run left to right. Brackets go first.',code:'100 + 4 * 11     // → 144\n(100 + 4) * 11   // → 1144'},
+   {t:'The remainder: %',p:'<code>%</code> divides and gives you what is <b>left over</b>. It is on the same level as <code>*</code> and <code>/</code>.',code:'314 % 100   // → 14\n144 % 12    // → 0',tip:'A handy use: n % 2 is 0 for even numbers and 1 for odd ones.'}
+  ],
+  qs:[
+   {k:'What will this give?',code:'100 + 4 * 11',o:['144','1144','115','4400'],a:0,why:'Multiply first: 4 * 11 = 44, then 100 + 44 = 144.'},
+   {k:'What will this give?',code:'(100 + 4) * 11',o:['1144','144','1104','115'],a:0,why:'Brackets first: 104, then 104 * 11 = 1144.'},
+   {k:'What will this give?',code:'314 % 100',o:['14','3','3.14','100'],a:0,why:'314 ÷ 100 = 3 with 14 left over.'},
+   {k:'What will this give?',code:'1 - 2 + 1',o:['0','-2','2','NaN'],a:0,why:'Same level, so left to right: 1 − 2 = −1, then −1 + 1 = 0.'},
+   {k:'Pick one',q:'What does <code>2.998e8</code> mean?',o:['299800000','2.998','2998','29.98'],a:0,why:'e8 means "times 10 to the 8th": 2.998 × 100,000,000.'},
+   {k:'What will this give?',code:'0.1 + 0.2 === 0.3',o:['false','true','NaN','0.3'],a:0,why:'0.1 + 0.2 is really 0.30000000000000004, so it is not exactly 0.3.'}
+  ]},
+ {id:'special',emoji:'🕳️',name:'Strange Numbers Cave',blurb:'Infinity, -Infinity and NaN',sec:'Special numbers',
+  learned:['Infinity and -Infinity are numbers','1 / 0 gives Infinity','NaN means "not a number" but is still a number type','NaN is not equal even to itself'],
+  lessons:[
+   {t:'Infinity',p:'JavaScript has two special numbers for "endless": <code>Infinity</code> and <code>-Infinity</code>. Doing maths on them mostly gives Infinity again.',code:'Infinity - 1   // → Infinity\n1 / 0          // → Infinity',tip:'Infinity is not real maths – don\'t lean on it.'},
+   {t:'NaN',p:'<code>NaN</code> stands for "Not a Number". You get it when a calculation has no sensible answer.',code:'0 / 0               // → NaN\nInfinity - Infinity // → NaN'},
+   {t:'NaN is still a number',p:'Funny but true: NaN\'s type is <b>number</b>. It is the number type\'s way of saying "something went wrong".'},
+   {t:'NaN ≠ NaN',p:'NaN is the only value that is <b>not equal to itself</b>. Two bad results are not treated as "the same".',code:'NaN == NaN    // → false'}
+  ],
+  qs:[
+   {k:'What will this give?',code:'0 / 0',o:['NaN','0','Infinity','Error'],a:0,why:'Zero divided by zero has no sensible answer, so NaN.'},
+   {k:'What will this give?',code:'1 / 0',o:['Infinity','NaN','0','Error'],a:0,why:'In JavaScript a non-zero number divided by 0 gives Infinity (no crash).'},
+   {k:'What will this give?',code:'Infinity - 1',o:['Infinity','NaN','0','Error'],a:0,why:'Taking anything away from endless is still endless.'},
+   {k:'What will this give?',code:'Infinity - Infinity',o:['NaN','0','Infinity','-Infinity'],a:0,why:'Endless minus endless has no meaningful result, so NaN.'},
+   {k:'Pick one',q:'What type does <code>NaN</code> belong to?',o:['number','string','undefined','boolean'],a:0,txt:true,why:'Odd but true: NaN is a special value of the number type.'},
+   {k:'What will this give?',code:'NaN == NaN',o:['false','true','NaN','undefined'],a:0,why:'NaN is the only value not equal to itself.'}
+  ]},
+ {id:'strings',emoji:'🌉',name:'String Bridge',blurb:'Quotes, escapes, joining text and ${ }',sec:'Strings',
+  learned:['Text goes in \' \', " " or ` ` quotes','\\ escapes: \\n is a new line, \\" is a quote','+ joins pieces of text','`${ }` puts values inside text'],
+  lessons:[
+   {t:'Three kinds of quotes',p:'Strings are text wrapped in single quotes, double quotes or backticks. The start and end quotes must match.',code:'\'Down on the sea\'\n"Lie on the ocean"\n`Float on the ocean`'},
+   {t:'Escaping with \\',p:'A backslash <code>\\</code> gives the next character a special meaning. <code>\\n</code> is a new line, <code>\\"</code> is a quote that does not end the string, <code>\\\\</code> is a real backslash.',code:'"Line one\\nLine two"\n"She said \\"hi\\""'},
+   {t:'Joining with +',p:'<code>+</code> on strings glues them together. This is called <b>concatenation</b>.',code:'"con" + "cat" + "e" + "nate"\n// → "concatenate"'},
+   {t:'Putting values inside text',p:'Use backticks and drop any value into the text with <code>${ }</code>. JavaScript works it out and turns it into text.',code:'`half of 100 is ${100 / 2}`\n// → "half of 100 is 50"',tip:'Only backticks do this. With normal quotes, "${...}" stays as plain text.'}
+  ],
+  qs:[
+   {k:'What will this give?',code:'"con" + "cat"',o:['"concat"','"con cat"','NaN','"con+cat"'],a:0,why:'+ glues strings together with nothing in between.'},
+   {k:'What will this give?',code:'"5" + 1',o:['"51"','6','"6"','NaN'],a:0,why:'When one side of + is text, the other side becomes text too, and they are joined.'},
+   {k:'What will this give?',code:'`half of 100 is ${100 / 2}`',o:['"half of 100 is 50"','"half of 100 is ${100 / 2}"','"half of 100 is 100 / 2"','NaN'],a:0,one:true,why:'Inside backticks, ${ } is worked out first: 100 / 2 = 50.'},
+   {k:'What will this give?',code:'"${1 + 1}"',o:['"${1 + 1}"','"2"','2','"11"'],a:0,why:'Double quotes don\'t understand ${ } – it stays as plain text.'},
+   {k:'Fill the blank',q:'Which escape makes a <b>new line</b> inside a string?',o:['\\n','\\t','\\\\','/n'],a:0,why:'\\n means newline. \\t is a tab, \\\\ is a backslash, and /n is just two characters.'},
+   {k:'Spot the bug',code:"'It's fine'",q:'Why does this break?',o:['The \' in It\'s ends the string early','Strings can\'t hold letters and spaces','Single quotes are not allowed','Nothing is wrong'],a:0,txt:true,one:true,why:'The apostrophe closes the string. Fix it with "It\'s fine" or \'It\\\'s fine\'.'}
+  ]},
+ {id:'typeof',emoji:'🗼',name:'typeof Tower',blurb:'Unary operators and the typeof check',sec:'Unary operators',
+  learned:['typeof gives the type name as a string','Unary operators take one value (typeof, −x)','Binary operators take two values (a * b)','− can be unary or binary'],
+  lessons:[
+   {t:'Operators that are words',p:'Not every operator is a symbol. <code>typeof</code> is a word, and it tells you the <b>type</b> of a value – as a string.',code:'typeof 4.5     // → "number"\ntypeof "x"     // → "string"'},
+   {t:'One value or two?',p:'Operators that work on <b>two</b> values (like <code>*</code>) are <b>binary</b>. Operators that work on <b>one</b> value (like <code>typeof</code>) are <b>unary</b>.'},
+   {t:'Minus does both',p:'<code>-</code> can take two values (subtract) or one value (make it negative).',code:'- (10 - 2)   // → -8'},
+   {t:'typeof always gives text',p:'Whatever you check, typeof answers with a <b>string</b>, so checking typeof\'s own answer gives "string".',code:'typeof typeof 4.5   // → "string"'}
+  ],
+  qs:[
+   {k:'What will this give?',code:'typeof 4.5',o:['"number"','"decimal"','4.5','"float"'],a:0,why:'All numbers – whole or decimal – have type "number".'},
+   {k:'What will this give?',code:'typeof "x"',o:['"string"','"x"','"char"','"text"'],a:0,why:'Text values have type "string".'},
+   {k:'What will this give?',code:'typeof true',o:['"boolean"','true','"true"','"bool"'],a:0,why:'true and false have type "boolean".'},
+   {k:'What will this give?',code:'typeof typeof 4.5',o:['"string"','"number"','"typeof"','undefined'],a:0,why:'typeof 4.5 gives the string "number", and the type of a string is "string".'},
+   {k:'Pick one',q:'Which one is a <b>unary</b> operator (works on one value)?',o:['typeof','*','%','/'],a:0,why:'typeof takes one value. *, % and / need a value on each side.'},
+   {k:'What will this give?',code:'- (10 - 2)',o:['-8','8','-12','12'],a:0,why:'10 − 2 = 8, then the unary minus makes it −8.'}
+  ]},
+ {id:'booleans',emoji:'🚪',name:'True/False Gate',blurb:'Booleans and comparisons',sec:'Boolean values',
+  learned:['Booleans are true or false','Comparisons give a boolean: > < >= <= == !=','Strings compare letter by letter','Uppercase letters come before lowercase'],
+  lessons:[
+   {t:'Two values only',p:'A <b>boolean</b> is either <code>true</code> or <code>false</code>. It\'s how a program says yes or no.'},
+   {t:'Comparisons',p:'Comparing two values gives a boolean. You have <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code> <code>==</code> (equal) and <code>!=</code> (not equal).',code:'3 > 2    // → true\n3 < 2    // → false\n5 >= 5   // → true'},
+   {t:'Comparing text',p:'Strings are compared letter by letter, roughly alphabetically, using each character\'s code number.',code:'"Aardvark" < "Zoroaster"   // → true'},
+   {t:'Capital letters first',p:'In those codes, <b>all uppercase letters come before lowercase ones</b>. So "Z" counts as less than "a".',code:'"Z" < "a"   // → true',tip:'Other characters like ! or - have code numbers too, and get sorted by them.'}
+  ],
+  qs:[
+   {k:'What will this give?',code:'3 > 2',o:['true','false','1','"true"'],a:0,why:'3 is greater than 2.'},
+   {k:'What will this give?',code:'5 >= 5',o:['true','false','NaN','5'],a:0,why:'>= means "greater than or equal", and 5 equals 5.'},
+   {k:'What will this give?',code:'"Aardvark" < "Zoroaster"',o:['true','false','NaN','Error'],a:0,why:'"A" comes before "Z", so the first string is "less".'},
+   {k:'What will this give?',code:'"Z" < "a"',o:['true','false','NaN','Error'],a:0,why:'All uppercase letters come before all lowercase letters.'},
+   {k:'What will this give?',code:'"Itchy" != "Scratchy"',o:['true','false','"Itchy"','NaN'],a:0,why:'!= is "not equal", and the two strings are different.'},
+   {k:'Spot the bug',q:'You want to check if <code>a</code> equals 10. Which one compares?',o:['a == 10','a = 10','a =! 10','a <> 10'],a:0,why:'== compares. A single = puts a value into something instead (you\'ll meet that in Chapter 2).'}
+  ]},
+ {id:'logic',emoji:'🔀',name:'Logic Crossroads',blurb:'&&, ||, ! and the ? : choice',sec:'Logical operators',
+  learned:['&& is true only if both sides are true','|| is true if either side is true','! flips true and false','a ? b : c picks b if a is true, else c'],
+  lessons:[
+   {t:'and: &&',p:'<code>&&</code> is true only when <b>both</b> sides are true.',code:'true && false   // → false\ntrue && true    // → true'},
+   {t:'or: ||',p:'<code>||</code> is true when <b>either</b> side is true.',code:'false || true   // → true\nfalse || false  // → false'},
+   {t:'not: !',p:'<code>!</code> flips a boolean. It\'s unary – it takes one value.',code:'!true    // → false'},
+   {t:'Order, and the ? : choice',p:'|| is weakest, then &&, then comparisons, so you rarely need brackets. The <b>conditional</b> <code>a ? b : c</code> picks b when a is true, otherwise c.',code:'1 + 1 == 2 && 10 * 10 > 50   // → true\ntrue ? 1 : 2                 // → 1'}
+  ],
+  qs:[
+   {k:'What will this give?',code:'true && false',o:['false','true','NaN','undefined'],a:0,why:'&& needs both sides true.'},
+   {k:'What will this give?',code:'true || false',o:['true','false','NaN','undefined'],a:0,why:'|| needs just one side true.'},
+   {k:'What will this give?',code:'!true',o:['false','true','"!true"','undefined'],a:0,why:'! flips true to false.'},
+   {k:'What will this give?',code:'1 + 1 == 2 && 10 * 10 > 50',o:['true','false','NaN','Error'],a:0,why:'Maths first, then comparisons (true and true), then && → true.'},
+   {k:'What will this give?',code:'false ? 1 : 2',o:['2','1','false','NaN'],a:0,why:'The condition is false, so the value after the colon is chosen.'},
+   {k:'Fill the blank',code:'true ___ false   // → true',q:'Which operator makes this true?',o:['||','&&','!','=='],a:0,why:'Only || gives true when just one side is true.'}
+  ]},
+ {id:'empty',emoji:'🏜️',name:'Empty Desert',blurb:'null and undefined',sec:'Empty values',
+  learned:['null and undefined both mean "no value"','They are mostly interchangeable','typeof null is "object" (an old quirk)','null == undefined is true'],
+  lessons:[
+   {t:'Values that mean "nothing"',p:'<code>null</code> and <code>undefined</code> are used when there is <b>no meaningful value</b>. They carry no information.'},
+   {t:'Two of the same idea',p:'The difference between them is mostly an accident of how JavaScript was designed. You can treat them as interchangeable most of the time.'},
+   {t:'A famous quirk',p:'typeof gives "undefined" for undefined – but "object" for null. That\'s an old mistake kept for compatibility.',code:'typeof undefined   // → "undefined"\ntypeof null        // → "object"'},
+   {t:'Comparing them',p:'With <code>==</code>, null and undefined are equal to each other – and to nothing else.',code:'null == undefined   // → true\nnull == 0           // → false'}
+  ],
+  qs:[
+   {k:'What will this give?',code:'typeof undefined',o:['"undefined"','"null"','"object"','undefined'],a:0,why:'typeof undefined gives the string "undefined".'},
+   {k:'What will this give?',code:'typeof null',o:['"object"','"null"','"undefined"','"empty"'],a:0,why:'A long-standing quirk: typeof null is "object".'},
+   {k:'What will this give?',code:'null == undefined',o:['true','false','NaN','Error'],a:0,why:'With ==, null and undefined count as equal to each other.'},
+   {k:'What will this give?',code:'null == 0',o:['false','true','NaN','0'],a:0,why:'With ==, null only equals null or undefined – not 0.'},
+   {k:'What will this give?',code:'null === undefined',o:['false','true','NaN','null'],a:0,why:'=== also checks the type, and these are different values.'},
+   {k:'Pick one',q:'Which two values mean "no value"?',o:['null and undefined','0 and ""','NaN and Infinity','false and 0'],a:0,txt:true,one:true,why:'0, "", false and NaN are real values. null and undefined mean "nothing here".'}
+  ]},
+ {id:'coercion',emoji:'🎭',name:'Trickster Market',blurb:'Automatic type conversion, === and how || and ?? pick',sec:'Automatic type conversion',
+  learned:['JavaScript quietly converts types (type coercion)','=== and !== compare without converting','Falsy: 0, NaN, "", null, undefined, false','|| picks the right side if the left is falsy; ?? only if it is null/undefined'],
+  lessons:[
+   {t:'Quiet conversions',p:'When an operator gets the "wrong" type, JavaScript converts it without telling you. This is called <b>type coercion</b>.',code:'8 * null     // → 0\n"5" - 1      // → 4\n"5" + 1      // → "51"\n"five" * 2   // → NaN'},
+   {t:'== converts, === doesn\'t',p:'<code>==</code> converts before comparing. <code>===</code> and <code>!==</code> compare <b>exactly</b>, type included. Use them when you want no surprises.',code:'false == 0     // → true\n"" === false   // → false'},
+   {t:'|| picks a value',p:'<code>||</code> returns the left value if it is "truthy", otherwise the right value. <b>Falsy</b> values are: 0, NaN, "", null, undefined and false.',code:'null || "user"     // → "user"\n"Agnes" || "user"  // → "Agnes"\n0 || -1            // → -1'},
+   {t:'?? is stricter',p:'<code>??</code> only falls back when the left side is <b>null or undefined</b>. 0 and "" are kept.',code:'0 ?? 100      // → 0\nnull ?? 100   // → 100',tip:'&& works the other way round: it returns the left value if it is falsy, otherwise the right one.'}
+  ],
+  qs:[
+   {k:'What will this give?',code:'8 * null',o:['0','8','NaN','null'],a:0,why:'In maths, null is converted to 0, and 8 * 0 = 0.'},
+   {k:'What will this give?',code:'"5" - 1',o:['4','"51"','"4"','NaN'],a:0,why:'− only works on numbers, so "5" becomes 5. (Only + joins text.)'},
+   {k:'What will this give?',code:'"five" * 2',o:['NaN','"fivefive"','10','0'],a:0,why:'"five" can\'t become a number, so the result is NaN.'},
+   {k:'What will this give?',code:'false == 0',o:['true','false','NaN','0'],a:0,why:'== converts false to 0 first, so they are equal.'},
+   {k:'What will this give?',code:'0 || -1',o:['-1','0','true','false'],a:0,why:'0 is falsy, so || returns the right side.'},
+   {k:'What will this give?',code:'0 ?? 100',o:['0','100','null','NaN'],a:0,why:'?? only falls back for null or undefined – 0 is kept.'}
+  ]},
+ {id:'exam',emoji:'🏰',name:'Castle Exam',boss:true,blurb:'Mixed challenges from every stop',sec:'the whole chapter',
+  learned:['You finished Chapter 1: values, types and operators!','Next in the book: Chapter 2 – Program Structure'],
+  lessons:[
+   {t:'The final challenge',p:'8 questions mixing everything from the journey. You still have 3 hearts – make it through to earn the <b>Chapter 1 badge</b>.',tip:'Read each line carefully: the tricks from Trickster Market are back.'}
+  ],
+  qs:[
+   {k:'What will this give?',code:'typeof (1 / 0)',o:['"number"','"Infinity"','"undefined"','NaN'],a:0,why:'1 / 0 is Infinity, and Infinity is a number.'},
+   {k:'What will this give?',code:'"3" * "4"',o:['12','"34"','"12"','NaN'],a:0,why:'* only works on numbers, so both strings become numbers.'},
+   {k:'What will this give?',code:'`${2 + 2}` + 2',o:['"42"','6','"6"','"2 + 22"'],a:0,why:'The template gives "4", then "4" + 2 joins as text: "42".'},
+   {k:'What will this give?',code:'10 % 4 > 1 && "a" < "b"',o:['true','false','2','NaN'],a:0,why:'10 % 4 = 2, 2 > 1 is true; "a" < "b" is true; true && true → true.'},
+   {k:'What will this give?',code:'undefined ?? "none"',o:['"none"','undefined','null','"undefined"'],a:0,why:'?? falls back when the left side is undefined.'},
+   {k:'What will this give?',code:'NaN === NaN',o:['false','true','NaN','Error'],a:0,why:'NaN is never equal to anything – not even itself.'},
+   {k:'What will this give?',code:'!(5 > 3)',o:['false','true','2','-2'],a:0,why:'5 > 3 is true, and ! flips it to false.'},
+   {k:'What will this give?',code:'"" || "empty"',o:['"empty"','""','false','true'],a:0,why:'"" is falsy, so || returns the right side.'}
+  ]}
+ ]}];
+
+/* ===================== CONTENT (Chapter 2, in my own words) ===================== */
+CHAPTERS.push({
+ id:'ch2', num:2, name:'Program Structure', region:'Program Forest', emoji:'🌲', icon:'{ }', theme:'forest',
+ book:'https://eloquentjavascript.net/02_program_structure.html',
+ stops:[
+ {id:'c2-expr',emoji:'⛲',name:'Expression Spring',blurb:'Expressions, statements and the semicolon',sec:'Expressions and statements',
+  learned:['An expression is code that produces a value','A statement is a full instruction, like a whole sentence','Statements usually end with a semicolon ;','A program is a list of statements, run from top to bottom'],
+  lessons:[
+   {t:'Expressions make values',p:'Any piece of code that produces a value is an <b>expression</b>. <code>22</code> is one, and so is <code>"psycho" + "logy"</code>. Expressions can sit inside bigger expressions, like words inside a sentence.',code:'22\n(1 + 2) * 3\n!false'},
+   {t:'Statements are full instructions',p:'If an expression is a piece of a sentence, a <b>statement</b> is the whole sentence. A program is simply a list of statements, run one after another from the top.',code:'let mood = "happy";\nconsole.log(mood);'},
+   {t:'The semicolon',p:'Most statements end with a semicolon <code>;</code>. JavaScript can sometimes add a missing one for you, but its rules are tricky, so it is safer to always write it yourself.',tip:'A statement like 1; is allowed but useless: it makes a value and throws it away. Useful statements change something, like showing text or storing a value.'}
+  ],
+  qs:[
+   {k:'Pick one',q:'Which of these is an <b>expression</b>?',o:['3 * 4','let','if (','{'],a:0,why:'3 * 4 produces a value (12). The others are only parts of code.'},
+   {k:'Pick one',q:'What is a program mainly made of?',o:['A list of statements','One big expression','Only numbers','Only comments'],a:0,txt:true,one:true,why:'A program is a list of statements that run from top to bottom.'},
+   {k:'Pick one',q:'What usually ends a statement?',o:[';',':','.',','],a:0,why:'Statements usually end with a semicolon.'},
+   {k:'What will this print?',code:'console.log(2 + 3 * 2);',o:['8','10','5','2 + 3 * 2'],a:0,why:'* goes first: 3 * 2 = 6, then 2 + 6 = 8.'},
+   {k:'Spot the bug',q:'This should print 7. What is wrong?',code:'let total = 3 + 4;\nconsole.log(totl);',o:['totl is misspelled – the binding is total','3 + 4 is not 7','console.log needs quotes','let should be const'],a:0,txt:true,one:true,why:'The binding is called total, but the last line asks for totl, which does not exist.'},
+   {k:'Pick one',q:'Is <code>1;</code> a useful statement?',o:['No – it makes a value and throws it away','Yes – it prints 1','Yes – it saves 1','It causes an error'],a:0,txt:true,one:true,why:'It is allowed, but nothing happens with the value.'}
+  ]},
+ {id:'c2-bind',emoji:'🏕️',name:'Binding Camp',blurb:'let, const and var, and changing what a binding holds',sec:'Bindings',
+  learned:['let creates a binding: a name that holds on to a value','= gives an existing binding a new value','const bindings can never get a new value','var is the old way – use let and const','A binding with no value yet holds undefined'],
+  lessons:[
+   {t:'Giving a value a name',p:'To keep a value for later, give it a name with <code>let</code>. This name is called a <b>binding</b>. After that, the name stands for the value.',code:'let caught = 5 * 5;\nconsole.log(caught);\n// → 25'},
+   {t:'Changing a binding',p:'Use <code>=</code> again to point an existing binding at a new value. You do not write <code>let</code> the second time.',code:'let mood = "calm";\nmood = "busy";\nconsole.log(mood);\n// → busy',tip:'Think of a binding as a tentacle that grabs a value, not a box that holds it. Two bindings can grab the same value.'},
+   {t:'Using the old value',p:'The right side of <code>=</code> is worked out first, so a binding can use its own old value to make the new one.',code:'let debt = 140;\ndebt = debt - 35;\nconsole.log(debt);\n// → 105'},
+   {t:'const and var',p:'<code>const</code> makes a binding that keeps the same value forever. <code>var</code> is the older way to make a binding; you will see it in old code, but use <code>let</code> and <code>const</code>.',code:'const greeting = "Hello ";\nconsole.log(greeting + "Ali");\n// → Hello Ali',tip:'A binding made without a value (let x;) holds undefined until you give it one.'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'let ten = 10;\nconsole.log(ten * ten);',o:['100','20','tenten','10'],a:0,why:'ten holds 10, and 10 * 10 = 100.'},
+   {k:'What will this print?',code:'let mood = "calm";\nmood = "busy";\nconsole.log(mood);',o:['busy','calm','calmbusy','undefined'],a:0,why:'The second line points mood at a new value, "busy".'},
+   {k:'Fill the blank',q:'Which word makes a binding that can never get a new value?',code:'___ pi = 3.14;',o:['const','let','var','fixed'],a:0,why:'const bindings keep their first value.'},
+   {k:'Spot the bug',q:'Why does this cause an error?',code:'const score = 10;\nscore = 15;',o:['A const binding cannot get a new value','15 is too big','score needs quotes','There must be a space after ='],a:0,txt:true,one:true,why:'score was made with const, so it can\'t be changed. Use let if it needs to change.'},
+   {k:'What will this print?',code:'let x;\nconsole.log(x);',o:['undefined','null','0','Error'],a:0,why:'A binding with no value yet holds undefined.'},
+   {k:'Order the lines',type:'order',q:'Put the lines in order so the program prints 30.',lines:['let price = 10;','price = price * 3;','console.log(price);'],why:'Make the binding first, then change it, then print it.'}
+  ]},
+ {id:'c2-names',emoji:'🪨',name:'Name Stones',blurb:'Good binding names, reserved words, camelCase and comments',sec:'Binding names',
+  learned:['Names use letters, digits, $ and _ – but no spaces, and no digit first','Reserved words like let, if and class cannot be names','camelCase: fuzzyLittleTurtle','// hides the rest of a line; /* */ hides a whole section'],
+  lessons:[
+   {t:'Rules for names',p:'A binding name can be any word made of letters, digits, <code>$</code> and <code>_</code>. It may not start with a digit, and it may not contain spaces.',code:'let catch22 = 1;   // fine\nlet $price = 2;    // fine\nlet _hidden = 3;   // fine\n// let 22catch = 4;   not allowed'},
+   {t:'Reserved words',p:'Words that already mean something in JavaScript, like <code>let</code>, <code>if</code>, <code>for</code>, <code>return</code> and <code>class</code>, are <b>reserved</b>. You cannot use them as names.',tip:'If you get a strange "unexpected token" error, check whether one of your names is a reserved word.'},
+   {t:'camelCase',p:'Since names can\'t have spaces, long names are written in <b>camelCase</b>: start small, then give every next word a capital letter.',code:'let fuzzyLittleTurtle = "Bob";\nlet totalPrice = 40;'},
+   {t:'Comments',p:'Comments are notes for people; JavaScript skips them. <code>//</code> hides the rest of the line. <code>/* */</code> hides everything in between, even several lines.',code:'let balance = 100; // in riyals\n/* This part works out\n   the monthly total */'}
+  ],
+  qs:[
+   {k:'Pick one',q:'Which is an allowed binding name?',o:['total_2','2total','my total','let'],a:0,why:'Letters, digits and _ are fine, as long as it doesn\'t start with a digit, has no spaces and isn\'t a reserved word.'},
+   {k:'Pick one',q:'Why is <code>let if = 3;</code> not allowed?',o:['if is a reserved word','3 is too small','Names must be long','Names need a $'],a:0,txt:true,one:true,why:'if already means something in JavaScript.'},
+   {k:'Pick one',q:'Which name is written in camelCase?',o:['monthlyPrice','monthly_price','MONTHLYPRICE','Monthly price'],a:0,why:'camelCase starts small and capitalises each next word.'},
+   {k:'What will this print?',code:'// console.log(1);\nconsole.log(2);',o:['2','1','1 and 2','Nothing'],a:0,txt:true,why:'The first line is a comment, so only console.log(2) runs.'},
+   {k:'What will this print?',code:'console.log(5 /* + 10 */ + 1);',o:['6','16','5','Error'],a:0,why:'/* + 10 */ is a comment, so it is really 5 + 1.'},
+   {k:'Spot the bug',q:'Why is this line an error?',code:'let first name = "Sara";',o:['A name cannot contain a space','"Sara" needs single quotes','let needs a capital L','Names cannot contain letters'],a:0,txt:true,one:true,why:'Use firstName instead – names can\'t have spaces.'}
+  ]},
+ {id:'c2-func',emoji:'🪣',name:'Function Well',blurb:'Calling functions, arguments, console.log and return values',sec:'Functions',
+  learned:['A function is a piece of program wrapped in a value','Call a function by putting ( ) after its name','Values inside the ( ) are arguments','console.log writes values to the console','Some functions return a value, like Math.max'],
+  lessons:[
+   {t:'What is a function?',p:'A <b>function</b> is a piece of program wrapped up in a value, ready to run whenever you ask. The bindings that already exist when a program starts (like <code>console</code> and <code>Math</code>) are called the <b>environment</b>.'},
+   {t:'Calling with ( )',p:'To run – or <b>call</b> – a function, put brackets after its name. The values inside the brackets are its <b>arguments</b>. Some functions take one, some take several, some take none.',code:'console.log("Hi");\nMath.max(2, 4);'},
+   {t:'console.log',p:'<code>console.log</code> writes its arguments to the console, a hidden text area. In a browser you see it in the developer tools. Several arguments are printed with spaces between them.',code:'let x = 30;\nconsole.log("the value of x is", x);\n// → the value of x is 30'},
+   {t:'Return values',p:'Some functions hand back a value. This is called <b>returning</b> it. A returned value can be used inside a bigger expression.',code:'console.log(Math.max(2, 4));\n// → 4\nconsole.log(Math.min(2, 4) + 100);\n// → 102',tip:'Showing text on screen is a side effect. Returning is giving a value back to the code that called the function.'}
+  ],
+  qs:[
+   {k:'Pick one',q:'How do you call (run) a function named <code>greet</code>?',o:['greet()','greet','call greet','greet[]'],a:0,why:'Brackets after the name call the function.'},
+   {k:'Pick one',q:'In <code>Math.max(2, 9)</code>, what are 2 and 9?',o:['Arguments','Bindings','Comments','Statements'],a:0,txt:true,why:'Values given to a function inside its brackets are arguments.'},
+   {k:'What will this print?',code:'console.log(Math.max(3, 8, 5));',o:['8','3','5','16'],a:0,why:'Math.max returns the biggest argument.'},
+   {k:'What will this print?',code:'console.log(Math.min(2, 4) + 100);',o:['102','104','2','6'],a:0,why:'Math.min(2, 4) returns 2, then 2 + 100 = 102.'},
+   {k:'What will this print?',code:'let x = 30;\nconsole.log("x is", x);',o:['x is 30','"x is", 30','x is x','x is30'],a:0,txt:true,one:true,why:'console.log prints its arguments with a space between them.'},
+   {k:'Fill the blank',q:'Which word fills the gap to print 7?',code:'console.___(7);',o:['log','print','show','write'],a:0,why:'The function is console.log.'},
+   {k:'Spot the bug',q:'Why does this line fail?',code:'console.log "Hello";',o:['The brackets are missing, so the function isn\'t called','"Hello" needs single quotes','console must start with a capital C','Semicolons are not allowed here'],a:0,txt:true,one:true,why:'Arguments go inside brackets: console.log("Hello");'}
+  ]},
+ {id:'c2-if',emoji:'🔀',name:'If/Else Fork',blurb:'if, else if, else, and turning text into a number',sec:'Conditional execution',
+  learned:['if runs code only when its condition is true','else runs when the condition is false','else if tests another condition; the first true one wins','Number() turns text into a number (or NaN)','{ } braces group statements into a block'],
+  lessons:[
+   {t:'Choosing a path',p:'Programs don\'t have to go in a straight line. <code>if</code> runs its code only when the condition in the brackets is <b>true</b>.',code:'let age = 20;\nif (age >= 18) {\n  console.log("Welcome");\n}'},
+   {t:'Otherwise: else',p:'Add <code>else</code> for the code that should run when the condition is false. Exactly one of the two paths runs.',code:'if (age >= 18) {\n  console.log("Welcome");\n} else {\n  console.log("Too young");\n}'},
+   {t:'More paths: else if',p:'Chain <code>else if</code> to test several conditions in order. The first one that is true wins, and the rest are skipped.',code:'let num = 75;\nif (num < 10) {\n  console.log("Small");\n} else if (num < 100) {\n  console.log("Medium");\n} else {\n  console.log("Large");\n}\n// → Medium'},
+   {t:'Text to number',p:'What a person types arrives as text. <code>Number()</code> turns it into a number. If the text isn\'t a number, you get <code>NaN</code>, and <code>Number.isNaN()</code> can check for that.',code:'Number("42")       // → 42\nNumber("hello")    // → NaN\nNumber.isNaN(Number("hi"))  // → true',tip:'Braces { } group statements into a block. With a single statement they are optional, but keeping them avoids mistakes.'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'let n = 5;\nif (n > 3) {\n  console.log("big");\n} else {\n  console.log("small");\n}',o:['big','small','big small','Nothing'],a:0,txt:true,why:'5 > 3 is true, so only the first path runs.'},
+   {k:'What will this print?',code:'let num = 150;\nif (num < 10) {\n  console.log("Small");\n} else if (num < 100) {\n  console.log("Medium");\n} else {\n  console.log("Large");\n}',o:['Large','Medium','Small','Medium Large'],a:0,txt:true,why:'150 is not below 10 or 100, so the final else runs.'},
+   {k:'What will this give?',code:'Number("12") + 3',o:['15','"123"','123','NaN'],a:0,why:'Number("12") is the number 12, so this is 12 + 3.'},
+   {k:'What will this give?',code:'Number("twelve")',o:['NaN','12','0','"twelve"'],a:0,why:'"twelve" isn\'t written as digits, so Number() gives NaN.'},
+   {k:'Fill the blank',q:'Which word goes in the gap so "No" prints when the test is false?',code:'if (ok) {\n  console.log("Yes");\n} ___ {\n  console.log("No");\n}',o:['else','then','or','if'],a:0,why:'else holds the code for when the condition is false.'},
+   {k:'Spot the bug',q:'This should print "Even" for 4. Which line is wrong?',code:'let n = 4;\nif (n % 2 = 0) {\n  console.log("Even");\n}',o:['Line 2: = should be ===','Line 1: 4 needs quotes','Line 3: "Even" needs no quotes','Line 4: the } is not needed'],a:0,txt:true,one:true,why:'A single = gives a value. To compare, use === (or ==).'}
+  ]},
+ {id:'c2-while',emoji:'⚙️',name:'While Mill',blurb:'while and do loops, and loops that never end',sec:'While and do loops',
+  learned:['while repeats its body as long as its condition is true','The condition is checked before every round','do runs the body first, so it runs at least once','Something in the loop must change, or it never ends'],
+  lessons:[
+   {t:'Doing things again',p:'Printing 0, 2, 4… up to 12 with one line each would be painful. A <b>loop</b> runs the same piece of code again and again, so you write it once.'},
+   {t:'Going round with while',p:'A <code>while</code> loop checks its condition, runs the body, then checks again. It keeps going round as long as the condition is <b>true</b>.',code:'let n = 1;\nwhile (n <= 5) {\n  console.log(n);\n  n = n + 1;\n}',anim:{line:2,vals:[1,2,3,4,5],say:'Round {i} · n is {v} · prints {v}'},tip:'Something inside the loop must change, or the condition stays true and the loop never ends.'},
+   {t:'Building a result',p:'A loop can build up a result. This one works out 2 to the power of 10 by doubling <code>result</code> ten times.',code:'let result = 1;\nlet counter = 0;\nwhile (counter < 10) {\n  result = result * 2;\n  counter = counter + 1;\n}\nconsole.log(result);\n// → 1024',anim:{line:3,vals:[2,4,8,16,32,64,128,256,512,1024],say:'Round {i} · result is now {v}'}},
+   {t:'do: at least once',p:'A <code>do</code> loop runs its body <b>first</b> and checks the condition afterwards. So it always runs at least once.',code:'let tries = 0;\ndo {\n  tries = tries + 1;\n} while (tries < 3);\nconsole.log(tries);\n// → 3',tip:'The book uses do to keep asking for a name until the person actually types one.'}
+  ],
+  qs:[
+   {k:'Trace the loop',type:'trace',q:'Step through the loop. How many times does it print?',code:'let n = 0;\nwhile (n < 3) {\n  console.log(n);\n  n = n + 1;\n}',head:['Round','n','n < 3?','prints'],rows:[['1','0','yes','0'],['2','1','yes','1'],['3','2','yes','2'],['–','3','no','stops']],ask:'Number of times it prints',o:['3','4','2','Forever'],a:0,why:'It prints 0, 1 and 2. When n reaches 3, n < 3 is false and the loop stops.'},
+   {k:'Trace the loop',type:'trace',q:'Step through the loop. What does it print at the end?',code:'let x = 1;\nwhile (x < 20) {\n  x = x * 3;\n}\nconsole.log(x);',head:['Round','x < 20?','x after'],rows:[['1','yes (1)','3'],['2','yes (3)','9'],['3','yes (9)','27'],['–','no (27)','stops']],hide:2,ask:'What prints?',o:['27','9','20','81'],a:0,why:'x goes 1 → 3 → 9 → 27. 27 is not below 20, so the loop stops and 27 is printed.'},
+   {k:'Spot the bug',q:'This loop never ends. Why?',code:'let i = 0;\nwhile (i < 5) {\n  console.log(i);\n}',o:['i never changes, so i < 5 stays true','console.log stops loops','Loops can\'t start at 0','while needs a semicolon'],a:0,txt:true,one:true,why:'Add i = i + 1 inside the loop so the condition can become false.'},
+   {k:'Pick one',q:'How many times does a <code>do</code> loop run, at the very least?',o:['Once','Zero times','Twice','Ten times'],a:0,txt:true,why:'The body runs before the first check.'},
+   {k:'What will this print?',code:'let n = 10;\ndo {\n  n = n + 1;\n} while (n < 5);\nconsole.log(n);',o:['11','10','5','Nothing'],a:0,why:'The body runs once (n becomes 11). Then 11 < 5 is false, so it stops.'},
+   {k:'Order the lines',type:'order',q:'Put the lines in order so the program prints 1, 2, 3.',lines:['let n = 1;','while (n <= 3) {','  console.log(n);','  n = n + 1;','}'],why:'Make n, open the loop, print, add one, then close the loop.'}
+  ]},
+ {id:'c2-for',emoji:'🌉',name:'For Bridge',blurb:'for loops, indentation, break and continue',sec:'For loops',
+  learned:['for (start; check; update) keeps all loop parts in one place','The check runs before every round, the update after','Indentation shows which code is inside a block','break leaves a loop at once; continue skips to the next round'],
+  lessons:[
+   {t:'for loops',p:'Most loops follow one pattern: make a counter, check it, update it. A <code>for</code> loop puts all three in its brackets, separated by semicolons.',code:'for (let i = 0; i <= 6; i = i + 2) {\n  console.log(i);\n}\n// → 0 2 4 6',anim:{line:1,vals:[0,2,4,6],say:'Round {i} · i is {v} · prints {v}'}},
+   {t:'The three parts',p:'Part <b>1</b> runs once at the start. Part <b>2</b> is checked before every round – the loop stops when it is false. Part <b>3</b> runs after every round.',code:'for (let i = 0;   // 1. start\n     i < 3;       // 2. check\n     i = i + 1) { // 3. update\n  console.log(i);\n}'},
+   {t:'Indenting',p:'Spaces at the start of a line don\'t change what the program does, but they show which code sits inside which block. Each new block moves a couple of spaces in.',code:'if (false != true) {\n  console.log("That makes sense.");\n  if (1 < 2) {\n    console.log("No surprise there.");\n  }\n}'},
+   {t:'break and continue',p:'<code>break</code> jumps straight out of the loop. <code>continue</code> skips the rest of this round and moves on to the next one.',code:'for (let current = 20; ; current = current + 1) {\n  if (current % 7 == 0) {\n    console.log(current);\n    break;\n  }\n}\n// → 21',tip:'That loop has no check part, so only break can stop it. Without break it would run forever.'}
+  ],
+  qs:[
+   {k:'Trace the loop',type:'trace',q:'Step through the loop. What does <code>total</code> hold at the end?',code:'let total = 0;\nfor (let i = 1; i <= 4; i = i + 1) {\n  total = total + i;\n}',head:['Round','i','i <= 4?','total'],rows:[['1','1','yes','1'],['2','2','yes','3'],['3','3','yes','6'],['4','4','yes','10'],['–','5','no','stops']],hide:3,ask:'Final value of total',o:['10','4','6','15'],a:0,why:'total adds 1 + 2 + 3 + 4 = 10. Then i is 5, the check fails and the loop stops.'},
+   {k:'Trace the loop',type:'trace',q:'Step through the loop. How many times does it run?',code:'for (let i = 10; i > 0; i = i - 3) {\n  console.log(i);\n}',head:['Round','i','i > 0?'],rows:[['1','10','yes'],['2','7','yes'],['3','4','yes'],['4','1','yes'],['–','-2','no']],ask:'Number of rounds',o:['4','3','10','5'],a:0,why:'i is 10, 7, 4, 1. The next value, -2, fails the check.'},
+   {k:'What will this print?',code:'for (let i = 1; i <= 10; i = i + 1) {\n  if (i == 4) break;\n  console.log(i);\n}',o:['1 2 3','1 2 3 4','4','1 to 10'],a:0,why:'When i reaches 4, break leaves the loop before printing.'},
+   {k:'What will this print?',code:'for (let i = 1; i <= 4; i = i + 1) {\n  if (i == 2) continue;\n  console.log(i);\n}',o:['1 3 4','1 2 3 4','1','3 4'],a:0,why:'continue skips the print only for round 2.'},
+   {k:'Pick one',q:'In <code>for (let i = 0; i &lt; 5; i = i + 1)</code>, which part decides when the loop stops?',o:['i < 5','let i = 0','i = i + 1','for'],a:0,why:'The middle part is the check. When it is false, the loop stops.'},
+   {k:'Spot the bug',q:'This should print 1 to 3, but it prints nothing. Why?',code:'for (let i = 1; i > 3; i = i + 1) {\n  console.log(i);\n}',o:['The check should be i <= 3','i should start at 0','console.log must be outside','The update should be i - 1'],a:0,txt:true,one:true,why:'1 > 3 is false straight away, so the loop never runs.'},
+   {k:'Order the lines',type:'order',q:'Put the lines in order so the program prints 0, 1, 2.',lines:['let stop = 3;','for (let i = 0; i < stop; i = i + 1) {','  console.log(i);','}'],why:'stop has to exist before the loop uses it.'}
+  ]},
+ {id:'c2-short',emoji:'🕳️',name:'Shortcut Tunnel',blurb:'+=, -=, *=, ++ and --',sec:'Updating bindings succinctly',
+  learned:['x += 5 is short for x = x + 5','-=, *= and /= work the same way','x++ adds 1 and x-- takes 1 away','Shortcuts make loops neater: i++'],
+  lessons:[
+   {t:'Short ways to update',p:'Changing a binding based on its old value is so common that JavaScript has shortcuts. <code>+=</code> adds to what is already there.',code:'let counter = 0;\ncounter += 1;   // same as counter = counter + 1\nconsole.log(counter);\n// → 1'},
+   {t:'The whole family',p:'The same trick works with the other maths operators.',code:'let n = 10;\nn -= 4;   // n is 6\nn *= 2;   // n is 12\nn /= 3;   // n is 4'},
+   {t:'++ and --',p:'Adding or taking away exactly one is even shorter: <code>++</code> and <code>--</code>.',code:'let lives = 3;\nlives--;   // 2\nlives++;   // 3'},
+   {t:'Neater loops',p:'With these shortcuts, loops become shorter and easier to read.',code:'for (let number = 0; number <= 12; number += 2) {\n  console.log(number);\n}\n// → 0 2 4 6 8 10 12',tip:'i++ is the update you will see most often in for loops.'}
+  ],
+  qs:[
+   {k:'What will this give?',q:'What does <code>x</code> hold after these lines?',code:'let x = 7;\nx += 3;',o:['10','7','3','73'],a:0,why:'x += 3 means x = x + 3.'},
+   {k:'What will this give?',q:'What does <code>n</code> hold after these lines?',code:'let n = 5;\nn *= 4;\nn -= 2;',o:['18','20','12','10'],a:0,why:'5 × 4 = 20, then 20 − 2 = 18.'},
+   {k:'What will this give?',q:'What does <code>lives</code> hold after these lines?',code:'let lives = 3;\nlives--;\nlives--;\nlives++;',o:['2','1','3','4'],a:0,why:'3 → 2 → 1 → 2.'},
+   {k:'Fill the blank',q:'Which shortcut means <code>score = score - 5</code>?',code:'score ___ 5;',o:['-=','=-','--','-5'],a:0,why:'-= takes the value away from what is already there.'},
+   {k:'Trace the loop',type:'trace',q:'Step through the loop. What does it print?',code:'let n = 1;\nfor (let i = 0; i < 4; i++) {\n  n *= 2;\n}\nconsole.log(n);',head:['Round','i','n after'],rows:[['1','0','2'],['2','1','4'],['3','2','8'],['4','3','16'],['–','4','stops']],hide:2,ask:'What prints?',o:['16','8','32','4'],a:0,why:'n doubles four times: 2, 4, 8, 16.'},
+   {k:'Order the lines',type:'order',q:'Put the lines in order so the program prints 3, 2, 1.',lines:['let count = 3;','while (count > 0) {','  console.log(count);','  count--;','}'],why:'Print first, then take one away, until count reaches 0.'}
+  ]},
+ {id:'c2-switch',emoji:'🚦',name:'Switch Junction',blurb:'switch, case, break and default',sec:'Dispatching on a value with switch',
+  learned:['switch jumps to the case that matches one value','Each case usually ends with break','Without break, the code falls into the next case','default runs when no case matches'],
+  lessons:[
+   {t:'One value, many paths',p:'A long chain of <code>if</code> / <code>else if</code> that keeps checking one value can be written as a <code>switch</code>. It jumps to the <code>case</code> whose label matches.',code:'let weather = "rainy";\nswitch (weather) {\n  case "rainy":\n    console.log("Take an umbrella.");\n    break;\n  case "sunny":\n    console.log("Wear light clothes.");\n    break;\n}'},
+   {t:'Don\'t forget break',p:'After jumping to a case, JavaScript keeps running downwards – even into the next case – until it meets <code>break</code>. This is called <b>falling through</b>.',code:'switch ("sunny") {\n  case "sunny":\n    console.log("Light clothes.");\n  case "cloudy":\n    console.log("Go outside.");\n    break;\n}\n// → Light clothes.\n// → Go outside.',tip:'Falling through can be handy when two cases share code, but more often a missing break is a bug.'},
+   {t:'default',p:'<code>default</code> runs when no case matches. It works like the final <code>else</code>.',code:'switch ("snowy") {\n  case "rainy":\n    console.log("Umbrella");\n    break;\n  default:\n    console.log("Unknown weather!");\n    break;\n}\n// → Unknown weather!'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'switch (2) {\n  case 1:\n    console.log("one");\n    break;\n  case 2:\n    console.log("two");\n    break;\n  default:\n    console.log("other");\n}',o:['two','one','other','two other'],a:0,why:'The value is 2, so it jumps to case 2, prints, then break stops it.'},
+   {k:'What will this print?',code:'switch ("b") {\n  case "a":\n    console.log("A");\n    break;\n  default:\n    console.log("?");\n}',o:['?','A','b','Nothing'],a:0,why:'No case matches "b", so default runs.'},
+   {k:'What will this print?',code:'switch (1) {\n  case 1:\n    console.log("one");\n  case 2:\n    console.log("two");\n    break;\n  case 3:\n    console.log("three");\n}',o:['one two','one','one two three','two'],a:0,why:'case 1 has no break, so it falls into case 2, then break stops it.'},
+   {k:'Pick one',q:'When does <code>default</code> run?',o:['When no case matches','Always, first','Only after a break','When the value is 0'],a:0,txt:true,one:true,why:'default is the fallback, like a final else.'},
+   {k:'Fill the blank',q:'Which word stops the code from falling into the next case?',code:'case "red":\n  console.log("Stop");\n  ___;',o:['break','stop','end','exit'],a:0,why:'break leaves the switch.'},
+   {k:'Spot the bug',q:'For "tea" this prints "Hot drink" and also "Cold drink". What is missing?',code:'switch (drink) {\n  case "tea":\n    console.log("Hot drink");\n  case "juice":\n    console.log("Cold drink");\n    break;\n}',o:['A break after the "Hot drink" line','A default case','Quotes around drink','A semicolon after switch'],a:0,txt:true,one:true,why:'Without break, "tea" falls through into the "juice" case.'}
+  ]},
+ {id:'c2-castle',emoji:'🏰',name:'Forest Castle',boss:true,guided:true,blurb:'Build the book\'s 3 exercises step by step',sec:'Exercises',
+  learned:['You finished Chapter 2: program structure!','You built a triangle loop, FizzBuzz and a chessboard','Next in the book: Chapter 3 – Functions'],
+  lessons:[
+   {t:'The Forest Castle',p:'The book ends Chapter 2 with three small programs: <b>Looping a Triangle</b>, <b>FizzBuzz</b> and <b>Chessboard</b>. Here you build each one step by step: fill the gaps, press <b>Run</b>, and see what it prints.',tip:'Stuck? A hint costs one star. After 3 wrong tries you can see the solution (also one star). Finish all three to earn the Chapter 2 badge.'}
+  ],
+  ex:[
+   {name:'Looping a Triangle',goal:'Print a triangle of # signs, 7 lines tall. Line 1 has one #, line 7 has seven.',
+    steps:[
+     {say:'Strings know how long they are. Fill the gap to print how many characters "###" has.',code:'console.log("###".[[0]]);',ans:[['length']],out:'3',hint:'It is a property whose name ends in "th".'},
+     {say:'Now a loop that prints a line 7 times.',code:'for (let n = 1; n <= [[0]]; n++) {\n  console.log("#");\n}',ans:[['7']],out:'#\n#\n#\n#\n#\n#\n#',hint:'n counts from 1. How many lines do you want?'},
+     {say:'Make the line grow: start at "#" and add one more # every round. Stop after 7 lines.',code:'for (let line = "#"; line.length < [[0]]; line += [[1]]) {\n  console.log(line);\n}',ans:[['8'],['"#"']],out:'#\n##\n###\n####\n#####\n######\n#######',hint:'The last line has 7 characters, so the loop must stop when the length reaches 8. Add a string with one # in quotes.'}
+    ]},
+   {name:'FizzBuzz',goal:'Print the numbers 1 to 100. Numbers divisible by 3 become "Fizz", by 5 become "Buzz", and by both become "FizzBuzz".',
+    steps:[
+     {say:'First, a loop that prints 1 to 100.',code:'for (let n = 1; n <= [[0]]; n++) {\n  console.log(n);\n}',ans:[['100']],out:'1\n2\n3\n4\n5\n…\n100',hint:'The last number to print is 100.'},
+     {say:'Swap numbers divisible by 3 for "Fizz" and by 5 for "Buzz". The % operator gives the remainder.',code:'for (let n = 1; n <= 100; n++) {\n  if (n % [[0]] == 0) console.log("Fizz");\n  else if (n % [[1]] == 0) console.log("Buzz");\n  else console.log(n);\n}',ans:[['3'],['5']],out:'1\n2\nFizz\n4\nBuzz\nFizz\n7\n…',hint:'A number is divisible by 3 when n % 3 is 0.'},
+     {say:'Check "both" first, so 15 prints FizzBuzz. Divisible by 3 and by 5 means divisible by 15.',code:'for (let n = 1; n <= 100; n++) {\n  if (n % [[0]] == 0) console.log("FizzBuzz");\n  else if (n % 3 == 0) console.log("Fizz");\n  else if (n % 5 == 0) console.log("Buzz");\n  else console.log(n);\n}',ans:[['15']],out:'1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n…',hint:'The smallest number that 3 and 5 both divide into.'}
+    ]},
+   {name:'Chessboard',goal:'Build one string that shows an 8×8 grid of spaces and # signs, with a new line after each row, so it looks like a chessboard.',
+    steps:[
+     {say:'Start with the size and an empty string for the board.',code:'let size = [[0]];\nlet board = [[1]];',ans:[['8'],['""']],out:'(nothing printed yet)',hint:'An empty string is two quotes with nothing between them.'},
+     {say:'Two loops: y for rows, x for columns. When x + y is even add a space, otherwise a #. End each row with a new line.',code:'for (let y = 0; y < size; y++) {\n  for (let x = 0; x < size; x++) {\n    if ((x + y) % [[0]] == 0) board += " ";\n    else board += "#";\n  }\n  board += [[1]];\n}',ans:[['2'],['"\\n"']],out:'(the board is built – print it next)',hint:'Even numbers leave remainder 0 when divided by 2. A new line is written "\\n".'},
+     {say:'Print the board.',code:'console.log([[0]]);',ans:[['board']],out:' # # # #\n# # # # \n # # # #\n# # # # \n # # # #\n# # # # \n # # # #\n# # # # ',hint:'Print the binding that holds the whole grid.'}
+    ]}
+  ]}
+ ]});
+
+/* ===================== CONTENT (Chapter 3, in my own words) ===================== */
+CHAPTERS.push({
+ id:'ch3', num:3, name:'Functions', region:'Function Mountains', emoji:'⛰️', icon:'f( )', theme:'th mountain', deco:'🏔️⛰️🏔️',
+ book:'https://eloquentjavascript.net/03_functions.html',
+ stops:[
+ {id:'c3-def',emoji:'🛖',name:'Recipe Hut',blurb:'Making a function: parameters, body and return',sec:'Defining a function',
+  learned:['A function is a piece of program wrapped up in a value','function (parameters) { body } makes one','Parameters are names for the values passed in','return gives a value back and leaves the function at once','A function with no return gives back undefined'],
+  lessons:[
+   {t:'A recipe you can reuse',p:'A <b>function</b> wraps a piece of program in a value, so you can run it again whenever you like. It is like a recipe: write it once, cook it many times.',code:'const square = function(x) {\n  return x * x;\n};\n\nconsole.log(square(12));\n// → 144'},
+   {t:'Parameters',p:'The names between the brackets are <b>parameters</b>. When the function is called, they hold the values you pass in. A function can have several parameters, or none at all.',code:'const makeNoise = function() {\n  console.log("Pling!");\n};\nmakeNoise();\n// → Pling!\n\nconst add = function(a, b) {\n  return a + b;\n};\nconsole.log(add(2, 3));\n// → 5'},
+   {t:'return',p:'<code>return</code> decides what the function gives back, and jumps out of the function straight away. With no value after it, or with no return at all, the function gives back <code>undefined</code>.',code:'const greet = function(name) {\n  return "Hi " + name;\n  console.log("never runs");\n};\nconsole.log(greet("Sam"));\n// → Hi Sam',tip:'Calling a function that only prints, like makeNoise, gives back undefined.'}
+  ],
+  qs:[
+   {k:'Pick one',q:'What does <code>return</code> do?',o:['Gives back a value and ends the function','Prints a value','Starts the function again','Makes a new binding'],a:0,txt:true,one:true,why:'return hands a value back to whoever called the function, and the function stops there.'},
+   {k:'What will this print?',code:'const double = function(x) {\n  return x * 2;\n};\nconsole.log(double(7));',o:['14','7','x * 2','undefined'],a:0,why:'x is 7 inside the function, so it gives back 7 * 2 = 14.'},
+   {k:'What will this print?',code:'const hello = function() {\n  console.log("Hi");\n};\nconsole.log(hello());',o:['Hi, then undefined','Only Hi','Only undefined','Nothing'],a:0,txt:true,one:true,why:'hello() prints Hi. It has no return, so it gives back undefined, and the outer console.log prints that.'},
+   {k:'Fill the blank',q:'Which word sends the result back?',code:'const add = function(a, b) {\n  ___ a + b;\n};',o:['return','console.log','let','break'],a:0,why:'return gives a + b back to the caller.'},
+   {k:'Pick one',q:'In <code>function(a, b)</code>, what are a and b?',o:['Parameters','Return values','Keywords','Strings'],a:0,txt:true,why:'They are parameters: names that hold the values passed in.'},
+   {k:'Order the lines',type:'order',q:'Put the lines in order to make a function that triples a number, then use it.',lines:['const triple = function(n) {','  return n * 3;','};','console.log(triple(4));'],why:'Open the function, return the result, close it, then call it.'}
+  ]},
+ {id:'c3-scope',emoji:'🏞️',name:'Scope Valley',blurb:'Global and local bindings, and blocks',sec:'Bindings and scopes',
+  learned:['The part of a program where a binding can be seen is its scope','Bindings made outside any function or block are global','Parameters and bindings made inside a function are local to it','let and const live only inside their { } block','var ignores blocks and is seen in the whole function'],
+  lessons:[
+   {t:'Where a name can be seen',p:'Every binding has a <b>scope</b>: the part of the program where it can be used. A binding made outside any function or block is <b>global</b>, so it can be used anywhere.'},
+   {t:'Local bindings',p:'Parameters and bindings made inside a function are <b>local</b>. They are made fresh every time the function is called, and code outside can\'t see them.',code:'const halve = function(n) {\n  return n / 2;\n};\nlet n = 10;\nconsole.log(halve(100));\n// → 50\nconsole.log(n);\n// → 10',tip:'The n inside halve is a different binding from the global n. Each minds its own business.'},
+   {t:'Blocks, let and var',p:'<code>let</code> and <code>const</code> only live inside the <code>{ }</code> block where they were made. The old <code>var</code> ignores blocks: it can be seen in the whole function, or everywhere if it is outside a function.',code:'let x = 10;\nif (true) {\n  let y = 20;\n  var z = 30;\n  console.log(x + y + z);\n  // → 60\n}\n// y can\'t be seen here\nconsole.log(x + z);\n// → 40'}
+  ],
+  qs:[
+   {k:'Scope spotter',q:'What is <code>x</code> on the marked line?',code:'let x = 10;\nconst show = function() {\n  let x = 5;\n  console.log(x);\n};\nshow();\nconsole.log(x);',mark:4,o:['5','10','undefined','15'],a:0,why:'Inside show, the local x (5) hides the global x.'},
+   {k:'Scope spotter',q:'What is <code>x</code> on the marked line?',code:'let x = 10;\nconst show = function() {\n  let x = 5;\n  console.log(x);\n};\nshow();\nconsole.log(x);',mark:7,o:['10','5','undefined','15'],a:0,why:'Outside show, only the global x can be seen, and it is still 10.'},
+   {k:'Pick one',q:'A binding made outside any function or block is…',o:['Global','Local','Hidden','Deleted'],a:0,txt:true,why:'It can be seen from everywhere in the program.'},
+   {k:'What will this print?',code:'if (true) {\n  let secret = "hi";\n}\nconsole.log(secret);',o:['An error: secret is not defined','hi','undefined','null'],a:0,txt:true,one:true,why:'let only lives inside its block. After the } there is no binding called secret.'},
+   {k:'What will this print?',code:'if (true) {\n  var note = "hi";\n}\nconsole.log(note);',o:['hi','An error: note is not defined','undefined','null'],a:0,txt:true,one:true,why:'var ignores blocks, so note can still be seen after the }.'},
+   {k:'Spot the bug',q:'This should print 6, but it crashes. Why?',code:'const addOne = function(n) {\n  let result = n + 1;\n};\naddOne(5);\nconsole.log(result);',o:['result is local to addOne – return it instead','5 needs quotes','addOne needs let','console.log can\'t print numbers'],a:0,txt:true,one:true,why:'result only exists inside addOne. Return it, then print what the function gives back.'}
+  ]},
+ {id:'c3-nest',emoji:'🦇',name:'Nested Caves',blurb:'Functions inside functions, and what they can see',sec:'Nested scope',
+  learned:['Functions and blocks can be made inside other functions','Inner code can see the bindings of the code around it','Outer code can\'t see inside','Where code is written decides what it can see: lexical scoping'],
+  lessons:[
+   {t:'Caves inside caves',p:'Blocks and functions can be made <b>inside</b> other functions. Each one makes a new scope inside the one around it, like a cave inside a bigger cave.'},
+   {t:'Looking outward',p:'Inner code can see the bindings of every scope around it. Outer code can\'t see in.',code:'const hummus = function(factor) {\n  const ingredient = function(amount, unit, name) {\n    let ingredientAmount = amount * factor;\n    console.log(ingredientAmount + " " + unit + " " + name);\n  };\n  ingredient(1, "can", "chickpeas");\n  ingredient(2, "cloves", "garlic");\n};\nhummus(2);\n// → 2 can chickpeas\n// → 4 cloves garlic',tip:'ingredient can use factor from hummus. But hummus can\'t see ingredientAmount.'},
+   {t:'Lexical scoping',p:'Which bindings a piece of code can use depends on <b>where it is written</b> in the program, not on when it runs. This is called <b>lexical scoping</b>.'}
+  ],
+  qs:[
+   {k:'Scope spotter',q:'Which bindings can the marked line use?',code:'const outer = function() {\n  let a = 1;\n  const inner = function() {\n    let b = 2;\n    return a + b;\n  };\n  return inner();\n};',mark:5,o:['a and b','Only b','Only a','Neither'],a:0,txt:true,why:'inner sees its own b and also the a from outer around it.'},
+   {k:'What will this print?',code:'const outer = function() {\n  let a = 1;\n  const inner = function() {\n    let b = 2;\n    return a + b;\n  };\n  return inner();\n};\nconsole.log(outer());',o:['3','1','2','NaN'],a:0,why:'inner adds the outer a (1) and its own b (2).'},
+   {k:'Spot the bug',q:'This crashes when outer() runs. Why?',code:'const outer = function() {\n  const inner = function() {\n    let b = 2;\n  };\n  inner();\n  return b;\n};',o:['outer can\'t see b – it lives inside inner','inner is never called','return needs brackets','b should be var'],a:0,txt:true,one:true,why:'Outer code can\'t see into inner scopes, so b doesn\'t exist in outer.'},
+   {k:'Scope spotter',q:'What is <code>n</code> on the marked line?',code:'let n = 1;\nconst f = function() {\n  let n = 2;\n  const g = function() {\n    return n;\n  };\n  return g();\n};',mark:5,o:['2','1','undefined','3'],a:0,why:'g looks outward and finds the nearest n, the one in f.'},
+   {k:'Pick one',q:'With lexical scoping, what decides which bindings code can see?',o:['Where the code is written','When the code runs','How long the code is','How many times it is called'],a:0,txt:true,one:true,why:'Scopes follow the way the code is written, one inside another.'}
+  ]},
+ {id:'c3-ways',emoji:'🛤️',name:'Three Paths',blurb:'Function values, declarations and arrow functions',sec:'Arrow functions',
+  learned:['A function binding holds a function value that can be passed around','function name() {} is a declaration – shorter, and usable above the line it is on','(a) => a * 2 is an arrow function – the shortest form','One parameter: brackets can go. One expression: { } and return can go'],
+  lessons:[
+   {t:'Functions are values',p:'A function binding is like any other binding: it holds a value, which happens to be a function. You can store it, pass it to another function, or give a <code>let</code> binding a different function.',code:'let launch = function() {\n  console.log("Liftoff");\n};\nif (safeMode) {\n  launch = function() { /* do nothing */ };\n}'},
+   {t:'Path 2: declarations',p:'A shorter way: start the statement with <code>function</code> and a name. This makes the binding and gives it the function in one go.',code:'function square(x) {\n  return x * x;\n}',tip:'Declarations are moved to the top of their scope, so you can call one on a line above where it is written.'},
+   {t:'Path 3: arrows',p:'The third way uses an arrow <code>=></code> instead of the word function. With one parameter you can drop the brackets. If the body is a single expression, you can drop the braces and the return too.',code:'const square1 = (x) => { return x * x; };\nconst square2 = x => x * x;\nconst horn = () => {\n  console.log("Toot");\n};'}
+  ],
+  qs:[
+   {k:'Pick one',q:'Which one is an <b>arrow function</b>?',o:['x => x + 1','function(x) { return x + 1; }','function add(x) {}','x + 1'],a:0,one:true,why:'The arrow => is what makes an arrow function.'},
+   {k:'What will this print?',code:'const half = n => n / 2;\nconsole.log(half(10));',o:['5','10','20','undefined'],a:0,why:'A one-expression arrow gives back its expression: 10 / 2 = 5.'},
+   {k:'What will this print?',code:'console.log(cube(2));\n\nfunction cube(n) {\n  return n * n * n;\n}',o:['8','An error','undefined','6'],a:0,txt:true,why:'Declarations move to the top of their scope, so cube can be called before the line it is written on.'},
+   {k:'Fill the blank',q:'Which symbol completes this arrow function?',code:'const greet = name ___ "Hi " + name;',o:['=>','->','==','>='],a:0,why:'Arrow functions use =>.'},
+   {k:'Pick one',q:'Which line makes <code>shout</code> with a <b>declaration</b>?',o:['function shout() {}','const shout = () => {};','shout => {}','let shout;'],a:0,one:true,why:'A declaration starts with the word function followed by a name.'},
+   {k:'Spot the bug',q:'This should print 9 but prints undefined. What is wrong?',code:'const square = x => { x * x };\nconsole.log(square(3));',o:['With { } the arrow needs return','x needs brackets','=> should be ->','square needs let'],a:0,txt:true,one:true,why:'With braces, the body is normal code and needs return. Write { return x * x; } or drop the braces: x => x * x.'}
+  ]},
+ {id:'c3-stack',emoji:'🥞',name:'Call Stack Tower',blurb:'How the computer keeps track of calls, and stack overflows',sec:'The call stack',
+  learned:['When a function is called, the computer notes where to come back to','These notes are kept on a pile: the call stack','Each call puts a note on top; each return takes the top note off','Calls that never return make the pile overflow'],
+  lessons:[
+   {t:'Remembering the way back',p:'When a function is called, the program jumps into it. When it returns, the program must jump back to the exact spot that called it. So the computer writes a note: <b>"come back here"</b>.',code:'function greet(who) {\n  console.log("Hello " + who);\n}\ngreet("Harry");\nconsole.log("Bye");'},
+   {t:'Calls pile up',p:'The notes are kept on a pile called the <b>call stack</b>. Each call puts a note on top. Each return takes the top note off, and the program carries on from there. Here a function even calls itself – more on that at Echo Cliff.',code:'function fact(n) {\n  if (n == 1) return 1;\n  return n * fact(n - 1);\n}\nconsole.log(fact(3));',
+    stack:[
+     {line:4,frames:[['global','calls fact(3)']],say:'The program calls <b>fact(3)</b>. A note goes on the pile.'},
+     {line:2,frames:[['global','waiting for fact(3)'],['fact(3)','calls fact(2)']],say:'fact(3) needs fact(2) first, so another note goes on top.'},
+     {line:2,frames:[['global','waiting for fact(3)'],['fact(3)','waiting for fact(2)'],['fact(2)','calls fact(1)']],say:'fact(2) needs fact(1). The pile grows again.'},
+     {line:1,frames:[['global','waiting for fact(3)'],['fact(3)','waiting for fact(2)'],['fact(2)','waiting for fact(1)'],['fact(1)','returns 1']],say:'<b>fact(1)</b> hits the stop rule and returns 1.'},
+     {line:2,frames:[['global','waiting for fact(3)'],['fact(3)','waiting for fact(2)'],['fact(2)','returns 2 * 1 = 2']],say:'fact(1)\'s note comes off. <b>fact(2)</b> carries on and returns 2.'},
+     {line:2,frames:[['global','waiting for fact(3)'],['fact(3)','returns 3 * 2 = 6']],say:'fact(2)\'s note comes off. <b>fact(3)</b> returns 6.'},
+     {line:4,frames:[['global','prints 6']],say:'Back in the main program, 6 is printed. The pile is down to one note again.'}
+    ]},
+   {t:'Stack overflow',p:'The pile takes up memory. If calls keep adding notes and never return, the pile grows until the computer gives up with an error such as "Maximum call stack size exceeded". This is a <b>stack overflow</b>.',code:'function chicken() {\n  return egg();\n}\nfunction egg() {\n  return chicken();\n}\nconsole.log(chicken() + " came first.");\n// → ??',tip:'Neither function ever stops calling the other, so the pile overflows.'}
+  ],
+  qs:[
+   {k:'Pick one',q:'What is kept on the call stack?',o:['Notes of where to go back after each call','Every binding ever made','The printed output','A list of loops'],a:0,txt:true,one:true,why:'Each note says where the program should continue when a call returns.'},
+   {k:'Pick one',q:'What happens to the top note when a function returns?',o:['It comes off the pile','It moves to the bottom','It is copied','Nothing'],a:0,txt:true,why:'Returning takes the top note off, and the program goes back to that spot.'},
+   {k:'Trace the calls',type:'trace',q:'Step through the calls. What is the most notes on the pile at once (counting global)?',code:'function a() { return b(); }\nfunction b() { return c(); }\nfunction c() { return 1; }\nconsole.log(a());',head:['Step','Pile (top last)'],rows:[['1','global'],['2','global, a'],['3','global, a, b'],['4','global, a, b, c'],['5','global, a, b'],['6','global, a'],['7','global']],ask:'Most notes at once',o:['4','3','2','7'],a:0,why:'While c runs, global, a, b and c are all on the pile.'},
+   {k:'What will this do?',code:'function chicken() { return egg(); }\nfunction egg() { return chicken(); }\nchicken();',o:['Crash: the stack overflows','Print "chicken"','Return undefined','Run once and stop'],a:0,txt:true,one:true,why:'The two functions call each other forever, so the pile never stops growing.'},
+   {k:'Pick one',q:'Which of these causes a stack overflow?',o:['A function that always calls itself','A very long string','A loop that runs 10 times','Printing a big number'],a:0,txt:true,one:true,why:'Each call adds a note. With no stop, the notes pile up until there is no room.'}
+  ]},
+ {id:'c3-opt',emoji:'🧗',name:'Optional Ridge',blurb:'Extra or missing arguments, and default values',sec:'Optional Arguments',
+  learned:['Extra arguments are quietly ignored','Missing parameters hold undefined','= after a parameter gives it a default value','The default is used only when that argument is missing'],
+  lessons:[
+   {t:'Too many, too few',p:'JavaScript is relaxed about arguments. Pass too many and the extras are ignored. Pass too few and the missing parameters hold <code>undefined</code>.',code:'function square(x) { return x * x; }\nconsole.log(square(4, true, "hedgehog"));\n// → 16\n\nfunction minus(a, b) {\n  if (b === undefined) return -a;\n  else return a - b;\n}\nconsole.log(minus(10));\n// → -10\nconsole.log(minus(10, 5));\n// → 5',tip:'Handy, but it also means a wrong number of arguments won\'t warn you.'},
+   {t:'Default values',p:'Write <code>=</code> and a value after a parameter. If that argument is missing, the default is used instead.',code:'function roundTo(n, step = 1) {\n  let remainder = n % step;\n  return n - remainder + (remainder < step / 2 ? 0 : step);\n}\nconsole.log(roundTo(4.5));\n// → 5\nconsole.log(roundTo(4.5, 2));\n// → 4'},
+   {t:'console.log takes many',p:'Some functions take any number of arguments. <code>console.log</code> prints all of them, with spaces between.',code:'console.log("C", "O", 2);\n// → C O 2'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'function add(a, b) {\n  return a + b;\n}\nconsole.log(add(1, 2, 3));',o:['3','6','An error','undefined'],a:0,why:'The extra 3 is ignored, so it adds 1 + 2.'},
+   {k:'What will this print?',code:'function show(a, b) {\n  console.log(b);\n}\nshow(1);',o:['undefined','1','null','An error'],a:0,why:'No second argument was passed, so b holds undefined.'},
+   {k:'What will this print?',code:'function greet(name = "friend") {\n  return "Hi " + name;\n}\nconsole.log(greet());',o:['Hi friend','Hi undefined','Hi','An error'],a:0,txt:true,why:'name is missing, so its default "friend" is used.'},
+   {k:'What will this print?',code:'function power(base, exp = 2) {\n  let result = 1;\n  for (let i = 0; i < exp; i++) result *= base;\n  return result;\n}\nconsole.log(power(3, 3));',o:['27','9','6','3'],a:0,why:'exp was given (3), so the default 2 is not used: 3 * 3 * 3 = 27.'},
+   {k:'Fill the blank',q:'Which symbol gives step a default of 1?',code:'function roundTo(n, step ___ 1) {\n  // ...\n}',o:['=','==','=>',':'],a:0,why:'A single = after a parameter sets its default.'},
+   {k:'Pick one',q:'When is a default value used?',o:['When that argument is missing','Every time','Only for numbers','When the function returns'],a:0,txt:true,one:true,why:'If the caller passes a value, that value wins.'}
+  ]},
+ {id:'c3-clos',emoji:'🏮',name:'Closure Lantern',blurb:'Functions that remember where they were made',sec:'Closure',
+  learned:['Local bindings are made fresh on every call','A function keeps access to the bindings around where it was made','That is called a closure','A function can make and give back another function'],
+  lessons:[
+   {t:'Each call gets its own',p:'Every call to a function makes fresh local bindings. So what happens to them when an inner function is handed out and used later?',code:'function wrapValue(n) {\n  let local = n;\n  return () => local;\n}\nlet wrap1 = wrapValue(1);\nlet wrap2 = wrapValue(2);\nconsole.log(wrap1());\n// → 1\nconsole.log(wrap2());\n// → 2'},
+   {t:'A lantern that remembers',p:'It works: each returned function still sees the <code>local</code> from the call that made it. A function that keeps hold of bindings from around it is called a <b>closure</b> – like a lantern that carries a bit of light from where it was lit.'},
+   {t:'Function factories',p:'Closures let you write functions that build other functions.',code:'function multiplier(factor) {\n  return number => number * factor;\n}\nlet twice = multiplier(2);\nconsole.log(twice(5));\n// → 10',tip:'Give multiplier a factor, and you get back a function that multiplies by it.'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'function multiplier(factor) {\n  return n => n * factor;\n}\nlet triple = multiplier(3);\nconsole.log(triple(4));',o:['12','7','3','4'],a:0,why:'triple remembers factor = 3, so triple(4) is 4 * 3.'},
+   {k:'What will this print?',code:'function makeGreeter(word) {\n  return name => word + ", " + name;\n}\nlet hey = makeGreeter("Hey");\nconsole.log(hey("Sara"));',o:['Hey, Sara','Sara, Hey','word, name','An error'],a:0,txt:true,why:'hey remembers word = "Hey" from the call that made it.'},
+   {k:'Pick one',q:'What is a closure?',o:['A function that keeps bindings from where it was made','A function that closes the program','A loop that ends','A function with no parameters'],a:0,txt:true,one:true,why:'It "closes over" the bindings around it and keeps them.'},
+   {k:'Scope spotter',q:'The marked line runs during the second <code>count()</code>. What does it return?',code:'function counter() {\n  let n = 0;\n  return () => {\n    n = n + 1;\n    return n;\n  };\n}\nlet count = counter();\ncount();\ncount();',mark:5,o:['2','1','0','undefined'],a:0,why:'count keeps the same n between calls: 1 after the first, 2 after the second.'},
+   {k:'What will this print?',code:'function counter() {\n  let n = 0;\n  return () => ++n;\n}\nlet a = counter();\nlet b = counter();\na();\na();\nconsole.log(b());',o:['1','3','2','0'],a:0,why:'Each call to counter makes a fresh n. b has its own, so its first call gives 1.'}
+  ]},
+ {id:'c3-rec',emoji:'🗣️',name:'Echo Cliff',blurb:'Recursion: a function that calls itself',sec:'Recursion',
+  learned:['A function that calls itself is recursive','It needs a stop rule, or it never ends','Each call waits for a smaller one, then the answers travel back','A loop can be faster, but recursion can be much clearer'],
+  lessons:[
+   {t:'Calling yourself',p:'A function may call itself, as long as it stops at some point. This is <b>recursion</b>.',code:'function power(base, exponent) {\n  if (exponent == 0) {\n    return 1;\n  } else {\n    return base * power(base, exponent - 1);\n  }\n}\nconsole.log(power(2, 3));\n// → 8',tip:'if (exponent == 0) is the stop rule. Without it, the calls would echo forever.'},
+   {t:'Down and back up',p:'Each call waits for a smaller one, until the stop rule answers. Then the answers travel back up the pile.',code:'function power(base, exp) {\n  if (exp == 0) return 1;\n  return base * power(base, exp - 1);\n}\nconsole.log(power(2, 2));',
+    stack:[
+     {line:4,frames:[['global','calls power(2, 2)']],say:'The program calls <b>power(2, 2)</b>.'},
+     {line:2,frames:[['global','waiting'],['power(2, 2)','calls power(2, 1)']],say:'exp is 2, not 0, so it asks for power(2, 1).'},
+     {line:2,frames:[['global','waiting'],['power(2, 2)','waiting'],['power(2, 1)','calls power(2, 0)']],say:'Still not 0: it asks for power(2, 0).'},
+     {line:1,frames:[['global','waiting'],['power(2, 2)','waiting'],['power(2, 1)','waiting'],['power(2, 0)','returns 1']],say:'<b>exp is 0</b>: the stop rule returns 1.'},
+     {line:2,frames:[['global','waiting'],['power(2, 2)','waiting'],['power(2, 1)','returns 2 * 1 = 2']],say:'The answer comes back up: power(2, 1) returns 2.'},
+     {line:2,frames:[['global','waiting'],['power(2, 2)','returns 2 * 2 = 4']],say:'power(2, 2) returns 4.'},
+     {line:4,frames:[['global','prints 4']],say:'4 is printed.'}
+    ]},
+   {t:'Loop or recursion?',p:'A loop version of power runs faster. But some problems, like exploring paths that keep branching, are far easier to write with recursion. The book\'s advice: write the clear version first, and make it faster only if it turns out to be too slow.',code:'function power(base, exponent) {\n  let result = 1;\n  for (let i = 0; i < exponent; i++) {\n    result *= base;\n  }\n  return result;\n}'}
+  ],
+  qs:[
+   {k:'Pick one',q:'What does every recursive function need?',o:['A stop rule that doesn\'t call itself','A loop inside it','At least three parameters','A global binding'],a:0,txt:true,one:true,why:'Without a stop rule (a base case), the calls never end.'},
+   {k:'What will this print?',code:'function countDown(n) {\n  if (n == 0) return "Go!";\n  return countDown(n - 1);\n}\nconsole.log(countDown(3));',o:['Go!','3','0','An error'],a:0,why:'It calls itself with 2, 1, then 0, where the stop rule returns "Go!".'},
+   {k:'What will this print?',code:'function sum(n) {\n  if (n == 0) return 0;\n  return n + sum(n - 1);\n}\nconsole.log(sum(4));',o:['10','4','0','24'],a:0,why:'4 + 3 + 2 + 1 + 0 = 10.'},
+   {k:'Trace the calls',type:'trace',q:'Step through power(3, 2). What does it give back?',code:'function power(base, exp) {\n  if (exp == 0) return 1;\n  return base * power(base, exp - 1);\n}',head:['Call','Gives back'],rows:[['power(3, 2)','3 * power(3, 1)'],['power(3, 1)','3 * power(3, 0)'],['power(3, 0)','1 (stop rule)'],['back up','3 * 3 * 1']],hide:1,ask:'power(3, 2) gives',o:['9','6','27','1'],a:0,why:'3 * 3 * 1 = 9.'},
+   {k:'Spot the bug',q:'This never stops. What is missing?',code:'function shrink(n) {\n  return shrink(n - 1);\n}',o:['A stop rule, like if (n == 0) return 0;','A semicolon','A loop','Quotes around n'],a:0,txt:true,one:true,why:'With no stop rule, shrink calls itself until the stack overflows.'}
+  ]},
+ {id:'c3-grow',emoji:'🌱',name:'Growing Trail',blurb:'Helper functions, good names, and side effects',sec:'Growing functions',
+  learned:['Make a function when you catch yourself repeating code','Give it a short name that says what it does','Keep it small and useful – don\'t add features you don\'t need yet','A pure function only returns a value, and gives the same answer for the same input','Side effects, like printing, are fine, but pure functions are easier to test'],
+  lessons:[
+   {t:'Spotting a function',p:'Two common reasons to write a function: you catch yourself writing very similar code twice, or a piece of work deserves a name of its own.'},
+   {t:'Naming and growing',p:'The book prints a farm stock list where each number is padded with zeros. Instead of repeating the padding code, it grows one helper with a clear name.',code:'function zeroPad(number, width) {\n  let string = String(number);\n  while (string.length < width) {\n    string = "0" + string;\n  }\n  return string;\n}\nconsole.log(zeroPad(7, 3) + " Cows");\n// → 007 Cows',tip:'zeroPad says what it does, so anyone reading the code understands it.'},
+   {t:'Pure or with side effects',p:'Some functions are called for the value they give back, others for a <b>side effect</b>, like printing. A <b>pure</b> function only gives back a value, uses nothing but its parameters, and always gives the same answer for the same input.',code:'// pure\nconst add = (a, b) => a + b;\n\n// side effect\nconst shout = text => console.log(text + "!");'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'function zeroPad(number, width) {\n  let string = String(number);\n  while (string.length < width) string = "0" + string;\n  return string;\n}\nconsole.log(zeroPad(42, 4));',o:['0042','42','4200','00042'],a:0,why:'"42" gets zeros in front until it is 4 characters long.'},
+   {k:'Pick one',q:'Which function is <b>pure</b>?',o:['const double = n => n * 2;','const log = n => console.log(n);','const addTo = n => total += n;','const now = () => Date.now();'],a:0,one:true,why:'double only uses its parameter and gives back a value. The others print, change an outside binding, or give a different answer each time.'},
+   {k:'Pick one',q:'What is a good reason to make a new function?',o:['You are writing the same code twice','The file is too short','You want fewer bindings','Loops are not allowed'],a:0,txt:true,one:true,why:'A function lets you write the code once and use it many times.'},
+   {k:'Pick one',q:'Which is the best name for a function that adds zeros in front of a number?',o:['zeroPad','doStuff','x','function1'],a:0,why:'A good name says what the function does.'},
+   {k:'Spot the bug',q:'This should print "007 Cows" but prints "undefined Cows". Why?',code:'function zeroPad(number, width) {\n  let string = String(number);\n  while (string.length < width) string = "0" + string;\n}\nconsole.log(zeroPad(7, 3) + " Cows");',o:['zeroPad never returns string','width should be 7','String() is not allowed','The while needs braces'],a:0,txt:true,one:true,why:'Without return string, the function gives back undefined.'}
+  ]},
+ {id:'c3-keep',emoji:'🏔️',name:'Summit Keep',boss:true,guided:true,blurb:'Build the book\'s 3 exercises step by step',sec:'Exercises',
+  learned:['You finished Chapter 3: functions!','You built min, a recursive isEven, and a character counter','Next in the book: Chapter 4 – Data Structures'],
+  lessons:[
+   {t:'The Summit Keep',p:'The book ends Chapter 3 with three exercises: <b>Minimum</b>, <b>Recursion</b> and <b>Bean Counting</b>. Build each one step by step: fill the gaps, press <b>Run</b>, and see what it prints.',tip:'Stuck? A hint costs one star. After 3 wrong tries you can see the solution (also one star). Finish all three to earn the Chapter 3 badge.'}
+  ],
+  ex:[
+   {name:'Minimum',goal:'Write a function min that takes two numbers and gives back the smaller one.',
+    steps:[
+     {say:'Start the function: its name, then its two parameters.',code:'function [[0]](a, [[1]]) {\n  // compare a and b here\n}',ans:[['min'],['b']],out:'(min exists – nothing printed yet)',hint:'The exercise calls the function min. Call the second number b.'},
+     {say:'Give back whichever number is smaller.',code:'function min(a, b) {\n  if (a < [[0]]) return a;\n  else return [[1]];\n}',ans:[['b'],['b']],out:'(min is ready – try it next)',hint:'Compare a with b. If a is not smaller, b is the answer.'},
+     {say:'Try it out.',code:'console.log([[0]](0, 10));\nconsole.log(min(0, -10));',ans:[['min']],out:'0\n-10',hint:'Call the function you just wrote.'}
+    ]},
+   {name:'Recursion',goal:'Write a recursive isEven. Zero is even, one is odd, and any other number N is even exactly when N − 2 is.',
+    steps:[
+     {say:'The two stop rules: 0 is even, 1 is odd.',code:'function isEven(n) {\n  if (n == 0) return [[0]];\n  else if (n == 1) return [[1]];\n}',ans:[['true'],['false']],out:'(stop rules ready)',hint:'Even means true. Odd means false.'},
+     {say:'For any other number, ask about the number 2 smaller.',code:'function isEven(n) {\n  if (n == 0) return true;\n  else if (n == 1) return false;\n  else return isEven(n - [[0]]);\n}\nconsole.log(isEven(50));\nconsole.log(isEven(75));',ans:[['2']],out:'true\nfalse',hint:'N is even exactly when N minus two is even.'},
+     {say:'isEven(-1) never reaches 0 or 1, so the stack overflows. Fix it: a negative number is even when its positive twin is.',code:'function isEven(n) {\n  if (n == 0) return true;\n  else if (n == 1) return false;\n  else if (n < 0) return isEven([[0]]);\n  else return isEven(n - 2);\n}\nconsole.log(isEven(-1));',ans:[['-n']],out:'false',hint:'Put a minus in front of n to flip its sign.'}
+    ]},
+   {name:'Bean Counting',goal:'Write countBs, which counts the capital "B" characters in a string. Then write countChar, which counts any character you choose.',
+    steps:[
+     {say:'string[i] gives the character at position i, counting from 0. Fill the gap to get the first character.',code:'let word = "Bean";\nconsole.log(word[[[0]]]);',ans:[['0']],out:'B',hint:'Positions start at 0.'},
+     {say:'Go over every position and count the "B"s.',code:'function countBs(string) {\n  let count = 0;\n  for (let i = 0; i < string.[[0]]; i++) {\n    if (string[i] == "B") count++;\n  }\n  return count;\n}\nconsole.log(countBs("BOB"));',ans:[['length']],out:'2',hint:'Strings know how many characters they have.'},
+     {say:'Make it general: countChar takes the character to look for. Then countBs can simply use it.',code:'function countChar(string, ch) {\n  let count = 0;\n  for (let i = 0; i < string.length; i++) {\n    if (string[i] == [[0]]) count++;\n  }\n  return count;\n}\nfunction countBs(string) {\n  return countChar(string, [[1]]);\n}\nconsole.log(countChar("kakkerlak", "k"));\nconsole.log(countBs("BOB"));',ans:[['ch'],['"B"']],out:'4\n2',hint:'Compare with the ch parameter. countBs looks for a capital "B", in quotes.'}
+    ]}
+  ]}
+ ]});
+
+/* ===================== CONTENT (Chapter 4, in my own words) ===================== */
+CHAPTERS.push({
+ id:'ch4', num:4, name:'Data Structures: Objects and Arrays', region:'Data Harbor', emoji:'⚓', icon:'[ ]', theme:'th harbor', deco:'🌊⛵🌊',
+ book:'https://eloquentjavascript.net/04_data.html',
+ stops:[
+ {id:'c4-dock',emoji:'🐿️',name:'Squirrel Dock',blurb:'Why we need data structures: Jacques\'s journal',sec:'The weresquirrel',
+  learned:['Numbers, strings and Booleans are single pieces of data','Real problems need many values grouped together','Objects group values under names; arrays keep values in order','This chapter follows Jacques, who turns into a squirrel some nights'],
+  lessons:[
+   {t:'Meet Jacques',p:'In the book, Jacques sometimes turns into a squirrel overnight. He thinks something he does in the day might cause it. So he keeps a <b>journal</b>: each day, a list of what he did and whether he turned into a squirrel.'},
+   {t:'One value is not enough',p:'A single number or string can\'t hold a whole day. Jacques needs a list of activities, plus a yes or no. JavaScript gives us two ways to group values: <b>arrays</b> and <b>objects</b>.',code:'let day = {\n  events: ["work", "touched tree", "pizza"],\n  squirrel: false\n};',tip:'[ ] makes an array (values in order). { } makes an object (values with names).'},
+   {t:'What this region builds',p:'By the end of the harbour you will store his journal, add to it, and get ready to look for the cause. The book finishes the search with statistics – here we stay with the data skills.'}
+  ],
+  qs:[
+   {k:'Pick one',q:'Why does Jacques need data structures?',o:['To keep many values together','To make numbers bigger','To print faster','To avoid functions'],a:0,txt:true,one:true,why:'A day has several activities plus a yes or no – too much for one simple value.'},
+   {k:'Pick one',q:'Which brackets make an <b>array</b>?',o:['[ ]','{ }','( )','< >'],a:0,why:'Square brackets list values in order.'},
+   {k:'Pick one',q:'Which brackets make an <b>object</b>?',o:['{ }','[ ]','( )','" "'],a:0,why:'Braces hold named values.'},
+   {k:'What will this print?',code:'let day = {\n  events: ["work", "pizza"],\n  squirrel: true\n};\nconsole.log(day.squirrel);',o:['true','false','"squirrel"','undefined'],a:0,why:'day.squirrel reads the value stored under the name squirrel.'},
+   {k:'Pick one',q:'Which kind of value is a single <code>true</code>?',o:['A Boolean – one simple value','An array','An object','A function'],a:0,txt:true,why:'true is one simple value, not a group.'}
+  ]},
+ {id:'c4-arr',emoji:'🧺',name:'Array Pier',blurb:'Lists of values, and counting from zero',sec:'Data sets',
+  learned:['An array is a list of values between [ ] with commas','array[i] reads the value at position i','The first position is 0, not 1','array.length tells how many values there are','The last value is at array.length - 1'],
+  lessons:[
+   {t:'A row of boxes',p:'An <b>array</b> keeps values in a row, in order. Write them between square brackets, with commas between.',code:'let numbers = [2, 3, 5, 7, 11];',
+    boxes:[{line:0,say:'Each value sits in its own numbered box.',items:[{name:'numbers',arr:[2,3,5,7,11]}]}]},
+   {t:'Counting from zero',p:'Put a position in square brackets to read a value. Positions start at <b>0</b>, so the third value is at position 2.',code:'let numbers = [2, 3, 5, 7, 11];\nconsole.log(numbers[2]);\n// → 5\nconsole.log(numbers[0]);\n// → 2',
+    boxes:[
+     {line:1,say:'<b>numbers[2]</b>: count 0, 1, 2 – it lands on 5.',items:[{name:'numbers',arr:[2,3,5,7,11],hi:2}]},
+     {line:3,say:'<b>numbers[0]</b> is the very first box: 2.',items:[{name:'numbers',arr:[2,3,5,7,11],hi:0}]}
+    ]},
+   {t:'How long is it?',p:'<code>.length</code> gives the number of values. Because counting starts at 0, the last value is at <code>length - 1</code>.',code:'let numbers = [2, 3, 5, 7, 11];\nconsole.log(numbers.length);\n// → 5\nconsole.log(numbers[numbers.length - 1]);\n// → 11',tip:'Reading a position that doesn\'t exist, like numbers[10], gives undefined.'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'let fruit = ["apple", "pear", "plum"];\nconsole.log(fruit[1]);',o:['pear','apple','plum','undefined'],a:0,why:'Position 1 is the second value, because counting starts at 0.'},
+   {k:'What will this print?',code:'let fruit = ["apple", "pear", "plum"];\nconsole.log(fruit.length);',o:['3','2','4','undefined'],a:0,why:'There are three values.'},
+   {k:'Fill the blank',q:'Which position holds the first value?',code:'let list = [10, 20, 30];\nconsole.log(list[___]);\n// → 10',o:['0','1','-1','first'],a:0,why:'Arrays count from 0.'},
+   {k:'What will this print?',code:'let list = [10, 20, 30];\nconsole.log(list[3]);',o:['undefined','30','An error','0'],a:0,why:'There is no position 3 – the last is 2 – so you get undefined.'},
+   {k:'Fill the blank',q:'Which expression gets the last value, whatever the length?',code:'let list = [4, 8, 15, 16];\nconsole.log(list[___]);\n// → 16',o:['list.length - 1','list.length','4','last'],a:0,why:'The last position is always one less than the length.'},
+   {k:'Spot the bug',q:'This should print "c" but prints undefined. Why?',code:'let letters = ["a", "b", "c"];\nconsole.log(letters[letters.length]);',o:['The last position is length - 1','letters needs let','Strings can\'t be in arrays','length needs brackets'],a:0,txt:true,one:true,why:'length is 3, but the last position is 2.'}
+  ]},
+ {id:'c4-prop',emoji:'🏪',name:'Property Market',blurb:'Properties and methods, push and pop',sec:'Properties and Methods',
+  learned:['Almost every value has properties, read with a dot or [ ]','value.name reads the property called name','value[expr] works out expr first, then reads that property','Properties that hold functions are methods','push adds to the end of an array; pop takes the last one off'],
+  lessons:[
+   {t:'Properties',p:'Values carry extra information called <b>properties</b>. Read one with a dot: <code>myString.length</code>. Or with square brackets, where the part inside is worked out first: <code>value[i]</code>.',code:'let word = "Doh";\nconsole.log(word.length);\n// → 3\nconsole.log(word["length"]);\n// → 3',tip:'Only null and undefined have no properties. Asking for one gives an error.'},
+   {t:'Methods',p:'Some properties hold functions. These are called <b>methods</b>. Strings have methods like <code>toUpperCase</code>.',code:'let doh = "Doh";\nconsole.log(doh.toUpperCase());\n// → DOH'},
+   {t:'push and pop',p:'Arrays have methods to change them. <code>push</code> adds values to the end. <code>pop</code> takes the last value off and gives it back.',code:'let sequence = [1, 2, 3];\nsequence.push(4);\nsequence.push(5);\nconsole.log(sequence.pop());\n// → 5',
+    boxes:[
+     {line:0,say:'The array starts with three values.',items:[{name:'sequence',arr:[1,2,3]}]},
+     {line:1,say:'<b>push(4)</b> adds 4 to the end.',items:[{name:'sequence',arr:[1,2,3,4],add:'end'}]},
+     {line:2,say:'<b>push(5)</b> adds 5 to the end.',items:[{name:'sequence',arr:[1,2,3,4,5],add:'end'}]},
+     {line:3,say:'<b>pop()</b> takes 5 off the end and gives it back, so 5 is printed.',items:[{name:'sequence',arr:[1,2,3,4],gone:'end',goneVal:5}]}
+    ]}
+  ],
+  qs:[
+   {k:'What will this print?',code:'let list = [1, 2];\nlist.push(3);\nconsole.log(list.length);',o:['3','2','4','undefined'],a:0,why:'push added one value, so there are now three.'},
+   {k:'What will this print?',code:'let list = ["a", "b", "c"];\nconsole.log(list.pop());\nconsole.log(list.length);',o:['c, then 2','a, then 2','c, then 3','b, then 2'],a:0,txt:true,one:true,why:'pop takes "c" off the end and gives it back. Two values remain.'},
+   {k:'Pick the method',type:'xform',q:'Which method turns the left array into the right one?',before:'[1, 2, 3]',after:'[1, 2, 3, 4]',o:['push(4)','pop()','push(1)','length'],a:0,why:'push adds a value to the end.'},
+   {k:'Pick the method',type:'xform',q:'Which method turns the left array into the right one?',before:'["x", "y", "z"]',after:'["x", "y"]',o:['pop()','push("z")','toUpperCase()','length'],a:0,why:'pop removes the last value.'},
+   {k:'What will this print?',code:'console.log("hello".toUpperCase());',o:['HELLO','hello','Hello','undefined'],a:0,why:'toUpperCase is a string method that gives back a capitalised copy.'},
+   {k:'Pick one',q:'What is a <b>method</b>?',o:['A property that holds a function','Any number property','A kind of loop','A string in an array'],a:0,txt:true,why:'Methods are properties whose value is a function.'}
+  ]},
+ {id:'c4-obj',emoji:'🔦',name:'Object Lighthouse',blurb:'Objects: named properties you can add, change and delete',sec:'Objects',
+  learned:['{ name: value, ... } makes an object','Property names that aren\'t valid binding names need quotes','Assigning to a missing property adds it','delete removes a property; in checks if it exists','Object.keys gives the names; Object.assign copies properties in'],
+  lessons:[
+   {t:'Named values',p:'An <b>object</b> holds values under names. Write braces, then <code>name: value</code> pairs with commas between.',code:'let day1 = {\n  squirrel: false,\n  events: ["work", "touched tree", "pizza", "running"]\n};\nconsole.log(day1.squirrel);\n// → false',tip:'A name with spaces needs quotes: { "touched tree": "Gary" }.'},
+   {t:'Add, change, delete',p:'Give a value to a property that doesn\'t exist yet, and it is added. <code>delete</code> removes one. <code>in</code> asks whether a property exists.',code:'let obj = {left: 1, right: 2};\nobj.wolf = false;\ndelete obj.left;\nconsole.log("left" in obj);\n// → false',
+    boxes:[
+     {line:0,say:'The object has two properties.',items:[{name:'obj',obj:[['left',1],['right',2]]}]},
+     {line:1,say:'<b>wolf</b> doesn\'t exist yet, so assigning to it adds it.',items:[{name:'obj',obj:[['left',1],['right',2],['wolf','false']],add:'wolf'}]},
+     {line:2,say:'<b>delete</b> removes the left property completely.',items:[{name:'obj',obj:[['left',1],['right',2],['wolf','false']],gone:'left'}]},
+     {line:3,say:'So <b>"left" in obj</b> is false now.',items:[{name:'obj',obj:[['right',2],['wolf','false']]}]}
+    ]},
+   {t:'Keys and assign',p:'<code>Object.keys</code> gives back an array of an object\'s property names. <code>Object.assign</code> copies all properties from one object into another.',code:'console.log(Object.keys({x: 0, y: 0, z: 2}));\n// → ["x", "y", "z"]\n\nlet objectA = {a: 1, b: 2};\nObject.assign(objectA, {b: 3, c: 4});\nconsole.log(objectA);\n// → {a: 1, b: 3, c: 4}'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'let cat = {name: "Tom", age: 3};\nconsole.log(cat.age);',o:['3','Tom','age','undefined'],a:0,why:'cat.age reads the value stored under age.'},
+   {k:'What will this print?',code:'let cat = {name: "Tom"};\ncat.age = 4;\nconsole.log(cat.age);',o:['4','undefined','An error','Tom'],a:0,why:'Assigning to a missing property adds it.'},
+   {k:'What will this print?',code:'let cat = {name: "Tom", age: 3};\ndelete cat.age;\nconsole.log("age" in cat);',o:['false','true','3','undefined'],a:0,why:'delete removed age, so it is no longer in cat.'},
+   {k:'What will this print?',code:'console.log(Object.keys({a: 1, b: 2}));',o:['["a", "b"]','[1, 2]','2','{a, b}'],a:0,why:'Object.keys gives back the property names.'},
+   {k:'Spot the bug',q:'This line gives a syntax error. Why?',code:'let note = {touched tree: true};',o:['A name with a space needs quotes','true needs quotes','Objects can\'t hold Booleans','It needs [ ] not { }'],a:0,txt:true,one:true,why:'Write {"touched tree": true}, because the name has a space.'},
+   {k:'What will this print?',code:'let a = {x: 1};\nObject.assign(a, {x: 5, y: 2});\nconsole.log(a.x + a.y);',o:['7','3','6','NaN'],a:0,why:'assign overwrote x with 5 and added y = 2. 5 + 2 = 7.'}
+  ]},
+ {id:'c4-mut',emoji:'🪞',name:'Same or Copy Bay',blurb:'Changing objects, and what == really compares',sec:'Mutability',
+  learned:['Numbers and strings can\'t be changed – you make new ones','Objects can be changed after they are made','Two bindings can point to the very same object','== on objects is true only when it is the same object','const stops the binding changing, not the object inside'],
+  lessons:[
+   {t:'Changeable or not',p:'Numbers, strings and Booleans can never be changed. You can only make new values. Objects are different: you can change their properties at any time. They are <b>mutable</b>.'},
+   {t:'Same object or a look-alike?',p:'Two bindings can point at the <b>same</b> object. Another object can just look the same. <code>==</code> on objects only says true for the very same one.',code:'let object1 = {value: 10};\nlet object2 = object1;\nlet object3 = {value: 10};\n\nconsole.log(object1 == object2);\n// → true\nconsole.log(object1 == object3);\n// → false\n\nobject1.value = 15;\nconsole.log(object2.value);\n// → 15\nconsole.log(object3.value);\n// → 10',tip:'object2 is a second name for object1. object3 is a twin that lives its own life.'},
+   {t:'const and objects',p:'<code>const</code> stops the binding pointing elsewhere. The object it points to can still change.',code:'const score = {visitors: 0, home: 0};\nscore.visitors = 1;   // fine\nscore = {visitors: 1, home: 1};\n// error: not allowed'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'let a = {n: 1};\nlet b = a;\nb.n = 2;\nconsole.log(a.n);',o:['2','1','undefined','An error'],a:0,why:'a and b point at the same object, so changing it through b shows through a.'},
+   {k:'What will this print?',code:'let a = {n: 1};\nlet b = {n: 1};\nconsole.log(a == b);',o:['false','true','1','An error'],a:0,why:'They look alike but are two separate objects.'},
+   {k:'What will this print?',code:'let a = {n: 1};\nlet b = a;\nconsole.log(a == b);',o:['true','false','undefined','An error'],a:0,why:'b is the same object as a.'},
+   {k:'Pick one',q:'Which line works?',code:'const box = {size: 1};',o:['box.size = 2;','box = {size: 2};','Both','Neither'],a:0,why:'const blocks giving box a new object, but the object\'s properties can still change.'},
+   {k:'Pick one',q:'Which kind of value can be changed after it is made?',o:['An object','A number','A string','A Boolean'],a:0,txt:true,why:'Objects are mutable. The others are fixed.'}
+  ]},
+ {id:'c4-jour',emoji:'🚢',name:'Journal Ship',blurb:'Storing Jacques\'s journal, and the for…of loop',sec:'The lycanthrope\'s log',
+  learned:['The journal is an array of day objects','A function can add an entry to it','Writing {events} is short for {events: events}','for (let x of array) visits each value in turn'],
+  lessons:[
+   {t:'An array of days',p:'Jacques keeps his journal as an array. Each entry is an object with the day\'s <code>events</code> and whether he became a <code>squirrel</code>.',code:'let journal = [\n  {events: ["work", "touched tree", "pizza"], squirrel: false},\n  {events: ["work", "ice cream", "lasagna"], squirrel: false},\n  {events: ["weekend", "cycling", "peanuts"], squirrel: true}\n];'},
+   {t:'Adding an entry',p:'A small function adds a day. Writing just <code>{events, squirrel}</code> is a short way of saying <code>{events: events, squirrel: squirrel}</code>.',code:'let journal = [];\nfunction addEntry(events, squirrel) {\n  journal.push({events, squirrel});\n}\naddEntry(["work", "pizza"], false);\naddEntry(["peanuts"], true);',
+    boxes:[
+     {line:0,say:'The journal starts as an empty array.',items:[{name:'journal',arr:[],empty:true}]},
+     {line:4,say:'The first call pushes a day object onto the end.',items:[{name:'journal',arr:['{2 events, false}'],add:'end'}]},
+     {line:5,say:'The second call adds another day.',items:[{name:'journal',arr:['{2 events, false}','{1 event, true}'],add:'end'}]}
+    ]},
+   {t:'for…of',p:'To go over every value of an array, use <code>for (let x of array)</code>. It hands you each value in turn – no counter needed.',code:'let journal = [\n  {events: ["work"], squirrel: false},\n  {events: ["peanuts"], squirrel: true}\n];\nfor (let entry of journal) {\n  console.log(entry.squirrel);\n}\n// → false\n// → true',tip:'The book uses these entries to test which event goes with turning into a squirrel. (Spoiler: it\'s peanuts, without brushing teeth.)'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'let journal = [];\njournal.push({events: ["run"], squirrel: false});\nconsole.log(journal.length);',o:['1','0','2','undefined'],a:0,why:'One entry was pushed.'},
+   {k:'What will this print?',code:'let events = ["pizza"];\nlet entry = {events};\nconsole.log(entry.events[0]);',o:['pizza','events','undefined','An error'],a:0,why:'{events} is short for {events: events}, so entry.events is the array.'},
+   {k:'What will this print?',code:'for (let n of [1, 2, 3]) {\n  console.log(n * 10);\n}',o:['10, 20, 30','1, 2, 3','0, 1, 2','60'],a:0,txt:true,why:'for…of hands over each value: 1, 2, 3.'},
+   {k:'Fill the blank',q:'Which word makes this loop visit each value?',code:'for (let day ___ journal) {\n  console.log(day.squirrel);\n}',o:['of','in','from','at'],a:0,why:'for…of goes over the values of an array.'},
+   {k:'Order the lines',type:'order',q:'Put the lines in order to make addEntry.',lines:['function addEntry(events, squirrel) {','  journal.push({events, squirrel});','}'],why:'Open the function, push the new entry, close it.'},
+   {k:'What will this print?',code:'let journal = [\n  {squirrel: false},\n  {squirrel: true},\n  {squirrel: true}\n];\nlet count = 0;\nfor (let d of journal) {\n  if (d.squirrel) count++;\n}\nconsole.log(count);',o:['2','3','1','0'],a:0,why:'Two of the three days have squirrel: true.'}
+  ]},
+ {id:'c4-tool',emoji:'🧰',name:'Array Toolbox',blurb:'shift, unshift, indexOf, slice, concat and includes',sec:'Further arrayology',
+  learned:['unshift adds to the start; shift takes from the start','includes checks if a value is in the array','indexOf finds a value\'s position (or -1); lastIndexOf searches from the end','slice(start, end) copies part of an array – end not included','concat joins arrays into a new one'],
+  lessons:[
+   {t:'The front of the queue',p:'<code>push</code> and <code>pop</code> work at the end. <code>unshift</code> and <code>shift</code> do the same at the <b>start</b>.',code:'let todo = ["laundry"];\ntodo.unshift("groceries");\nlet first = todo.shift();\nconsole.log(first);\n// → groceries',
+    boxes:[
+     {line:0,say:'One task in the list.',items:[{name:'todo',arr:['"laundry"']}]},
+     {line:1,say:'<b>unshift</b> puts "groceries" at the front.',items:[{name:'todo',arr:['"groceries"','"laundry"'],add:'start'}]},
+     {line:2,say:'<b>shift</b> takes the first value off and gives it back.',items:[{name:'todo',arr:['"laundry"'],gone:'start',goneVal:'"groceries"'},{name:'first',val:'"groceries"'}]}
+    ]},
+   {t:'Finding values',p:'<code>includes</code> says whether a value is there. <code>indexOf</code> gives its first position, or <code>-1</code> if it is missing. <code>lastIndexOf</code> searches from the end.',code:'console.log([1, 2, 3, 2, 1].indexOf(2));\n// → 1\nconsole.log([1, 2, 3, 2, 1].lastIndexOf(2));\n// → 3\nconsole.log([1, 2, 3].includes(5));\n// → false'},
+   {t:'slice and concat',p:'<code>slice(start, end)</code> copies part of an array. The end position is <b>not</b> included. Leave out the end to copy to the last value. <code>concat</code> joins arrays into a new one.',code:'console.log([0, 1, 2, 3, 4].slice(2, 4));\n// → [2, 3]\nconsole.log([0, 1, 2, 3, 4].slice(2));\n// → [2, 3, 4]\nconsole.log([1, 2].concat([3, 4]));\n// → [1, 2, 3, 4]',tip:'slice and concat make new arrays. The original stays as it was.'}
+  ],
+  qs:[
+   {k:'Pick the method',type:'xform',q:'Which method turns the left array into the right one?',before:'[2, 3]',after:'[1, 2, 3]',o:['unshift(1)','push(1)','shift()','slice(1)'],a:0,why:'unshift adds a value at the start.'},
+   {k:'Pick the method',type:'xform',q:'Which method turns the left array into the right one?',before:'["a", "b", "c"]',after:'["b", "c"]',o:['shift()','pop()','unshift("a")','concat("a")'],a:0,why:'shift removes the first value.'},
+   {k:'What will this print?',code:'console.log(["x", "y", "z"].indexOf("q"));',o:['-1','0','undefined','3'],a:0,why:'"q" is not in the array, so indexOf gives -1.'},
+   {k:'What will this print?',code:'console.log([10, 20, 30, 40].slice(1, 3));',o:['[20, 30]','[20, 30, 40]','[10, 20, 30]','[30, 40]'],a:0,why:'From position 1 up to, but not including, position 3.'},
+   {k:'What will this print?',code:'let a = [1, 2];\nlet b = a.concat([3]);\nconsole.log(a.length, b.length);',o:['2 3','3 3','2 2','3 2'],a:0,why:'concat makes a new array; a is unchanged.'},
+   {k:'What will this print?',code:'console.log(["ant", "bee"].includes("bee"));',o:['true','false','1','"bee"'],a:0,why:'"bee" is in the array.'}
+  ]},
+ {id:'c4-str',emoji:'🐚',name:'String Shore',blurb:'Useful string methods',sec:'Strings and their properties',
+  learned:['Strings have slice and indexOf too','trim removes spaces at both ends','padStart pads a string to a length','split cuts a string into an array; join glues an array into a string','repeat copies a string several times'],
+  lessons:[
+   {t:'Familiar tools',p:'Strings share some methods with arrays. <code>slice</code> copies part of a string, and <code>indexOf</code> finds where something is. For strings, indexOf can search for more than one character.',code:'console.log("coconuts".slice(4, 7));\n// → nut\nconsole.log("coconut".indexOf("u"));\n// → 5\nconsole.log("one two three".indexOf("ee"));\n// → 11'},
+   {t:'Tidying up',p:'<code>trim</code> removes spaces and newlines from both ends. <code>padStart</code> pads the front to a length – like the zeroPad helper from the mountains.',code:'console.log("  okay \\n ".trim());\n// → okay\nconsole.log(String(6).padStart(3, "0"));\n// → 006'},
+   {t:'Split and join',p:'<code>split</code> cuts a string into an array at each separator. <code>join</code> glues an array back into a string. <code>repeat</code> copies a string.',code:'let sentence = "Secretarybirds specialize in stomping";\nlet words = sentence.split(" ");\nconsole.log(words);\n// → ["Secretarybirds", "specialize", "in", "stomping"]\nconsole.log(words.join(". "));\n// → Secretarybirds. specialize. in. stomping\nconsole.log("LA".repeat(3));\n// → LALALA'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'console.log("harbor".slice(0, 3));',o:['har','harb','bor','ha'],a:0,why:'Positions 0, 1 and 2 – the end (3) is not included.'},
+   {k:'What will this print?',code:'console.log("  hi  ".trim().length);',o:['2','6','4','0'],a:0,why:'trim removes the spaces, leaving "hi".'},
+   {k:'What will this print?',code:'console.log("a,b,c".split(","));',o:['["a", "b", "c"]','"abc"','["a,b,c"]','3'],a:0,why:'split cuts the string at each comma.'},
+   {k:'What will this print?',code:'console.log(["sea", "sun"].join(" & "));',o:['sea & sun','["sea", "sun"]','sea,sun','seasun'],a:0,txt:true,why:'join puts " & " between the values.'},
+   {k:'What will this print?',code:'console.log(String(7).padStart(3, "0"));',o:['007','700','7','0007'],a:0,why:'The front is padded with zeros until it is 3 characters long.'},
+   {k:'Pick the method',type:'xform',q:'Which method turns the left value into the right one?',before:'"ha"',after:'"hahaha"',o:['repeat(3)','padStart(6)','split("")','concat(3)'],a:0,why:'repeat(3) copies the string three times.'}
+  ]},
+ {id:'c4-rest',emoji:'🏝️',name:'Rest and Spread Isle',blurb:'Any number of arguments with ... , and Math',sec:'Rest parameters',
+  learned:['...name as the last parameter collects the rest of the arguments into an array','... in a call spreads an array out into separate arguments','... in [ ] or { } spreads values into a new array or object','Math is an object full of number tools: max, min, sqrt, random, floor and more'],
+  lessons:[
+   {t:'Rest parameters',p:'Put three dots before the last parameter, and it collects all remaining arguments into an <b>array</b>.',code:'function max(...numbers) {\n  let result = -Infinity;\n  for (let number of numbers) {\n    if (number > result) result = number;\n  }\n  return result;\n}\nconsole.log(max(4, 1, 9, -2));\n// → 9'},
+   {t:'Spread',p:'The same three dots do the opposite in a call: they <b>spread</b> an array out into separate arguments. They also spread values into a new array or object.',code:'let numbers = [5, 1, 7];\nconsole.log(max(...numbers));\n// → 7\n\nlet words = ["never", "fully"];\nconsole.log(["will", ...words, "understand"]);\n// → ["will", "never", "fully", "understand"]\n\nlet coords = {x: 10, y: 0};\nconsole.log({...coords, y: 5, z: 1});\n// → {x: 10, y: 5, z: 1}'},
+   {t:'The Math object',p:'<code>Math</code> is an object that holds number tools: <code>Math.max</code>, <code>Math.min</code>, <code>Math.sqrt</code>, <code>Math.PI</code>, <code>Math.random</code> (a number from 0 up to, but not including, 1), and <code>Math.floor</code> (round down).',code:'console.log(Math.floor(Math.random() * 10));\n// → a whole number from 0 to 9',tip:'Math.ceil rounds up, Math.round rounds to the nearest whole number, and Math.abs drops the minus sign.'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'function count(...items) {\n  return items.length;\n}\nconsole.log(count("a", "b", "c"));',o:['3','1','"abc"','undefined'],a:0,why:'...items collects all three arguments into an array.'},
+   {k:'What will this print?',code:'let nums = [3, 8, 2];\nconsole.log(Math.max(...nums));',o:['8','3','[3, 8, 2]','NaN'],a:0,why:'Spread passes 3, 8 and 2 as separate arguments.'},
+   {k:'What will this print?',code:'let a = [1, 2];\nconsole.log([0, ...a, 3]);',o:['[0, 1, 2, 3]','[0, [1, 2], 3]','[1, 2, 0, 3]','[0, 3]'],a:0,why:'The values of a are spread into the new array.'},
+   {k:'What will this print?',code:'console.log(Math.floor(4.7));',o:['4','5','4.7','0'],a:0,why:'floor rounds down.'},
+   {k:'What will this print?',code:'let p = {x: 1, y: 2};\nlet q = {...p, y: 9};\nconsole.log(q.y);',o:['9','2','undefined','11'],a:0,why:'Properties written later win, so y becomes 9.'},
+   {k:'Pick one',q:'Where does a rest parameter go?',o:['Last in the parameter list','First in the parameter list','Anywhere','Only in arrow functions'],a:0,txt:true,why:'It collects whatever is left, so it must come last.'}
+  ]},
+ {id:'c4-unp',emoji:'📦',name:'Unpacking Wharf',blurb:'Destructuring, optional chaining and JSON',sec:'Destructuring',
+  learned:['let [a, b] = array takes values out by position','let {name} = object takes properties out by name','?. reads a property only if the value isn\'t null or undefined','JSON.stringify turns data into a string; JSON.parse turns it back'],
+  lessons:[
+   {t:'Destructuring',p:'You can take values straight out of an array or object when you make bindings. Square brackets pick by <b>position</b>, braces pick by <b>name</b>.',code:'let [first, second] = ["sail", "oar", "anchor"];\nconsole.log(second);\n// → oar\n\nlet {name} = {name: "Faraji", age: 23};\nconsole.log(name);\n// → Faraji',tip:'It works in parameters too: function phi([n00, n01, n10, n11]) { ... }'},
+   {t:'Optional chaining',p:'Reading a property of <code>undefined</code> crashes. Writing <code>?.</code> instead of a dot checks first: if the value is null or undefined, you get <code>undefined</code> and no crash.',code:'function city(object) {\n  return object.address?.city;\n}\nconsole.log(city({address: {city: "Toronto"}}));\n// → Toronto\nconsole.log(city({name: "Vera"}));\n// → undefined'},
+   {t:'JSON',p:'To save data or send it over a network, it has to become a flat string. <b>JSON</b> is the common format. <code>JSON.stringify</code> makes the string, and <code>JSON.parse</code> reads it back.',code:'let string = JSON.stringify({squirrel: false, events: ["weekend"]});\nconsole.log(string);\n// → {"squirrel":false,"events":["weekend"]}\nconsole.log(JSON.parse(string).events);\n// → ["weekend"]',tip:'In JSON every name is in double quotes, and there are no functions or comments.'}
+  ],
+  qs:[
+   {k:'What will this print?',code:'let [a, b] = [10, 20, 30];\nconsole.log(a + b);',o:['30','60','10','1020'],a:0,why:'a gets 10 and b gets 20.'},
+   {k:'What will this print?',code:'let {age} = {name: "Lee", age: 31};\nconsole.log(age);',o:['31','Lee','undefined','{age: 31}'],a:0,why:'Braces pick the property called age.'},
+   {k:'What will this print?',code:'let boat = {};\nconsole.log(boat.crew?.captain);',o:['undefined','An error','null','""'],a:0,why:'boat.crew is undefined, so ?. stops there and gives undefined.'},
+   {k:'Spot the bug',q:'This crashes. Which change stops the crash?',code:'let user = {name: "Ana"};\nconsole.log(user.address.city);',o:['Write user.address?.city','Write user?.name','Put city in quotes','Use let address'],a:0,txt:true,one:true,why:'user.address is undefined. ?. checks before reading city.'},
+   {k:'What will this print?',code:'console.log(JSON.stringify({a: 1}));',o:['{"a":1}','{a: 1}','a:1','[object Object]'],a:0,why:'JSON puts names in double quotes and leaves out spaces.'},
+   {k:'Pick one',q:'Which turns a JSON string back into data?',o:['JSON.parse','JSON.stringify','String','split'],a:0,why:'parse reads the string; stringify makes it.'}
+  ]},
+ {id:'c4-fort',emoji:'🏯',name:'Harbor Fortress',boss:true,guided:true,bossIcon:'🏯',blurb:'Build the book\'s 4 exercises step by step',sec:'Exercises',
+  learned:['You finished Chapter 4: objects and arrays!','You built range and sum, reversed arrays, made a list, and compared values deeply','Next in the book: Chapter 5 – Higher-Order Functions'],
+  lessons:[
+   {t:'The Harbor Fortress',p:'Chapter 4 ends with four exercises: <b>The Sum of a Range</b>, <b>Reversing an Array</b>, <b>A List</b> and <b>Deep Comparison</b>. Build each one step by step: fill the gaps, press <b>Run</b>, and see what it prints.',tip:'Stuck? A hint costs one star. After 3 wrong tries you can see the solution (also one star). Finish all four to earn the Chapter 4 badge.'}
+  ],
+  ex:[
+   {name:'The Sum of a Range',goal:'Write range(start, end), which gives back an array of all numbers from start up to and including end, and sum, which adds up an array. Then give range an optional step.',
+    steps:[
+     {say:'Build the array: push every number from start to end.',code:'function range(start, end) {\n  let array = [];\n  for (let i = start; i <= end; i++) {\n    array.[[0]](i);\n  }\n  return array;\n}\nconsole.log(range(1, 10));',ans:[['push']],out:'[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]',hint:'Which method adds a value to the end of an array?'},
+     {say:'Add up every value with a for…of loop.',code:'function sum(array) {\n  let total = 0;\n  for (let value [[0]] array) {\n    total += [[1]];\n  }\n  return total;\n}\nconsole.log(sum(range(1, 10)));',ans:[['of'],['value']],out:'55',hint:'for…of hands you each value in turn. Add that value to the total.'},
+     {say:'Give range a third parameter, step, that defaults to 1 when it is missing.',code:'function range(start, end, step [[0]]) {\n  let array = [];\n  for (let i = start; i <= end; i += step) array.push(i);\n  return array;\n}\nconsole.log(range(1, 10, 2));',ans:[['= 1','=1']],out:'[1, 3, 5, 7, 9]',hint:'Write = and the default value after the parameter.'}
+    ]},
+   {name:'Reversing an Array',goal:'Write reverseArray, which makes a new reversed array, and reverseArrayInPlace, which reverses the array it is given.',
+    steps:[
+     {say:'Make a new array: put each value at the front, so the last one ends up first.',code:'function reverseArray(array) {\n  let output = [];\n  for (let value of array) {\n    output.[[0]](value);\n  }\n  return output;\n}\nconsole.log(reverseArray(["A", "B", "C"]));',ans:[['unshift']],out:'["C", "B", "A"]',hint:'Which method adds a value at the start of an array?'},
+     {say:'Now reverse in place: swap the first with the last, the second with the second-to-last, and so on – but only up to the middle.',code:'function reverseArrayInPlace(array) {\n  for (let i = 0; i < Math.floor(array.length / [[0]]); i++) {\n    let old = array[i];\n    array[i] = array[array.length - 1 - i];\n    array[array.length - 1 - i] = [[1]];\n  }\n  return array;\n}\nconsole.log(reverseArrayInPlace([1, 2, 3, 4, 5]));',ans:[['2'],['old']],out:'[5, 4, 3, 2, 1]',hint:'Stop halfway, or you swap everything back. Put the saved value where the other one was.'}
+    ]},
+   {name:'A List',goal:'A list is a chain of objects: {value: 1, rest: {value: 2, rest: null}}. Write arrayToList, listToArray and nth.',
+    steps:[
+     {say:'Build the list from the back: start with null, then wrap each value around what you have so far.',code:'function arrayToList(array) {\n  let list = [[0]];\n  for (let i = array.length - 1; i >= 0; i--) {\n    list = {value: array[i], rest: [[1]]};\n  }\n  return list;\n}\nconsole.log(arrayToList([10, 20]));',ans:[['null'],['list']],out:'{value: 10, rest: {value: 20, rest: null}}',hint:'The end of the chain is null. Each new link\'s rest is the list built so far.'},
+     {say:'Walk the chain and collect the values. Each step moves to the rest.',code:'function listToArray(list) {\n  let array = [];\n  for (let node = list; node; node = node.[[0]]) {\n    array.push(node.value);\n  }\n  return array;\n}\nconsole.log(listToArray(arrayToList([10, 20, 30])));',ans:[['rest']],out:'[10, 20, 30]',hint:'Which property points to the next link?'},
+     {say:'nth gives the value at a position, using recursion: position 0 is this link\'s value, otherwise ask the rest for n − 1.',code:'function nth(list, n) {\n  if (!list) return undefined;\n  else if (n == 0) return list.[[0]];\n  else return nth(list.rest, n - [[1]]);\n}\nconsole.log(nth(arrayToList([10, 20, 30]), 1));',ans:[['value'],['1']],out:'20',hint:'At position 0, give back this link\'s value. Otherwise move one link on and count one fewer.'}
+    ]},
+   {name:'Deep Comparison',goal:'Write deepEqual, which says two values are equal if they are the same value, or objects with the same properties whose values are deeply equal too.',
+    steps:[
+     {say:'First, values that are exactly the same are equal.',code:'function deepEqual(a, b) {\n  if (a [[0]] b) return true;\n  // more to come\n}',ans:[['===']],out:'(deepEqual started)',hint:'Use the strict equality operator, three equals signs.'},
+     {say:'If either one is not an object (or is null), and they weren\'t the same, they are not equal.',code:'function deepEqual(a, b) {\n  if (a === b) return true;\n  if (a == null || typeof a != [[0]] ||\n      b == null || typeof b != "object") return false;\n  // compare properties next\n}',ans:[['"object"']],out:'(type checks ready)',hint:'typeof gives a string. Which string does it give for objects?'},
+     {say:'Both are objects: they need the same number of keys, and every key must hold deeply equal values.',code:'function deepEqual(a, b) {\n  if (a === b) return true;\n  if (a == null || typeof a != "object" ||\n      b == null || typeof b != "object") return false;\n  let keysA = Object.keys(a), keysB = Object.keys(b);\n  if (keysA.[[0]] != keysB.length) return false;\n  for (let key of keysA) {\n    if (!keysB.includes(key) || ![[1]](a[key], b[key])) return false;\n  }\n  return true;\n}\nlet obj = {here: {is: "an"}, object: 2};\nconsole.log(deepEqual(obj, obj));\nconsole.log(deepEqual(obj, {here: 1, object: 2}));\nconsole.log(deepEqual(obj, {here: {is: "an"}, object: 2}));',ans:[['length'],['deepEqual']],out:'true\nfalse\ntrue',hint:'Compare how many keys each has. For each value, call the function itself – recursion.'}
+    ]}
+  ]}
+ ]});
+
+/* ===================== STATE & SAVING ===================== */
+const LS='jsj-progress-v1';
+let S={stops:{},updated:0};   // stops[id] = {stars, done:true, plays}
+try{ const r=JSON.parse(localStorage.getItem(LS)||'null'); if(r&&r.stops) S=r; }catch(e){}
+function save(){ S.updated=Date.now(); try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){} queuePush(); }
+
+const RK='jsj-region';
+let CI=0, CH=CHAPTERS[0], STOPS=CH.stops;
+function setChapter(i){ CI=i; CH=CHAPTERS[i]; STOPS=CH.stops; try{ localStorage.setItem(RK,String(i)); }catch(e){} }
+try{ const r=+localStorage.getItem(RK); if(r>0&&r<CHAPTERS.length){ CI=r; CH=CHAPTERS[r]; STOPS=CH.stops; } }catch(e){}
+const ALL=()=>CHAPTERS.flatMap(c=>c.stops);
+const chDone=c=>c.stops.every(s=>S.stops[s.id]&&S.stops[s.id].done);
+const chOpen=i=>i===0||chDone(CHAPTERS[i-1]);
+const doneCount=()=>STOPS.filter(s=>S.stops[s.id]&&S.stops[s.id].done).length;
+const starTotal=()=>ALL().reduce((n,s)=>n+((S.stops[s.id]&&S.stops[s.id].stars)||0),0);
+const curIndex=()=>{ const i=STOPS.findIndex(s=>!(S.stops[s.id]&&S.stops[s.id].done)); return i<0?STOPS.length:i; };
+
+/* ===================== SUPABASE (same accounts as Qudurat Patterns) ===================== */
+const SB_URL='https://bhfgwlkzkbwcwyoypwhy.supabase.co', SB_KEY='sb_publishable_9YylflVQca-62NHsBKSTeA_GY896nj3';
+var sb=null, ME=null, pushT=0, pulling=false, syncState='';
+const sbReady=new Promise(res=>{
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
+  s.onload=()=>{ try{ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'jsj-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}); }catch(e){ sb=null; } res(sb); };
+  s.onerror=()=>res(null);
+  document.head.append(s);
+});
+const unorm=u=>String(u).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+async function emailFor(u){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(unorm(u)));
+  return 'u'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)+'@students.qudurat.local';
+}
+function setMe(user){ ME=user?{id:user.id,name:(user.user_metadata&&user.user_metadata.username)||''}:null; }
+function merge(r){
+  if(!r||!r.stops) return;
+  for(const id in r.stops){
+    const a=S.stops[id]||{}, b=r.stops[id]||{};
+    S.stops[id]={done:!!(a.done||b.done),stars:Math.max(a.stars||0,b.stars||0),plays:Math.max(a.plays||0,b.plays||0)};
+  }
+}
+function queuePush(){ if(!ME||!sb||pulling) return; clearTimeout(pushT); pushT=setTimeout(pushNow,1000); }
+async function pushNow(){
+  if(!ME||!sb) return; clearTimeout(pushT);
+  try{
+    const {error}=await sb.from('jsj_progress').upsert({user_id:ME.id,data:{stops:S.stops},updated_at:new Date().toISOString()});
+    syncState=error?'fail':'ok';
+  }catch(e){ syncState='fail'; }
+  if(view.name==='progress') render();
+}
+async function pullProgress(){
+  if(!ME||!sb) return;
+  pulling=true;
+  try{ const {data}=await sb.from('jsj_progress').select('data').maybeSingle(); merge(data&&data.data); }catch(e){}
+  pulling=false; S.updated=Date.now(); try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){}
+  await pushNow();
+}
+sbReady.then(async c=>{
+  if(!c) return;
+  try{ const {data}=await c.auth.getSession(); if(data.session){ setMe(data.session.user); await pullProgress(); if(['map','progress','notes'].includes(view.name)) render(); } }catch(e){}
+  c.auth.onAuthStateChange((ev,sess)=>{ if(ev==='SIGNED_OUT') ME=null; else if(sess&&sess.user&&!ME) setMe(sess.user); });
+});
+addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&ME) pushNow(); });
+
+/* ===================== HELPERS ===================== */
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KW=/^(typeof|of|in|new|delete|true|false|null|undefined|NaN|Infinity|let|const|var|if|else|while|do|for|switch|case|break|continue|default|function|return)$/;
+function hl(src){
+  let out='', i=0;
+  const re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?(?:e\d+)?\b)|([A-Za-z_]\w*)|(===|!==|==|!=|>=|<=|&&|\|\||\?\?|[+\-*/%<>!?:])/g;
+  let m;
+  while((m=re.exec(src))){
+    out+=esc(src.slice(i,m.index)); i=re.lastIndex;
+    if(m[1]) out+=`<span class="c">${esc(m[1])}</span>`;
+    else if(m[2]) out+=`<span class="s">${esc(m[2])}</span>`;
+    else if(m[3]) out+=`<span class="n">${esc(m[3])}</span>`;
+    else if(m[4]) out+=KW.test(m[4])?`<span class="k">${esc(m[4])}</span>`:esc(m[4]);
+    else out+=`<span class="o">${esc(m[5])}</span>`;
+  }
+  return out+esc(src.slice(i));
+}
+const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const stars=(n,cls='')=>'★'.repeat(n)+`<span class="off">${'★'.repeat(3-n)}</span>`;
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const bEm=s=>s.boss?(s.bossIcon||'🏰'):s.emoji;
+
+let view={name:'map'}, lastArrive=null, animT=0;
+function go(v){ view=v; render(); scrollTo(0,0); }
+function render(){
+  clearInterval(animT); app.className=CH.theme||'';
+  ({map,notes,progress,account,lesson,quiz,guided,result,fail}[view.name]||map)();
+}
+
+/* ===================== MAP ===================== */
+const OFFS=[34,14,2,12,30,44,30,12,2,22];
+function tabs(on){
+  return `<div class="tabspace"></div><nav class="tabs">
+    <button data-tab="map" class="${on==='map'?'on':''}"><span>🧭</span>Journey</button>
+    <button data-tab="notes" class="${on==='notes'?'on':''}"><span>📖</span>Notes</button>
+    <button data-tab="progress" class="${on==='progress'?'on':''}"><span>📊</span>Progress</button></nav>`;
+}
+function bindTabs(){ app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go({name:b.dataset.tab})); }
+function hud(title){
+  return `<div class="hud"><h1>${title}</h1><span class="hpill">⭐ ${starTotal()}</span></div>`;
+}
+function regions(){
+  return `<div class="regions">${CHAPTERS.map((c,i)=>{
+    const open=chOpen(i), done=chDone(c);
+    return `<button class="reg ${i===CI?'on':''} ${open?'':'off'}" data-reg="${i}"><span class="re">${open?c.emoji:'🔒'}</span><span><span class="rn">Chapter ${c.num}</span><br><span class="rs">${esc(c.region)}</span></span>${done?'<span class="medal">🏅</span>':''}</button>`;
+  }).join('')}</div>`;
+}
+function bindRegions(){
+  app.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.reg; if(i===CI) return; setChapter(i); lastArrive=null; go({name:'map'}); });
+}
+function map(){
+  if(!chOpen(CI)) return lockedMap();
+  const cur=curIndex(), dc=doneCount(), sel=view.sel!=null?view.sel:Math.min(cur,STOPS.length-1);
+  let rows='';
+  STOPS.forEach((s,i)=>{
+    const st=S.stops[s.id]||{}, done=!!st.done, isCur=i===cur, locked=i>cur;
+    const cls=done?'done':isCur?'cur':'todo';
+    const label=s.boss&&!done?bEm(s):done?'✓':i+1;
+    const sub=done?`<span class="stars">${starTxt(st.stars||0)}</span>`:isCur?'<small>You are here</small>':`<small>${s.boss?(s.guided?'Final challenge · '+s.ex.length+' exercises':'Final challenge'):'Locked'}</small>`;
+    rows+=`<button class="row ${locked?'todo':''}" data-i="${i}" style="margin-left:${OFFS[i%OFFS.length]}%">
+      <div class="node ${cls} ${s.boss?'boss':''} ${i===sel?'sel':''} ${lastArrive===i?'arrive':''}">${label}${isCur?'<span class="me">🧭</span>':''}</div>
+      <div class="place"><b>${s.boss?'':s.emoji+' '}${esc(s.name)}</b>${sub}</div></button>`;
+    if(i===sel){
+      const done2=done;
+      rows+= locked
+        ? `<div class="bub"><b>${esc(s.name)}</b><div class="s">🔒 Clear ${esc(STOPS[cur].name)} first to open this stop.</div></div>`
+        : `<div class="bub"><b>${esc(s.name)}</b><div class="s">${esc(s.blurb)}</div>
+            <button class="btn" data-start="${i}">${done2?'Replay (review)':'Start'}</button>
+            ${done2?`<button class="btn white" data-lessons="${i}">Read the lessons</button>`:''}</div>`;
+    }
+  });
+  if(cur>=STOPS.length){
+    const nx=CHAPTERS[CI+1];
+    rows+=`<div class="card center" style="margin-top:6px"><div class="sech">🏅 Chapter ${CH.num} badge earned</div><p>You finished this region. Replay any stop to sharpen up.</p>${nx?`<button class="btn" data-next style="margin-top:12px">Go to ${esc(nx.region)}</button>`:''}</div>`;
+  }
+  app.innerHTML=`<div class="screen">${hud('JS Journey')}${regions()}
+    <div class="chap"><div class="tx"><div class="lvl">Chapter ${CH.num}${CI>0?' · Region '+(CI+1):''}</div><div class="t">${esc(CH.name)}</div>
+      <div class="s">${dc} of ${STOPS.length} stops cleared</div><span class="bar"><i style="width:${dc/STOPS.length*100}%"></i></span></div>
+      ${CH.theme==='forest'?'<span class="trees">🌲🌲🌳</span>':''}${CH.deco?'<span class="deco">'+CH.deco+'</span>':''}
+      <div class="ico">${CH.icon}</div></div>
+    <div class="path">${rows}</div>${tabs('map')}</div>`;
+  app.querySelectorAll('.row').forEach(r=>r.onclick=()=>{ view.sel=+r.dataset.i; lastArrive=null; render(); });
+  const b=app.querySelector('[data-start]'); if(b) b.onclick=()=>startStop(+b.dataset.start);
+  const l=app.querySelector('[data-lessons]'); if(l) l.onclick=()=>go({name:'lesson',i:+l.dataset.lessons,k:0,review:true});
+  const nb=app.querySelector('[data-next]'); if(nb) nb.onclick=()=>{ setChapter(CI+1); go({name:'map'}); };
+  bindTabs(); bindRegions();
+  const target=app.querySelector('.node.sel');
+  if(target&&view.scroll!==false){ target.scrollIntoView({block:'center'}); view.scroll=false; }
+  lastArrive=null;
+}
+function lockedMap(){
+  const prev=CHAPTERS[CI-1], pd=prev.stops.filter(s=>S.stops[s.id]&&S.stops[s.id].done).length;
+  app.innerHTML=`<div class="screen">${hud('JS Journey')}${regions()}
+    <div class="lockcard">
+      <div class="big">${CH.emoji}🔒${CH.emoji}</div>
+      <h2>${esc(CH.region)} is locked</h2>
+      <p>Earn the Chapter ${prev.num} badge to open this region. Beat the final challenge at the end of Chapter ${prev.num}.</p>
+      <div class="prog"><i style="width:${pd/prev.stops.length*100}%"></i></div>
+      <p style="font-size:13.5px">Chapter ${prev.num}: ${pd} of ${prev.stops.length} stops cleared</p>
+      <div class="foot"><button class="btn blue" id="backch">Back to Chapter ${prev.num}</button></div>
+    </div>
+    <div class="path misty" style="margin-top:22px;padding-bottom:0">
+      ${STOPS.slice(0,2).map((s,i)=>`<div class="row" style="margin-left:${OFFS[i]}%"><div class="node todo">${i+1}</div><div class="place"><b>${s.emoji} ${esc(s.name)}</b></div></div>`).join('')}
+    </div>${tabs('map')}</div>`;
+  app.querySelector('#backch').onclick=()=>{ setChapter(CI-1); go({name:'map'}); };
+  bindTabs(); bindRegions();
+}
+function startStop(i){
+  const done=S.stops[STOPS[i].id]&&S.stops[STOPS[i].id].done;
+  if(done) startQuiz(i,true); else go({name:'lesson',i,k:0});
+}
+
+/* ===================== LESSON ===================== */
+function codeLines(src,line){
+  return src.split('\n').map((t,j)=>j===line?`<span class="hlline">${hl(t)||' '}</span>`:hl(t)).join('\n');
+}
+function stackBox(st,n){
+  const f=st.frames, last=f.length-1;
+  return `<div class="stackwrap"><div class="stack-h"><span>🥞 The call stack</span><span>Step ${view.st+1} of ${n}</span></div>
+    <div class="stack">${f.map((x,j)=>`<div class="frame ${j===0?'base':''} ${j===last&&j>0?'top':''}">${esc(x[0])}<small>${esc(x[1])}</small></div>`).join('')}</div>
+    <p class="say">${st.say}</p>
+    <div class="stepper"><button id="sb" ${view.st<1?'disabled':''}>◀ Back</button><button class="go" id="sn" ${view.st>=n-1?'disabled':''}>Next ▶</button></div></div>`;
+}
+function boxItem(it){
+  if(it.val!==undefined) return `<div class="single"><span>${esc(it.name)}</span><span>=</span><b>${esc(it.val)}</b></div>`;
+  if(it.obj){
+    const props=it.obj.map(([k,v])=>`<div class="prop ${it.add===k?'new':''} ${it.gone===k?'gone':''}"><span class="key">${esc(k)}</span><span class="val">${esc(v)}</span></div>`).join('');
+    return `<div class="boxes-h"><span>${esc(it.name)}</span><small>object</small></div><div class="obj">${props}</div>`;
+  }
+  const a=it.arr, n=a.length;
+  let cells=a.map((v,j)=>{
+    const isNew=(it.add==='end'&&j===n-1)||(it.add==='start'&&j===0);
+    return `<div class="cell ${isNew?'new':''} ${it.hi===j?'hi':''}"><b>${esc(v)}</b><small>${j}${isNew?' · new':''}</small></div>`;
+  });
+  if(it.gone){ const g=`<div class="cell gone"><b>${esc(it.goneVal)}</b><small>taken off</small></div>`; if(it.gone==='start') cells.unshift(g); else cells.push(g); }
+  if(it.empty&&!n) cells=['<div class="cell empty"><b>empty</b><small>&nbsp;</small></div>'];
+  return `<div class="boxes-h"><span>${esc(it.name)}</span><small>length ${n}</small></div><div class="arr">${cells.join('')}</div>`;
+}
+function boxesBox(st,n){
+  return `<div class="boxes">${st.items.map((it,j)=>`<div style="${j?'margin-top:14px':''}">${boxItem(it)}</div>`).join('')}
+    <p class="say">${st.say}</p>
+    ${n>1?`<div class="stepper"><button id="sb" ${view.st<1?'disabled':''}>◀ Back</button><button class="go" id="sn" ${view.st>=n-1?'disabled':''}>Run next line ▶</button></div>`:''}</div>`;
+}
+function markLines(src,line){
+  return src.split('\n').map((t,j)=>j===line?`<span class="mark">${hl(t)||' '}<span class="pin">📍 here</span></span>`:hl(t)).join('\n');
+}
+function lesson(){
+  const s=STOPS[view.i], L=s.lessons, k=view.k, c=L[k], an=c.anim, seq=c.stack||c.boxes;
+  if(view.st==null||view.stk!==k){ view.st=0; view.stk=k; }
+  const cur=seq?seq[Math.min(view.st,seq.length-1)]:null;
+  const ticks=an?an.vals.map((v,j)=>`<span data-t="${j}">${esc(v)}</span>`).join(''):'';
+  app.innerHTML=`<div class="screen">
+    <div class="ltop"><div class="prog"><i style="width:${(k+1)/L.length*100}%"></i></div><button class="x" id="close" aria-label="Close">✕</button></div>
+    <div class="${view.still?'':'step'}" style="display:flex;flex-direction:column">
+      <span class="vtag">${bEm(s)} ${esc(s.name)} · ${k+1} of ${L.length}</span>
+      <h2 class="vtitle">${esc(c.t)}</h2>
+      <p class="vline">${c.p}</p>
+      ${c.code?`<div class="code">${an?codeLines(c.code,an.line):cur&&cur.line!=null?codeLines(c.code,cur.line):hl(c.code)}</div>`:''}
+      ${cur?(c.stack?stackBox(cur,seq.length):boxesBox(cur,seq.length)):''}
+      ${an?`<div class="mill"><span class="wheel">⚙️</span><div class="cnt"><small id="say">&nbsp;</small><div class="ticks">${ticks}</div></div></div>`:''}
+      ${c.tip?`<div class="tip"><span>💡</span><span>${esc(c.tip)}</span></div>`:''}
+      <div class="book">📖 Read more: <a href="${CH.book}" target="_blank" rel="noopener">Eloquent JavaScript · Ch. ${CH.num} · ${esc(s.sec)}</a></div>
+    </div>
+    <div class="foot">
+      ${k>0?'<button class="back" id="prev" aria-label="Back">←</button>':''}
+      <button class="btn" id="next">${k<L.length-1?'Continue':view.review?'Back to map':'Start the challenge'}</button>
+    </div></div>`;
+  view.still=false;
+  app.querySelector('#close').onclick=()=>go({name:'map',sel:view.i});
+  const sb=app.querySelector('#sb'), sn=app.querySelector('#sn');
+  if(sb) sb.onclick=()=>{ view.st--; view.still=true; render(); };
+  if(sn) sn.onclick=()=>{ view.st++; view.still=true; render(); };
+  const p=app.querySelector('#prev'); if(p) p.onclick=()=>{ view.k--; render(); };
+  app.querySelector('#next').onclick=()=>{
+    if(k<L.length-1){ view.k++; render(); scrollTo(0,0); }
+    else if(view.review) go({name:'map',sel:view.i});
+    else startQuiz(view.i,false);
+  };
+  if(an){
+    let r=0; const say=app.querySelector('#say'), tk=[...app.querySelectorAll('[data-t]')];
+    const tick=()=>{
+      tk.forEach((t,j)=>t.className=j<r?'done':j===r?'now':'');
+      if(r<an.vals.length) say.textContent=an.say.replace('{i}',r+1).replace(/\{v\}/g,an.vals[r]);
+      else say.textContent='Condition is false – the loop stops';
+      r=r>an.vals.length?0:r+1;
+    };
+    tick(); animT=setInterval(tick,1200);
+  }
+}
+
+/* ===================== CHALLENGE ===================== */
+function startQuiz(i,replay){
+  const s=STOPS[i];
+  if(s.guided) return go({name:'guided',i,e:0,s:0,tries:0,solved:false,hint:false,sol:false,cost:0,replay,vals:[]});
+  const qs=(replay?shuffle(s.qs):s.qs).map(q=>{
+    if(q.type==='order'){
+      let pool; do{ pool=shuffle(q.lines.map((t,j)=>j)); }while(q.lines.length>1&&pool.every((v,j)=>q.lines[v]===q.lines[j]));
+      return Object.assign({},q,{pool,placed:q.lines.map(()=>null)});
+    }
+    const order=shuffle(q.o.map((t,j)=>({t,right:j===q.a})));
+    return Object.assign({},q,{opts:order,tr:1});
+  });
+  go({name:'quiz',i,qs,n:0,hearts:3,wrong:0,right:0,picked:null,replay});
+}
+function answer(right,pick){
+  view.picked=pick;
+  if(right) view.right++; else { view.wrong++; view.hearts--; view.justLost=true; }
+  render();
+  const c=app.querySelector('#cont'); if(c) c.scrollIntoView({block:'end',behavior:'smooth'});
+}
+function traceBox(q,answered){
+  const shown=answered?q.rows.length:q.tr, max=q.rows.length-1;
+  const rows=q.rows.map((r,j)=>`<tr class="${!answered&&j===shown-1?'now':''}">${r.map((c,x)=>{
+    const vis=j<shown&&(answered||x!==q.hide||x===0);
+    return `<td class="${vis?'':'q'}">${vis?esc(c):x===0?esc(c):'?'}</td>`;
+  }).join('')}</tr>`).join('');
+  return `<table class="trace"><tr>${q.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows}</table>
+    ${answered?'':`<div class="stepper"><button id="tb" ${q.tr<=1?'disabled':''}>◀ Back</button><button class="go" id="tn" ${q.tr>=max?'disabled':''}>Next round ▶</button></div>`}`;
+}
+function orderBox(q,answered){
+  const tile=(j,where,k)=>`<div class="tile ${answered?(view.picked==='ok'?'okt':'not'):''}" data-line="${j}" data-from="${where}" data-k="${k}"><span class="grip">⋮⋮</span>${hl(q.lines[j])}</div>`;
+  const slots=q.placed.map((j,k)=>`<div class="slot" data-slot="${k}"><span class="no">${k+1}</span>${j==null?'<div class="empty"></div>':tile(j,'slot',k)}</div>`).join('');
+  const pool=q.pool.map((j,k)=>tile(j,'pool',k)).join('');
+  return `<div class="slots">${slots}</div>
+    ${answered?(view.picked==='no'?`<div class="pool-h">Right order</div><div class="code" style="margin-top:8px">${hl(q.lines.join('\n'))}</div>`:''):`<div class="pool-h">Lines to place · tap or drag</div><div class="pool" data-pool>${pool||'<p class="sub" style="margin:0 4px;font-size:14px">All lines placed. Tap a line to take it back.</p>'}</div>`}`;
+}
+function moveLine(q,from,k,toSlot){
+  // take the line out of where it was
+  let j;
+  if(from==='pool'){ j=q.pool[k]; q.pool.splice(k,1); } else { j=q.placed[k]; q.placed[k]=null; }
+  if(toSlot==null){ // tap: pool → first empty slot, slot → pool
+    if(from==='pool'){ const e=q.placed.indexOf(null); q.placed[e]=j; } else q.pool.push(j);
+  } else if(toSlot==='pool'){ q.pool.push(j); }
+  else {
+    const old=q.placed[toSlot]; q.placed[toSlot]=j;
+    if(old!=null){ if(from==='slot') q.placed[k]=old; else q.pool.push(old); }
+  }
+}
+function bindOrder(q){
+  app.querySelectorAll('.tile[data-line]').forEach(t=>{
+    t.onpointerdown=e=>{
+      e.preventDefault();
+      const from=t.dataset.from, k=+t.dataset.k, x0=e.clientX, y0=e.clientY, r=t.getBoundingClientRect();
+      let ghost=null;
+      const mv=ev=>{
+        if(!ghost&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>8){
+          ghost=t.cloneNode(true); ghost.classList.add('lift','ghost');
+          Object.assign(ghost.style,{width:r.width+'px',left:r.left+'px',top:r.top+'px'}); document.body.append(ghost); t.style.opacity='.3';
+        }
+        if(ghost){ ghost.style.left=(r.left+ev.clientX-x0)+'px'; ghost.style.top=(r.top+ev.clientY-y0)+'px'; }
+      };
+      const up=ev=>{
+        removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',up);
+        if(!ghost){ moveLine(q,from,k,null); return render(); }
+        ghost.remove();
+        const el=document.elementFromPoint(ev.clientX,ev.clientY), sl=el&&el.closest('[data-slot]'), pl=el&&el.closest('[data-pool]');
+        if(sl) moveLine(q,from,k,+sl.dataset.slot);
+        else if(pl&&from==='slot') moveLine(q,from,k,'pool');
+        render();
+      };
+      addEventListener('pointermove',mv); addEventListener('pointerup',up); addEventListener('pointercancel',up);
+    };
+  });
+}
+function quiz(){
+  const s=STOPS[view.i], q=view.qs[view.n], total=view.qs.length, answered=view.picked!=null;
+  const hearts='❤️'.repeat(view.hearts)+'🤍'.repeat(3-view.hearts);
+  const gotIt=answered&&(q.type==='order'?view.picked==='ok':q.opts[view.picked].right);
+  let body='';
+  if(q.type==='order'){
+    body=`<div class="q" style="margin-top:12px"><div class="qtext">${q.q}</div>${orderBox(q,answered)}</div>
+      ${answered?'':`<div class="foot"><button class="btn" id="check" ${q.placed.includes(null)?'disabled':''}>Check</button></div>`}`;
+  } else {
+    const one=q.one||q.opts.some(o=>o.t.length>14);
+    const opts=q.opts.map((o,j)=>{
+      let cls='';
+      if(answered){ if(o.right) cls='ok'; else if(j===view.picked) cls='no'; else cls='dim'; }
+      return `<button class="opt ${q.txt?'txt':''} ${q.type==='xform'?'mono':''} ${cls}" data-j="${j}" ${answered?'disabled':''}><span class="n">${'ABCD'[j]}</span>${esc(o.t)}</button>`;
+    }).join('');
+    body=`<div class="q" style="margin-top:12px">
+      ${q.q?`<div class="qtext">${q.q}</div>`:'<div class="qtext">Which value does this produce?</div>'}
+      ${q.code?`<div class="code ${q.type==='trace'||q.mark||q.code.includes('\n')?'':'big'}">${q.mark?markLines(q.code,q.mark-1):hl(q.code)}</div>`:''}
+      ${q.type==='xform'?`<div class="xform"><div class="side"><small>Before</small><span class="val">${esc(q.before)}</span></div><div class="mid"><span>.?( )</span></div><div class="side out"><small>After</small><span class="val">${esc(q.after)}</span></div></div>`:''}
+      ${q.type==='trace'?traceBox(q,answered):''}
+    </div>
+    ${q.ask?`<p class="ask">${esc(q.ask)}</p>`:''}
+    <div class="list ${one?'one':''}">${opts}</div>`;
+  }
+  app.innerHTML=`<div class="screen">
+    <div class="ltop"><div class="prog"><i style="width:${(view.n+(answered?1:0))/total*100}%"></i></div>
+      <span class="hpill ${view.justLost?'heart-lost':''}">${hearts}</span><button class="x" id="quit" aria-label="Quit">✕</button></div>
+    <span class="vtag gold">${esc(q.k)}</span>
+    <h1>${esc(s.name)} · ${view.n+1} of ${total}</h1>
+    ${body}
+    ${answered?`<div class="fb ${gotIt?'ok':'no'}"><b>${gotIt?'Correct!':view.hearts>0?'Not quite – you lost a heart':'Out of hearts'}</b>${esc(q.why)}</div>`:''}
+    ${answered?`<div class="foot"><button class="btn ${gotIt?'green':'red'}" id="cont">${view.hearts===0?'See result':view.n<total-1?'Continue':'Finish'}</button></div>`:''}
+  </div>`;
+  view.justLost=false;
+  app.querySelector('#quit').onclick=()=>confirmBox('Leave the challenge?','Your answers in this round will be lost.','Leave',()=>go({name:'map',sel:view.i}));
+  if(q.type==='order'){
+    if(!answered){
+      bindOrder(q);
+      const ck=app.querySelector('#check');
+      if(ck) ck.onclick=()=>{ const r=q.placed.every((j,k)=>q.lines[j]===q.lines[k]); answer(r,r?'ok':'no'); };
+    }
+  } else {
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(view.picked!=null) return;
+      const j=+b.dataset.j;
+      answer(q.opts[j].right,j);
+    });
+    const tb=app.querySelector('#tb'), tn=app.querySelector('#tn');
+    if(tb) tb.onclick=()=>{ q.tr--; render(); };
+    if(tn) tn.onclick=()=>{ q.tr++; render(); };
+  }
+  const c=app.querySelector('#cont');
+  if(c) c.onclick=()=>{
+    if(view.hearts===0) return go({name:'fail',i:view.i,right:view.right,total});
+    if(view.n<total-1){ view.n++; view.picked=null; render(); scrollTo(0,0); }
+    else finishStop();
+  };
+}
+
+/* ===================== GUIDED BUILD (Forest Castle) ===================== */
+const norm=t=>String(t).replace(/\s+/g,'').replace(/'/g,'"');
+function guided(){
+  const s=STOPS[view.i], X=s.ex[view.e], P=X.steps[view.s], ok=view.solved;
+  let n=0;
+  const code=P.code.split(/\[\[(\d+)\]\]/).map((part,j)=>{
+    if(j%2===0) return hl(part);
+    const b=+part, w=Math.max(2,...P.ans[b].map(a=>a.length))+1, v=view.vals[b]!=null?view.vals[b]:'';
+    return `<input class="blank" data-b="${b}" style="width:${w+1.5}ch" value="${esc(v)}" ${ok?'disabled':''} autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Gap ${b+1}">`;
+  }).join('');
+  const bars=X.steps.map((t,j)=>`<i class="${j<view.s||(j===view.s&&ok)?'done':j===view.s?'now':''}"></i>`).join('');
+  const last=view.s===X.steps.length-1, lastEx=view.e===s.ex.length-1;
+  app.innerHTML=`<div class="screen">
+    <div class="ltop"><div class="prog"><i style="width:${(view.e+(view.s+(ok?1:0))/X.steps.length)/s.ex.length*100}%"></i></div>
+      <span class="hpill">⭐ ${Math.max(1,3-view.cost)}</span><button class="x" id="quit" aria-label="Quit">✕</button></div>
+    <span class="vtag gold">${bEm(s)} ${esc(s.name)} · Exercise ${view.e+1} of ${s.ex.length}</span>
+    <h2 class="vtitle" style="font-size:24px;margin:0">${esc(X.name)}</h2>
+    <p class="goal">${esc(X.goal)}</p>
+    <div class="q" style="margin-top:12px">
+      <div class="gsteps">${bars}</div>
+      <div class="qtext" style="font-size:16px;margin-top:6px"><b>Step ${view.s+1} of ${X.steps.length}:</b> ${esc(P.say)}</div>
+      <div class="code" style="white-space:pre-wrap">${code}</div>
+      ${view.hint&&!ok?`<div class="tip"><span>💡</span><span>${esc(P.hint)}</span></div>`:''}
+      <div class="console"><div class="bar"><span class="dot ${ok?'':'off'}"></span>Output</div><pre class="${ok?'':'wait'}">${ok?esc(P.out):'Fill the gaps, then press Run.'}</pre></div>
+      ${ok?'':`<div class="tools">
+        <button class="tbtn hint" id="hint" ${view.hint?'disabled':''}>💡 Hint <small>(−1 ⭐)</small></button>
+        <button class="tbtn" id="sol" ${view.tries<3?'disabled':''}>👀 Solution <small>${view.tries<3?'after 3 tries':'(−1 ⭐)'}</small></button></div>`}
+    </div>
+    ${view.msg?`<div class="fb ${ok?'ok':'no'}"><b>${ok?(view.sol?'Here is the solution':'Nice – that works!'):'Not quite yet'}</b>${esc(view.msg)}</div>`:''}
+    <div class="foot">${ok
+      ?`<button class="btn green" id="nx">${!last?'Next step':!lastEx?'Next exercise':'Finish '+s.name}</button>`
+      :`<button class="btn white" id="run" style="flex:0 0 40%">▶ Run</button><button class="btn" disabled>Next step</button>`}</div>
+    <div class="book">Exercise from <a href="${CH.book}" target="_blank" rel="noopener">Eloquent JavaScript · Ch. ${CH.num} · Exercises</a> by Marijn Haverbeke (free online).</div>
+  </div>`;
+  app.querySelectorAll('.blank').forEach(inp=>inp.oninput=()=>{ view.vals[+inp.dataset.b]=inp.value; });
+  app.querySelector('#quit').onclick=()=>confirmBox('Leave '+s.name+'?','Your progress in this final challenge will be lost.','Leave',()=>go({name:'map',sel:view.i}));
+  const run=app.querySelector('#run');
+  if(run) run.onclick=()=>{
+    const good=P.ans.every((acc,b)=>acc.some(a=>norm(a)===norm(view.vals[b]||'')));
+    if(good){ view.solved=true; view.msg=''; }
+    else { view.tries++; view.msg=P.ans.some((acc,b)=>!(view.vals[b]||'').trim())?'Fill in every gap first.':view.tries>=3?'You can try again, or open the solution.':'Check the gaps and run it again (try '+view.tries+').'; }
+    render();
+  };
+  const h=app.querySelector('#hint'); if(h) h.onclick=()=>{ if(!view.hint){ view.hint=true; view.cost++; render(); } };
+  const so=app.querySelector('#sol'); if(so) so.onclick=()=>{
+    view.vals=P.ans.map(a=>a[0]); view.solved=true; view.sol=true; view.cost++;
+    view.msg='Read the filled-in code to see why it works, then carry on.'; render();
+  };
+  const nx=app.querySelector('#nx');
+  if(nx) nx.onclick=()=>{
+    Object.assign(view,{tries:0,solved:false,hint:false,sol:false,msg:'',vals:[]});
+    if(!last) view.s++;
+    else if(!lastEx){ view.e++; view.s=0; }
+    else return finishStop(Math.max(1,3-view.cost),{right:s.ex.length,total:s.ex.length,hearts:'–'});
+    render(); scrollTo(0,0);
+  };
+}
+
+function finishStop(earnedIn,extra){
+  const s=STOPS[view.i], st=S.stops[s.id]||{}, was=!!st.done;
+  const earned=earnedIn||Math.max(1,3-view.wrong);
+  const before=st.stars||0;
+  S.stops[s.id]={done:true,stars:Math.max(before,earned),plays:(st.plays||0)+1};
+  save();
+  const x=extra||{right:view.right,total:view.qs.length,hearts:view.hearts};
+  go({name:'result',i:view.i,earned,gain:Math.max(0,earned-before),right:x.right,total:x.total,hearts:x.hearts,guided:!!extra,first:!was});
+}
+
+/* ===================== RESULT / FAIL ===================== */
+function result(){
+  const s=STOPS[view.i], next=STOPS[view.i+1], nch=s.boss&&view.first?CHAPTERS[CI+1]:null;
+  app.innerHTML=`<div class="screen">
+    <div class="center">
+      <div class="badge"><i>${s.boss?'🏅':s.emoji}</i></div>
+      <div class="bigstars">${stars(view.earned)}</div>
+      <h1>${s.boss?'Chapter '+CH.num+' complete!':esc(s.name)+' cleared!'}</h1>
+      <p class="sub">${s.boss?'You earned the Chapter '+CH.num+' badge.'+(nch?' '+esc(nch.region)+' is now open.':''):view.first&&next?'The path to '+esc(next.name)+' is open.':'Nice review!'}</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>${view.right}/${view.total}</b><span>${view.guided?'Exercises':'Correct'}</span></div>
+      <div class="stat"><b>${view.hearts}</b><span>Hearts left</span></div>
+      <div class="stat"><b>+${view.gain}</b><span>Stars</span></div>
+    </div>
+    <div class="card"><div class="sech">What you picked up</div><ul>${s.learned.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>
+    ${!ME?`<div class="card"><p>💾 Progress is saved on this phone only. <b style="color:var(--accentInk)">Sign in</b> on the Progress tab to save it to your account.</p></div>`:''}
+    <div class="foot">
+      <button class="back" id="again" aria-label="Replay">↻</button>
+      <button class="btn green" id="go">${nch?'Enter '+esc(nch.region):next&&view.first?'Next stop':'Back to map'}</button>
+    </div></div>`;
+  app.querySelector('#again').onclick=()=>startQuiz(view.i,true);
+  app.querySelector('#go').onclick=()=>{
+    if(nch){ setChapter(CI+1); lastArrive=0; return go({name:'map',sel:0}); }
+    const ni=view.first&&next?view.i+1:view.i;
+    if(view.first&&next) lastArrive=ni;
+    go({name:'map',sel:ni});
+  };
+}
+function fail(){
+  const s=STOPS[view.i];
+  app.innerHTML=`<div class="screen">
+    <div class="center"><div class="badge sad"><i>💔</i></div>
+      <h1>Out of hearts</h1>
+      <p class="sub">You got ${view.right} of ${view.total} right before running out. Have another look at the lessons, then try again.</p></div>
+    <div class="foot" style="flex-direction:column">
+      <button class="btn" id="retry">Try again</button>
+      <button class="btn white" id="read">Read the lessons again</button>
+      <button class="link" id="map">Back to map</button>
+    </div></div>`;
+  const done=S.stops[s.id]&&S.stops[s.id].done;
+  app.querySelector('#retry').onclick=()=>startQuiz(view.i,!!done);
+  app.querySelector('#read').onclick=()=>go({name:'lesson',i:view.i,k:0});
+  app.querySelector('#map').onclick=()=>go({name:'map',sel:view.i});
+}
+
+/* ===================== NOTES ===================== */
+function notes(){
+  const cards=CHAPTERS.map(c=>`<div class="sech" style="margin:22px 4px 0">${c.emoji} Chapter ${c.num} · ${esc(c.region)}</div>`+c.stops.map(s=>{
+    const done=S.stops[s.id]&&S.stops[s.id].done;
+    return done
+      ? `<div class="card" style="margin-top:12px"><div class="sech">${bEm(s)} ${esc(s.name)}</div><ul>${s.learned.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`
+      : `<div class="card locked" style="margin-top:12px"><div class="sech">🔒 ${esc(s.name)}</div><p>Clear this stop to unlock its notes.</p></div>`;
+  }).join('')).join('');
+  app.innerHTML=`<div class="screen">${hud('Notes')}<p class="sub" style="margin:0">A cheat sheet that grows as you travel.</p>${cards}${tabs('notes')}</div>`;
+  bindTabs();
+}
+
+/* ===================== PROGRESS / ACCOUNT ===================== */
+function progress(){
+  const all=ALL(), dc=all.filter(s=>S.stops[s.id]&&S.stops[s.id].done).length, st=starTotal(), badges=CHAPTERS.filter(chDone).length;
+  const acct=ME
+    ? `<div class="card"><div class="arow"><div class="ava">${esc((ME.name||'?')[0].toUpperCase())}</div>
+        <div style="flex:1"><b>${esc(ME.name)}</b><div class="sync">${syncState==='fail'?'⚠️ Could not save to your account – will retry':'☁️ Progress saved to your account'}</div></div></div>
+        <button class="link" id="out" style="margin-top:6px">Sign out</button></div>`
+    : `<div class="card"><div class="sech">💾 Saved on this phone only</div><p style="margin-bottom:12px">Sign in to keep your progress in your account and continue on any device. Your Qudurat Patterns account works here too.</p>
+        <button class="btn" id="in">Sign in or create account</button></div>`;
+  app.innerHTML=`<div class="screen">${hud('Progress')}
+    <div class="stats">
+      <div class="stat"><b>${dc}/${all.length}</b><span>Stops</span></div>
+      <div class="stat"><b>${st}/${all.length*3}</b><span>Stars</span></div>
+      <div class="stat"><b>${badges?'🏅'.repeat(badges):'–'}</b><span>Badges</span></div>
+    </div>
+    ${acct}
+    ${CHAPTERS.map(c=>`<div class="card"><div class="sech">${c.emoji} Chapter ${c.num} · ${esc(c.region)}${chDone(c)?' 🏅':''}</div>
+      ${c.stops.map(s=>{ const x=S.stops[s.id]||{}; return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px"><span>${bEm(s)} ${esc(s.name)}</span><span style="color:${x.done?'#f5b400':'var(--faint)'}">${x.done?starTxt(x.stars||0):'—'}</span></div>`; }).join('')}
+    </div>`).join('')}
+    <div class="book" style="margin-top:18px">Lessons are based on <a href="https://eloquentjavascript.net/" target="_blank" rel="noopener">Eloquent JavaScript</a> by Marijn Haverbeke (free online).</div>
+    ${tabs('progress')}</div>`;
+  bindTabs();
+  const i=app.querySelector('#in'); if(i) i.onclick=()=>go({name:'account',mode:'in'});
+  const o=app.querySelector('#out'); if(o) o.onclick=()=>confirmBox('Sign out?','Progress on this phone will be cleared. It stays safe in your account.','Sign out',async()=>{
+    await pushNow(); try{ if(sb) await sb.auth.signOut(); }catch(e){}
+    ME=null; S={stops:{},updated:0}; try{ localStorage.removeItem(LS); }catch(e){} go({name:'progress'});
+  });
+}
+function account(){
+  const up=view.mode==='up';
+  app.innerHTML=`<div class="screen">
+    <div class="ltop"><button class="x" id="ax" aria-label="Back">✕</button></div>
+    <h1>${up?'Create an account':'Sign in'}</h1>
+    <div class="lead">Save your journey and continue on any device. If you already have a Qudurat Patterns account, use it here.</div>
+    <div class="seg"><button data-m="in" class="${up?'':'on'}">I have an account</button><button data-m="up" class="${up?'on':''}">New account</button></div>
+    <form id="af" novalidate>
+      <label class="fl"><span>Username</span><input id="au" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" value="${esc(view.u||'')}"></label>
+      <label class="fl"><span>Password</span><input id="ap" type="password" autocomplete="${up?'new-password':'current-password'}" maxlength="72"></label>
+      ${up?'<p class="anote">No email needed. Use 6 or more characters (a 6-digit PIN works) and keep it safe – it can\'t be recovered.</p>':''}
+      <div class="aerr" id="ae" role="alert"></div>
+      <button class="btn" id="ago" type="submit">${up?'Create account':'Sign in'}</button>
+    </form></div>`;
+  app.querySelector('#ax').onclick=()=>go({name:'progress'});
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ view.mode=b.dataset.m; view.u=app.querySelector('#au').value; render(); });
+  const au=app.querySelector('#au'), ap=app.querySelector('#ap'), ae=app.querySelector('#ae'), btn=app.querySelector('#ago');
+  const failMsg=t=>{ ae.textContent=t; btn.disabled=false; btn.textContent=up?'Create account':'Sign in'; };
+  app.querySelector('#af').onsubmit=async e=>{
+    e.preventDefault(); ae.textContent='';
+    const u=unorm(au.value), p=ap.value;
+    if([...u].length<3||[...u].length>30||u.includes('@')) return failMsg('Usernames are 3 to 30 characters, without @.');
+    if(p.length<6) return failMsg('The password needs at least 6 characters.');
+    btn.disabled=true; btn.textContent='One moment…';
+    const c=await sbReady; if(!c) return failMsg('Could not connect. Check your internet and try again.');
+    try{
+      if(up){
+        const r=await fetch(SB_URL+'/functions/v1/qudurat-signup',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY},body:JSON.stringify({username:u,password:p})});
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok) return failMsg(j.error==='username_taken'?'That username is taken. Choose another one.':j.error==='bad_password'?'The password needs at least 6 characters.':j.error==='bad_username'?'Usernames are 3 to 30 characters, without @.':'Could not create the account. Please try again.');
+      }
+      const {data,error}=await c.auth.signInWithPassword({email:await emailFor(u),password:p});
+      if(error||!data.user) return failMsg(error&&/invalid/i.test(error.message)?'Wrong username or password.':'Could not sign in. Please try again.');
+      setMe(data.user); await pullProgress(); go({name:'progress'});
+    }catch(err){ failMsg('Could not connect. Check your internet and try again.'); }
+  };
+}
+
+/* ===================== IN-PAGE DIALOG ===================== */
+function confirmBox(title,text,okLabel,onOk){
+  const d=document.createElement('div'); d.className='dlg-bg';
+  d.innerHTML=`<div class="dlg"><h2>${esc(title)}</h2><p>${esc(text)}</p><div class="foot"><button class="btn white" data-no>Stay</button><button class="btn red" data-ok>${esc(okLabel)}</button></div></div>`;
+  document.body.append(d);
+  d.querySelector('[data-no]').onclick=()=>d.remove();
+  d.onclick=e=>{ if(e.target===d) d.remove(); };
+  d.querySelector('[data-ok]').onclick=()=>{ d.remove(); onOk(); };
+}
+
+/* ===================== MOBILE-APP FEEL ===================== */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault(); },{passive:false});
+
+render();
+</script>
+</body>
+</html>
