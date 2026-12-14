@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#f2f7ff">
+<title>JS Journey · Chapters 3 & 4 look preview (V1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Theme: "Quest" light (from the Qudurat themes) */
+:root{
+  color-scheme:light only;
+  --bg:#f2f7ff;--card:#fff;--ink:#1b2140;--muted:#66708a;--faint:#a7b1c6;--line:#dce6f5;
+  --accent:#1f7bff;--accentInk:#1460e0;--accentSoft:#e3f0ff;
+  --ok:#22b85c;--okSoft:#e4f8eb;--bad:#e5484d;--badSoft:#ffe9ea;
+  --gold:#a86400;--goldSoft:#fff1c9;
+  --display:"Baloo Bhaijaan 2","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;touch-action:manipulation}
+html,body{margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.6;color:var(--ink);
+  min-height:100dvh;
+  background:
+   radial-gradient(circle at 12% 18%,#cfe2ff 0 3px,transparent 4px),
+   radial-gradient(circle at 82% 30%,#cfe9ff 0 3px,transparent 4px),
+   radial-gradient(circle at 60% 78%,#d9f5c9 0 3px,transparent 4px),
+   radial-gradient(circle at 30% 62%,#ead9ff 0 2.5px,transparent 3.5px),
+   var(--bg);
+  background-size:260px 260px,300px 300px,240px 240px,280px 280px,auto;background-attachment:fixed;
+}
+input{font-size:16px;-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:disabled{cursor:default}
+code{white-space:nowrap;font-family:var(--mono);font-size:.9em;background:var(--accentSoft);color:var(--accentInk);padding:1px 6px;border-radius:6px}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 18px)}
+.screen{flex:1;display:flex;flex-direction:column;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+
+h1,h2,.btn,.node,.hpill,.chap .t,.bub b,.stat b,.vtag,.fb>b:first-child,.opt .n,.tabs button,.vtitle,.sech,.place b,.seg button{font-family:var(--display)}
+h1{font-size:25px;font-weight:800;margin:0;line-height:1.3}
+
+/* shared */
+.hud{display:flex;align-items:center;gap:6px;min-height:48px;margin-bottom:6px}
+.hud h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpill{display:inline-flex;align-items:center;gap:5px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:999px;padding:3px 10px;font-weight:800;font-size:15px;white-space:nowrap}
+.x{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted);flex:none;font-size:18px}
+.prog{flex:1;height:12px;border-radius:12px;background:#e2eaf6;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:12px;background:linear-gradient(180deg,#5cb2ff,#1f7bff);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);transition:width .3s}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;color:#fff;
+  background:linear-gradient(180deg,#4aa8ff,#1f7bff);box-shadow:0 5px 0 #1450c4;border:2px solid #7cc0ff;border-radius:18px;font-weight:800;font-size:19px;letter-spacing:.2px}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #1450c4}
+.btn.green{background:linear-gradient(180deg,#3ad06f,#22b85c);box-shadow:0 5px 0 #168a43;border-color:#8be3ab}
+.btn.red{background:linear-gradient(180deg,#f2686c,#e5484d);box-shadow:0 5px 0 #b8343a;border-color:#ffaaad}
+.btn.white{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.btn:disabled{background:var(--line);color:var(--faint);box-shadow:none;border-color:transparent}
+.back{width:58px;min-height:56px;border-radius:18px;background:#fff;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);font-size:22px;font-weight:700;color:var(--muted);flex:none}
+.back:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.foot{margin-top:auto;display:flex;gap:10px;padding-top:18px}
+.foot .btn{flex:1}
+.link{min-height:44px;color:var(--muted);font-weight:600;font-size:15px;align-self:center;padding:0 12px}
+.vtag{align-self:flex-start;font-size:14px;font-weight:700;color:var(--accentInk);background:var(--accentSoft);border:2px solid #c4dcff;border-radius:999px;padding:1px 12px;margin:14px 0 8px}
+.vtag.gold{color:var(--gold);background:var(--goldSoft);border-color:#ffe08a}
+.code{font-family:var(--mono);font-size:15.5px;line-height:1.7;background:#f5f8fe;border:2px solid var(--line);border-radius:16px;padding:12px 14px;white-space:pre;overflow-x:auto;color:var(--ink)}
+.code.big{font-size:20px;text-align:center}
+.k{color:#7b3fe4}.n{color:#d0611b}.s{color:#16934a}.c{color:#98a2b8;font-style:italic}.o{color:#1460e0;font-weight:600}
+
+/* map */
+.chap{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:14px 0 26px;padding:16px 18px;border-radius:22px;color:#fff;
+  background:linear-gradient(135deg,#4aa8ff,#1a66f0);box-shadow:0 6px 0 #1450c4}
+.chap:after{content:"";position:absolute;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12);right:-40px;top:-60px}
+.chap .tx{flex:1;min-width:0}
+.chap .lvl{font-family:var(--display);font-size:12.5px;font-weight:700;opacity:.85;line-height:1.3}
+.chap .t{font-size:19px;font-weight:800;line-height:1.35}
+.chap .s{font-size:13.5px;font-weight:600;color:rgba(255,255,255,.9)}
+.chap .bar{display:block;height:8px;border-radius:8px;background:rgba(0,0,0,.15);overflow:hidden;margin-top:6px;max-width:190px}
+.chap .bar i{display:block;height:100%;background:#fff;transition:width .4s}
+.chap .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:15px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.35);flex:none}
+.path{display:flex;flex-direction:column;gap:18px;padding-bottom:110px}
+.row{display:flex;align-items:center;gap:12px;text-align:start}
+.node{position:relative;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;border:4px solid rgba(255,255,255,.55);flex:none}
+.node.done{background:linear-gradient(180deg,#3ad06f,#22b85c);box-shadow:0 6px 0 #168a43;color:#fff}
+.node.cur{width:82px;height:82px;background:linear-gradient(180deg,#4aa8ff,#1f7bff);color:#fff;box-shadow:0 7px 0 #1450c4,0 0 0 8px rgba(31,123,255,.18);animation:bob 1.6s ease-in-out infinite}
+.node.todo{background:#e4ebf6;color:#9aa6bd;box-shadow:0 6px 0 #c9d5e8;border-color:rgba(255,255,255,.7)}
+.node.boss{border-radius:24px}
+.node.sel{outline:4px solid #b9d8ff;outline-offset:4px}
+.node.done.sel{outline-color:#bdeccd}
+.node .me{position:absolute;top:-22px;right:-14px;font-size:26px;animation:none}
+.node.arrive{animation:arrive .7s ease}
+@keyframes bob{50%{translate:0 -4px}}
+@keyframes arrive{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:none}}
+.row:active .node{translate:0 4px}
+.place{display:flex;flex-direction:column;line-height:1.3}
+.place b{font-size:15.5px;font-weight:700}
+.place small{font-size:12.5px;color:var(--muted)}
+.place .stars{color:#f5b400;font-size:13px;letter-spacing:1px}
+.row.todo .place b{color:#9aa6bd}
+.row.todo .place small{color:var(--faint)}
+.bub{position:relative;width:min(300px,100%);align-self:center;margin-top:-4px;text-align:center;background:#fff;border:2px solid var(--line);
+  box-shadow:0 6px 0 var(--line),0 14px 30px rgba(30,60,120,.12);border-radius:20px;padding:12px 16px 14px;animation:fade .2s}
+.bub:before{content:"";position:absolute;bottom:100%;left:calc(50% - 9px);border:9px solid transparent;border-bottom-color:var(--line)}
+.bub b{display:block;font-size:19px;font-weight:800;line-height:1.4}
+.bub .s{font-size:14.5px;color:var(--muted)}
+.bub .btn{min-height:46px;margin-top:10px;font-size:17px}
+.bub .btn.white{margin-top:8px}
+.tabspace{height:80px;flex:none}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:2px solid var(--line);padding:6px 0 calc(env(safe-area-inset-bottom) + 8px)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;font-size:13px;font-weight:700;color:var(--faint)}
+.tabs button.on{color:var(--accent)}
+.tabs span{font-size:20px;line-height:1}
+
+/* lesson */
+.ltop{display:flex;align-items:center;gap:10px;min-height:48px}
+.vtitle{font-size:28px;font-weight:800;line-height:1.3;margin:0 0 8px}
+.vline{font-size:18px;line-height:1.75;margin:0 0 14px}
+.tip{display:flex;gap:10px;margin-top:14px;background:var(--goldSoft);border:2px solid #ffe08a;box-shadow:0 5px 0 #f5d36b;border-radius:20px;padding:12px 14px;font-size:15.5px;line-height:1.6;color:#6a4300}
+.book{margin-top:16px;font-size:14px;color:var(--muted);text-align:center}
+.book a{color:var(--accentInk);font-weight:700;text-decoration:none}
+.step{animation:slide .28s ease}
+@keyframes slide{from{opacity:0;transform:translateX(22px)}}
+
+/* challenge */
+.q{background:#fff;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:22px;padding:18px}
+.q .qtext{font-size:18px;line-height:1.7}
+.q .qtext + .code{margin-top:12px}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.list.one{grid-template-columns:1fr}
+.opt{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;text-align:start;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:16px;font-family:var(--mono);font-size:16px;font-weight:600;min-width:0;word-break:break-word}
+.opt.txt{font-family:inherit;font-weight:500}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.opt .n{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#e8f2ff;color:var(--accentInk);font-size:15px;font-weight:800;flex:none}
+.opt.ok{border-color:var(--ok);background:var(--okSoft);box-shadow:0 4px 0 #9fe0b6}
+.opt.ok .n{background:var(--ok);color:#fff}
+.opt.no{border-color:var(--bad);background:var(--badSoft);box-shadow:0 4px 0 #ffc0c3;animation:nudge .36s ease}
+.opt.no .n{background:var(--bad);color:#fff}
+.opt.dim{opacity:.5}
+@keyframes nudge{20%{transform:translateX(-4px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.fb{margin-top:14px;border-radius:18px;padding:12px 16px;font-size:15.5px;line-height:1.7;animation:fade .25s}
+.fb.no{background:var(--badSoft);border:2px solid #ffc9cb}
+.fb.ok{background:var(--okSoft);border:2px solid #b5ebc8}
+.fb>b:first-child{display:block;font-size:17px}
+.fb.no>b:first-child{color:var(--bad)}
+.fb.ok>b:first-child{color:var(--ok)}
+.heart-lost{animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* result */
+.center{text-align:center}
+.badge{width:110px;height:110px;border-radius:50%;background:var(--okSoft);display:grid;place-items:center;margin:34px auto 10px;animation:arrive .5s ease}
+.badge i{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:36px;background:linear-gradient(180deg,#3ad06f,#22b85c);box-shadow:0 6px 0 #168a43}
+.badge.sad{background:var(--badSoft)}
+.badge.sad i{background:linear-gradient(180deg,#f2686c,#e5484d);box-shadow:0 6px 0 #b8343a}
+.bigstars{font-size:40px;letter-spacing:6px;color:#f5b400;line-height:1.2}
+.bigstars .off{color:#d4ddeb}
+.sub{color:var(--muted);font-size:16px;margin:4px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stat{background:#fff;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:800;line-height:1.4}
+.stat span{font-size:12.5px;color:var(--muted)}
+.card{background:#fff;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:14px 16px;margin-top:18px}
+.sech{font-size:16px;font-weight:800;margin:0 0 6px}
+.card ul{margin:0;padding-left:20px;font-size:15px;line-height:1.8}
+.card p{margin:0;font-size:15px;color:var(--muted)}
+.card.locked{opacity:.55}
+
+/* account */
+.lead{color:var(--muted);font-size:16px;margin:6px 0 16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 16px}
+.seg button{min-height:52px;border-radius:14px;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);background:#fff;font-weight:700}
+.seg button.on{border-color:var(--accent);background:var(--accentSoft);box-shadow:0 4px 0 #a9cdff}
+.fl{display:block;margin-bottom:12px}
+.fl span{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:0 4px 6px}
+.fl input{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:17px;padding:0 14px;outline:0}
+.fl input:focus{border-color:var(--accent)}
+.anote{font-size:14px;color:var(--muted);margin:0 4px 12px;line-height:1.6}
+.aerr{min-height:24px;font-size:14.5px;font-weight:600;color:var(--bad);margin:0 4px 8px}
+.ava{width:48px;height:48px;border-radius:50%;background:var(--accentSoft);color:var(--accentInk);display:grid;place-items:center;font-weight:800;font-size:20px;flex:none;font-family:var(--display)}
+.arow{display:flex;align-items:center;gap:12px}
+.sync{font-size:13px;color:var(--muted)}
+.dlg-bg{position:fixed;inset:0;background:rgba(27,33,64,.35);z-index:40;display:grid;place-items:center;padding:20px;animation:fade .15s}
+.dlg{background:#fff;border-radius:22px;padding:20px;max-width:340px;width:100%;border:2px solid var(--line);box-shadow:0 6px 0 var(--line)}
+.dlg h2{font-family:var(--display);margin:0 0 6px;font-size:21px}
+.dlg p{margin:0 0 16px;color:var(--muted);font-size:15.5px}
+.dlg .foot{padding-top:0}
+
+/* ===== Chapter 2 additions: Program Forest (forest-green accent) ===== */
+:root{
+  --forest:#17936a;--forestInk:#0f7354;--forestSoft:#e2f5ec;--forestLine:#b9e6cf;--forestDeep:#0e6b4e;
+}
+/* region switcher */
+.regions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.reg{position:relative;display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 12px;border-radius:18px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);text-align:start}
+.reg .rn{font-family:var(--display);font-weight:800;font-size:15px;line-height:1.25}
+.reg .rs{font-size:12px;color:var(--muted);line-height:1.3}
+.reg .re{font-size:24px;flex:none}
+.reg.on{border-color:var(--accent);background:var(--accentSoft);box-shadow:0 4px 0 #a9cdff}
+.reg.on .rn{color:var(--accentInk)}
+.forest .reg.on{border-color:var(--forest);background:var(--forestSoft);box-shadow:0 4px 0 var(--forestLine)}
+.forest .reg.on .rn{color:var(--forestInk)}
+.reg .medal{position:absolute;top:-10px;right:-6px;font-size:22px}
+.reg.off{opacity:.6}
+
+/* forest banner + nodes */
+.chap.forest{background:linear-gradient(135deg,#34c48f,#12805d);box-shadow:0 6px 0 var(--forestDeep)}
+.chap.forest .ico{font-size:13px}
+.trees{position:absolute;right:66px;bottom:-6px;font-size:26px;opacity:.35;letter-spacing:-4px;pointer-events:none}
+.forest-path .node.cur{background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 7px 0 var(--forestDeep),0 0 0 8px rgba(23,147,106,.18)}
+.forest-path .node.sel{outline-color:#bfead6}
+.forest-path .bub .btn{background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 5px 0 var(--forestDeep);border-color:#8fdcbc}
+.tree-dot{align-self:center;font-size:20px;opacity:.5;margin:-8px 0}
+
+/* locked region */
+.lockcard{margin-top:18px;text-align:center;background:#fff;border:2px solid var(--line);box-shadow:0 6px 0 var(--line);border-radius:22px;padding:22px 18px}
+.lockcard .big{font-size:52px;line-height:1.1}
+.lockcard h2{font-family:var(--display);margin:8px 0 4px;font-size:22px}
+.lockcard p{margin:0;color:var(--muted);font-size:15.5px}
+.lockcard .prog{margin:16px 0 6px}
+.lockcard .prog i{background:linear-gradient(180deg,#5cb2ff,#1f7bff)}
+.misty{filter:grayscale(1);opacity:.45;pointer-events:none}
+
+/* tag in forest colour */
+.vtag.forest{color:var(--forestInk);background:var(--forestSoft);border-color:var(--forestLine)}
+
+/* loop animation in lessons */
+.mill{display:flex;align-items:center;gap:14px;margin-top:14px;background:var(--forestSoft);border:2px solid var(--forestLine);box-shadow:0 5px 0 var(--forestLine);border-radius:20px;padding:12px 14px}
+.mill .wheel{font-size:34px;animation:spin 3s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mill .cnt{flex:1}
+.mill .cnt small{display:block;font-size:13px;color:var(--forestInk);font-weight:700;font-family:var(--display)}
+.ticks{display:flex;gap:6px;margin-top:6px}
+.ticks span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:15px;background:#fff;border:2px solid var(--forestLine);color:var(--faint)}
+.ticks span.done{background:var(--forest);border-color:var(--forest);color:#fff}
+.ticks span.now{border-color:var(--forest);color:var(--forestInk);animation:pop 1s ease-in-out infinite}
+.code .hlline{display:inline-block;width:calc(100% + 28px);margin:0 -14px;padding:0 14px;background:#fff7d1;box-shadow:inset 4px 0 0 #f5b400}
+
+/* trace the loop */
+.trace{width:100%;border-collapse:separate;border-spacing:0;margin-top:12px;background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px}
+.trace th{font-family:var(--display);font-weight:800;font-size:13.5px;color:var(--muted);background:#f5f8fe;padding:8px 6px;border-bottom:2px solid var(--line)}
+.trace td{text-align:center;padding:8px 6px;font-family:var(--mono);font-weight:600;border-bottom:1px solid #eef2f9}
+.trace tr:last-child td{border-bottom:0}
+.trace td.q{color:var(--faint)}
+.trace tr.now td{background:var(--forestSoft);color:var(--forestInk)}
+.stepper{display:flex;gap:8px;margin-top:10px}
+.stepper button{flex:1;min-height:46px;border-radius:14px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-family:var(--display);font-weight:800;font-size:15px}
+.stepper button.go{border-color:var(--forest);color:var(--forestInk);background:var(--forestSoft);box-shadow:0 4px 0 var(--forestLine)}
+.stepper button:disabled{color:var(--faint)}
+.ask{font-family:var(--display);font-weight:800;font-size:17px;margin:16px 0 0}
+
+/* order the lines */
+.slots{display:flex;flex-direction:column;gap:8px;margin-top:12px;background:#f5f8fe;border:2px dashed #c9d6eb;border-radius:18px;padding:10px}
+.slot{display:flex;align-items:center;gap:8px;min-height:48px}
+.slot .no{width:26px;font-family:var(--mono);font-size:13px;color:var(--faint);text-align:center;flex:none}
+.slot .empty{flex:1;min-height:46px;border-radius:12px;border:2px dashed #d3ddee}
+.tile{flex:1;touch-action:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:14px;font-family:var(--mono);font-size:15px;font-weight:600;white-space:pre;text-align:start}
+.tile .grip{color:var(--faint);font-size:18px;letter-spacing:-2px;font-family:system-ui}
+.tile.lift{border-color:var(--forest);box-shadow:0 10px 22px rgba(23,147,106,.25);transform:rotate(-1.5deg) translateY(-2px)}
+.pool{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.pool-h{font-family:var(--display);font-weight:800;font-size:14px;color:var(--muted);margin:16px 4px 0}
+
+/* guided exercise */
+.gsteps{display:flex;gap:6px;margin:4px 0 2px}
+.gsteps i{flex:1;height:8px;border-radius:8px;background:#e2eaf6}
+.gsteps i.done{background:var(--ok)}
+.gsteps i.now{background:var(--forest)}
+.blank{display:inline-block;width:62px;min-height:32px;vertical-align:middle;border:0;border-bottom:3px solid var(--forest);background:var(--forestSoft);border-radius:8px 8px 0 0;font-family:var(--mono);font-size:15.5px;font-weight:700;color:var(--forestInk);text-align:center;padding:0 4px;outline:0}
+.blank.w2{width:44px}
+.console{margin-top:12px;background:#fbfcff;border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.console .bar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#f5f8fe;border-bottom:2px solid var(--line);font-family:var(--display);font-weight:800;font-size:13.5px;color:var(--muted)}
+.console .bar .dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.console pre{margin:0;padding:10px 14px;font-family:var(--mono);font-size:15px;line-height:1.55;color:var(--ink)}
+.tools{display:flex;gap:8px;margin-top:12px}
+.tbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-family:var(--display);font-weight:800;font-size:14.5px}
+.tbtn.hint{border-color:#ffe08a;background:var(--goldSoft);color:var(--gold);box-shadow:0 4px 0 #f5d36b}
+.tbtn:disabled{color:var(--faint);box-shadow:none;background:#f3f6fb}
+.tbtn small{font-weight:600;font-size:12px}
+.btn.forest{background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 5px 0 var(--forestDeep);border-color:#8fdcbc}
+.btn.forest:active{box-shadow:0 1px 0 var(--forestDeep)}
+.goal{font-size:15.5px;line-height:1.6;color:var(--muted);margin:6px 0 0}
+
+.tile.ghost{position:fixed;z-index:50;pointer-events:none;margin:0}
+.tile.okt{border-color:var(--ok);background:var(--okSoft);box-shadow:0 4px 0 #9fe0b6}
+.tile.not{border-color:var(--bad);background:var(--badSoft);box-shadow:0 4px 0 #ffc0c3}
+.ticks{flex-wrap:wrap}
+.console .bar .dot.off{background:var(--faint)}
+.console pre.wait{color:var(--faint);font-family:inherit;font-size:14.5px}
+.blank:disabled{opacity:1;-webkit-text-fill-color:var(--forestInk)}
+.code.big{white-space:pre}
+/* Region 2 theme: forest green accent */
+.forest .btn:not(.green):not(.red):not(.white):not(.blue):not(:disabled){background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 5px 0 var(--forestDeep);border-color:#8fdcbc}
+.forest .btn:not(.green):not(.red):not(.white):not(.blue):not(:disabled):active{box-shadow:0 1px 0 var(--forestDeep)}
+.forest .prog i{background:linear-gradient(180deg,#34c48f,var(--forest))}
+.forest .lockcard .prog i{background:linear-gradient(180deg,#5cb2ff,#1f7bff)}
+.forest .node.cur{background:linear-gradient(180deg,#34c48f,var(--forest));box-shadow:0 7px 0 var(--forestDeep),0 0 0 8px rgba(23,147,106,.18)}
+.forest .node.sel{outline-color:#bfead6}
+.forest .vtag:not(.gold){color:var(--forestInk);background:var(--forestSoft);border-color:var(--forestLine)}
+.forest .tabs button.on{color:var(--forest)}
+.forest .chap{background:linear-gradient(135deg,#34c48f,#12805d);box-shadow:0 6px 0 var(--forestDeep)}
+.forest code{background:var(--forestSoft);color:var(--forestInk)}
+
+/* ===== Chapters 3 & 4: Function Mountains (purple) and Data Harbor (sea blue) ===== */
+/* A region theme is "th" plus its name. --th* colours drive everything; the Chapter 2 widgets
+   (loop counter, trace table, blanks, order tiles) pick them up through the --forest* names. */
+.mountain{--th:#7a4fd6;--thInk:#5b35b5;--thSoft:#f0e9ff;--thLine:#d8c8fb;--thDeep:#4a2a9c;--thTop:#9d78f0;--thHalo:rgba(122,79,214,.18)}
+.harbor{--th:#0d8fb0;--thInk:#0a6c86;--thSoft:#e0f5fa;--thLine:#b2e2ee;--thDeep:#075e75;--thTop:#2fbbdb;--thHalo:rgba(13,143,176,.18)}
+.th{--forest:var(--th);--forestInk:var(--thInk);--forestSoft:var(--thSoft);--forestLine:var(--thLine);--forestDeep:var(--thDeep)}
+.th .reg.on{border-color:var(--th);background:var(--thSoft);box-shadow:0 4px 0 var(--thLine)}
+.th .reg.on .rn{color:var(--thInk)}
+.th .regions{grid-template-columns:1fr 1fr}
+.th .chap{background:linear-gradient(135deg,var(--thTop),var(--thDeep));box-shadow:0 6px 0 var(--thDeep)}
+.th .chap .ico{font-size:14px}
+.th .btn:not(.green):not(.red):not(.white):not(:disabled){background:linear-gradient(180deg,var(--thTop),var(--th));box-shadow:0 5px 0 var(--thDeep);border-color:var(--thLine)}
+.th .btn:not(.green):not(.red):not(.white):not(:disabled):active{box-shadow:0 1px 0 var(--thDeep)}
+.th .prog i{background:linear-gradient(180deg,var(--thTop),var(--th))}
+.th .lockcard .prog i{background:linear-gradient(180deg,#34c48f,#17936a)}
+.th .node.cur{background:linear-gradient(180deg,var(--thTop),var(--th));box-shadow:0 7px 0 var(--thDeep),0 0 0 8px var(--thHalo)}
+.th .node.sel{outline-color:var(--thLine)}
+.th .node.done.sel{outline-color:#bdeccd}
+.th .vtag:not(.gold){color:var(--thInk);background:var(--thSoft);border-color:var(--thLine)}
+.th .tabs button.on{color:var(--th)}
+.th code{background:var(--thSoft);color:var(--thInk)}
+.th .opt .n{background:var(--thSoft);color:var(--thInk)}
+.th .opt.ok .n{background:var(--ok);color:#fff}
+.th .opt.no .n{background:var(--bad);color:#fff}
+.deco{position:absolute;right:66px;bottom:-4px;font-size:26px;opacity:.38;letter-spacing:-2px;pointer-events:none}
+.deco-dot{align-self:center;font-size:20px;opacity:.5;margin:-8px 0}
+
+/* call stack animation (lessons) */
+.stackwrap{margin-top:14px;background:var(--thSoft);border:2px solid var(--thLine);box-shadow:0 5px 0 var(--thLine);border-radius:20px;padding:12px}
+.stack-h{display:flex;justify-content:space-between;font-family:var(--display);font-weight:800;font-size:13.5px;color:var(--thInk);margin:0 2px 8px}
+.stack{display:flex;flex-direction:column-reverse;gap:6px;min-height:186px;justify-content:flex-start}
+.frame{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px;border-radius:12px;background:#fff;border:2px solid var(--thLine);font-family:var(--mono);font-weight:600;font-size:14.5px;animation:drop .35s ease}
+.frame small{margin-left:auto;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:12.5px;color:var(--muted);font-weight:600}
+.frame.top{border-color:var(--th);color:var(--thInk);box-shadow:0 4px 0 var(--thLine)}
+.frame.base{background:#f5f8fe;color:var(--muted)}
+.frame.leave{opacity:.4;border-style:dashed}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+.say{margin:10px 2px 0;font-size:15px;line-height:1.6;color:var(--ink)}
+.say b{color:var(--thInk)}
+
+/* scope spotter */
+.code .mark{display:inline-block;width:calc(100% + 28px);margin:0 -14px;padding:0 14px;background:var(--thSoft);box-shadow:inset 4px 0 0 var(--th)}
+.code .pin{float:right;font-family:var(--display);font-size:12.5px;font-weight:800;color:var(--thInk)}
+.code .blk{display:inline-block;width:calc(100% + 28px);margin:0 -14px;padding:0 14px;background:rgba(122,79,214,.05)}
+
+/* array and object boxes */
+.boxes{margin-top:14px;background:#fff;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:12px 14px}
+.boxes-h{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--display);font-weight:800;font-size:14px;color:var(--thInk);margin:2px 2px 8px}
+.boxes-h small{font-family:var(--mono);font-size:13px;color:var(--muted);font-weight:600}
+.arr{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.arr::-webkit-scrollbar{display:none}
+.cell{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cell b{min-width:64px;min-height:44px;padding:0 10px;display:grid;place-items:center;border-radius:12px;background:var(--thSoft);border:2px solid var(--thLine);font-family:var(--mono);font-size:14px;font-weight:600;color:var(--ink)}
+.cell small{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.cell.new b{border-color:var(--th);background:#fff;color:var(--thInk);animation:arrive .6s ease}
+.cell.new small{color:var(--thInk);font-weight:700}
+.obj{margin-top:12px;border:2px solid var(--thLine);border-radius:16px;overflow:hidden}
+.obj .prop{display:flex;align-items:center;min-height:42px;border-top:1px solid var(--thLine);font-family:var(--mono);font-size:14.5px}
+.obj .prop:first-of-type{border-top:0}
+.obj .key{width:42%;padding:6px 12px;background:var(--thSoft);color:var(--thInk);font-weight:700;align-self:stretch;display:flex;align-items:center}
+.obj .val{flex:1;padding:6px 12px;font-weight:600}
+.obj .prop.new{animation:arrive .6s ease}
+.obj .prop.new .key{background:var(--th);color:#fff}
+
+/* pick the method */
+.xform{display:flex;align-items:center;gap:8px;margin-top:12px}
+.xform .side{flex:1;min-width:0;text-align:center}
+.xform .side small{display:block;font-family:var(--display);font-weight:800;font-size:12.5px;color:var(--muted)}
+.xform .val{display:block;margin-top:4px;padding:10px 6px;border-radius:14px;background:#f5f8fe;border:2px solid var(--line);font-family:var(--mono);font-weight:700;font-size:15px;white-space:pre;overflow-x:auto}
+.xform .mid{flex:none;display:flex;flex-direction:column;align-items:center;font-family:var(--mono);font-weight:700;color:var(--thInk)}
+.xform .mid span{min-width:44px;min-height:34px;display:grid;place-items:center;border-radius:10px;border:2px dashed var(--th);background:var(--thSoft);padding:0 6px}
+.xform .side.out .val{background:var(--okSoft);border-color:#b5ebc8}
+
+/* mockup-only screen picker */
+.pv{position:sticky;top:0;z-index:30;margin:-4px -8px 10px;padding:8px;background:rgba(242,247,255,.94);border:2px dashed #c4d3ea;border-radius:16px}
+.pv small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:0 4px 6px}
+.pv .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.pv .chips::-webkit-scrollbar{display:none}
+.pv button{flex:none;min-height:38px;padding:0 12px;border-radius:999px;background:#fff;border:2px solid var(--line);font-family:var(--display);font-weight:700;font-size:14px;color:var(--muted)}
+.pv button.on{border-color:#7a4fd6;color:#5b35b5;background:#f0e9ff}
+.mock{display:none}
+.mock.on{display:flex}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="pv">
+  <small>Look preview only (V1) · nothing here is saved · tap to switch screen</small>
+  <div class="chips">
+    <button class="on" data-s="map3">Region 3 map</button>
+    <button data-s="map4">Region 4 map</button>
+    <button data-s="stack">Call stack lesson</button>
+    <button data-s="scope">Scope spotter</button>
+    <button data-s="boxes">Array & object boxes</button>
+    <button data-s="pick">Pick the method</button>
+    <button data-s="guided">Guided exercise</button>
+  </div>
+</div>
+
+<!-- ============ 1. REGION 3 MAP (Function Mountains) ============ -->
+<div class="screen mock on th mountain" id="s-map3">
+  <div class="hud"><h1>JS Journey</h1><span class="hpill">⭐ 58</span></div>
+  <div class="regions">
+    <button class="reg  "><span class="re">🏘️</span><span><span class="rn">Chapter 1</span><br><span class="rs">Values &amp; Types</span></span><span class=medal>🏅</span></button>
+    <button class="reg  "><span class="re">🌲</span><span><span class="rn">Chapter 2</span><br><span class="rs">Program Forest</span></span><span class=medal>🏅</span></button>
+    <button class="reg on "><span class="re">⛰️</span><span><span class="rn">Chapter 3</span><br><span class="rs">Function Mountains</span></span></button>
+    <button class="reg  off"><span class="re">🔒</span><span><span class="rn">Chapter 4</span><br><span class="rs">Data Harbor</span></span></button>
+  </div>
+  <div class="chap"><div class="tx"><div class="lvl">Chapter 3 · Region 3</div><div class="t">Functions</div>
+    <div class="s">4 of 10 stops cleared</div><span class="bar"><i style="width:40%"></i></span></div>
+    <span class="deco">🏔️⛰️🏔️</span>
+    <div class="ico">f( )</div></div>
+  <div class="path">
+    <button class="row" style="margin-left:34%"><div class="node done ">✓</div><div class="place"><b>🛖 Recipe Hut</b><span class="stars">★★★</span></div></button>
+    <button class="row" style="margin-left:14%"><div class="node done ">✓</div><div class="place"><b>🏞️ Scope Valley</b><span class="stars">★★★</span></div></button>
+    <button class="row" style="margin-left:2%"><div class="node done ">✓</div><div class="place"><b>🦇 Nested Caves</b><span class="stars">★★☆</span></div></button>
+    <div class="deco-dot">⛰️</div>
+    <button class="row" style="margin-left:12%"><div class="node done ">✓</div><div class="place"><b>🛤️ Three Paths</b><span class="stars">★★★</span></div></button>
+    <button class="row" style="margin-left:30%"><div class="node cur sel">5<span class="me">🧭</span></div><div class="place"><b>🥞 Call Stack Tower</b><small>You are here</small></div></button>
+    <div class="bub"><b>Call Stack Tower</b><div class="s">How the computer keeps track of function calls, and what a stack overflow is</div><button class="btn">Start</button></div>
+    <button class="row todo" style="margin-left:44%"><div class="node todo ">6</div><div class="place"><b>🧗 Optional Ridge</b><small>Locked</small></div></button>
+    <button class="row todo" style="margin-left:30%"><div class="node todo ">7</div><div class="place"><b>🏮 Closure Lantern</b><small>Locked</small></div></button>
+    <div class="deco-dot">🏔️</div>
+    <button class="row todo" style="margin-left:12%"><div class="node todo ">8</div><div class="place"><b>🗣️ Echo Cliff</b><small>Locked</small></div></button>
+    <button class="row todo" style="margin-left:2%"><div class="node todo ">9</div><div class="place"><b>🌱 Growing Trail</b><small>Locked</small></div></button>
+    <button class="row todo" style="margin-left:22%"><div class="node todo boss">🏔️</div><div class="place"><b>Summit Keep</b><small>Final challenge · 3 exercises</small></div></button>
+  </div>
+  <div class="tabspace"></div>
+  <nav class="tabs"><button class="on"><span>🧭</span>Journey</button><button><span>📖</span>Notes</button><button><span>📊</span>Progress</button></nav>
+</div>
+
+<!-- ============ 2. REGION 4 MAP (Data Harbor) ============ -->
+<div class="screen mock th harbor" id="s-map4">
+  <div class="hud"><h1>JS Journey</h1><span class="hpill">⭐ 92</span></div>
+  <div class="regions">
+    <button class="reg  "><span class="re">🏘️</span><span><span class="rn">Chapter 1</span><br><span class="rs">Values &amp; Types</span></span><span class=medal>🏅</span></button>
+    <button class="reg  "><span class="re">🌲</span><span><span class="rn">Chapter 2</span><br><span class="rs">Program Forest</span></span><span class=medal>🏅</span></button>
+    <button class="reg  "><span class="re">⛰️</span><span><span class="rn">Chapter 3</span><br><span class="rs">Function Mountains</span></span><span class=medal>🏅</span></button>
+    <button class="reg on "><span class="re">⚓</span><span><span class="rn">Chapter 4</span><br><span class="rs">Data Harbor</span></span></button>
+  </div>
+  <div class="chap"><div class="tx"><div class="lvl">Chapter 4 · Region 4</div><div class="t">Data Structures: Objects and Arrays</div>
+    <div class="s">2 of 11 stops cleared</div><span class="bar"><i style="width:18%"></i></span></div>
+    <span class="deco">🌊⛵🌊</span>
+    <div class="ico">[ ]</div></div>
+  <div class="path">
+    <button class="row" style="margin-left:34%"><div class="node done ">✓</div><div class="place"><b>🐿️ Squirrel Dock</b><span class="stars">★★★</span></div></button>
+    <button class="row" style="margin-left:14%"><div class="node done ">✓</div><div class="place"><b>🧺 Array Pier</b><span class="stars">★★☆</span></div></button>
+    <button class="row" style="margin-left:2%"><div class="node cur sel">3<span class="me">🧭</span></div><div class="place"><b>🏪 Property Market</b><small>You are here</small></div></button>
+    <div class="bub"><b>Property Market</b><div class="s">Reading properties with a dot or with [ ], and methods like push and pop</div><button class="btn">Start</button></div>
+    <div class="deco-dot">🌊</div>
+    <button class="row todo" style="margin-left:12%"><div class="node todo ">4</div><div class="place"><b>🔦 Object Lighthouse</b><small>Locked</small></div></button>
+    <button class="row todo" style="margin-left:30%"><div class="node todo ">5</div><div class="place"><b>🪞 Same or Copy Bay</b><small>Locked</small></div></button>
+    <button class="row todo" style="margin-left:44%"><div class="node todo ">6</div><div class="place"><b>🚢 Journal Ship</b><small>Locked</small></div></button>
+    <button class="row todo" style="margin-left:30%"><div class="node todo ">7</div><div class="place"><b>🧰 Array Toolbox</b><small>Locked</small></div></button>
+    <div class="deco-dot">⛵</div>
+    <button class="row todo" style="margin-left:12%"><div class="node todo ">8</div><div class="place"><b>🐚 String Shore</b><small>Locked</small></div></button>
+    <button class="row todo" style="margin-left:2%"><div class="node todo ">9</div><div class="place"><b>🏝️ Rest and Spread Isle</b><small>Locked</small></div></button>
+    <button class="row todo" style="margin-left:22%"><div class="node todo ">10</div><div class="place"><b>📦 Unpacking Wharf</b><small>Locked</small></div></button>
+    <button class="row todo" style="margin-left:34%"><div class="node todo boss">🏯</div><div class="place"><b>Harbor Fortress</b><small>Final challenge · 4 exercises</small></div></button>
+  </div>
+  <div class="tabspace"></div>
+  <nav class="tabs"><button class="on"><span>🧭</span>Journey</button><button><span>📖</span>Notes</button><button><span>📊</span>Progress</button></nav>
+</div>
+
+<!-- ============ 3. LESSON WITH CALL STACK ANIMATION ============ -->
+<div class="screen mock th mountain" id="s-stack">
+  <div class="ltop"><div class="prog"><i style="width:66%"></i></div><button class="x">✕</button></div>
+  <div style="display:flex;flex-direction:column">
+    <span class="vtag">🥞 Call Stack Tower · 2 of 3</span>
+    <h2 class="vtitle">Calls pile up</h2>
+    <p class="vline">Each time a function is called, the computer puts a note on a pile: <b>"come back here when done"</b>. When the function returns, its note comes off the top.</p>
+    <div class="code"><span class="k">function</span> fact(n) {
+<span class="mark">  <span class="k">if</span> (n <span class="o">==</span> <span class="n">1</span>) <span class="k">return</span> <span class="n">1</span>;</span>
+  <span class="k">return</span> n <span class="o">*</span> fact(n <span class="o">-</span> <span class="n">1</span>);
+}
+console.log(fact(<span class="n">3</span>));</div>
+    <div class="stackwrap">
+      <div class="stack-h"><span>🥞 The call stack</span><span>Step 4 of 7</span></div>
+      <div class="stack">
+        <div class="frame base">global<small>waiting for fact(3)</small></div>
+        <div class="frame">fact(3)<small>waiting for fact(2)</small></div>
+        <div class="frame">fact(2)<small>waiting for fact(1)</small></div>
+        <div class="frame top">fact(1)<small>returns 1</small></div>
+      </div>
+      <p class="say"><b>fact(1)</b> hits the stop rule and returns 1. Next, its note comes off and fact(2) carries on with 2 * 1.</p>
+      <div class="stepper"><button>◀ Back</button><button class="go">Next ▶</button></div>
+    </div>
+    <div class="tip">💡 <span>If the pile never stops growing, the computer runs out of room. That's a <b>stack overflow</b>.</span></div>
+  </div>
+  <div class="foot"><button class="back">‹</button><button class="btn">Continue</button></div>
+  <div class="book">From <a href="https://eloquentjavascript.net/03_functions.html" target="_blank" rel="noopener">Eloquent JavaScript · Ch. 3 · The call stack</a> by Marijn Haverbeke (free online).</div>
+</div>
+
+<!-- ============ 4. SCOPE SPOTTER ============ -->
+<div class="screen mock th mountain" id="s-scope">
+  <div class="ltop"><div class="prog"><i style="width:40%"></i></div><span class="hpill">⭐ 3</span><button class="x">✕</button></div>
+  <span class="vtag">Scope spotter</span>
+  <div class="q">
+    <div class="qtext">What is <code>x</code> on the marked line?</div>
+    <div class="code"><span class="k">let</span> x = <span class="n">10</span>;
+<span class="k">function</span> show() {
+  <span class="k">let</span> x = <span class="n">5</span>;
+<span class="mark">  console.log(x);<span class="pin">📍 here</span></span>
+}
+show();
+console.log(x);</div>
+    <div class="list">
+      <button class="opt ok"><span class="n">A</span>5</button>
+      <button class="opt dim"><span class="n">B</span>10</button>
+      <button class="opt dim"><span class="n">C</span>undefined</button>
+      <button class="opt dim"><span class="n">D</span>15</button>
+    </div>
+  </div>
+  <div class="fb ok"><b>Right!</b>Inside show(), the local x (5) hides the global x. Outside, x is still 10.</div>
+  <div class="foot"><button class="btn green">Continue</button></div>
+</div>
+
+<!-- ============ 5. ARRAY AND OBJECT BOXES ============ -->
+<div class="screen mock th harbor" id="s-boxes">
+  <div class="ltop"><div class="prog"><i style="width:50%"></i></div><button class="x">✕</button></div>
+  <div style="display:flex;flex-direction:column">
+    <span class="vtag">🏪 Property Market · 2 of 4</span>
+    <h2 class="vtitle">push adds to the end</h2>
+    <p class="vline">An array keeps values in a row, counting from <b>0</b>. <code>push</code> puts a new value at the end, and <code>length</code> grows by one.</p>
+    <div class="code"><span class="k">let</span> journal = [<span class="s">"work"</span>, <span class="s">"bread"</span>, <span class="s">"run"</span>];
+<span class="mark">journal.push(<span class="s">"pizza"</span>);</span>
+<span class="k">let</span> day = {squirrel<span class="o">:</span> <span class="k">false</span>};
+day.events = journal;</div>
+    <div class="boxes">
+      <div class="boxes-h"><span>journal</span><small>length 4</small></div>
+      <div class="arr">
+        <div class="cell"><b>"work"</b><small>0</small></div>
+        <div class="cell"><b>"bread"</b><small>1</small></div>
+        <div class="cell"><b>"run"</b><small>2</small></div>
+        <div class="cell new"><b>"pizza"</b><small>3 · new</small></div>
+      </div>
+      <div class="boxes-h" style="margin-top:14px"><span>day</span><small>object</small></div>
+      <div class="obj">
+        <div class="prop"><span class="key">squirrel</span><span class="val">false</span></div>
+        <div class="prop new"><span class="key">events</span><span class="val">journal ↑</span></div>
+      </div>
+      <div class="stepper"><button>◀ Back</button><button class="go">Run next line ▶</button></div>
+    </div>
+  </div>
+  <div class="foot"><button class="back">‹</button><button class="btn">Continue</button></div>
+  <div class="book">From <a href="https://eloquentjavascript.net/04_data.html" target="_blank" rel="noopener">Eloquent JavaScript · Ch. 4 · Methods</a> by Marijn Haverbeke (free online).</div>
+</div>
+
+<!-- ============ 6. PICK THE METHOD ============ -->
+<div class="screen mock th harbor" id="s-pick">
+  <div class="ltop"><div class="prog"><i style="width:60%"></i></div><span class="hpill">⭐ 3</span><button class="x">✕</button></div>
+  <span class="vtag">Pick the method</span>
+  <div class="q">
+    <div class="qtext">Which method turns the left value into the right one?</div>
+    <div class="xform">
+      <div class="side"><small>Before</small><span class="val">"  hello  "</span></div>
+      <div class="mid"><span>.?( )</span></div>
+      <div class="side out"><small>After</small><span class="val">"hello"</span></div>
+    </div>
+    <div class="list">
+      <button class="opt"><span class="n">A</span>.trim()</button>
+      <button class="opt"><span class="n">B</span>.slice(2)</button>
+      <button class="opt"><span class="n">C</span>.padStart(2)</button>
+      <button class="opt"><span class="n">D</span>.split(" ")</button>
+    </div>
+  </div>
+  <div class="foot"><button class="btn" disabled>Check</button></div>
+</div>
+
+<!-- ============ 7. GUIDED EXERCISE (Summit Keep) ============ -->
+<div class="screen mock th mountain" id="s-guided">
+  <div class="ltop"><div class="prog"><i style="width:33%"></i></div><span class="hpill">⭐ 3</span><button class="x">✕</button></div>
+  <span class="vtag gold">🏔️ Summit Keep · Exercise 1 of 3</span>
+  <h2 class="vtitle" style="font-size:24px;margin:0">Minimum</h2>
+  <p class="goal">Write a function <code>min</code> that takes two numbers and gives back the smaller one.</p>
+  <div class="q" style="margin-top:12px">
+    <div class="gsteps"><i class="done"></i><i class="now"></i><i></i></div>
+    <div class="qtext" style="font-size:16px;margin-top:6px"><b>Step 2 of 3:</b> fill the gaps so the function returns whichever number is smaller.</div>
+<div class="code" style="white-space:pre-wrap"><span class="k">function</span> min(a, b) {
+  <span class="k">if</span> (a <span class="o">&lt;</span> <input class="blank w2" value="b">) <span class="k">return</span> a;
+  <span class="k">else</span> <span class="k">return</span> <input class="blank w2" value="b">;
+}
+console.log(min(<span class="n">0</span>, <span class="n">10</span>));
+console.log(min(<span class="n">0</span>, <span class="o">-</span><span class="n">10</span>));</div>
+    <div class="console"><div class="bar"><span class="dot"></span>Output</div>
+<pre>0
+-10</pre></div>
+    <div class="tools">
+      <button class="tbtn hint">💡 Hint <small>(−1 ⭐)</small></button>
+      <button class="tbtn" disabled>👀 Solution <small>after 3 tries</small></button>
+    </div>
+  </div>
+  <div class="fb ok"><b>Nice, that works!</b>If a is smaller it comes back; otherwise b does.</div>
+  <div class="foot"><button class="btn white" style="flex:0 0 40%">▶ Run</button><button class="btn">Next step</button></div>
+  <div class="book">From <a href="https://eloquentjavascript.net/03_functions.html" target="_blank" rel="noopener">Eloquent JavaScript · Ch. 3 · Exercises</a> by Marijn Haverbeke (free online).</div>
+</div>
+
+</div>
+
+<script>
+/* Preview only: switches which mock screen is shown. No app logic. */
+document.querySelectorAll('.pv button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.pv button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.mock').forEach(m=>m.classList.toggle('on',m.id==='s-'+b.dataset.s));
+  scrollTo(0,0);
+});
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault(); },{passive:false});
+</script>
+</body>
+</html>
