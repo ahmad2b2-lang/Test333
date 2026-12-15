@@ -718,8 +718,8 @@ h1{font-size:25px;font-weight:800;margin:0;line-height:1.3}
     <h2 class="vtitle">How fill spreads</h2>
     <p class="vline">The fill tool starts at the tapped pixel and spreads to every <b>touching</b> pixel of the same color, one ring at a time.</p>
     <div class="toolrow"><button>✏️ draw</button><button>▭ rect</button><button class="on">🪣 fill</button><button>💧 pick</button></div>
-    <div class="pgrid"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class=""></i><i class=""></i><i class="k"></i><i class="f s"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="k"></i><i class=""></i><i class=""></i><i class="k"></i><i class="f"></i><i class="f"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="k"></i><i class=""></i><i class=""></i><i class="k"></i><i class="n"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="k"></i><i class=""></i><i class=""></i><i class="k"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="k"></i><i class=""></i><i class=""></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
-    <p class="say"><b>Step 3 of 7:</b> the <span class="swatch"></span> orange has reached the pixels next to the last ring. The black outline stops it, so the outside stays white.</p>
+    <div class="pgrid"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class=""></i><i class=""></i><i class="k"></i><i class="f s"></i><i class="f"></i><i class="n"></i><i class=""></i><i class=""></i><i class=""></i><i class="k"></i><i class=""></i><i class=""></i><i class="k"></i><i class="f"></i><i class="n"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="k"></i><i class=""></i><i class=""></i><i class="k"></i><i class="n"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="k"></i><i class=""></i><i class=""></i><i class="k"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="k"></i><i class=""></i><i class=""></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+    <p class="say"><b>Step 3 of 9:</b> the <span class="swatch"></span> orange spreads one more ring, to the pixels touching the last ones. The black outline stops it, so the outside stays white.</p>
     <div class="stepper"><button>◀ Back</button><button class="go">Next ▶</button></div>
 <div class="code" style="margin-top:12px">for (let {dx, dy} of around) {
   <span class="c">// look at the pixel to the left, right, top, bottom</span>
@@ -758,9 +758,9 @@ console.log(<span class="s">`Hi, ${argv[2]}!`</span>);</div>
   <div class="ltop"><div class="prog"><i style="width:60%"></i></div><span class="hpill">⭐ 2</span><button class="x">✕</button></div>
   <span class="vtag th2">Request and response</span>
   <div class="q">
-    <div class="qtext">A browser asks to delete a talk <b>nobody ever added</b>. Which status code fits the server's answer?</div>
+    <div class="qtext">A browser asks for a talk <b>nobody ever added</b>. Which status code fits the server's answer?</div>
     <div class="rq"><div class="rh">📤 Request from the browser</div>
-      <div class="line"><span class="meth">DELETE</span>/talks/Juggling%20Cats</div>
+      <div class="line"><span class="meth">GET</span>/talks/Juggling%20Cats</div>
       <div class="hd">Host: skillshare.local</div>
       <div class="bd">(no body)</div></div>
     <div class="arrowdn">↓</div>
@@ -773,7 +773,7 @@ console.log(<span class="s">`Hi, ${argv[2]}!`</span>);</div>
       <button class="opt"><b>400</b><small>Bad request</small></button>
     </div>
   </div>
-  <div class="fb ok"><b>Right!</b>The book's server answers <code>404</code> when the talk isn't there. A deleted talk that existed gets <code>204</code>.</div>
+  <div class="fb ok"><b>Right!</b>The book's server answers <code>404</code> when the talk isn't there. Deleting a missing talk is different: the server just answers <code>204</code>.</div>
   <div class="foot"><button class="btn">Continue</button></div>
 </div>
 
@@ -785,10 +785,10 @@ console.log(<span class="s">`Hi, ${argv[2]}!`</span>);</div>
     <h2 class="vtitle">Ask, then wait</h2>
     <p class="vline">Each browser asks the server for news and the server <b>holds the question open</b> until something changes, then answers at once.</p>
     <div class="lp">
-      <div class="cols"><span>💻 Browser A</span><span>🖥 Server</span><span>📱 Browser B</span></div>
+      <div class="cols"><span>💻 Browser A</span><span>🖥️ Server</span><span>📱 Browser B</span></div>
       <div class="ev"><span class="t">0s</span><span class="msg w" style="--a:1;--b:3">GET /talks · version 5 →</span></div>
       <div class="ev"><span class="t">0s</span><span class="msg w" style="--a:2;--b:4">← GET /talks · version 5</span></div>
-      <div class="ev"><span class="t">4s</span><span class="msg w" style="--a:3;--b:4">⏳ both are waiting…</span></div>
+      <div class="ev"><span class="t">4s</span><span class="msg w" style="--a:1;--b:4">⏳ both questions are waiting at the server…</span></div>
       <div class="ev"><span class="t">9s</span><span class="msg r" style="--a:2;--b:4">← PUT /talks/Unituning</span></div>
       <div class="ev"><span class="t">9s</span><span class="msg r now" style="--a:1;--b:3">← new talks · version 6</span></div>
       <div class="ev"><span class="t">9s</span><span class="msg " style="--a:1;--b:2">asks again →</span></div>
@@ -810,9 +810,11 @@ console.log(<span class="s">`Hi, ${argv[2]}!`</span>);</div>
   <div class="q" style="margin-top:12px">
     <div class="gsteps"><i class="done"></i><i class="now"></i><i></i></div>
     <div class="qtext" style="font-size:16px;margin-top:6px"><b>Step 2 of 3:</b> work out how far each pixel is from the middle.</div>
-<div class="code" style="white-space:pre-wrap">let radius = Math.<input class="blank" value="sqrt" style="width:60px">((pos.x - start.x) ** <span class="n">2</span> +
-                         (pos.y - start.y) ** <span class="n">2</span>);
-<span class="k">if</span> (Math.sqrt(dx * dx + dy * dy) <input class="blank" value="&lt;=" style="width:44px"> radius) {
+<div class="code" style="white-space:pre-wrap"><span class="k">function</span> dist(a, b) {
+  <span class="k">let</span> dx = a.x - b.x, dy = a.y - b.y;
+  <span class="k">return</span> Math.<input class="blank" value="sqrt" style="width:60px">(dx * dx + dy * dy);
+}
+<span class="k">if</span> (dist(pos, start) <input class="blank" value="&lt;=" style="width:44px"> radius) {
   drawn.push({x, y, color});
 }</div>
     <div class="resultbox"><div class="bar"><span class="dot"></span>Result<small>picture 10 × 8, radius 3</small></div><div class="pgrid" style="margin-top:0;box-shadow:none;border:0;border-radius:0"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="f"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f s"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="f"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div></div>
