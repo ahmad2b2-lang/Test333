@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Xiǎo Yuè">
-<title>小月 · Chinese Companion</title>
+<meta name="apple-mobile-web-app-title" content="Talk Buddy">
+<title>Talk Buddy</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -39,7 +39,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #auth{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(120% 70% at 50% 0%,#fbf8f2 0%,var(--paper) 60%)}
 .aw{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 16px) 18px calc(var(--sb) + 18px)}
 #authArt{width:112px;height:129px}
-#auth .hi{font:700 28px/1.15 var(--zh);margin:8px 0 2px;text-align:center}
+#auth .hi{font:800 28px/1.15 var(--ui);margin:8px 0 2px;text-align:center}
 #auth .hipy{color:var(--ver);font-weight:600;font-size:14px;letter-spacing:.01em;text-align:center}
 .acard{width:100%;max-width:360px;background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:12px 14px 14px;margin-top:14px}
 .atabs{display:grid;grid-template-columns:1fr 1fr;background:var(--paper2);border-radius:14px;padding:4px;margin-bottom:10px}
@@ -358,6 +358,66 @@ rt{font:500 11.5px/1 var(--ui);color:var(--ver);letter-spacing:0;opacity:.85}
 
 #toast{position:fixed;left:50%;top:calc(var(--st) + 14px);transform:translateX(-50%) translateY(-16px);background:var(--ink);color:#fbf7f1;padding:11px 16px;border-radius:14px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 #toast.on{opacity:1;transform:translateX(-50%)}
+
+/* ---------- path picker (Chinese or Afaan Oromoo) ---------- */
+#paths{position:fixed;inset:0;z-index:40;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(120% 70% at 50% 0%,#fbf8f2 0%,var(--paper) 60%)}
+#paths .pw{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--st) + 20px) 18px calc(var(--sb) + 22px);max-width:480px;margin:0 auto}
+#paths h1{font:800 26px/1.2 var(--ui);margin:0 0 4px;text-align:center}
+#paths .psub2{color:var(--ink2);text-align:center;margin:0 0 20px;font-size:15px}
+#paths .px{position:absolute;top:calc(var(--st) + 12px);right:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:var(--sh)}
+.pcard{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px 14px 10px;border-radius:24px;margin-bottom:14px;text-align:left;box-shadow:var(--sh);position:relative;transition:transform .1s}
+.pcard:active{transform:scale(.98)}
+.pcard .pa{width:96px;height:110px;flex:none}
+.pcard .pt{flex:1;min-width:0}
+.pcard .pt b{display:block;font-size:22px;line-height:1.2}
+.pcard .pt span{display:block;font-size:14px;opacity:.85;margin-top:2px}
+.pcard .pt em{display:inline-block;font-style:normal;font-size:12px;font-weight:700;margin-top:8px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.65)}
+.pcard.zhc{background:linear-gradient(135deg,#fbeae5,#f4d9d1);color:#7d2a22}
+.pcard.zhc .pt b{font-family:var(--zh)}
+.pcard.omc{background:linear-gradient(135deg,#f6e8d8,#ecd5bb);color:#5e3417}
+.pcard.cur::after{content:"";position:absolute;inset:0;border-radius:24px;box-shadow:inset 0 0 0 2.5px currentColor;opacity:.45}
+#hAv{cursor:pointer}
+.av .swap{position:absolute;left:-3px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:var(--card);color:var(--ink2);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.18);z-index:1}
+.av .swap .i{width:12px;height:12px}
+#authArt.two{width:210px;display:flex;gap:6px}
+#authArt.two>div{flex:1;height:100%}
+
+/* report a mistake */
+.rep{display:flex;justify-content:flex-end;margin:4px -6px -6px 0}
+.rep button{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);padding:4px 6px;border-radius:8px;opacity:.7}
+.rep button:active{background:var(--paper)}
+.rep .i{width:13px;height:13px}
+
+/* ---------- Afaan Oromoo path: warm coffee and earth tones ---------- */
+body.om{--paper:#f6f0e7;--paper2:#ece2d4;--card:#fffcf7;--line:#e6dacb;
+  --ver:#b4572b;--ver2:#8e401c;--ver-soft:#f6e2d4;--jade:#4d7a3c;--jade-soft:#e5eedb;--gold:#a8741f;--gold-soft:#f5ead2}
+body.om header{background:rgba(246,240,231,.92)}
+body.om .hero{background:linear-gradient(135deg,#c56c3c 0%,var(--ver) 45%,#7a3a18 100%);box-shadow:0 10px 26px rgba(180,87,43,.25)}
+body.om .hero::after{content:"☕";font:400 96px/1 var(--ui);bottom:-14px;right:-4px}
+body.om .hero .n{font-family:var(--ui)}
+body.om .hero.calm{background:linear-gradient(135deg,#6b9656,var(--jade) 50%,#355a29);box-shadow:0 10px 26px rgba(77,122,60,.22)}
+body.om .cb.go{box-shadow:0 4px 12px rgba(180,87,43,.3)}
+body.om .bars i.today{background:linear-gradient(180deg,#d07a4c,var(--ver))}
+body.om #banner{color:#355a29}
+body.om .note{color:#3f5f31}
+body.om .sc0{background:#f6e2d4;color:#7a3a18}body.om .sc1{background:#f5ead2;color:#6e4e12}body.om .sc2{background:#e5eedb;color:#355a29}body.om .sc3{background:#efe3dc;color:#6b3b2e}
+body.om .scene .big{font:800 19px/1 var(--ui);opacity:.75}
+.lom{font-size:17.5px;line-height:1.55;font-weight:500;word-break:break-word}
+.ow{border-radius:5px;padding:0 1px;margin:0 -1px;cursor:pointer;background-image:linear-gradient(var(--ver-soft),var(--ver-soft));background-size:100% 2px;background-position:0 100%;background-repeat:no-repeat}
+.ow:active,.ow.hl{background-color:var(--ver-soft)}
+body.om .ws .h{font:800 40px/1.15 var(--ui);word-break:break-word}
+body.om .ws .p{font-size:17px}
+.ws .dict{font-size:13px;color:var(--muted);margin-top:6px}
+.tips{background:var(--paper);border-radius:16px;padding:10px 12px;margin:0 0 14px;font-size:13.5px;color:var(--ink2)}
+.tips .l{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.tips div+div{margin-top:3px}
+.tips b{color:var(--ink);font-weight:700}
+body.om .wrow .h{font:700 16px/1.1 var(--ui);min-width:0;width:auto;max-width:44%;padding:0 12px;word-break:break-word;text-align:center}
+body.om #fcard .h{font:800 44px/1.15 var(--ui);word-break:break-word}
+body.om .nw .zh{font-family:var(--ui);font-size:14px}
+body.om .nudge .zh{font-family:var(--ui)}
+body.om .fix .b,body.om .fix .y,body.om .who b,body.om .ring .c b{font-family:var(--ui)}
+body.om .fix .y{font-size:14.5px}
 </style>
 </head>
 <body>
@@ -366,8 +426,8 @@ rt{font:500 11.5px/1 var(--ui);color:var(--ver);letter-spacing:0;opacity:.85}
 <section id="auth" class="hidden">
   <div class="aw">
     <div class="art" id="authArt"></div>
-    <div class="hi" id="authHi">你好！</div>
-    <div class="hipy" id="authPy">nǐ hǎo · learn Chinese with 小月</div>
+    <div class="hi" id="authHi">Talk Buddy</div>
+    <div class="hipy" id="authPy">你好 · Akkam · learn with a friendly tutor</div>
     <form class="acard" id="authForm" novalidate>
       <div class="atabs" role="tablist"><button type="button" id="tabLogin" class="on">Log in</button><button type="button" id="tabSignup">New account</button></div>
       <input id="fUser" placeholder="Username" aria-label="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" enterkeyhint="next" dir="auto">
@@ -379,6 +439,9 @@ rt{font:500 11.5px/1 var(--ui);color:var(--ver);letter-spacing:0;opacity:.85}
     <p class="afoot" id="authFoot">No email needed. Just pick a username and a PIN you'll remember.</p>
   </div>
 </section>
+
+<!-- ============ Choose a path ============ -->
+<section id="paths" class="hidden"><div class="pw" id="pathsBox"></div></section>
 
 <!-- ============ App ============ -->
 <section id="app" class="hidden">
@@ -417,6 +480,7 @@ rt{font:500 11.5px/1 var(--ui);color:var(--ver);letter-spacing:0;opacity:.85}
 
 <script src="vendor/supabase.js"></script>
 <script src="tutor-art.js"></script>
+<script src="hawwii-art.js"></script>
 <script src="sounds.js"></script>
 <script>
 'use strict';
@@ -464,14 +528,21 @@ const ICON = {
   chev: '<path d="m9 6 6 6-6 6"/>',
   back: '<path d="M15 5.5 8.5 12l6.5 6.5"/>',
   del: '<path d="M20 6H9l-5 6 5 6h11a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/><path d="m12.5 9.5 5 5M17.5 9.5l-5 5"/>',
+  swap: '<path d="M7 4 3.5 7.5 7 11M3.5 7.5H17M17 13l3.5 3.5L17 20M20.5 16.5H7"/>',
+  flag: '<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/>',
 };
 const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ''}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e => e.outerHTML = ic(e.dataset.ic, e.dataset.c || ''));
 
 let SIGNED = false;
 LS.del('zh_token');
-const S = { settings: null, profile: { level: 1, placement_done: false }, messages: [], due: 0, words: 0, streak: 0, vapid: null, tts: false,
-  saved: new Set(), session: LS.get('zh_session') || { mode: 'chat', scene: null, since: 0, label: '' }, busy: false, tab: 'chat', wf: 'all' };
+// lang: the path being learned right now, 'zh' (Chinese with 小月) or 'om' (Afaan Oromoo with Hawwii). Each path has its own chat, words, level and streak.
+const S = { lang: null, started: {}, settings: null, profile: { level: 1, placement_done: false }, messages: [], due: 0, words: 0, streak: 0, vapid: null, tts: false,
+  saved: new Set(), session: { mode: 'chat', scene: null, since: 0, label: '' }, busy: false, tab: 'chat', wf: 'all' };
+const isOm = () => S.lang === 'om';
+const sessKey = () => isOm() ? 'om_session' : 'zh_session';
+const lvlName = () => isOm() ? 'Level' : 'HSK';
 
 // ---------- block zoom gestures (native app feel) ----------
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -488,7 +559,7 @@ async function api(action, body = {}) {
     const { data } = await sb.auth.getSession();
     const tok = data.session && data.session.access_token;
     if (!tok) { signOut(true); return { ok: false, error: 'auth' }; }
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + tok }, body: JSON.stringify({ action, ...body }) });
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + tok }, body: JSON.stringify({ action, ...(S.lang ? { lang: S.lang } : {}), ...body }) });
     const j = await r.json().catch(() => ({ ok: false, error: 'server' }));
     if (j.error === 'auth') signOut(true);
     return j;
@@ -501,11 +572,12 @@ const ERR = {
 };
 const errMsg = e => ERR[e] || ERR.server;
 const resolveDisp = (v, kind) => v !== 'auto' ? v : kind === 'py' ? (S.profile.level <= 2 ? 'show' : S.profile.level <= 4 ? 'tap' : 'hide') : (S.profile.level <= 3 ? 'show' : 'tap');
-function saveSession() { LS.set('zh_session', S.session); renderBanner(); }
-const tutorName = () => (S.settings && S.settings.tutor_name) || '小月';
+function saveSession() { LS.set(sessKey(), S.session); renderBanner(); }
+const tutorName = () => (S.settings && S.settings.tutor_name) || (isOm() ? 'Hawwii' : '小月');
 const avChar = () => [...tutorName()].pop() || '月';
-const face = (mood) => window.tutorArt ? tutorArt(mood || 'smile', { crop: 'head', bg: true }) : esc(avChar());
-const bust = (mood) => window.tutorArt ? tutorArt(mood || 'wave', { bg: true }) : '';
+const artFor = l => l === 'om' ? window.hawwiiArt : window.tutorArt;
+const face = (mood, l = S.lang) => artFor(l) ? artFor(l)(mood || 'smile', { crop: 'head', bg: true }) : esc(avChar());
+const bust = (mood, l = S.lang) => artFor(l) ? artFor(l)(mood || 'wave', { bg: true }) : '';
 function moodOf(m) {
   const d = m.data || {};
   if (d.level_result) return d.level_result.passed ? 'cheer' : 'smile';
@@ -532,8 +604,9 @@ let authMode = 'login', pin = '', firstPin = null;
 function showAuth(mode) {
   SIGNED = false;
   $('#app').classList.add('hidden'); $('#flash').classList.add('hidden'); closeSheet();
-  $('#auth').classList.remove('hidden');
-  $('#authArt').innerHTML = bust('wave');
+  $('#auth').classList.remove('hidden'); $('#paths').classList.add('hidden');
+  $('#authArt').classList.add('two');
+  $('#authArt').innerHTML = `<div>${bust('wave', 'zh')}</div><div>${bust('wave', 'om')}</div>`;
   setMode(mode || (LS.get('zh_has_account') ? 'login' : 'signup'));
 }
 function drawDots() {
@@ -553,8 +626,8 @@ function setMode(m) {
   $('#tabLogin').classList.toggle('on', m === 'login');
   $('#tabSignup').classList.toggle('on', m === 'signup');
   $('#fUser').placeholder = m === 'signup' ? 'Choose a username' : 'Username';
-  $('#authHi').textContent = m === 'signup' ? '你好！' : '欢迎回来';
-  $('#authPy').textContent = m === 'signup' ? 'nǐ hǎo · learn Chinese with 小月' : 'huānyíng huílái · welcome back';
+  $('#authHi').textContent = m === 'signup' ? 'Talk Buddy' : 'Welcome back!';
+  $('#authPy').textContent = m === 'signup' ? '你好 · Akkam · learn Chinese or Afaan Oromoo' : '你好 · Akkam · good to see you';
   $('#authFoot').textContent = m === 'signup' ? "No email needed. Just pick a username and a PIN you'll remember." : 'New here? Tap “New account”.';
   $('#authErr').textContent = '';
   setPinStep();
@@ -616,9 +689,12 @@ $('#authForm').addEventListener('submit', async e => {
   } catch { authFail("Couldn't connect. Check your internet."); }
   finally { btn.disabled = pin.length < PIN_MIN; }
 });
-function resetLocal() {
-  S.session = { mode: 'chat', scene: null, since: 0, label: '' }; LS.set('zh_session', S.session);
-  Object.assign(S, { messages: [], saved: new Set(), wordList: null, progress: null, due: 0, words: 0, streak: 0, username: '' });
+// full: a new sign-in (forget everything). Otherwise just switching path: the other path's session stays saved.
+function resetLocal(full) {
+  S.session = { mode: 'chat', scene: null, since: 0, label: '' };
+  if (full !== false) { LS.del('zh_session'); LS.del('om_session'); }
+  Object.assign(S, { messages: [], saved: new Set(), wordList: null, progress: null, due: 0, words: 0, streak: 0, noOlder: false });
+  if (full !== false) Object.assign(S, { username: '', lang: null });
   $('#msgs').innerHTML = '';
 }
 async function signOut(silent) {
@@ -626,7 +702,7 @@ async function signOut(silent) {
     try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) { await api('unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe(); } } catch { }
   }
   await sb.auth.signOut().catch(() => {});
-  resetLocal(); switchTab('chat'); showAuth('login');
+  resetLocal(); applyTheme(); switchTab('chat'); showAuth('login');
 }
 
 // ---------- boot ----------
@@ -642,8 +718,12 @@ async function boot() {
     $('#msgs').innerHTML = `<div class="sys"><div class="sic v">${ic('x')}</div><b>Can't connect</b><p>${esc(errMsg(r.error))}</p><button class="btn" onclick="boot()">Try again</button></div>`;
     return;
   }
-  Object.assign(S, { username: r.username, settings: r.settings, profile: r.profile, messages: r.messages, due: r.due, words: r.words, streak: r.streak, vapid: r.vapid, tts: r.tts });
-  $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
+  S.started = r.started || {};
+  if (!r.path) { S.username = r.username; $('#auth').classList.add('hidden'); return showPaths(false); } // first time: Chinese or Afaan Oromoo?
+  Object.assign(S, { lang: r.lang || 'zh', username: r.username, settings: r.settings, profile: r.profile, messages: r.messages, due: r.due, words: r.words, streak: r.streak, vapid: r.vapid, tts: r.tts });
+  S.session = LS.get(sessKey()) || { mode: 'chat', scene: null, since: 0, label: '' };
+  applyTheme();
+  $('#auth').classList.add('hidden'); $('#paths').classList.add('hidden'); $('#app').classList.remove('hidden');
   celebrateStreak();
   applyHeader(); renderChat(true); updateBadge(); updateAct();
   api('words').then(w => { if (w.ok) { S.saved = new Set(w.words.map(x => x.hanzi)); S.wordList = w.words; } });
@@ -657,28 +737,69 @@ async function boot() {
   if (q.toString()) history.replaceState(null, '', location.pathname);
   scheduleNudge(standalone() ? 6000 : 20000);
 }
+// ---------- paths: Chinese or Afaan Oromoo ----------
+function applyTheme() {
+  document.body.classList.toggle('om', isOm());
+  document.querySelector('meta[name="theme-color"]').content = isOm() ? '#f6f0e7' : '#f6f2ea';
+  $('#inp').placeholder = isOm() ? 'Write in Afaan Oromoo or English…' : 'Write in Chinese or English…';
+  if (S.lang && 'caches' in window) caches.open('tb-meta').then(c => c.put('./__path', new Response(S.lang))).catch(() => {}); // for notification icons
+}
+function showPaths(fromApp) {
+  const st = S.started || {};
+  const card = l => {
+    const zh = l === 'zh', s = st[l];
+    const lvl = s && s.placement_done ? `${zh ? 'HSK' : 'Level'} ${s.level}` : 'New · start from the basics';
+    return `<button class="pcard ${zh ? 'zhc' : 'omc'}${fromApp && S.lang === l ? ' cur' : ''}" data-path="${l}"><div class="pa">${bust(zh ? 'wave' : 'coffee', l)}</div>
+      <div class="pt"><b>${zh ? '中文 Chinese' : 'Afaan Oromoo'}</b><span>${zh ? 'with 小月 Xiǎo Yuè' : 'with Hawwii from Adama'}</span><em>${fromApp && S.lang === l ? 'Learning now · ' : ''}${lvl}</em></div></button>`;
+  };
+  $('#pathsBox').innerHTML = `${fromApp ? `<button class="px" id="pathX" aria-label="Close">${ic('x', 's')}</button>` : ''}
+    <h1>What do you want to learn?</h1>
+    <p class="psub2">${fromApp ? 'Each language keeps its own chat, words, level and streak.' : 'Pick one to start. You can switch any time by tapping your tutor’s face at the top.'}</p>
+    ${card('zh')}${card('om')}
+    ${fromApp ? '' : `<button class="btn ghost" id="pathOut" style="margin:6px auto 0;color:var(--muted);font-weight:600">Sign out</button>`}`;
+  $('#paths').classList.remove('hidden');
+  if ($('#pathX')) $('#pathX').onclick = () => $('#paths').classList.add('hidden');
+  if ($('#pathOut')) $('#pathOut').onclick = () => signOut(false);
+  $('#pathsBox').querySelectorAll('[data-path]').forEach(b => b.onclick = () => choosePath(b.dataset.path, fromApp));
+}
+async function choosePath(l, fromApp) {
+  if (fromApp && l === S.lang) return $('#paths').classList.add('hidden');
+  if (S.busy) return;
+  const btns = $('#pathsBox').querySelectorAll('.pcard'); btns.forEach(b => b.disabled = true);
+  const r = await api('settings_save', { lang: l, settings: { path: l } });
+  btns.forEach(b => b.disabled = false);
+  if (!r.ok) return toast(errMsg(r.error));
+  SFX.play('unlock');
+  closeSheet(); if (FC) { $('#flash').classList.add('hidden'); FC = null; }
+  resetLocal(false); S.lang = l; applyTheme(); switchTab('chat');
+  await boot();
+  $('#paths').classList.add('hidden');
+  if (fromApp) toast(l === 'om' ? 'Akkam! Now learning Afaan Oromoo with Hawwii' : '你好！Now learning Chinese with 小月');
+}
 // A little celebration the first time the app opens on a streak milestone
 function celebrateStreak() {
-  const n = S.streak, key = 'zh_streak_' + S.username;
+  const n = S.streak, key = `${S.lang}_streak_${S.username}`;
   if (![3, 7, 14, 30, 50, 100, 200, 365, 500, 1000].includes(n) || LS.get(key) === n) return;
   LS.set(key, n);
-  setTimeout(() => { SFX.play('streak'); toast(`${n}-day streak! 坚持就是胜利 · keep it up`, 4000); }, 700);
+  setTimeout(() => { SFX.play('streak'); toast(isOm() ? `${n}-day streak! Baay'ee gaarii · very good, keep it up` : `${n}-day streak! 坚持就是胜利 · keep it up`, 4000); }, 700);
 }
 function applyHeader() {
   const n = tutorName();
-  $('#hName').innerHTML = n === '小月' ? '小月 <span>Xiǎo Yuè</span>' : esc(n);
-  $('#hAv').innerHTML = face(new Date().getHours() >= 22 || new Date().getHours() < 6 ? 'sleepy' : 'smile');
-  $('#hSub').innerHTML = `HSK ${S.profile.level} · your Chinese tutor${S.streak ? ` <span class="fl">${ic('flame', 'xs')}${S.streak}</span>` : ''}`;
+  $('#hName').innerHTML = n === '小月' ? '小月 <span>Xiǎo Yuè</span>' : isOm() ? `${esc(n)} <span>Afaan Oromoo</span>` : esc(n);
+  $('#hAv').innerHTML = face(new Date().getHours() >= 22 || new Date().getHours() < 6 ? 'sleepy' : 'smile') + `<span class="swap">${ic('swap')}</span>`;
+  $('#hAv').setAttribute('aria-label', 'Switch language');
+  $('#hSub').innerHTML = `${lvlName()} ${S.profile.level} · your ${isOm() ? 'Oromo' : 'Chinese'} tutor${S.streak ? ` <span class="fl">${ic('flame', 'xs')}${S.streak}</span>` : ''}`;
   renderChatClassesOnly();
   renderBanner();
 }
-function renderChatClassesOnly() { $('#msgs').className = `chat py-${resolveDisp(S.settings.show_pinyin, 'py')} en-${resolveDisp(S.settings.show_english, 'en')}`; }
+$('#hAv').addEventListener('click', () => { if (!S.busy) showPaths(true); });
+function renderChatClassesOnly() { $('#msgs').className = `chat py-${isOm() ? 'hide' : resolveDisp(S.settings.show_pinyin, 'py')} en-${resolveDisp(S.settings.show_english, 'en')}`; }
 function updateBadge() { const b = $('#dueBadge'); b.textContent = S.due > 99 ? '99+' : S.due; b.classList.toggle('hidden', !S.due); }
 function renderBanner() {
   const s = S.session, on = s.mode !== 'chat' && S.tab === 'chat';
   $('#banner').classList.toggle('hidden', !on);
   if (!on) return;
-  $('#bannerText').innerHTML = s.mode === 'roleplay' ? `${ic('mask', 's')} Role-play · ${esc(s.label)}` : s.mode === 'levelcheck' ? `${ic('trophy', 's')} Level check · HSK ${S.profile.level} → ${S.profile.level + 1}` : `${ic('user', 's')} Getting to know you`;
+  $('#bannerText').innerHTML = s.mode === 'roleplay' ? `${ic('mask', 's')} Role-play · ${esc(s.label)}` : s.mode === 'levelcheck' ? `${ic('trophy', 's')} Level check · ${lvlName()} ${S.profile.level} → ${S.profile.level + 1}` : `${ic('user', 's')} Getting to know you`;
   $('#bannerEnd').textContent = s.mode === 'placement' ? 'Skip' : 'End';
 }
 
@@ -699,13 +820,42 @@ function rubyLine(l) {
   }
   return out + esc(zh.slice(i));
 }
+// Afaan Oromoo lines: every word is tappable. w items from the server: [word, gloss, dictionary meaning, source, base form]
+const omNorm = t => String(t || '').toLowerCase().replace(/[’‘`´ʼ]/g, "'").replace(/[^a-z']/g, '').replace(/^'+|'+$/g, '');
+const OM_TOKEN = /[A-Za-z]+(?:['’ʼ][A-Za-z]+)*/g;
+function omLine(l) {
+  const text = l.om || '';
+  const entries = (Array.isArray(l.w) ? l.w : []).filter(w => w && w[0]).map(w => ({ w, toks: (String(w[0]).match(OM_TOKEN) || []).map(omNorm) })).filter(e => e.toks.length)
+    .sort((a, b) => b.toks.length - a.toks.length);
+  const parts = []; let last = 0, m;
+  OM_TOKEN.lastIndex = 0;
+  while ((m = OM_TOKEN.exec(text))) { if (m.index > last) parts.push({ sep: text.slice(last, m.index) }); parts.push({ word: m[0], n: omNorm(m[0]) }); last = m.index + m[0].length; }
+  if (last < text.length) parts.push({ sep: text.slice(last) });
+  const wi = parts.map((p, i) => p.word ? i : -1).filter(i => i >= 0);
+  let out = '';
+  for (let k = 0; k < parts.length; k++) {
+    const p = parts[k];
+    if (!p.word) { out += esc(p.sep); continue; }
+    const at = wi.indexOf(k);
+    const hit = entries.find(e => e.toks.every((t, j) => wi[at + j] !== undefined && parts[wi[at + j]].n === t));
+    const end = hit ? wi[at + hit.toks.length - 1] : k;
+    const span = parts.slice(k, end + 1).map(x => x.word || x.sep).join('');
+    const [, gloss = '', dict = '', src = '', base = ''] = hit ? hit.w : [];
+    WD.push({ word: span, gloss, dict, src, base, ex: text, exEn: l.en || '' });
+    out += `<span class="ow" data-w="${WD.length - 1}">${esc(span)}</span>`;
+    k = end;
+  }
+  return out;
+}
 const TAGS = { checkin: ['bell', 'Checking in'], weekly: ['star', 'Your week'], roleplay: ['mask', 'Role-play'], levelcheck: ['trophy', 'Level check'] };
 function tutorHtml(m, grouped) {
   const d = m.data || { lines: [{ zh: m.content, en: '' }] };
   let h = '';
   const tg = TAGS[m.mode]; if (tg) h += `<div class="tag">${ic(tg[0], 'xs')}${tg[1]}</div>`;
+  const om = m.lang ? m.lang === 'om' : isOm();
   if (d.correction) h += `<div class="fix"><div class="fh">${ic('pen', 'xs')}A better way to say it</div>${d.correction.yours ? `<div class="y">${esc(d.correction.yours)}</div>` : ''}<div class="b">${esc(d.correction.better)}</div>${d.correction.better_py ? `<div class="bp">${esc(d.correction.better_py)}</div>` : ''}${d.correction.why ? `<div class="why">${esc(d.correction.why)}</div>` : ''}</div>`;
   for (const l of d.lines || []) {
+    if (om) { h += `<div class="line"><div class="lom">${omLine(l)}</div><div class="lfoot"><div class="en">${esc(l.en)}</div></div></div>`; continue; }
     const hasW = Array.isArray(l.w) && l.w.length;
     h += `<div class="line"><div class="lzh zh">${rubyLine(l)}</div>${!hasW && l.py ? `<div class="py">${esc(l.py)}</div>` : ''}<div class="lfoot"><div class="en">${esc(l.en)}</div><div class="say"><button data-say="${esc(l.zh)}" aria-label="Play">${ic('vol', 's')}</button><button class="slow" data-say="${esc(l.zh)}" data-slow="1" aria-label="Play slowly">慢</button></div></div></div>`;
   }
@@ -713,14 +863,15 @@ function tutorHtml(m, grouped) {
   if (d.weekly) h += `<div class="stats"><span>${d.weekly.active} active days</span><span>${d.weekly.words} new words</span><span>${d.weekly.mins} min</span></div>`;
   if (d.new && d.new.length) {
     const l0 = (d.lines || [])[0] || {};
-    h += `<div class="nws"><span class="nwl">New</span>${d.new.map(w => `<button class="nw" data-nw='${esc(JSON.stringify([w.hanzi, w.pinyin, w.english, l0.zh || '', l0.en || '']))}'><span class="zh">${esc(w.hanzi)}</span>${esc(w.pinyin)}${ic('check', 'xs')}</button>`).join('')}</div>`;
+    h += `<div class="nws"><span class="nwl">New</span>${d.new.map(w => `<button class="nw" data-nw='${esc(JSON.stringify([w.hanzi, w.pinyin, w.english, (om ? l0.om : l0.zh) || '', l0.en || '']))}'><span class="zh">${esc(w.hanzi)}</span>${esc(om ? w.english : w.pinyin)}${ic('check', 'xs')}</button>`).join('')}</div>`;
   }
+  if (typeof m.id === 'number') h += `<div class="rep"><button data-rep="${m.id}" aria-label="Report a mistake" title="Report a mistake">${ic('flag')}</button></div>`;
   return `<div class="trow" data-id="${m.id}"><div class="tav${grouped ? ' ghost' : ''}">${grouped ? '' : face(moodOf(m))}</div><div class="tu">${h}</div></div>`;
 }
 function extraCards(m) {
   const d = m.data || {};
   let h = '';
-  if (d.placement) h += `<div class="sys keep"><div class="sic">${ic('check')}</div><b>You're all set · HSK ${d.placement.level}</b><p style="margin-bottom:0">${esc(d.placement.summary)}</p></div>`;
+  if (d.placement) h += `<div class="sys keep"><div class="sic">${ic('check')}</div><b>You're all set · ${lvlName()} ${d.placement.level}</b><p style="margin-bottom:0">${esc(d.placement.summary)}</p></div>`;
   if (d.level_result) h += `<div class="sys keep"><div class="sic ${d.level_result.passed ? 'g' : ''}">${ic(d.level_result.passed ? 'trophy' : 'sprout')}</div><b>${d.level_result.passed ? 'Level up!' : 'Almost there'}</b><p style="margin-bottom:0">Score ${d.level_result.score} of 5. ${esc(d.level_result.feedback)}</p></div>`;
   return h;
 }
@@ -747,13 +898,15 @@ function renderChat(toBottom) {
   box.innerHTML = h;
   if (toBottom) box.scrollTop = box.scrollHeight;
 }
-const STARTERS = [['你好！', 'Say hello'], ['', 'How do I say "thank you"?'], ['', 'Tell me about your cat 🐱']];
+const STARTERS_ZH = [['你好！', 'Say hello'], ['', 'How do I say "thank you"?'], ['', 'Tell me about your cat 🐱']];
+const STARTERS_OM = [['Akkam!', 'Say hello'], ['', 'How do I say "thank you"?'], ['', 'Tell me about the coffee ceremony ☕']];
+const starters = () => isOm() ? STARTERS_OM : STARTERS_ZH;
 function sessionCard() {
   const s = S.session, last = S.messages[S.messages.length - 1];
   const d = last && last.role === 'assistant' ? last.data || {} : {};
   if (s.mode === 'roleplay' && d.scene_done) return `<div class="sys"><div class="sic g">${ic('star')}</div><b>Scene complete</b><p>Nice work! Ready to go back to our normal chat?</p><button class="btn jade" data-act="endSession">Back to chat</button></div>`;
   if (s.mode === 'levelcheck' && d.level_result) return `<div class="sys"><button class="btn jade" data-act="endSession">Back to chat</button></div>`;
-  if (!S.messages.length && s.mode === 'chat') return `<div class="sys welcome"><div class="art">${bust('wave')}</div><b>嗨！Say hi to ${esc(tutorName())}</b><p>Tell her about your day, ask her anything, or try a little Chinese. Tap any word to hear it.</p><div class="starters">${STARTERS.map((x, i) => `<button data-start="${i}">${x[0] ? `<span class="zh">${x[0]}</span>` : ''}<span>${esc(x[1])}</span>${ic('chev', 's')}</button>`).join('')}</div></div>`;
+  if (!S.messages.length && s.mode === 'chat') return `<div class="sys welcome"><div class="art">${bust(isOm() ? 'coffee' : 'wave')}</div><b>${isOm() ? 'Akkam!' : '嗨！'} Say hi to ${esc(tutorName())}</b><p>${isOm() ? 'Tell her about your day, ask her anything, or try a little Afaan Oromoo. Tap any word to see what it means and how to say it.' : 'Tell her about your day, ask her anything, or try a little Chinese. Tap any word to hear it.'}</p><div class="starters">${starters().map((x, i) => `<button data-start="${i}">${x[0] ? `<span class="${isOm() ? '' : 'zh'}" style="flex:none;font-weight:700">${x[0]}</span>` : ''}<span>${esc(x[1])}</span>${ic('chev', 's')}</button>`).join('')}</div></div>`;
   return '';
 }
 function appendMsg(m) {
@@ -792,9 +945,10 @@ function updateAct() {
 inp.addEventListener('input', updateAct);
 inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
 $('#actBtn').addEventListener('click', () => { if (rec) return rec.stop(); if (!inp.value.trim() && SR) return startRec(); send(); });
-function setRecLang() { $('#recLang').textContent = micLang === 'zh-CN' ? '中文' : 'English'; $('#recText').textContent = micLang === 'zh-CN' ? 'Listening for Chinese…' : 'Listening for English…'; }
+const curMic = () => isOm() ? 'en-GB' : micLang; // phones can't hear Afaan Oromoo yet, so the mic is English-only there
+function setRecLang() { $('#recLang').classList.toggle('hidden', isOm()); $('#recLang').textContent = curMic() === 'zh-CN' ? '中文' : 'English'; $('#recText').textContent = curMic() === 'zh-CN' ? 'Listening for Chinese…' : 'Listening for English…'; }
 function startRec() {
-  rec = new SR(); rec.lang = micLang; rec.interimResults = true; rec.continuous = false;
+  rec = new SR(); rec.lang = curMic(); rec.interimResults = true; rec.continuous = false;
   const base = inp.value ? inp.value.trim() + ' ' : '';
   rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; inp.value = base + t; updateAct(); };
   rec.onerror = e => { if (e.error === 'not-allowed') toast('Allow the microphone for this app to speak.'); else if (e.error !== 'no-speech' && e.error !== 'aborted') toast("Didn't catch that. Try again."); };
@@ -844,7 +998,7 @@ function startSession() { renderChat(true); send(true); }
 function endSession() { S.session = { mode: 'chat', scene: null, since: 0, label: '' }; saveSession(); renderChat(true); }
 $('#bannerEnd').addEventListener('click', () => {
   if (S.session.mode === 'placement') {
-    if (!confirm('Skip the getting-to-know-you chat? You will start from the very basics (HSK 1).')) return;
+    if (!confirm(`Skip the getting-to-know-you chat? You will start from the very basics (${lvlName()} 1).`)) return;
     api('skip_placement'); S.profile.placement_done = true; scheduleNudge(15000);
   }
   endSession();
@@ -857,7 +1011,11 @@ $('#msgs').addEventListener('click', e => {
   const act = e.target.closest('[data-act]');
   if (act) return ACT[act.dataset.act]();
   const st = e.target.closest('[data-start]');
-  if (st) { const x = STARTERS[+st.dataset.start]; return send(false, x[0] || x[1]); }
+  if (st) { const x = starters()[+st.dataset.start]; return send(false, x[0] || x[1]); }
+  const rp = e.target.closest('[data-rep]');
+  if (rp) return reportSheet(+rp.dataset.rep);
+  const ow = e.target.closest('.ow');
+  if (ow) { ow.classList.add('hl'); setTimeout(() => ow.classList.remove('hl'), 600); return omSheet(WD[+ow.dataset.w]); }
   if (e.target.id === 'olderBtn') return loadOlder();
   const r = e.target.closest('ruby');
   if (r) { const w = WD[+r.dataset.w]; r.classList.add('hl'); setTimeout(() => r.classList.remove('hl'), 600); return wordSheet(w); }
@@ -888,6 +1046,7 @@ function openSheet(html) { $('#sheetBody').innerHTML = html; $('#sheet').classLi
 function closeSheet() { $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); }
 $('#scrim').addEventListener('click', closeSheet);
 function wordSheet(w, fromList) {
+  if (isOm()) return omSheet(w, fromList);
   const [h, p, en, ex, exEn, id] = w;
   const saved = S.saved.has(h);
   openSheet(`<div class="ws"><div class="h zh">${esc(h)}</div><div class="p">${esc(p)}</div><div class="e">${esc(en)}</div></div>
@@ -909,15 +1068,116 @@ function wordSheet(w, fromList) {
   };
 }
 
+// ---------- Afaan Oromoo words: meaning + how to say it (no audio) ----------
+// Qubee is spelled the way it sounds, so the hint is rule-based: syllables, plus the sounds an English speaker needs to know.
+const QDI = ['ch', 'dh', 'ny', 'ph', 'sh', 'ts', 'zy'];
+const QTIPS = [
+  ['dh', '<b>dh</b> a soft “d” said with the tongue pulled back, almost swallowed'],
+  ['ph', '<b>ph</b> a popped “p” (not an “f”)'],
+  ['ch', '<b>ch</b> as in <i>church</i>'], ['sh', '<b>sh</b> as in <i>shoe</i>'], ['ny', '<b>ny</b> as in <i>canyon</i>'],
+  ['x', '<b>x</b> a popped “t”: a sharp t with a little click'],
+  ['q', '<b>q</b> a popped “k”, made further back in the throat'],
+  ['c', '<b>c</b> a popped “ch”: sharper than in <i>church</i>'],
+  ["'", '<b>’</b> a tiny catch in the throat, like the break in <i>uh-oh</i>'],
+  ['g', '<b>g</b> always hard, as in <i>go</i>'], ['r', '<b>r</b> a quick tap or roll of the tongue'],
+];
+const QV = { a: '<i>father</i>', e: '<i>bed</i>', i: '<i>sit</i>', o: '<i>more</i>', u: '<i>put</i>' };
+function qubee(word) {
+  const ws = String(word || '').split(/\s+/).map(omNorm).filter(Boolean);
+  if (ws.length > 1) { // a phrase: syllables per word, tips for all of it
+    const qs = ws.map(qubee1);
+    return { syl: qs.map(q => q.syl).join('   '), tips: qubee1(ws.join('')).tips };
+  }
+  return ws.length ? qubee1(ws[0]) : null;
+}
+function qubee1(w) {
+  const units = [];
+  for (let i = 0; i < w.length;) {
+    const c = w[i], two = w.slice(i, i + 2);
+    if ('aeiou'.includes(c)) { const long = w[i + 1] === c; units.push({ v: 1, t: long ? c + c : c }); i += long ? 2 : 1; }
+    else if (QDI.includes(two)) { units.push({ v: 0, t: two }); i += 2; }
+    else { units.push({ v: 0, t: c }); i++; }
+  }
+  // Syllables: one consonant between vowels starts the next syllable; of two or more, the first closes this one.
+  const syl = []; let k = 0, cur = '';
+  while (k < units.length && !units[k].v) cur += units[k++].t;
+  while (k < units.length) {
+    cur += units[k++].t;
+    const cl = []; while (k < units.length && !units[k].v) cl.push(units[k++].t);
+    if (k >= units.length) { cur += cl.join(''); break; }
+    if (cl.length <= 1) { syl.push(cur); cur = cl.join(''); } else { syl.push(cur + cl[0]); cur = cl.slice(1).join(''); }
+  }
+  if (cur) syl.push(cur);
+  const tips = [];
+  const vs = [...new Set(w.replace(/[^aeiou]/g, ''))].sort((a, b) => 'aeiou'.indexOf(a) - 'aeiou'.indexOf(b));
+  if (vs.length) tips.push(vs.map(v => `<b>${v}</b> as in ${QV[v]}`).join(' · '));
+  const longs = units.filter(u => u.v && u.t.length === 2).map(u => u.t);
+  if (longs.length) tips.push(`<b>${[...new Set(longs)].join(', ')}</b> double vowels are held twice as long. It can change the meaning!`);
+  const plain = w.replace(/ch|dh|ny|ph|sh|ts|zy/g, '_');
+  const dbl = units.filter((u, i) => !u.v && units[i + 1] && units[i + 1].t === u.t).map(u => u.t + u.t);
+  if (dbl.length) tips.push(`<b>${[...new Set(dbl)].join(', ')}</b> double letters are held a moment longer`);
+  for (const [k2, t] of QTIPS) if (k2.length === 2 ? w.includes(k2) : plain.includes(k2)) tips.push(t);
+  return { syl: syl.join(' · '), tips };
+}
+const DICT_OK = ['dict', 'guide', 'google'];
+const sameMeaning = (a, b) => String(a || '').toLowerCase().replace(/[^a-z]/g, '') === String(b || '').toLowerCase().replace(/[^a-z]/g, '');
+async function omSheet(w, fromList) {
+  if (Array.isArray(w)) w = { word: w[0], gloss: w[2], ex: w[3], exEn: w[4], id: w[5] };
+  const word = w.word, q = qubee(word) || { syl: word, tips: [] };
+  const saved = [...S.saved].some(x => omNorm(x) === omNorm(word));
+  const draw = (look) => {
+    const dict = look ? (look.known && DICT_OK.includes(look.source) ? look.english : '') : DICT_OK.includes(w.src) ? w.dict : '';
+    const meaning = w.gloss || dict || (look === null ? 'Looking it up…' : 'Not in the dictionary yet');
+    const base = look ? (look.source === 'dict' && look.base && omNorm(look.base) !== omNorm(word) ? look.base : '') : (w.src === 'dict' && w.base && omNorm(w.base) !== omNorm(word) ? w.base : '');
+    S.wsEnglish = w.gloss || dict || '';
+    openSheet(`<div class="ws"><div class="h">${esc(word)}</div><div class="p">${esc(q.syl)}</div><div class="e">${esc(meaning)}</div>
+      ${dict && !sameMeaning(dict, w.gloss) && w.gloss ? `<div class="dict">Dictionary: ${esc(dict)}</div>` : ''}${base ? `<div class="dict">A form of <b>${esc(base)}</b></div>` : ''}</div>
+      ${q.tips.length ? `<div class="tips"><div class="l">How to say it</div>${q.tips.map(t => `<div>${t}</div>`).join('')}</div>` : ''}
+      ${w.ex && omNorm(w.ex) !== omNorm(word) ? `<div class="ex"><div class="l">Example</div><div style="font-weight:600">${esc(w.ex)}</div>${w.exEn ? `<div>${esc(w.exEn)}</div>` : ''}</div>` : ''}
+      ${fromList ? `<button class="btn ghost wide" style="color:var(--ver)" id="wsDel">Remove from my words</button>`
+        : `<button class="btn ${saved ? 'ghost' : 'ink'} wide" id="wsSave" ${saved || !S.wsEnglish ? 'disabled' : ''}>${saved ? ic('check', 's') + 'In your words' : ic('plus', 's') + 'Save to my words'}</button>`}`);
+    if ($('#wsSave')) $('#wsSave').onclick = async () => {
+      const r = await api('save_word', { hanzi: word, pinyin: '', english: S.wsEnglish, example: w.ex || '', example_en: w.exEn || '' });
+      if (!r.ok) return toast(errMsg(r.error));
+      S.saved.add(word); if (r.saved) { S.words++; S.due++; updateBadge(); S.wordList = null; }
+      SFX.play('word'); toast(`Saved ${word}`); closeSheet();
+    };
+    if ($('#wsDel')) $('#wsDel').onclick = async () => {
+      const r = await api('delete_word', { id: w.id }); if (!r.ok) return toast(errMsg(r.error));
+      S.saved.delete(word); S.wordList = (S.wordList || []).filter(x => x.id !== w.id); closeSheet(); renderWords(); toast('Removed');
+    };
+  };
+  const needLook = !fromList && !w.gloss && !DICT_OK.includes(w.src);
+  draw(needLook ? null : undefined);
+  if (needLook) {
+    const r = await api('lookup', { words: [word] });
+    if ($('#sheet').classList.contains('on') && $('#sheetBody .ws .h') && $('#sheetBody .ws .h').textContent === word)
+      draw(r.ok && r.words && r.words[0] ? r.words[0] : { known: false });
+  }
+}
+function reportSheet(id) {
+  openSheet(`<h3>Report a mistake</h3><p class="sub">Spotted a wrong word, bad spelling or a strange sentence? Tell us and we’ll use it to make ${esc(tutorName())} better.</p>
+    <textarea id="repNote" rows="3" maxlength="600" placeholder="What’s wrong? (optional)" style="width:100%;border:0;border-radius:14px;padding:12px;background:var(--paper);resize:none;margin-bottom:12px"></textarea>
+    <button class="btn ink wide" id="repGo">${ic('flag', 's')}Send report</button>`);
+  $('#repGo').onclick = async () => {
+    $('#repGo').disabled = true;
+    const r = await api('report', { message_id: id, note: $('#repNote').value.trim() });
+    if (!r.ok) { $('#repGo').disabled = false; return toast(errMsg(r.error)); }
+    closeSheet(); SFX.play('word'); toast(isOm() ? 'Galatoomi! Thanks, we got your report.' : '谢谢！Thanks, we got your report.');
+  };
+}
+
 // role-play
+const SCENES_OM = [['coffee', 'Buna', 'Coffee ceremony', 'buna · at a friend’s home'], ['market', 'Gabaa', 'At the market', 'gabaa · fruit and spices'], ['bajaj', 'Bajaajii', 'Taking a bajaj', 'bajaajii · around Adama'], ['family', 'Maatii', 'Meeting the family', 'maatii · a first visit']];
 const SCENES = [['food', '点菜', 'Ordering food', 'diǎn cài · at a restaurant'], ['taxi', '打车', 'Taking a taxi', 'dǎ chē · around town'], ['shop', '买东西', 'Shopping', 'mǎi dōngxi · at the market'], ['meet', '朋友', 'Meeting someone', 'péngyou · at a party']];
 $('#sceneBtn').addEventListener('click', () => {
   if (S.busy) return;
   if (!S.profile.placement_done) return toast('Finish the getting-to-know-you chat first');
+  const SC = isOm() ? SCENES_OM : SCENES;
   openSheet(`<h3>Role-play a scene</h3><p class="sub">Practise real situations. ${esc(tutorName())} plays the other person.</p>
-    <div class="scenes">${SCENES.map((s, i) => `<button class="scene sc${i}" data-sc="${s[0]}"><span class="big">${s[1]}</span><b>${s[2]}</b><small>${s[3]}</small></button>`).join('')}</div>
-    <div class="inrow"><input id="scCustom" placeholder="Or your own idea, e.g. at the doctor"><button class="btn sm ink" id="scGo">Start</button></div>`);
-  $('#sheetBody').querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { const s = SCENES.find(x => x[0] === b.dataset.sc); beginScene(s[0], s[2]); });
+    <div class="scenes">${SC.map((s, i) => `<button class="scene sc${i}" data-sc="${s[0]}"><span class="big">${s[1]}</span><b>${s[2]}</b><small>${s[3]}</small></button>`).join('')}</div>
+    <div class="inrow"><input id="scCustom" placeholder="Or your own idea, e.g. ${isOm() ? 'at the bus station' : 'at the doctor'}"><button class="btn sm ink" id="scGo">Start</button></div>`);
+  $('#sheetBody').querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { const s = SC.find(x => x[0] === b.dataset.sc); beginScene(s[0], s[2]); });
   $('#scGo').onclick = () => { const v = $('#scCustom').value.trim(); if (v) beginScene(v, v); };
 });
 function beginScene(scene, label) { closeSheet(); switchTab('chat'); S.session = { mode: 'roleplay', scene, since: 0, label }; saveSession(); startSession(); }
@@ -928,11 +1188,14 @@ $('#hintBtn').addEventListener('click', async () => {
   openSheet(`<h3>Help me reply</h3><p class="sub">Thinking of something you could say…</p><div class="typing"><i></i><i></i><i></i></div>`);
   const r = await api('hint');
   if (!r.ok) { closeSheet(); return toast(errMsg(r.error)); }
-  openSheet(`<h3>You could say…</h3><p class="sub">Tap one to put it in the message box.</p>${r.options.map((o, i) => `<button class="hopt" data-h="${i}"><span class="t"><span class="zh">${esc(o.zh)}</span><small class="p">${esc(o.py)}</small><small>${esc(o.en)}</small></span><span class="play" data-hs="${i}">${ic('vol', 's')}</span></button>`).join('')}`);
+  const om = isOm();
+  openSheet(`<h3>You could say…</h3><p class="sub">Tap one to put it in the message box.</p>${r.options.map((o, i) => om
+    ? `<button class="hopt" data-h="${i}"><span class="t"><span style="font-weight:700;font-size:16.5px">${esc(o.om)}</span><small>${esc(o.en)}</small></span></button>`
+    : `<button class="hopt" data-h="${i}"><span class="t"><span class="zh">${esc(o.zh)}</span><small class="p">${esc(o.py)}</small><small>${esc(o.en)}</small></span><span class="play" data-hs="${i}">${ic('vol', 's')}</span></button>`).join('')}`);
   $('#sheetBody').querySelectorAll('[data-h]').forEach(b => b.onclick = e => {
     const o = r.options[+b.dataset.h];
     if (e.target.closest('[data-hs]')) return speak(o.zh);
-    inp.value = o.zh; updateAct(); closeSheet(); inp.focus();
+    inp.value = om ? o.om : o.zh; updateAct(); closeSheet(); inp.focus();
   });
 });
 
@@ -945,7 +1208,7 @@ function pickVoice() {
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 async function speak(text, slow) {
-  if (!text) return;
+  if (!text || isOm()) return; // no Afaan Oromoo voice yet: pronunciation hints instead
   if (audioEl) { audioEl.pause(); audioEl = null; }
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   if (S.settings && S.settings.natural_voice && S.tts) {
@@ -1008,10 +1271,10 @@ function renderWords() {
     : list.length ? `<div class="hero calm"><div class="n">${ic('check')}</div><div class="t"><b>All caught up</b>Nothing due. Practise a few anyway?</div><button class="btn sm" id="revExtra">Practise</button></div>` : '';
   $('#wordsBox').innerHTML = `<h1 class="ptitle">Words</h1><p class="psub">${list.length} saved · ${known} well learned</p>
     ${hero}
-    ${list.length ? `<div class="search">${ic('search', 's')}<input id="wSearch" placeholder="Search characters, pinyin or English" value="${esc(q)}"></div>
+    ${list.length ? `<div class="search">${ic('search', 's')}<input id="wSearch" placeholder="${isOm() ? 'Search Afaan Oromoo or English' : 'Search characters, pinyin or English'}" value="${esc(q)}"></div>
     <div class="seg" id="wFilter" style="margin-bottom:12px">${[['all', 'All'], ['due', 'Due'], ['new', 'New'], ['known', 'Known']].map(([v, t]) => `<button data-v="${v}" class="${S.wf === v ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}
-    ${f.length ? `<div class="wlist">${f.map(w => { const st = wState(w); return `<div class="wrow" data-id="${w.id}"><div class="h">${esc(w.hanzi)}</div><div class="m"><div class="p">${esc(w.pinyin)}</div><div class="en2">${esc(w.english)}</div></div><div class="s"><span class="dotc ${st}"></span>${st === 'due' ? 'Due' : dueText(w)}</div></div>`; }).join('')}</div>`
-      : `<div class="empty"><span class="zh">词</span>${list.length ? 'Nothing here yet.' : 'Words you learn in chat land here automatically. You can also tap any word in a message to save it.'}</div>`}`;
+    ${f.length ? `<div class="wlist">${f.map(w => { const st = wState(w); return `<div class="wrow" data-id="${w.id}"><div class="h">${esc(w.hanzi)}</div><div class="m"><div class="p">${esc(isOm() ? (qubee(w.hanzi) || {}).syl || '' : w.pinyin)}</div><div class="en2">${esc(w.english)}</div></div><div class="s"><span class="dotc ${st}"></span>${st === 'due' ? 'Due' : dueText(w)}</div></div>`; }).join('')}</div>`
+      : `<div class="empty"><span class="zh">${isOm() ? '☕' : '词'}</span>${list.length ? 'Nothing here yet.' : 'Words you learn in chat land here automatically. You can also tap any word in a message to save it.'}</div>`}`;
   const s = $('#wSearch');
   if (s) s.oninput = () => { const pos = s.selectionStart; renderWords(); const n = $('#wSearch'); n.focus(); n.setSelectionRange(pos, pos); };
   if ($('#wFilter')) $('#wFilter').onclick = e => { const b = e.target.closest('button'); if (b) { S.wf = b.dataset.v; renderWords(); } };
@@ -1044,21 +1307,22 @@ function drawCard() {
   const f = $('#flash');
   if (FC.i >= FC.list.length) {
     f.innerHTML = `<div class="top"><button class="x" id="fcX">${ic('x', 's')}</button><div class="bar"><i style="width:100%"></i></div><span class="cnt"></span></div>
-      <div id="fcard"><div class="art" style="width:130px;height:150px">${bust('cheer')}</div><div style="font-size:22px;font-weight:800;margin-top:16px">All done!</div><div style="color:var(--ink2);margin-top:4px">${FC.done} reviewed${FC.again ? ` · ${FC.again} to see again soon` : ''}</div><div class="zh" style="font-size:22px;margin-top:16px">太棒了！</div><div style="color:var(--ver);font-weight:600">tài bàng le · awesome!</div></div>
+      <div id="fcard"><div class="art" style="width:130px;height:150px">${bust('cheer')}</div><div style="font-size:22px;font-weight:800;margin-top:16px">All done!</div><div style="color:var(--ink2);margin-top:4px">${FC.done} reviewed${FC.again ? ` · ${FC.again} to see again soon` : ''}</div>${isOm() ? `<div style="font-size:22px;font-weight:800;margin-top:16px">Baay'ee gaarii!</div><div style="color:var(--ver);font-weight:600">very good · awesome!</div>` : `<div class="zh" style="font-size:22px;margin-top:16px">太棒了！</div><div style="color:var(--ver);font-weight:600">tài bàng le · awesome!</div>`}</div>
       <button class="btn ink wide" id="fcBack">Back to my words</button>`;
     $('#fcX').onclick = $('#fcBack').onclick = closeReview;
     if (!FC.cheered) { FC.cheered = true; SFX.play('reviewDone'); }
     return;
   }
-  const w = FC.list[FC.i];
+  const w = FC.list[FC.i], om = isOm();
+  const qh = om ? qubee(w.hanzi) : null;
   f.innerHTML = `<div class="top"><button class="x" id="fcX">${ic('x', 's')}</button><div class="bar"><i style="width:${FC.i / FC.list.length * 100}%"></i></div><span class="cnt">${FC.i + 1}/${FC.list.length}</span></div>
-    <div id="fcard"><div class="aud"><button id="fcSay" aria-label="Play">${ic('vol', 's')}</button><button class="slow" id="fcSlow" aria-label="Play slowly">慢</button></div>
-    <div class="h zh">${esc(w.hanzi)}</div>
-    ${FC.flipped ? `<div class="div"></div><div class="p">${esc(w.pinyin)}</div><div class="e">${esc(w.english)}</div>${w.example && w.example !== w.hanzi ? `<div class="exa"><div class="zh">${esc(w.example)}</div>${esc(w.example_en)}</div>` : ''}` : `<div class="hint">${ic('eye', 'xs')}Say it out loud, then tap to check</div>`}</div>
+    <div id="fcard">${om ? '' : `<div class="aud"><button id="fcSay" aria-label="Play">${ic('vol', 's')}</button><button class="slow" id="fcSlow" aria-label="Play slowly">慢</button></div>`}
+    <div class="h ${om ? '' : 'zh'}">${esc(w.hanzi)}</div>
+    ${FC.flipped ? `<div class="div"></div><div class="p">${esc(om ? (qh ? qh.syl : '') : w.pinyin)}</div><div class="e">${esc(w.english)}</div>${w.example && w.example !== w.hanzi ? `<div class="exa"><div class="${om ? '' : 'zh'}">${esc(w.example)}</div>${esc(w.example_en)}</div>` : ''}` : `<div class="hint">${ic('eye', 'xs')}${om ? 'What does it mean? Say it out loud, then tap to check' : 'Say it out loud, then tap to check'}</div>`}</div>
     ${FC.flipped ? `<div class="grades">${['Again', 'Hard', 'Good', 'Easy'].map((t, g) => `<button class="g${g}" data-g="${g}">${t}<small>${schedPreview(w, g)}</small></button>`).join('')}</div>` : '<button class="btn ink wide" id="fcFlip" style="padding:16px">Show answer</button>'}`;
   $('#fcX').onclick = closeReview;
-  $('#fcSay').onclick = e => { e.stopPropagation(); speak(w.hanzi); };
-  $('#fcSlow').onclick = e => { e.stopPropagation(); speak(w.hanzi, true); };
+  if ($('#fcSay')) $('#fcSay').onclick = e => { e.stopPropagation(); speak(w.hanzi); };
+  if ($('#fcSlow')) $('#fcSlow').onclick = e => { e.stopPropagation(); speak(w.hanzi, true); };
   const flip = () => { if (FC && !FC.flipped) { FC.flipped = true; SFX.play('flip'); drawCard(); setTimeout(() => FC && speak(w.hanzi), SFX.on ? 220 : 0); } };
   if ($('#fcFlip')) $('#fcFlip').onclick = flip;
   $('#fcard').onclick = flip;
@@ -1090,8 +1354,8 @@ async function loadProgress() {
   const anyMin = r.days.some(d => d.min);
   $('#progBox').innerHTML = `<h1 class="ptitle">Progress</h1><p class="psub">${r.streak ? `${r.streak}-day streak. Keep it going!` : 'Every little chat counts.'}</p>
     <div class="card"><div class="lvl">
-      <div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="41" fill="none" stroke="#eee7db" stroke-width="9"/><circle cx="48" cy="48" r="41" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/><defs><linearGradient id="gr"><stop offset="0" stop-color="#4aa38d"/><stop offset="1" stop-color="#2b7a68"/></linearGradient></defs></svg><div class="c"><b>${r.level}</b><small>HSK</small></div></div>
-      <div class="t"><b>${r.level >= 6 ? 'Top level!' : r.ready ? 'Ready to level up' : `HSK ${r.level} in progress`}</b>${r.level >= 6 ? 'You have reached HSK 6. Amazing.' : r.ready ? `You've learned ${r.since_level} new words at this level.` : `${r.since_level} of ${r.need} new words before your level check.`}</div></div>
+      <div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="41" fill="none" stroke="#eee7db" stroke-width="9"/><circle cx="48" cy="48" r="41" fill="none" stroke="url(#gr)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/><defs><linearGradient id="gr"><stop offset="0" stop-color="${isOm() ? '#79a564' : '#4aa38d'}"/><stop offset="1" stop-color="${isOm() ? '#4d7a3c' : '#2b7a68'}"/></linearGradient></defs></svg><div class="c"><b>${r.level}</b><small>${isOm() ? 'LEVEL' : 'HSK'}</small></div></div>
+      <div class="t"><b>${r.level >= 6 ? 'Top level!' : r.ready ? 'Ready to level up' : `${lvlName()} ${r.level} in progress`}</b>${r.level >= 6 ? `You have reached ${lvlName()} 6. Amazing.` : r.ready ? `You've learned ${r.since_level} new words at this level.` : `${r.since_level} of ${r.need} new words before your level check.`}</div></div>
       ${r.level < 6 ? `<button class="btn ${r.ready ? '' : 'ghost'} wide" style="margin-top:14px" id="lcGo">${ic('trophy', 's')}Take the level check</button>` : ''}</div>
     <div class="tiles">
       <div class="tile"><div class="ic" style="background:var(--ver-soft);color:var(--ver)">${ic('book', 's')}</div><b>${r.words}</b><span>words saved</span></div>
@@ -1103,7 +1367,7 @@ async function loadProgress() {
     <div class="card"><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)"><b style="color:var(--ink)">Minutes practised</b><span>${r.total_min} min in total</span></div>
       <div class="bars">${r.days.map((d, i) => `<div><i class="${d.min ? (i === 13 ? 'today' : '') : 'zero'}" style="height:${d.min ? Math.max(6, d.min / max * 80) : 4}px"></i><small>${'SMTWTFS'[new Date(d.day + 'T12:00').getDay()]}</small></div>`).join('')}${anyMin ? '' : '<div class="chartempty">Chat or review today to start your chart</div>'}</div></div>
     <div class="sect">Weekly summary</div>
-    <div class="card wk">${r.weekly_text ? `<div class="zh">本周 <span style="font:600 13px var(--ui);color:var(--muted)">běn zhōu · this week</span></div><p>${esc(r.weekly_text)}</p><p style="font-size:12px;color:var(--muted)">${new Date(r.weekly_at).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</p>` : `<div style="display:flex;gap:12px;align-items:center"><div class="ic" style="width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);flex:none">${ic('star', 's')}</div><div style="color:var(--ink2);font-size:14px">Every Sunday evening ${esc(tutorName())} writes you a summary: what you learned and what to focus on next.</div></div>`}</div>`;
+    <div class="card wk">${r.weekly_text ? `${isOm() ? `<div style="font-weight:800">Torbee kana <span style="font:600 13px var(--ui);color:var(--muted)">this week</span></div>` : `<div class="zh">本周 <span style="font:600 13px var(--ui);color:var(--muted)">běn zhōu · this week</span></div>`}<p>${esc(r.weekly_text)}</p><p style="font-size:12px;color:var(--muted)">${new Date(r.weekly_at).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</p>` : `<div style="display:flex;gap:12px;align-items:center"><div class="ic" style="width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);flex:none">${ic('star', 's')}</div><div style="color:var(--ink2);font-size:14px">Every Sunday evening ${esc(tutorName())} writes you a summary: what you learned and what to focus on next.</div></div>`}</div>`;
   if ($('#lcGo')) $('#lcGo').onclick = () => {
     if (!S.profile.placement_done) return toast('Finish the getting-to-know-you chat first');
     if (!r.ready && !confirm('Your tutor suggests learning a few more words first. Take the level check anyway?')) return;
@@ -1136,7 +1400,12 @@ async function renderSettings() {
   const paused = st.paused_until && new Date(st.paused_until) > new Date();
   const disp = [['auto', 'Auto'], ['show', 'Show'], ['tap', 'Tap'], ['hide', 'Hide']];
   const R = 'var(--ver-soft)', Rf = 'var(--ver)', J = 'var(--jade-soft)', Jf = 'var(--jade)', G = 'var(--gold-soft)', Gf = 'var(--gold)', B = '#e6e9f5', Bf = '#33417a';
+  const om = isOm();
   $('#setBox').innerHTML = `<h1 class="ptitle">Settings</h1><p class="psub">Make ${esc(tutorName())} fit your day.</p>
+  <div class="sect">Learning</div>
+  <div class="set">
+    <div class="si">${sic('globe', R, Rf)}<div class="l">${om ? 'Afaan Oromoo' : 'Chinese'}<small>With ${esc(tutorName())} · ${lvlName()} ${S.profile.level}</small></div><button class="btn ghost sm" id="pathBtn">${ic('swap', 'xs')}Switch</button></div>
+  </div>
   <div class="sect">Check-ins</div>
   <div class="set">
     <div class="si">${sic('bell', R, Rf)}<div class="l">Notifications<small>${ps === 'on' ? 'On for this phone' : ps === 'denied' ? 'Blocked. Allow notifications for this app in your phone settings.' : ps === 'unsupported' ? 'Install the app to your home screen (Chrome on Android) to turn these on.' : 'Off'}</small></div>
@@ -1150,14 +1419,17 @@ async function renderSettings() {
   </div>
   <div class="sect">Chat display</div>
   <div class="set">
-    <div class="si col">${sic('eye', J, Jf)}<div class="l">Pinyin<small>Auto shows less as your level goes up</small></div>${seg('show_pinyin', disp)}</div>
+    ${om ? '' : `<div class="si col">${sic('eye', J, Jf)}<div class="l">Pinyin<small>Auto shows less as your level goes up</small></div>${seg('show_pinyin', disp)}</div>`}
     <div class="si col">${sic('book', B, Bf)}<div class="l">English<small>Tap means blurred until you tap it</small></div>${seg('show_english', disp)}</div>
   </div>
-  <div class="sect">Voice</div>
+  ${om ? `<div class="sect">Voice</div>
+  <div class="set">
+    <div class="si">${sic('vol', G, Gf)}<div class="l">Pronunciation<small>Phones can’t speak Afaan Oromoo yet. Tap any word to see how to say it. The microphone listens for English.</small></div></div>
+  </div>` : `<div class="sect">Voice</div>
   <div class="set">
     <div class="si">${sic('vol', G, Gf)}<div class="l">Natural AI voice<small>${S.tts ? 'Clearer, more natural audio (small cost)' : 'Needs a Google Text-to-Speech key on Supabase. Using the phone voice for now.'}</small></div>${S.tts ? sw('natural_voice') : ''}</div>
     <div class="si">${sic('mic', R, Rf)}<div class="l">Test the voice<small class="zh" style="font-size:14px">你好！我是小月。</small></div><button class="btn ghost sm" id="vTest">${ic('vol', 'xs')}Play</button></div>
-  </div>
+  </div>`}
   <div class="sect">Tutor</div>
   <div class="set">
     <div class="si">${sic('user', J, Jf)}<div class="l">Tutor's name</div><input type="text" id="tName" value="${esc(st.tutor_name)}" maxlength="30" style="width:110px;text-align:right"></div>
@@ -1177,7 +1449,7 @@ async function renderSettings() {
     <div class="si">${sic('lock', B, Bf)}<div class="l">Change PIN</div><button class="btn ghost sm" id="pinBtn">Change</button></div>
     <div class="si">${sic('lock', R, Rf)}<div class="l">Sign out<small>On this phone</small></div><button class="btn ghost sm" id="outBtn">Sign out</button></div>
   </div>
-  <div class="foot"><span class="zh">加油！</span> jiāyóu · keep going<br>HSK ${S.profile.level}</div>`;
+  <div class="foot">${om ? '<b>Jabaadhu!</b> · keep going' : '<span class="zh">加油！</span> jiāyóu · keep going'}<br>Talk Buddy · ${lvlName()} ${S.profile.level}</div>`;
   const box = $('#setBox');
   box.querySelectorAll('[data-seg]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; setPatch({ [g.dataset.seg]: b.dataset.v }); g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderChatClassesOnly(); });
   box.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { const k = b.dataset.sw, v = !S.settings[k]; setPatch({ [k]: v }); b.classList.toggle('on', v); if (k === 'streak_reminder') { $('#skTime').disabled = !v; $('#skTime').style.opacity = v ? '' : '.4'; } });
@@ -1194,7 +1466,8 @@ async function renderSettings() {
   $('#sfxVol').oninput = e => SFX.set({ vol: +e.target.value / 100 });
   $('#sfxVol').onchange = () => SFX.play('word');
   $('#sfxTry').onclick = () => { if (!SFX.on) return toast('Turn sound effects on first'); SFX.play('scene'); };
-  $('#vTest').onclick = () => speak('你好！我是小月。');
+  if ($('#vTest')) $('#vTest').onclick = () => speak('你好！我是小月。');
+  $('#pathBtn').onclick = () => showPaths(true);
   $('#ciNow').onclick = async () => {
     if ((await pushState()) !== 'on') return toast('Turn on notifications first');
     $('#ciNow').disabled = true; const r = await api('checkin_now'); $('#ciNow').disabled = false;
@@ -1305,14 +1578,15 @@ function renderNudge() {
   const n = NUDGE; if (!n) return;
   const both = n.install && n.notif, blocked = n.ps === 'denied' && !n.notifOn;
   const iosWait = n.ps === 'unsupported' && IOS && !standalone();
-  const [zh, py, en, mood] = both ? ['我们每天聊一聊吧！', 'wǒmen měitiān liáo yi liáo ba', 'Let’s have a little chat every day!', 'wave']
+  const [zh, py, en, mood] = isOm() ? (blocked ? ['Dhiifama!', '', 'Sorry! My messages are blocked', 'think'] : ['Haa dubbannu!', '', 'Let’s talk! A little chat every day.', both || n.install ? 'wave' : 'coffee'])
+    : both ? ['我们每天聊一聊吧！', 'wǒmen měitiān liáo yi liáo ba', 'Let’s have a little chat every day!', 'wave']
     : n.install ? ['把我放在主屏幕上吧！', 'bǎ wǒ fàng zài zhǔpíngmù shang ba', 'Put me on your home screen!', 'wave']
     : blocked ? ['我的消息被挡住了', 'wǒ de xiāoxi bèi dǎngzhù le', 'My messages are blocked', 'think']
     : ['我可以给你发消息吗？', 'wǒ kěyǐ gěi nǐ fā xiāoxi ma?', 'Can I send you messages?', 'tea'];
   const sub = both ? 'Two quick steps so I can reach you:'
     : n.install ? 'It opens full screen like a real app, so I’m one tap away whenever you have a minute.'
     : blocked ? 'Notifications are switched off for this app, so I can’t check in with you.'
-    : 'Turn them on and I’ll check in at random times for a little chat in Chinese.';
+    : `Turn them on and I’ll check in at random times for a little chat in ${isOm() ? 'Afaan Oromoo' : 'Chinese'}.`;
   const num = (i, icon, done) => `<div class="num">${done ? ic('check', 's') : both ? i : ic(icon, 's')}</div>`;
   const instRow = !n.install ? '' : `<div class="nstep ${n.installed ? 'done' : !deferredInstall ? 'tall' : ''}">${num(1, 'download', n.installed)}
     <div class="l">${n.installed ? 'Added to your home screen' : 'Add to home screen'}<small>${n.installed ? 'Open it from there any time' : 'Opens full screen, like a real app'}</small>
@@ -1326,9 +1600,9 @@ function renderNudge() {
     ${!n.notifOn && !iosWait && !blocked ? `<button class="btn sm ${both ? 'jade' : ''}" id="nuNotif">Turn on</button>` : ''}</div>`;
   const allDone = (!n.install || n.installed) && (!n.notif || n.notifOn);
   openSheet(`<div class="nudge"><div class="art">${bust(allDone ? 'cheer' : mood)}</div>
-    <div class="zh">${zh}</div><div class="py">${py}</div><div class="en">${en}</div>
+    <div class="zh">${zh}</div>${py ? `<div class="py">${py}</div>` : ''}<div class="en">${en}</div>
     <p class="sub">${sub}</p><div class="nsteps">${instRow}${notifRow}</div>
-    <button class="btn ${allDone ? 'jade' : 'ghost'} wide" id="nuLater">${allDone ? '太好了！ Great!' : 'Not now'}</button></div>`);
+    <button class="btn ${allDone ? 'jade' : 'ghost'} wide" id="nuLater">${allDone ? (isOm() ? 'Baay’ee gaarii! Great!' : '太好了！ Great!') : 'Not now'}</button></div>`);
   if ($('#nuInst')) $('#nuInst').onclick = async () => {
     if (await installNow()) { n.installed = true; appOnPhone = true; SFX.play('word'); }
     renderNudge();
@@ -1367,7 +1641,7 @@ if ('serviceWorker' in navigator) {
 }
 // Sounds never play over 小月's voice or while the microphone is listening.
 SFX.quiet = () => !!rec || (audioEl && !audioEl.paused && !audioEl.ended) || ('speechSynthesis' in window && speechSynthesis.speaking);
-sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && SIGNED) { resetLocal(); showAuth('login'); } });
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && SIGNED) { resetLocal(); applyTheme(); showAuth('login'); } });
 updateAct();
 boot();
 </script>

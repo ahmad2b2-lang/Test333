@@ -1,7 +1,7 @@
 {
-  "name": "小月 · Chinese Companion",
-  "short_name": "Xiǎo Yuè",
-  "description": "Your AI Mandarin tutor and chat friend. Learn Chinese from the basics, one little chat at a time.",
+  "name": "Talk Buddy · Chinese & Afaan Oromoo",
+  "short_name": "Talk Buddy",
+  "description": "Your friendly AI language tutor and chat buddy. Learn Chinese with 小月 or Afaan Oromoo with Hawwii, one little chat at a time.",
   "id": "/chinese/",
   "start_url": "/chinese/",
   "scope": "/chinese/",
