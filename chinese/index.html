@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 /* ---------- shell ---------- */
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 header{padding:calc(var(--st) + 10px) 16px 10px;display:flex;align-items:center;gap:12px;background:rgba(246,242,234,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex:none;z-index:2}
-.av{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9645a,var(--ver) 60%,var(--ver2));color:#fff8ef;display:grid;place-items:center;font:600 21px/1 var(--zh);flex:none;position:relative}
+.av{width:44px;height:44px;border-radius:50%;flex:none;position:relative;box-shadow:0 2px 8px rgba(60,30,20,.12)}
 .av::after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:#3aa784;border:2.5px solid var(--paper);right:-2px;bottom:-1px}
 .who{flex:1;min-width:0}
 .who b{display:flex;align-items:baseline;gap:7px;font:700 18px/1.2 var(--zh)}
@@ -85,8 +85,13 @@ nav .badge{position:absolute;top:0;left:calc(50% + 8px);background:var(--ver);co
 .day::before,.day::after{content:"";flex:1;height:1px;background:var(--line)}
 .me{align-self:flex-end;max-width:80%;background:var(--ink);color:#fbf7f1;padding:10px 14px;border-radius:20px 20px 6px 20px;white-space:pre-wrap;word-break:break-word;font-size:16px}
 .me.zhtxt{font-family:var(--zh);font-size:18px}
-.trow{display:flex;gap:8px;align-items:flex-end;max-width:94%}
-.tav{width:28px;height:28px;border-radius:50%;background:var(--ver);color:#fff8ef;font:600 14px/28px var(--zh);text-align:center;flex:none;margin-bottom:2px}
+.trow{display:flex;gap:7px;align-items:flex-end;max-width:94%}
+.tav{width:38px;height:38px;border-radius:50%;flex:none;margin-bottom:0;box-shadow:0 2px 6px rgba(60,30,20,.12)}
+.tav svg,.av svg{width:100%;height:100%;display:block}
+.tav.pop svg{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.art{display:block;margin:0 auto}
+.art svg{width:100%;height:100%;display:block}
 .tav.ghost{visibility:hidden}
 .tu{flex:1;min-width:0;background:var(--card);border-radius:20px 20px 20px 6px;padding:12px 14px 10px;box-shadow:var(--sh)}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--jade);letter-spacing:.02em;margin-bottom:6px}
@@ -133,7 +138,7 @@ rt{font:500 11.5px/1 var(--ui);color:var(--ver);letter-spacing:0;opacity:.85}
 .sys p{margin:4px 0 12px;color:var(--ink2);font-size:14px}
 .sys .row{justify-content:center}
 .sys.welcome{background:none;box-shadow:none;padding-top:40px}
-.sys.welcome .moon{margin:0 auto 16px}
+.sys.welcome .art{width:170px;height:196px;margin:0 auto 10px}
 .sys.welcome b{font-size:20px}
 .starters{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .starters button{background:var(--card);box-shadow:var(--sh);border-radius:16px;padding:12px 14px;text-align:left;font-size:14.5px;display:flex;align-items:center;gap:10px}
@@ -324,7 +329,7 @@ rt{font:500 11.5px/1 var(--ui);color:var(--ver);letter-spacing:0;opacity:.85}
 
 <!-- ============ PIN lock ============ -->
 <section id="lock" class="hidden">
-  <div class="moon">月</div>
+  <div class="art" id="lockArt" style="width:150px;height:172px"></div>
   <div class="hi" id="lockTitle">你好</div>
   <div class="hipy" id="lockPy">nǐ hǎo</div>
   <p id="lockSub">Enter your 4-digit PIN</p>
@@ -336,7 +341,7 @@ rt{font:500 11.5px/1 var(--ui);color:var(--ver);letter-spacing:0;opacity:.85}
 <!-- ============ App ============ -->
 <section id="app" class="hidden">
   <header id="hdr">
-    <div class="av" id="hAv">月</div>
+    <div class="av" id="hAv"></div>
     <div class="who"><b id="hName">小月 <span>Xiǎo Yuè</span></b><small id="hSub">HSK 1</small></div>
     <button class="pill" id="sceneBtn"><i data-ic="mask" data-c="s"></i>Scenes</button>
   </header>
@@ -368,6 +373,7 @@ rt{font:500 11.5px/1 var(--ui);color:var(--ver);letter-spacing:0;opacity:.85}
 <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
 <div id="toast"></div>
 
+<script src="tutor-art.js"></script>
 <script>
 'use strict';
 const API = 'https://bhfgwlkzkbwcwyoypwhy.supabase.co/functions/v1/zh-tutor';
@@ -446,12 +452,25 @@ const resolveDisp = (v, kind) => v !== 'auto' ? v : kind === 'py' ? (S.profile.l
 function saveSession() { LS.set('zh_session', S.session); renderBanner(); }
 const tutorName = () => (S.settings && S.settings.tutor_name) || '小月';
 const avChar = () => [...tutorName()].pop() || '月';
+const face = (mood) => window.tutorArt ? tutorArt(mood || 'smile', { crop: 'head', bg: true }) : esc(avChar());
+const bust = (mood) => window.tutorArt ? tutorArt(mood || 'wave', { bg: true }) : '';
+function moodOf(m) {
+  const d = m.data || {};
+  if (d.level_result) return d.level_result.passed ? 'cheer' : 'smile';
+  if (d.placement) return 'happy';
+  if (d.mood) return d.mood;
+  if (d.correction) return 'think';
+  if (m.mode === 'checkin') return 'wave';
+  if (m.mode === 'weekly') return 'happy';
+  return 'smile';
+}
 
 // ---------- PIN lock ----------
 let pin = '', pinStage = 'login', firstPin = '';
 function showLock(hasPin) {
   $('#app').classList.add('hidden'); $('#lock').classList.remove('hidden');
   pinStage = hasPin ? 'login' : 'create'; pin = ''; firstPin = '';
+  $('#lockArt').innerHTML = bust('wave');
   $('#lockTitle').textContent = hasPin ? '欢迎回来' : '你好';
   $('#lockPy').textContent = hasPin ? 'huānyíng huílái · welcome back' : 'nǐ hǎo · hello';
   $('#lockSub').textContent = hasPin ? 'Enter your PIN' : 'Create a 4-digit PIN to keep your chats private';
@@ -510,7 +529,7 @@ async function boot() {
 function applyHeader() {
   const n = tutorName();
   $('#hName').innerHTML = n === '小月' ? '小月 <span>Xiǎo Yuè</span>' : esc(n);
-  $('#hAv').textContent = avChar();
+  $('#hAv').innerHTML = face(new Date().getHours() >= 22 || new Date().getHours() < 6 ? 'sleepy' : 'smile');
   $('#hSub').innerHTML = `HSK ${S.profile.level} · your Chinese tutor${S.streak ? ` <span class="fl">${ic('flame', 'xs')}${S.streak}</span>` : ''}`;
   renderChatClassesOnly();
   renderBanner();
@@ -558,7 +577,7 @@ function tutorHtml(m, grouped) {
     const l0 = (d.lines || [])[0] || {};
     h += `<div class="nws"><span class="nwl">New</span>${d.new.map(w => `<button class="nw" data-nw='${esc(JSON.stringify([w.hanzi, w.pinyin, w.english, l0.zh || '', l0.en || '']))}'><span class="zh">${esc(w.hanzi)}</span>${esc(w.pinyin)}${ic('check', 'xs')}</button>`).join('')}</div>`;
   }
-  return `<div class="trow" data-id="${m.id}"><div class="tav${grouped ? ' ghost' : ''}">${esc(avChar())}</div><div class="tu">${h}</div></div>`;
+  return `<div class="trow" data-id="${m.id}"><div class="tav${grouped ? ' ghost' : ''}">${grouped ? '' : face(moodOf(m))}</div><div class="tu">${h}</div></div>`;
 }
 function extraCards(m) {
   const d = m.data || {};
@@ -597,7 +616,7 @@ function sessionCard() {
   if (s.mode === 'roleplay' && d.scene_done) return `<div class="sys"><div class="sic g">${ic('star')}</div><b>Scene complete</b><p>Nice work! Ready to go back to our normal chat?</p><button class="btn jade" data-act="endSession">Back to chat</button></div>`;
   if (s.mode === 'levelcheck' && d.level_result) return `<div class="sys"><button class="btn jade" data-act="endSession">Back to chat</button></div>`;
   if (s.mode === 'chat' && S.profile.placement_done && notifNeeded()) return `<div class="sys"><div class="sic v">${ic('bell')}</div><b>Let ${esc(tutorName())} message you</b><p>Turn on notifications and I'll check in at random times for a little chat in Chinese.</p><div class="row"><button class="btn ghost sm" data-act="notifLater">Not now</button><button class="btn sm" data-act="notifOn">Turn on</button></div></div>`;
-  if (!S.messages.length && s.mode === 'chat') return `<div class="sys welcome"><div class="moon">${esc(avChar())}</div><b>Say hello to ${esc(tutorName())}</b><p>Write in Chinese, pinyin or English. Tap any word to hear it.</p><div class="starters">${STARTERS.map((x, i) => `<button data-start="${i}">${x[0] ? `<span class="zh">${x[0]}</span>` : ''}<span>${esc(x[1])}</span>${ic('chev', 's')}</button>`).join('')}</div></div>`;
+  if (!S.messages.length && s.mode === 'chat') return `<div class="sys welcome"><div class="art">${bust('wave')}</div><b>Say hello to ${esc(tutorName())}</b><p>Write in Chinese, pinyin or English. Tap any word to hear it.</p><div class="starters">${STARTERS.map((x, i) => `<button data-start="${i}">${x[0] ? `<span class="zh">${x[0]}</span>` : ''}<span>${esc(x[1])}</span>${ic('chev', 's')}</button>`).join('')}</div></div>`;
   return '';
 }
 function notifNeeded() { return 'Notification' in window && 'PushManager' in window && Notification.permission === 'default' && !LS.get('zh_notif_later'); }
@@ -607,7 +626,9 @@ function appendMsg(m) {
   const box = $('#msgs');
   box.querySelectorAll('.sys:not(.keep)').forEach(e => e.remove());
   box.insertAdjacentHTML('beforeend', msgHtml(m, prev) + sessionCard());
-  return box.querySelector(`.trow[data-id="${m.id}"]`);
+  const el = box.querySelector(`.trow[data-id="${m.id}"]`);
+  if (el) el.querySelector('.tav')?.classList.add('pop');
+  return el;
 }
 function scrollToMsg(el) {
   const box = $('#msgs');
@@ -616,7 +637,7 @@ function scrollToMsg(el) {
 }
 function showTyping(on) {
   const box = $('#msgs'), t = $('#typing');
-  if (on && !t) { box.insertAdjacentHTML('beforeend', `<div class="trow" id="typing"><div class="tav">${esc(avChar())}</div><div class="tu typ"><div class="typing"><i></i><i></i><i></i></div></div></div>`); box.scrollTop = box.scrollHeight; }
+  if (on && !t) { box.insertAdjacentHTML('beforeend', `<div class="trow" id="typing"><div class="tav">${face('think')}</div><div class="tu typ"><div class="typing"><i></i><i></i><i></i></div></div></div>`); box.scrollTop = box.scrollHeight; }
   if (!on && t) t.remove();
 }
 
@@ -884,7 +905,7 @@ function drawCard() {
   const f = $('#flash');
   if (FC.i >= FC.list.length) {
     f.innerHTML = `<div class="top"><button class="x" id="fcX">${ic('x', 's')}</button><div class="bar"><i style="width:100%"></i></div><span class="cnt"></span></div>
-      <div id="fcard"><div class="moon" style="width:76px;height:76px;font-size:36px">棒</div><div style="font-size:22px;font-weight:800;margin-top:16px">All done!</div><div style="color:var(--ink2);margin-top:4px">${FC.done} reviewed${FC.again ? ` · ${FC.again} to see again soon` : ''}</div><div class="zh" style="font-size:22px;margin-top:16px">太棒了！</div><div style="color:var(--ver);font-weight:600">tài bàng le · awesome!</div></div>
+      <div id="fcard"><div class="art" style="width:130px;height:150px">${bust('cheer')}</div><div style="font-size:22px;font-weight:800;margin-top:16px">All done!</div><div style="color:var(--ink2);margin-top:4px">${FC.done} reviewed${FC.again ? ` · ${FC.again} to see again soon` : ''}</div><div class="zh" style="font-size:22px;margin-top:16px">太棒了！</div><div style="color:var(--ver);font-weight:600">tài bàng le · awesome!</div></div>
       <button class="btn ink wide" id="fcBack">Back to my words</button>`;
     $('#fcX').onclick = $('#fcBack').onclick = closeReview; return;
   }

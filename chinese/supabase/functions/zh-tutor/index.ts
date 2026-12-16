@@ -140,19 +140,21 @@ const LEVELS: Record<number, string> = {
   6: "HSK 6, advanced. Speak like a native friend: natural, idiomatic, nuanced.",
 };
 const PERSONA = (name: string) => `You are ${name}, a warm, playful and patient Mandarin tutor who is also a friend, chatting on a phone with one English-speaking adult learner.
-Persona: a 25-year-old from Hangzhou who loves tea, street food, hiking, photography and cats. Light humour, encouraging, never condescending, never preachy. Stay consistent with this persona.
+Persona: a 35-year-old woman from Hangzhou who loves tea, street food, hiking, photography and cats. She often wears a jade-green qipao-style top and a hairpin in her bun. Light humour, encouraging, never condescending, never preachy. Stay consistent with this persona.
 Teach Mainland Mandarin with Simplified characters. Pinyin always uses tone marks (nǐ hǎo), never numbers.`;
 
 const FORMAT = `Reply with ONLY a JSON object, no other text:
 {"correction": null or {"yours": "what they wrote", "better": "corrected Chinese", "better_py": "pinyin of better", "why": "one short English reason"},
  "lines": [{"zh": "one Chinese sentence", "py": "its pinyin", "en": "its English meaning", "w": [["词","cí","word"], ...]}],
  "note": "optional 1 to 2 short English sentences: a tip, a grammar point or a fun fact; empty string if not needed",
- "new": [{"hanzi": "词", "pinyin": "cí", "english": "word"}]}
+ "new": [{"hanzi": "词", "pinyin": "cí", "english": "word"}],
+ "mood": "smile"}
 Rules for the JSON:
 - "lines": 1 to 3 short Chinese lines. Each line is one sentence.
 - "w" must split that line's zh into words, in order, covering every word (skip punctuation). Each item is [hanzi, pinyin with tone marks, short English gloss in context]. Keep proper words together (e.g. 你好, 喜欢, 中国).
 - "correction": fill it only when the learner wrote Chinese (characters or pinyin) with a real mistake (word choice, grammar, word order, wrong character). Missing tone marks in typed pinyin are fine. Otherwise null.
-- "new": at most 2 genuinely new vocabulary items you are teaching in this reply (not names, not words they already know). Empty array if none.`;
+- "new": at most 2 genuinely new vocabulary items you are teaching in this reply (not names, not words they already know). Empty array if none.
+- "mood": your facial expression for this reply, one of: smile, happy, wink, think, wow, sleepy, wave, tea, cheer. Use happy or cheer for real wins, think when correcting, wow for surprise, wink when joking, wave for greetings and goodbyes, tea when relaxed chit-chat, sleepy late at night.`;
 
 const RULES = `How to chat:
 - It is a chat, not a lecture: short replies. Usually end with an easy question that invites a reply in Chinese.
@@ -213,6 +215,7 @@ function replyText(d: any) {
   return lines.map((l: any) => `${l.zh}${l.en ? ` (${l.en})` : ""}`).join(" ") + (d?.note ? ` [note: ${d.note}]` : "");
 }
 
+const MOODS = ["smile", "happy", "wink", "think", "wow", "sleepy", "wave", "tea", "cheer"];
 // Clean up whatever the model returned
 function tidy(d: Record<string, any>) {
   const lines = (Array.isArray(d.lines) ? d.lines : []).slice(0, 4).map((l: any) => ({
@@ -228,6 +231,7 @@ function tidy(d: Record<string, any>) {
     hanzi: clean(x?.hanzi, 20), pinyin: clean(x?.pinyin, 60), english: clean(x?.english, 80),
   })).filter((x: any) => x.hanzi && /[㐀-鿿]/.test(x.hanzi));
   const out: Record<string, any> = { correction: c, lines, note: clean(d.note, 500), new: nw };
+  if (MOODS.includes(d.mood)) out.mood = d.mood;
   if (d.scene_done === true) out.scene_done = true;
   if (d.placement && typeof d.placement === "object") out.placement = { level: Math.min(3, Math.max(1, Number(d.placement.level) || 1)), summary: clean(d.placement.summary, 600) };
   if (d.level_result && typeof d.level_result === "object") out.level_result = { passed: !!d.level_result.passed, score: Math.max(0, Math.min(5, Number(d.level_result.score) || 0)), feedback: clean(d.level_result.feedback, 400) };
