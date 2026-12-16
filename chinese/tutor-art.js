@@ -3,8 +3,8 @@
 // Moods: smile, happy, wink, think, wow, sleepy, proud. Poses (bust only): wave, tea, cheer.
 (function () {
   const C = {
-    skin: '#f3cdaa', skinSh: '#e5ad87', blush: '#ee9a8c', hair: '#2a1d1b', hairHi: '#4a3530',
-    brow: '#3a2723', lip: '#b9504b', lipIn: '#8e3433', eye: '#2a1d1b',
+    skin: '#f3cdaa', skinSh: '#e5ad87', blush: '#eaa08e', hair: '#2a1d1b', hairHi: '#4a3530',
+    brow: '#3a2723', lip: '#d9937f', lipIn: '#7b3a33', mouth: '#8f4c40', eye: '#2a1d1b',
     robe: '#2b7a68', robeSh: '#23665a', robeHi: '#3a8f7b', trim: '#c8453b', gold: '#e2b552', pearl: '#fff8ec',
     jade: '#5fb59a', cup: '#fffaf2', cupBand: '#2b7a68', blossom: '#f3b7c0', blossomC: '#e9c46a', bg: '#f7e4df',
   };
@@ -13,14 +13,14 @@
   function eyes(m, id) {
     const L = 84, R = 116, Y = 93;
     const almond = (x) => `M${x - 10} ${Y} Q${x} ${Y - 8.5} ${x + 10} ${Y} Q${x} ${Y + 5.5} ${x - 10} ${Y} Z`;
-    const lid = (x) => `<path d="M${x - 11} ${Y + 0.5} Q${x} ${Y - 9.5} ${x + 11} ${Y - 0.5}" fill="none" stroke="${C.eye}" stroke-width="2.6" stroke-linecap="round"/>`;
+    const lid = (x) => `<path d="M${x - 11} ${Y + 0.5} Q${x} ${Y - 9.5} ${x + 11} ${Y - 0.5}" fill="none" stroke="${C.eye}" stroke-width="2.2" stroke-linecap="round"/>`;
     const lash = (x, dir) => `<path d="M${x + dir * 10} ${Y - 1} l${dir * 3} -2.5" stroke="${C.eye}" stroke-width="2" stroke-linecap="round"/>`;
     const open = (x, dx = 0, dy = 0, r = 5.2) => `<clipPath id="e${id}${x}"><path d="${almond(x)}"/></clipPath>
       <path d="${almond(x)}" fill="#fff"/>
       <g clip-path="url(#e${id}${x})"><circle cx="${x + dx}" cy="${Y - 1 + dy}" r="${r}" fill="#4b302a"/><circle cx="${x + dx}" cy="${Y - 1 + dy}" r="${r * 0.55}" fill="${C.eye}"/>
-      <circle cx="${x + dx + 1.8}" cy="${Y - 2.8 + dy}" r="1.6" fill="#fff"/></g>${lid(x)}${lash(x, x < 100 ? -1 : 1)}`;
+      <circle cx="${x + dx + 1.8}" cy="${Y - 2.8 + dy}" r="1.6" fill="#fff"/></g>${lid(x)}`;
     const arc = (x) => `<path d="M${x - 9} ${Y + 1} Q${x} ${Y - 7} ${x + 9} ${Y + 1}" fill="none" stroke="${C.eye}" stroke-width="2.8" stroke-linecap="round"/>`;
-    const sleepy = (x) => `<path d="M${x - 9} ${Y} Q${x} ${Y + 4.5} ${x + 9} ${Y}" fill="none" stroke="${C.eye}" stroke-width="2.6" stroke-linecap="round"/>${lash(x, x < 100 ? -1 : 1)}`;
+    const sleepy = (x) => `<path d="M${x - 9} ${Y} Q${x} ${Y + 4.5} ${x + 9} ${Y}" fill="none" stroke="${C.eye}" stroke-width="2.6" stroke-linecap="round"/>`;
     switch (m) {
       case 'happy': case 'cheer': return arc(L) + arc(R);
       case 'wink': return open(L) + arc(R);
@@ -41,14 +41,17 @@
     }
   }
   function mouth(m) {
+    // natural, no lipstick: a soft line for the mouth, a faint lower-lip tint, darker only when open
+    const line = (d, w = 2.2) => `<path d="${d}" fill="none" stroke="${C.mouth}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const lower = (d) => `<path d="${d}" fill="${C.lip}" opacity=".55"/>`;
     switch (m) {
       case 'happy': case 'cheer': case 'proud':
-        return `<path d="M89 114 Q100 115 111 114 Q110 127 100 127 Q90 127 89 114 Z" fill="${C.lipIn}"/><path d="M91 114.5 Q100 116 109 114.5 L108.5 117.5 Q100 119 91.5 117.5 Z" fill="#fff"/><path d="M93 124 Q100 128 107 124 Q100 126 93 124Z" fill="#e57f76"/>`;
-      case 'wow': return `<ellipse cx="100" cy="119" rx="5" ry="6" fill="${C.lipIn}"/><ellipse cx="100" cy="121.5" rx="3" ry="2.2" fill="#e57f76"/>`;
-      case 'think': return `<path d="M94 119 Q100 116.5 107 117.5 Q101 122 94 119 Z" fill="${C.lip}"/>`;
-      case 'sleepy': return `<path d="M93 117.5 Q100 116.5 107 117.5 Q100 122.5 93 117.5 Z" fill="${C.lip}"/>`;
-      case 'wink': return `<path d="M90 116 Q95 115 100 116.5 Q106 115 111 114.5 Q104 124.5 99 124 Q93 123 90 116 Z" fill="${C.lip}"/><path d="M90.5 116.3 Q100 119.5 110.5 114.8" fill="none" stroke="${C.lipIn}" stroke-width="1.4" stroke-linecap="round"/>`;
-      default: return `<path d="M89.5 116 Q95 114.5 100 116 Q105 114.5 110.5 116 Q105 124.5 100 124.5 Q95 124.5 89.5 116 Z" fill="${C.lip}"/><path d="M90 116.3 Q100 120 110 116.3" fill="none" stroke="${C.lipIn}" stroke-width="1.4" stroke-linecap="round"/><path d="M96 121.6 Q100 123 104 121.6" fill="none" stroke="#e8857c" stroke-width="1.3" stroke-linecap="round"/>`;
+        return `<path d="M91 115.5 Q100 117 109 115.5 Q107.5 125.5 100 125.5 Q92.5 125.5 91 115.5 Z" fill="${C.lipIn}"/><path d="M92.5 116 Q100 117.3 107.5 116 L107 118.3 Q100 119.5 93 118.3 Z" fill="#fff"/><path d="M95 123.2 Q100 126 105 123.2 Q100 124.6 95 123.2Z" fill="#c9776c"/>`;
+      case 'wow': return `<ellipse cx="100" cy="119.5" rx="3.6" ry="4.4" fill="${C.lipIn}"/>`;
+      case 'think': return line('M95 119.5 Q100 118 106 118');
+      case 'sleepy': return line('M96 119 Q100 120.5 104 119', 2);
+      case 'wink': return line('M93 118 Q100 122.5 108 116.5') + lower('M96 121.2 Q100 123.6 104 121 Q100 122.2 96 121.2Z');
+      default: return line('M92.5 117.5 Q100 123 107.5 117.5') + lower('M96 121.6 Q100 124 104 121.6 Q100 122.6 96 121.6Z');
     }
   }
   function blossom(x, y, s = 1) {
@@ -90,8 +93,8 @@
       <path d="M61 106 L61 112" stroke="${C.gold}" stroke-width="1.4"/><circle cx="61" cy="115" r="3.3" fill="${C.jade}"/>
       <path d="M139 106 L139 112" stroke="${C.gold}" stroke-width="1.4"/><circle cx="139" cy="115" r="3.3" fill="${C.jade}"/>
       <path d="M100 135 C82 135 67 122 64 102 C61 82 63 60 77 50 C87 43 113 43 123 50 C137 60 139 82 136 102 C133 122 118 135 100 135 Z" fill="${C.skin}"/>
-      <ellipse cx="78" cy="108" rx="7.5" ry="4.2" fill="${C.blush}" opacity="${m === 'happy' || m === 'cheer' || m === 'proud' ? .6 : .38}"/>
-      <ellipse cx="122" cy="108" rx="7.5" ry="4.2" fill="${C.blush}" opacity="${m === 'happy' || m === 'cheer' || m === 'proud' ? .6 : .38}"/>
+      <ellipse cx="78" cy="108" rx="7.5" ry="4.2" fill="${C.blush}" opacity="${m === 'happy' || m === 'cheer' || m === 'proud' ? .32 : .16}"/>
+      <ellipse cx="122" cy="108" rx="7.5" ry="4.2" fill="${C.blush}" opacity="${m === 'happy' || m === 'cheer' || m === 'proud' ? .32 : .16}"/>
       ${eyes(m, id)}${brows(m)}
       <path d="M100 99 Q98 106 100.5 108.5 Q102 109 103 108" fill="none" stroke="${C.skinSh}" stroke-width="2" stroke-linecap="round"/>
       ${mouth(m)}
