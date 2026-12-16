@@ -1,6 +1,6 @@
 // Talk Buddy service worker: install to home screen, open on a weak connection, show check-in notifications.
 // Only files in /chinese/ are cached (network first). Supabase, AI and audio requests are never touched.
-const CACHE = 'zh-app-v6';
+const CACHE = 'zh-app-v7';
 const SHELL = ['./', './index.html', './tutor-art.js', './hawwii-art.js', './sounds.js', './vendor/supabase.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png', './icons/tutor-192.png', './icons/hawwii-192.png'];
 
 self.addEventListener('install', e => {

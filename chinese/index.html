@@ -229,6 +229,9 @@ rt{font:500 11.5px/1 var(--ui);color:var(--ver);letter-spacing:0;opacity:.85}
 .audio button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:46px;border-radius:14px;background:var(--paper);font-weight:600;font-size:14.5px;color:var(--ink)}
 .audio button:active{background:var(--paper2)}
 .audio .zh{font-size:17px;font-weight:600}
+.steps{margin:0 0 16px;padding-left:22px;font-size:14.5px;color:var(--ink2)}
+.steps li{margin-bottom:8px;padding-left:2px}
+.steps b{color:var(--ink)}
 .ex{background:var(--paper);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:13.5px;color:var(--ink2)}
 .ex .l{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
 .ex .zh{font-size:19px;color:var(--ink)}
@@ -1201,10 +1204,28 @@ $('#hintBtn').addEventListener('click', async () => {
 
 // ---------- speech out ----------
 const audioCache = new Map();
-let zhVoice = null, audioEl = null;
+// The phone's own voice. Without a Mandarin voice installed, Android hands Chinese to its default (English) voice,
+// which can't read characters and says the same thing for every word, so we check first and explain how to fix it.
+let zhVoice = null, audioEl = null, voicesSeen = false, voiceHelpShown = false;
 function pickVoice() {
   const vs = speechSynthesis.getVoices();
-  zhVoice = vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang) && !/HK|TW/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
+  if (vs.length) voicesSeen = true;
+  const mandarin = vs.filter(v => /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang + v.name));
+  zhVoice = mandarin.find(v => /CN/i.test(v.lang) && v.localService) || mandarin.find(v => /CN/i.test(v.lang)) || mandarin[0] || null;
+  if (S.tab === 'set' && $('#vStatus')) renderSettings();
+}
+const ANDROID_TTS_STEPS = `<ol class="steps">
+  <li>Open your phone's <b>Settings</b> and search for <b>Text-to-speech</b>.</li>
+  <li>Set <b>Preferred engine</b> to <b>Speech Services by Google</b>. If it isn't there, install it from the Play Store.</li>
+  <li>Tap the <b>⚙</b> gear next to it, then <b>Install voice data</b>, then <b>Chinese (China)</b> · 中文(中国). Download it (it's free).</li>
+  <li>Close Talk Buddy completely (swipe it away), open it again and press <b>Test the voice</b> in Settings.</li></ol>`;
+function voiceHelp() {
+  voiceHelpShown = true;
+  openSheet(`<h3>Your phone needs a Chinese voice</h3>
+    <p class="sub">${zhVoice ? `${esc(tutorName())} is using the voice <b>${esc(zhVoice.name)}</b>. If it sounds wrong, install Google's Chinese voice:` : `This phone has no Mandarin voice yet, so it reads Chinese wrongly, often the same sound for every word. It takes about a minute to fix:`}</p>
+    ${IOS ? `<ol class="steps"><li>Open <b>Settings</b> → <b>Accessibility</b> → <b>Spoken Content</b> → <b>Voices</b>.</li><li>Choose <b>Chinese (China mainland)</b> and download a voice.</li><li>Open Talk Buddy again.</li></ol>` : ANDROID_TTS_STEPS}
+    <button class="btn ink wide" id="vhOk">OK</button>`);
+  $('#vhOk').onclick = closeSheet;
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 async function speak(text, slow) {
@@ -1218,10 +1239,11 @@ async function speak(text, slow) {
     if (src) { audioEl = new Audio(src); audioEl.play().catch(() => {}); return; }
   }
   if (!('speechSynthesis' in window)) return toast("This phone can't read aloud.");
+  if (!zhVoice) pickVoice();
+  if (!zhVoice && voicesSeen && !voiceHelpShown) return voiceHelp(); // don't play the wrong sound: explain once per visit
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'zh-CN'; if (zhVoice) u.voice = zhVoice;
   u.rate = slow ? 0.55 : 0.9;
-  if (!zhVoice && !LS.get('zh_voice_tip')) { LS.set('zh_voice_tip', 1); toast("No sound? Add a Chinese voice in your phone's Text-to-speech settings.", 5000); }
   speechSynthesis.speak(u);
 }
 
@@ -1429,6 +1451,7 @@ async function renderSettings() {
   <div class="set">
     <div class="si">${sic('vol', G, Gf)}<div class="l">Natural AI voice<small>${S.tts ? 'Clearer, more natural audio (small cost)' : 'Needs a Google Text-to-Speech key on Supabase. Using the phone voice for now.'}</small></div>${S.tts ? sw('natural_voice') : ''}</div>
     <div class="si">${sic('mic', R, Rf)}<div class="l">Test the voice<small class="zh" style="font-size:14px">你好！我是小月。</small></div><button class="btn ghost sm" id="vTest">${ic('vol', 'xs')}Play</button></div>
+    ${S.settings.natural_voice && S.tts ? '' : `<div class="si" id="vStatus">${sic('eye', zhVoice ? J : R, zhVoice ? Jf : Rf)}<div class="l">Phone voice<small>${zhVoice ? `Using ${esc(zhVoice.name)} (${esc(zhVoice.lang)})` : voicesSeen || !('speechSynthesis' in window) ? '<b style="color:var(--ver)">No Chinese voice on this phone.</b> Chinese will sound wrong until you add one.' : 'Checking…'}</small></div><button class="btn ${zhVoice ? 'ghost' : ''} sm" id="vHelp">${zhVoice ? 'Help' : 'Fix it'}</button></div>`}
   </div>`}
   <div class="sect">Tutor</div>
   <div class="set">
@@ -1466,7 +1489,8 @@ async function renderSettings() {
   $('#sfxVol').oninput = e => SFX.set({ vol: +e.target.value / 100 });
   $('#sfxVol').onchange = () => SFX.play('word');
   $('#sfxTry').onclick = () => { if (!SFX.on) return toast('Turn sound effects on first'); SFX.play('scene'); };
-  if ($('#vTest')) $('#vTest').onclick = () => speak('你好！我是小月。');
+  if ($('#vTest')) $('#vTest').onclick = () => { voiceHelpShown = false; speak('你好！我是小月。'); };
+  if ($('#vHelp')) $('#vHelp').onclick = voiceHelp;
   $('#pathBtn').onclick = () => showPaths(true);
   $('#ciNow').onclick = async () => {
     if ((await pushState()) !== 'on') return toast('Turn on notifications first');
