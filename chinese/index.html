@@ -35,23 +35,40 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .i{width:22px;height:22px;flex:none;display:block}
 .i.s{width:18px;height:18px}.i.xs{width:15px;height:15px}
 
-/* ---------- lock ---------- */
-#lock{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 70% at 50% 0%,#fbf8f2 0%,var(--paper) 60%)}
-.moon{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9645a,var(--ver) 55%,var(--ver2));display:grid;place-items:center;color:#fff8ef;font:600 46px/1 var(--zh);box-shadow:0 10px 30px rgba(200,69,59,.28),inset 0 -6px 14px rgba(0,0,0,.12)}
-#lock .hi{font:700 34px/1.1 var(--zh);margin:22px 0 2px}
-#lock .hipy{color:var(--ver);font-weight:600;letter-spacing:.02em}
-#lockSub{color:var(--ink2);margin:14px 0 0;text-align:center;max-width:280px}
-.dots{display:flex;gap:16px;margin:22px 0 6px}
+/* ---------- sign in / sign up (same flow as the Quran app) ---------- */
+#auth{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(120% 70% at 50% 0%,#fbf8f2 0%,var(--paper) 60%)}
+.aw{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 16px) 18px calc(var(--sb) + 18px)}
+#authArt{width:112px;height:129px}
+#auth .hi{font:700 28px/1.15 var(--zh);margin:8px 0 2px;text-align:center}
+#auth .hipy{color:var(--ver);font-weight:600;font-size:14px;letter-spacing:.01em;text-align:center}
+.acard{width:100%;max-width:360px;background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:12px 14px 14px;margin-top:14px}
+.atabs{display:grid;grid-template-columns:1fr 1fr;background:var(--paper2);border-radius:14px;padding:4px;margin-bottom:10px}
+.atabs button{padding:9px;border-radius:11px;font-weight:700;font-size:14.5px;color:var(--ink2);transition:.15s}
+.atabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(60,40,20,.1)}
+#fUser{width:100%;font:500 16px var(--ui);padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);outline:none;-webkit-user-select:text;user-select:text}
+#fUser:focus{border-color:var(--ink)}
+#fUser::placeholder{color:#a99f95}
+.pstat{display:flex;align-items:center;justify-content:center;gap:8px;min-height:22px;margin:12px 0 2px;font-size:14px;font-weight:600;color:var(--ink2);text-align:center}
+.pstat .link{color:var(--ver);font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#authErr{color:var(--ver);margin:0}
+#authErr:empty{display:none}
+.pstat:has(#authErr:not(:empty)) #pinLabel,.pstat:has(#authErr:not(:empty)) #pinRestart{display:none}
+.dots{display:flex;justify-content:center;gap:13px;height:16px;margin:6px 0 10px}
 .dots i{width:13px;height:13px;border-radius:50%;background:var(--paper2);box-shadow:inset 0 0 0 1.5px #d8cdbf;transition:.15s}
 .dots i.on{background:var(--ink);box-shadow:none;transform:scale(1.1)}
 .dots.shake{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-#lockMsg{min-height:22px;color:var(--ver);font-size:14px;font-weight:600}
-.pad{display:grid;grid-template-columns:repeat(3,74px);gap:14px 22px;margin-top:10px}
-.pad button{height:74px;border-radius:50%;font-size:27px;font-weight:500;color:var(--ink);transition:background .12s}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto 12px}
+.pad button{height:54px;border-radius:16px;font-size:24px;font-weight:600;color:var(--ink);background:var(--paper);transition:background .12s}
 .pad button:active{background:var(--paper2)}
-.pad .blank{visibility:hidden}
-.pad .del{display:grid;place-items:center;color:var(--ink2)}
+.pad .soft{font-size:14px;font-weight:600;color:var(--ink2);background:none;display:grid;place-items:center}
+#authGo{width:100%;padding:14px}
+#authGo:disabled{opacity:1;background:#bdb4aa}
+.pinin{width:100%;margin-bottom:10px;font:600 18px var(--ui);letter-spacing:.3em;text-align:center;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;outline:none;-webkit-user-select:text;user-select:text}
+.pinin:focus{border-color:var(--ink)}
+.pinin::placeholder{letter-spacing:0;font-weight:500;font-size:15px;color:#a99f95}
+.afoot{color:var(--muted);font-size:12.5px;text-align:center;margin-top:12px;max-width:300px;line-height:1.45}
+@media (max-height:720px){#authArt{width:84px;height:97px}#auth .hi{font-size:24px}.pad button{height:48px}}
 
 /* ---------- shell ---------- */
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
@@ -327,15 +344,22 @@ rt{font:500 11.5px/1 var(--ui);color:var(--ver);letter-spacing:0;opacity:.85}
 </head>
 <body>
 
-<!-- ============ PIN lock ============ -->
-<section id="lock" class="hidden">
-  <div class="art" id="lockArt" style="width:150px;height:172px"></div>
-  <div class="hi" id="lockTitle">你好</div>
-  <div class="hipy" id="lockPy">nǐ hǎo</div>
-  <p id="lockSub">Enter your 4-digit PIN</p>
-  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
-  <div id="lockMsg"></div>
-  <div class="pad" id="pad"></div>
+<!-- ============ Sign in / sign up ============ -->
+<section id="auth" class="hidden">
+  <div class="aw">
+    <div class="art" id="authArt"></div>
+    <div class="hi" id="authHi">你好！</div>
+    <div class="hipy" id="authPy">nǐ hǎo · learn Chinese with 小月</div>
+    <form class="acard" id="authForm" novalidate>
+      <div class="atabs" role="tablist"><button type="button" id="tabLogin" class="on">Log in</button><button type="button" id="tabSignup">New account</button></div>
+      <input id="fUser" placeholder="Username" aria-label="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" enterkeyhint="next" dir="auto">
+      <div class="pstat"><span id="pinLabel">Your PIN</span><button class="link" id="pinRestart" type="button" hidden>Change PIN</button><p id="authErr" role="alert"></p></div>
+      <div class="dots" id="dots" aria-live="polite"></div>
+      <div class="pad" id="pad"></div>
+      <button class="btn ink" id="authGo" type="submit">Log in</button>
+    </form>
+    <p class="afoot" id="authFoot">No email needed. Just pick a username and a PIN you'll remember.</p>
+  </div>
 </section>
 
 <!-- ============ App ============ -->
@@ -373,10 +397,16 @@ rt{font:500 11.5px/1 var(--ui);color:var(--ver);letter-spacing:0;opacity:.85}
 <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
 <div id="toast"></div>
 
+<script src="vendor/supabase.js"></script>
 <script src="tutor-art.js"></script>
+<script src="sounds.js"></script>
 <script>
 'use strict';
-const API = 'https://bhfgwlkzkbwcwyoypwhy.supabase.co/functions/v1/zh-tutor';
+const SB_URL = 'https://bhfgwlkzkbwcwyoypwhy.supabase.co';
+const SB_KEY = 'sb_publishable_9YylflVQca-62NHsBKSTeA_GY896nj3';
+const API = SB_URL + '/functions/v1/zh-tutor';
+const EMAIL_DOMAIN = 'learners.chinese-companion.local'; // hidden; learners only ever see usernames
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'chinese-companion-auth' } });
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)), del: k => localStorage.removeItem(k) };
@@ -420,7 +450,8 @@ const ICON = {
 const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ''}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e => e.outerHTML = ic(e.dataset.ic, e.dataset.c || ''));
 
-let TOKEN = LS.get('zh_token');
+let SIGNED = false;
+LS.del('zh_token');
 const S = { settings: null, profile: { level: 1, placement_done: false }, messages: [], due: 0, words: 0, streak: 0, vapid: null, tts: false,
   saved: new Set(), session: LS.get('zh_session') || { mode: 'chat', scene: null, since: 0, label: '' }, busy: false, tab: 'chat', wf: 'all' };
 
@@ -436,7 +467,10 @@ function toast(m, ms = 2600) { const t = $('#toast'); t.textContent = m; t.class
 async function api(action, body = {}) {
   if (!navigator.onLine) return { ok: false, error: 'offline' };
   try {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, token: TOKEN, ...body }) });
+    const { data } = await sb.auth.getSession();
+    const tok = data.session && data.session.access_token;
+    if (!tok) { signOut(true); return { ok: false, error: 'auth' }; }
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + tok }, body: JSON.stringify({ action, ...body }) });
     const j = await r.json().catch(() => ({ ok: false, error: 'server' }));
     if (j.error === 'auth') signOut(true);
     return j;
@@ -444,7 +478,7 @@ async function api(action, body = {}) {
 }
 const ERR = {
   ai_key: "The DeepSeek key isn't set up on Supabase yet.", ai_bad_key: 'The DeepSeek key was rejected. Please check it on Supabase.',
-  ai_balance: 'The DeepSeek account is out of credit.', ai_limit: 'Daily AI limit reached. Raise it in Settings or chat again tomorrow.',
+  ai_balance: 'The DeepSeek account is out of credit.', ai_limit: "That's all the chatting for today. Come back tomorrow!", tts_limit: 'The natural voice is resting for today. Using the phone voice.',
   offline: "You're offline. Check your connection.", ai_down: "Couldn't reach the tutor. Please try again.", server: 'Something went wrong. Please try again.',
 };
 const errMsg = e => ERR[e] || ERR.server;
@@ -465,56 +499,134 @@ function moodOf(m) {
   return 'smile';
 }
 
-// ---------- PIN lock ----------
-let pin = '', pinStage = 'login', firstPin = '';
-function showLock(hasPin) {
-  $('#app').classList.add('hidden'); $('#lock').classList.remove('hidden');
-  pinStage = hasPin ? 'login' : 'create'; pin = ''; firstPin = '';
-  $('#lockArt').innerHTML = bust('wave');
-  $('#lockTitle').textContent = hasPin ? '欢迎回来' : '你好';
-  $('#lockPy').textContent = hasPin ? 'huānyíng huílái · welcome back' : 'nǐ hǎo · hello';
-  $('#lockSub').textContent = hasPin ? 'Enter your PIN' : 'Create a 4-digit PIN to keep your chats private';
-  $('#lockMsg').textContent = '';
+// ---------- sign in / sign up (username + PIN, same as the Quran app) ----------
+// These three must match the zh-signup function.
+const normalizeName = u => u.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+async function emailFor(u) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u));
+  const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  return `u${hex.slice(0, 40)}@${EMAIL_DOMAIN}`;
+}
+const passwordFor = pin => `zh-pin-${pin}`;
+const PIN_MIN = 4, PIN_MAX = 8;
+let authMode = 'login', pin = '', firstPin = null;
+
+function showAuth(mode) {
+  SIGNED = false;
+  $('#app').classList.add('hidden'); $('#flash').classList.add('hidden'); closeSheet();
+  $('#auth').classList.remove('hidden');
+  $('#authArt').innerHTML = bust('wave');
+  setMode(mode || (LS.get('zh_has_account') ? 'login' : 'signup'));
+}
+function drawDots() {
+  const d = $('#dots'), n = Math.max(PIN_MIN, pin.length);
+  d.innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('');
+  $('#authGo').disabled = pin.length < PIN_MIN;
+}
+function setPinStep() {
+  const up = authMode === 'signup';
+  $('#pinLabel').textContent = !up ? 'Your PIN' : firstPin === null ? 'Choose a PIN (4 to 8 digits)' : 'Type the same PIN again';
+  $('#authGo').textContent = !up ? 'Log in' : firstPin === null ? 'Next' : 'Create my account';
+  $('#pinRestart').hidden = !(up && firstPin !== null);
+  pin = ''; drawDots();
+}
+function setMode(m) {
+  authMode = m; firstPin = null;
+  $('#tabLogin').classList.toggle('on', m === 'login');
+  $('#tabSignup').classList.toggle('on', m === 'signup');
+  $('#fUser').placeholder = m === 'signup' ? 'Choose a username' : 'Username';
+  $('#authHi').textContent = m === 'signup' ? '你好！' : '欢迎回来';
+  $('#authPy').textContent = m === 'signup' ? 'nǐ hǎo · learn Chinese with 小月' : 'huānyíng huílái · welcome back';
+  $('#authFoot').textContent = m === 'signup' ? "No email needed. Just pick a username and a PIN you'll remember." : 'New here? Tap “New account”.';
+  $('#authErr').textContent = '';
+  setPinStep();
+}
+function authFail(msg) {
+  $('#authErr').textContent = msg; SFX.play('wrong');
+  const d = $('#dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+}
+$('#tabLogin').onclick = () => setMode('login');
+$('#tabSignup').onclick = () => setMode('signup');
+$('#pinRestart').onclick = () => { firstPin = null; $('#authErr').textContent = ''; setPinStep(); };
+$('#pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 'clear', 0, 'back'].map(k =>
+  k === 'clear' ? '<button type="button" class="soft" data-k="clear" aria-label="Clear">Clear</button>'
+  : k === 'back' ? `<button type="button" class="soft" data-k="back" aria-label="Delete">${ic('del')}</button>`
+  : `<button type="button" data-k="${k}">${k}</button>`).join('');
+function pressKey(k) {
+  if (k === 'back') pin = pin.slice(0, -1);
+  else if (k === 'clear') pin = '';
+  else if (/^[0-9]$/.test(k) && pin.length < PIN_MAX) { pin += k; SFX.play('key'); }
+  $('#authErr').textContent = '';
   drawDots();
 }
-function drawDots() { [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i < pin.length)); }
-function shake(m) { $('#lockMsg').textContent = m; const d = $('#dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); pin = ''; drawDots(); }
-$('#pad').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'del'].map(k => k === 'del' ? `<button class="del" data-k="del" aria-label="Delete">${ic('del')}</button>` : `<button class="${k === '' ? 'blank' : ''}" data-k="${k}">${k}</button>`).join('');
-$('#pad').addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b || b.classList.contains('blank')) return;
-  const k = b.dataset.k;
-  if (k === 'del') { pin = pin.slice(0, -1); drawDots(); return; }
-  if (pin.length >= 4) return;
-  pin += k; drawDots(); $('#lockMsg').textContent = '';
-  if (pin.length < 4) return;
-  if (pinStage === 'create') { firstPin = pin; pin = ''; pinStage = 'confirm'; $('#lockSub').textContent = 'Type the same PIN again'; setTimeout(drawDots, 150); return; }
-  if (pinStage === 'confirm') {
-    if (pin !== firstPin) { pinStage = 'create'; $('#lockSub').textContent = 'Create a 4-digit PIN'; return shake("PINs didn't match. Try again."); }
-    const r = await api('set_pin', { pin }); if (!r.ok) return shake(errMsg(r.error));
-    TOKEN = r.token; LS.set('zh_token', TOKEN); return boot();
-  }
-  const r = await api('login', { pin });
-  if (!r.ok) return shake(r.error === 'locked' ? 'Too many tries. Wait 15 minutes.' : r.error === 'wrong_pin' ? 'Wrong PIN' : errMsg(r.error));
-  TOKEN = r.token; LS.set('zh_token', TOKEN); boot();
+$('#pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pressKey(b.dataset.k); });
+document.addEventListener('keydown', e => {
+  if ($('#auth').classList.contains('hidden') || e.target === $('#fUser')) return;
+  if (/^[0-9]$/.test(e.key)) pressKey(e.key);
+  else if (e.key === 'Backspace') pressKey('back');
+  else if (e.key === 'Enter') $('#authForm').requestSubmit();
 });
+$('#fUser').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#fUser').blur(); } });
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const username = normalizeName($('#fUser').value);
+  $('#authErr').textContent = '';
+  if ([...username].length < 2) return authFail('Type a username (at least 2 letters)');
+  if (pin.length < PIN_MIN) return authFail('The PIN needs at least 4 digits');
+  if (authMode === 'signup' && firstPin === null) { firstPin = pin; setPinStep(); return; }
+  if (authMode === 'signup' && pin !== firstPin) { firstPin = null; setPinStep(); return authFail("The PINs didn't match. Choose your PIN again."); }
+  if (!navigator.onLine) return authFail("You're offline. Check your connection.");
+  const btn = $('#authGo'); btn.disabled = true;
+  try {
+    if (authMode === 'signup') {
+      const res = await fetch(SB_URL + '/functions/v1/zh-signup', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY },
+        body: JSON.stringify({ username, pin, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        firstPin = null; setPinStep();
+        return authFail(body.error === 'username_taken' ? 'That username is taken. Try another one.' : body.error === 'bad_username' ? 'Pick a username of 2 to 30 letters' : "Couldn't create the account. Please try again.");
+      }
+    }
+    const { error } = await sb.auth.signInWithPassword({ email: await emailFor(username), password: passwordFor(pin) });
+    if (error) { pin = ''; drawDots(); return authFail(/invalid/i.test(error.message) ? 'Wrong username or PIN' : "Couldn't log in. Check your connection."); }
+    LS.set('zh_has_account', 1);
+    firstPin = null; pin = ''; drawDots(); $('#fUser').value = '';
+    SFX.play('unlock');
+    resetLocal(); boot();
+  } catch { authFail("Couldn't connect. Check your internet."); }
+  finally { btn.disabled = pin.length < PIN_MIN; }
+});
+function resetLocal() {
+  S.session = { mode: 'chat', scene: null, since: 0, label: '' }; LS.set('zh_session', S.session);
+  Object.assign(S, { messages: [], saved: new Set(), wordList: null, progress: null, due: 0, words: 0, streak: 0, username: '' });
+  $('#msgs').innerHTML = '';
+}
 async function signOut(silent) {
-  if (!silent && TOKEN) await api('logout');
-  TOKEN = null; LS.del('zh_token'); showLock(true);
+  if (!silent) {
+    try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) { await api('unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe(); } } catch { }
+  }
+  await sb.auth.signOut().catch(() => {});
+  resetLocal(); switchTab('chat'); showAuth('login');
 }
 
 // ---------- boot ----------
 async function boot() {
-  if (!TOKEN) { const s = await api('status'); return showLock(!!s.has_pin); }
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return showAuth();
+  SIGNED = true;
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const r = await api('state', { tz });
   if (!r.ok) {
     if (r.error === 'auth') return;
-    $('#lock').classList.add('hidden'); $('#app').classList.remove('hidden');
+    $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
     $('#msgs').innerHTML = `<div class="sys"><div class="sic v">${ic('x')}</div><b>Can't connect</b><p>${esc(errMsg(r.error))}</p><button class="btn" onclick="boot()">Try again</button></div>`;
     return;
   }
-  Object.assign(S, { settings: r.settings, profile: r.profile, messages: r.messages, due: r.due, words: r.words, streak: r.streak, vapid: r.vapid, tts: r.tts });
-  $('#lock').classList.add('hidden'); $('#app').classList.remove('hidden');
+  Object.assign(S, { username: r.username, settings: r.settings, profile: r.profile, messages: r.messages, due: r.due, words: r.words, streak: r.streak, vapid: r.vapid, tts: r.tts });
+  $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
+  celebrateStreak();
   applyHeader(); renderChat(true); updateBadge(); updateAct();
   api('words').then(w => { if (w.ok) { S.saved = new Set(w.words.map(x => x.hanzi)); S.wordList = w.words; } });
   if (!S.profile.placement_done) {
@@ -525,6 +637,13 @@ async function boot() {
   const q = new URLSearchParams(location.search);
   if (q.get('tab') === 'progress') switchTab('prog');
   if (q.toString()) history.replaceState(null, '', location.pathname);
+}
+// A little celebration the first time the app opens on a streak milestone
+function celebrateStreak() {
+  const n = S.streak, key = 'zh_streak_' + S.username;
+  if (![3, 7, 14, 30, 50, 100, 200, 365, 500, 1000].includes(n) || LS.get(key) === n) return;
+  LS.set(key, n);
+  setTimeout(() => { SFX.play('streak'); toast(`${n}-day streak! 坚持就是胜利 · keep it up`, 4000); }, 700);
 }
 function applyHeader() {
   const n = tutorName();
@@ -662,8 +781,10 @@ function startRec() {
   const base = inp.value ? inp.value.trim() + ' ' : '';
   rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; inp.value = base + t; updateAct(); };
   rec.onerror = e => { if (e.error === 'not-allowed') toast('Allow the microphone for this app to speak.'); else if (e.error !== 'no-speech' && e.error !== 'aborted') toast("Didn't catch that. Try again."); };
-  rec.onend = () => { rec = null; $('#recBar').classList.add('hidden'); updateAct(); };
-  setRecLang(); $('#recBar').classList.remove('hidden'); rec.start(); updateAct();
+  rec.onend = () => { rec = null; $('#recBar').classList.add('hidden'); updateAct(); SFX.play('micOff'); };
+  setRecLang(); $('#recBar').classList.remove('hidden'); updateAct();
+  SFX.play('micOn');
+  const r0 = rec; setTimeout(() => { if (rec === r0) try { rec.start(); } catch { } }, SFX.on ? 180 : 0); // let the blip finish first
 }
 $('#recStop').onclick = () => rec && rec.stop();
 $('#recLang').onclick = () => { micLang = micLang === 'zh-CN' ? 'en-GB' : 'zh-CN'; LS.set('zh_mic', micLang); if (rec) { rec.onend = null; rec.abort(); rec = null; startRec(); } };
@@ -678,6 +799,7 @@ async function send(start = false, preset) {
     if (preset === undefined) inp.value = '';
     tmp = { id: 'tmp', role: 'user', content: text, mode: s.mode, created_at: new Date().toISOString() };
     appendMsg(tmp); $('#msgs').scrollTop = $('#msgs').scrollHeight;
+    SFX.play('send');
   }
   updateAct(); showTyping(true);
   const r = await api('send', { message: text, mode: s.mode, scene: s.scene, since_id: s.since, start });
@@ -688,7 +810,9 @@ async function send(start = false, preset) {
     return;
   }
   if (tmp) tmp.id = r.user_id;
-  const m = r.message;
+  const m = r.message, md = m.data || {};
+  const lvBefore = S.profile.level;
+  SFX.play(r.placement_done ? 'placement' : md.level_result ? (r.level > lvBefore ? 'levelUp' : 'receive') : md.scene_done ? 'scene' : 'receive');
   if (s.mode !== 'chat' && !s.since) { s.since = r.user_id || m.id; saveSession(); }
   if (r.level) S.profile.level = r.level;
   if (r.placement_done) { S.profile.placement_done = true; S.session = { mode: 'chat', scene: null, since: 0, label: '' }; saveSession(); }
@@ -762,7 +886,7 @@ function wordSheet(w, fromList) {
     const r = await api('save_word', { hanzi: h, pinyin: p, english: en, example: ex, example_en: exEn });
     if (!r.ok) return toast(errMsg(r.error));
     S.saved.add(h); if (r.saved) { S.words++; S.due++; updateBadge(); S.wordList = null; }
-    toast(`Saved ${h}`); closeSheet();
+    SFX.play('word'); toast(`Saved ${h}`); closeSheet();
   };
   if ($('#wsDel')) $('#wsDel').onclick = async () => {
     const r = await api('delete_word', { id }); if (!r.ok) return toast(errMsg(r.error));
@@ -898,7 +1022,7 @@ async function startReview(extra) {
   const r = await api('review_list', { extra });
   if (!r.ok) return toast(errMsg(r.error));
   if (!r.words.length) return toast('Nothing to review right now');
-  FC = { list: r.words, i: 0, flipped: false, done: 0, again: 0 };
+  FC = { list: r.words, i: 0, flipped: false, done: 0, again: 0, combo: 0 };
   $('#flash').classList.remove('hidden'); drawCard();
 }
 function drawCard() {
@@ -907,7 +1031,9 @@ function drawCard() {
     f.innerHTML = `<div class="top"><button class="x" id="fcX">${ic('x', 's')}</button><div class="bar"><i style="width:100%"></i></div><span class="cnt"></span></div>
       <div id="fcard"><div class="art" style="width:130px;height:150px">${bust('cheer')}</div><div style="font-size:22px;font-weight:800;margin-top:16px">All done!</div><div style="color:var(--ink2);margin-top:4px">${FC.done} reviewed${FC.again ? ` · ${FC.again} to see again soon` : ''}</div><div class="zh" style="font-size:22px;margin-top:16px">太棒了！</div><div style="color:var(--ver);font-weight:600">tài bàng le · awesome!</div></div>
       <button class="btn ink wide" id="fcBack">Back to my words</button>`;
-    $('#fcX').onclick = $('#fcBack').onclick = closeReview; return;
+    $('#fcX').onclick = $('#fcBack').onclick = closeReview;
+    if (!FC.cheered) { FC.cheered = true; SFX.play('reviewDone'); }
+    return;
   }
   const w = FC.list[FC.i];
   f.innerHTML = `<div class="top"><button class="x" id="fcX">${ic('x', 's')}</button><div class="bar"><i style="width:${FC.i / FC.list.length * 100}%"></i></div><span class="cnt">${FC.i + 1}/${FC.list.length}</span></div>
@@ -918,12 +1044,14 @@ function drawCard() {
   $('#fcX').onclick = closeReview;
   $('#fcSay').onclick = e => { e.stopPropagation(); speak(w.hanzi); };
   $('#fcSlow').onclick = e => { e.stopPropagation(); speak(w.hanzi, true); };
-  const flip = () => { if (FC && !FC.flipped) { FC.flipped = true; drawCard(); speak(w.hanzi); } };
+  const flip = () => { if (FC && !FC.flipped) { FC.flipped = true; SFX.play('flip'); drawCard(); setTimeout(() => FC && speak(w.hanzi), SFX.on ? 220 : 0); } };
   if ($('#fcFlip')) $('#fcFlip').onclick = flip;
   $('#fcard').onclick = flip;
   f.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => {
     const g = +b.dataset.g;
     f.querySelectorAll('[data-g]').forEach(x => x.disabled = true);
+    FC.combo = g >= 2 ? FC.combo + 1 : 0;
+    SFX.play('grade', { g, combo: Math.max(0, FC.combo - 1) });
     const r = await api('review', { id: w.id, grade: g });
     if (!FC) return;
     if (!r.ok) { f.querySelectorAll('[data-g]').forEach(x => x.disabled = false); return toast(errMsg(r.error)); }
@@ -1018,13 +1146,21 @@ async function renderSettings() {
   <div class="sect">Tutor</div>
   <div class="set">
     <div class="si">${sic('user', J, Jf)}<div class="l">Tutor's name</div><input type="text" id="tName" value="${esc(st.tutor_name)}" maxlength="30" style="width:110px;text-align:right"></div>
-    <div class="si">${sic('gauge', G, Gf)}<div class="l">Daily AI limit<small>Tutor messages per day, keeps the bill safe</small></div><input type="number" id="aiLim" value="${st.ai_daily_limit}" min="10" max="2000" style="width:76px;text-align:right"></div>
   </div>
-  <div class="sect">App</div>
+  <div class="sect">Sounds</div>
   <div class="set">
-    ${deferredInstall ? `<div class="si">${sic('download', J, Jf)}<div class="l">Install on home screen<small>Needed for notifications</small></div><button class="btn sm" id="instBtn">Install</button></div>` : ''}
+    <div class="si">${sic('bell', J, Jf)}<div class="l">Sound effects<small>Little chimes, plucks and a gong for big moments</small></div><button class="sw ${SFX.on ? 'on' : ''}" id="sfxOn" aria-label="Sound effects"></button></div>
+    <div class="si col">${sic('vol', G, Gf)}<div class="l">Volume</div><div class="times"><input type="range" id="sfxVol" min="0" max="100" step="5" value="${Math.round(SFX.vol * 100)}" ${SFX.on ? '' : 'disabled'} style="flex:1;accent-color:var(--jade)"><button class="btn ghost sm" id="sfxTry">Play</button></div></div>
+  </div>
+  ${deferredInstall ? `<div class="sect">App</div>
+  <div class="set">
+    <div class="si">${sic('download', J, Jf)}<div class="l">Install on home screen<small>Needed for notifications</small></div><button class="btn sm" id="instBtn">Install</button></div>
+  </div>` : ''}
+  <div class="sect">Account</div>
+  <div class="set">
+    <div class="si">${sic('user', J, Jf)}<div class="l">Signed in as<small style="font-size:14px;color:var(--ink);font-weight:600">${esc(S.username || '')}</small></div></div>
     <div class="si">${sic('lock', B, Bf)}<div class="l">Change PIN</div><button class="btn ghost sm" id="pinBtn">Change</button></div>
-    <div class="si">${sic('lock', R, Rf)}<div class="l">Lock the app</div><button class="btn ghost sm" id="outBtn">Lock</button></div>
+    <div class="si">${sic('lock', R, Rf)}<div class="l">Sign out<small>On this phone</small></div><button class="btn ghost sm" id="outBtn">Sign out</button></div>
   </div>
   <div class="foot"><span class="zh">加油！</span> jiāyóu · keep going<br>HSK ${S.profile.level}</div>`;
   const box = $('#setBox');
@@ -1039,7 +1175,10 @@ async function renderSettings() {
   $('#aEnd').onchange = e => setPatch({ active_end: e.target.value });
   $('#skTime').onchange = e => setPatch({ streak_time: e.target.value });
   $('#tName').onchange = e => { const v = e.target.value.trim(); if (v) setPatch({ tutor_name: v }); };
-  $('#aiLim').onchange = e => { const v = Math.round(+e.target.value); if (v >= 10 && v <= 2000) setPatch({ ai_daily_limit: v }); else toast('Pick a number from 10 to 2000'); };
+  $('#sfxOn').onclick = () => { SFX.set({ on: !SFX.on }); $('#sfxOn').classList.toggle('on', SFX.on); $('#sfxVol').disabled = !SFX.on; if (SFX.on) SFX.play('receive'); };
+  $('#sfxVol').oninput = e => SFX.set({ vol: +e.target.value / 100 });
+  $('#sfxVol').onchange = () => SFX.play('word');
+  $('#sfxTry').onclick = () => { if (!SFX.on) return toast('Turn sound effects on first'); SFX.play('scene'); };
   $('#vTest').onclick = () => speak('你好！我是小月。');
   $('#ciNow').onclick = async () => {
     if ((await pushState()) !== 'on') return toast('Turn on notifications first');
@@ -1050,14 +1189,26 @@ async function renderSettings() {
   if ($('#pushOff')) $('#pushOff').onclick = disablePush;
   if ($('#instBtn')) $('#instBtn').onclick = doInstall;
   $('#pinBtn').onclick = changePin;
-  $('#outBtn').onclick = () => signOut(false);
+  $('#outBtn').onclick = () => { if (confirm('Sign out on this phone? Check-in notifications stop here until you sign in again.')) signOut(false); };
 }
-async function changePin() {
-  const o = prompt('Current PIN'); if (o === null) return;
-  const n = prompt('New 4-digit PIN'); if (n === null) return;
-  if (!/^\d{4}$/.test(n)) return toast('The PIN must be 4 digits');
-  const r = await api('change_pin', { old_pin: o, new_pin: n });
-  toast(r.ok ? 'PIN changed' : r.error === 'wrong_pin' ? 'Current PIN is wrong' : errMsg(r.error));
+function changePin() {
+  const pinInput = (id, ph) => `<input id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="${ph}" class="pinin">`;
+  openSheet(`<h3>Change your PIN</h3><p class="sub">4 to 8 digits. You'll use it next time you log in.</p>
+    ${pinInput('cpOld', 'Current PIN')}${pinInput('cpNew', 'New PIN')}${pinInput('cpNew2', 'New PIN again')}
+    <button class="btn ink wide" id="cpGo">Change PIN</button>`);
+  $('#cpGo').onclick = async () => {
+    const o = $('#cpOld').value, n = $('#cpNew').value, n2 = $('#cpNew2').value;
+    if (!/^[0-9]{4,8}$/.test(n)) return toast('The new PIN must be 4 to 8 digits');
+    if (n !== n2) return toast("The new PINs don't match");
+    $('#cpGo').disabled = true;
+    try {
+      const chk = await sb.auth.signInWithPassword({ email: await emailFor(normalizeName(S.username || '')), password: passwordFor(o) });
+      if (chk.error) { SFX.play('wrong'); return toast(/invalid/i.test(chk.error.message) ? 'Your current PIN is wrong' : errMsg('offline')); }
+      const { error } = await sb.auth.updateUser({ password: passwordFor(n) });
+      if (error) return toast("Couldn't change the PIN. Please try again.");
+      closeSheet(); SFX.play('unlock'); toast('PIN changed');
+    } finally { if ($('#cpGo')) $('#cpGo').disabled = false; }
+  };
 }
 
 // ---------- push ----------
@@ -1088,24 +1239,27 @@ async function doInstall() { if (!deferredInstall) return; deferredInstall.promp
 
 // ---------- refresh + practice time ----------
 async function refreshMessages() {
-  if (!TOKEN || S.busy || $('#app').classList.contains('hidden')) return;
+  if (!SIGNED || S.busy || $('#app').classList.contains('hidden')) return;
   const r = await api('state', {});
   if (!r.ok) return;
   const lastId = Math.max(0, ...S.messages.map(m => typeof m.id === 'number' ? m.id : 0));
   const fresh = r.messages.filter(m => m.id > lastId);
   Object.assign(S, { settings: r.settings, due: r.due, words: r.words, streak: r.streak, profile: r.profile });
   applyHeader(); updateBadge();
-  if (fresh.length) { let el; fresh.forEach(m => el = appendMsg(m)); scrollToMsg(el); }
+  if (fresh.length) { let el; fresh.forEach(m => el = appendMsg(m)); scrollToMsg(el); SFX.play(fresh.some(m => m.mode === 'checkin') ? 'checkin' : 'receive'); }
 }
 let lastAct = Date.now();
 ['pointerdown', 'keydown', 'scroll'].forEach(ev => document.addEventListener(ev, () => lastAct = Date.now(), { passive: true, capture: true }));
-setInterval(() => { if (TOKEN && document.visibilityState === 'visible' && Date.now() - lastAct < 120000) api('ping'); }, 60000);
+setInterval(() => { if (SIGNED && document.visibilityState === 'visible' && Date.now() - lastAct < 120000) api('ping'); }, 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshMessages(); });
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => { });
   navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'progress') switchTab('prog'); refreshMessages(); });
 }
+// Sounds never play over 小月's voice or while the microphone is listening.
+SFX.quiet = () => !!rec || (audioEl && !audioEl.paused && !audioEl.ended) || ('speechSynthesis' in window && speechSynthesis.speaking);
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && SIGNED) { resetLocal(); showAuth('login'); } });
 updateAct();
 boot();
 </script>

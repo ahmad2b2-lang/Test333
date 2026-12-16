@@ -1,16 +1,21 @@
 // Chinese Tutor Companion — server function (Test333 repo, /chinese).
-// One learner, PIN-locked. Tables zh_* have RLS on and no policies, so the browser only reaches them through here.
-// Secrets: DEEPSEEK_API_KEY (required), DEEPSEEK_MODEL (optional), GOOGLE_TTS_KEY + GOOGLE_TTS_VOICE (optional, natural voice).
+// Accounts: username + PIN as Supabase Auth users (created by zh-signup, same approach as the Quran app).
+// Tables zh_* have RLS on and no policies, so the browser only reaches them through here, and every query
+// below is scoped to the signed-in learner's user_id.
+// Secrets: DEEPSEEK_API_KEY (required), DEEPSEEK_MODEL (optional), GOOGLE_TTS_KEY + GOOGLE_TTS_VOICE (optional,
+// natural voice), ZH_GLOBAL_DAILY_CALLS (optional, whole-site AI calls per day, default 1500).
 //
 // Ways in (all POST JSON):
-//  - Scheduler (pg_cron every 15 min): header x-cron-secret -> random check-ins, streak reminder, weekly summary
-//  - The app: {action, token, ...}
+//  - Scheduler (pg_cron every 15 min): header x-cron-secret -> for each learner: random check-ins, streak reminder, weekly summary
+//  - The app: header Authorization: Bearer <Supabase access token>, body {action, ...}
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
 const SUBJECT = "https://project-tools-directory.com/chinese/";
 const DS_URL = "https://api.deepseek.com/chat/completions";
-const TTS_MAX_PER_DAY = 30000; // characters of natural voice per day
+const TTS_MAX_PER_DAY = 20000; // characters of natural voice per learner per day
+const TTS_SITE_MAX_PER_DAY = 150000; // the whole site
+const GLOBAL_CALLS = Number(Deno.env.get("ZH_GLOBAL_DAILY_CALLS")) || 1500;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -26,14 +31,6 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 });
 
 // ---------- small helpers ----------
-const enc = new TextEncoder();
-const hex = (b: ArrayBuffer | Uint8Array) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
-const randHex = (n = 32) => hex(crypto.getRandomValues(new Uint8Array(n)));
-const sha256 = async (s: string) => hex(await crypto.subtle.digest("SHA-256", enc.encode(s)));
-async function pbkdf2(pin: string, salt: string) {
-  const k = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]);
-  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode(salt), iterations: 100000 }, k, 256));
-}
 const isHM = (s: unknown): s is string => typeof s === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 const hm = (s: string) => +s.slice(0, 2) * 60 + +s.slice(3, 5);
 const clean = (s: unknown, max: number) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -86,7 +83,7 @@ async function config() {
 let MODEL = Deno.env.get("DEEPSEEK_MODEL") || "deepseek-v4-flash";
 let thinkingOff = true;
 type Msg = { role: "system" | "user" | "assistant"; content: string };
-async function deepseek(messages: Msg[], day: string, opts: { maxTokens?: number; temperature?: number; timeout?: number } = {}) {
+async function deepseek(uid: string, messages: Msg[], day: string, opts: { maxTokens?: number; temperature?: number; timeout?: number } = {}) {
   const key = Deno.env.get("DEEPSEEK_API_KEY");
   if (!key) throw new Error("missing_key");
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -112,7 +109,7 @@ async function deepseek(messages: Msg[], day: string, opts: { maxTokens?: number
     }
     const data = await r.json();
     const u = data.usage ?? {};
-    db.rpc("zh_usage_add", { p_day: day, p_in: u.prompt_tokens ?? 0, p_out: u.completion_tokens ?? 0, p_tts: 0 }).then(() => {});
+    db.rpc("zh_usage_add", { p_user: uid, p_day: day, p_in: u.prompt_tokens ?? 0, p_out: u.completion_tokens ?? 0, p_tts: 0 }).then(() => {});
     return parseJson(String(data.choices?.[0]?.message?.content ?? ""));
   }
   throw new Error("api_retry");
@@ -124,10 +121,11 @@ function parseJson(t: string): Record<string, any> {
   if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch { /* fall through */ } }
   throw new Error("bad_json");
 }
-async function aiAllowed(day: string) {
-  const st = await settings();
-  const { data } = await db.rpc("zh_ai_bump", { p_day: day, p_max: st.ai_daily_limit });
-  return data !== false;
+async function aiAllowed(uid: string, day: string) {
+  const st = await settings(uid);
+  const { data, error } = await db.rpc("zh_ai_bump", { p_user: uid, p_day: day, p_max: st.ai_daily_limit, p_global: GLOBAL_CALLS });
+  if (error) console.error("ai_bump", error.message);
+  return data === true;
 }
 
 // ---------- tutor prompts ----------
@@ -171,17 +169,17 @@ const SCENES: Record<string, string> = {
   meet: "Meeting someone new at a friend's party. You play a new friend called 小王. Start by introducing yourself and asking their name.",
 };
 
-async function knownWords(limit = 80) {
-  const { data } = await db.from("zh_words").select("hanzi").order("created_at", { ascending: false }).limit(limit);
+async function knownWords(uid: string, limit = 80) {
+  const { data } = await db.from("zh_words").select("hanzi").eq("user_id", uid).order("created_at", { ascending: false }).limit(limit);
   return (data ?? []).map((w) => w.hanzi);
 }
-async function dueWords(limit = 5) {
-  const { data } = await db.from("zh_words").select("hanzi,pinyin,english").lte("due_at", new Date().toISOString()).order("due_at").limit(limit);
+async function dueWords(uid: string, limit = 5) {
+  const { data } = await db.from("zh_words").select("hanzi,pinyin,english").eq("user_id", uid).lte("due_at", new Date().toISOString()).order("due_at").limit(limit);
   return data ?? [];
 }
 
-async function systemPrompt(mode: string, scene: string | null, extra = "") {
-  const [st, pf, known, due] = await Promise.all([settings(), profile(), knownWords(), dueWords()]);
+async function systemPrompt(uid: string, mode: string, scene: string | null, extra = "") {
+  const [st, pf, known, due] = await Promise.all([settings(uid), profile(uid), knownWords(uid), dueWords(uid)]);
   const lvl = Math.min(6, Math.max(1, pf.level));
   let s = `${PERSONA(st.tutor_name)}
 
@@ -239,29 +237,36 @@ function tidy(d: Record<string, any>) {
 }
 
 // ---------- data helpers ----------
-async function settings() {
-  const { data } = await db.from("zh_settings").select("*").eq("id", 1).single();
+async function ensureRows(uid: string) {
+  await db.from("zh_settings").upsert({ user_id: uid }, { onConflict: "user_id", ignoreDuplicates: true });
+  await db.from("zh_profile").upsert({ user_id: uid }, { onConflict: "user_id", ignoreDuplicates: true });
+}
+async function settings(uid: string) {
+  const { data } = await db.from("zh_settings").select("*").eq("user_id", uid).single();
   return data!;
 }
-async function profile() {
-  const { data } = await db.from("zh_profile").select("*").eq("id", 1).single();
+async function profile(uid: string) {
+  const { data } = await db.from("zh_profile").select("*").eq("user_id", uid).single();
   return data!;
 }
-async function today() {
-  const st = await settings();
+const setProfile = (uid: string, patch: Record<string, unknown>) => db.from("zh_profile").update(patch).eq("user_id", uid);
+const dayAdd = (uid: string, day: string, msgs: number, reviews: number, sec: number) =>
+  db.rpc("zh_day_add", { p_user: uid, p_day: day, p_msgs: msgs, p_reviews: reviews, p_sec: sec });
+async function today(uid: string) {
+  const st = await settings(uid);
   return localParts(st.tz).date;
 }
-async function streak(day: string) {
-  const { data } = await db.from("zh_days").select("day,msgs,reviews").gte("day", addDays(day, -400));
+async function streak(uid: string, day: string) {
+  const { data } = await db.from("zh_days").select("day,msgs,reviews").eq("user_id", uid).gte("day", addDays(day, -400));
   const days = new Set((data ?? []).filter((r) => r.msgs > 0 || r.reviews > 0).map((r) => r.day));
   let d = days.has(day) ? day : addDays(day, -1), n = 0;
   while (days.has(d)) { n++; d = addDays(d, -1); }
   return n;
 }
-async function saveWords(list: { hanzi: string; pinyin: string; english: string }[], example = "", example_en = "", source = "chat") {
+async function saveWords(uid: string, list: { hanzi: string; pinyin: string; english: string }[], example = "", example_en = "", source = "chat") {
   if (!list.length) return [];
-  const rows = list.map((w) => ({ ...w, example, example_en, source }));
-  const { data } = await db.from("zh_words").upsert(rows, { onConflict: "hanzi", ignoreDuplicates: true }).select("hanzi");
+  const rows = list.map((w) => ({ ...w, user_id: uid, example, example_en, source }));
+  const { data } = await db.from("zh_words").upsert(rows, { onConflict: "user_id,hanzi", ignoreDuplicates: true }).select("hanzi");
   return (data ?? []).map((r) => r.hanzi);
 }
 const bg = (p: Promise<unknown>) => {
@@ -271,12 +276,12 @@ const bg = (p: Promise<unknown>) => {
 };
 
 // Update the tutor's running memory of the learner from recent messages
-async function summarize(day: string) {
+async function summarize(uid: string, day: string) {
   try {
-    const pf = await profile();
-    const { data } = await db.from("zh_messages").select("role,content").order("id", { ascending: false }).limit(24);
+    const pf = await profile(uid);
+    const { data } = await db.from("zh_messages").select("role,content").eq("user_id", uid).order("id", { ascending: false }).limit(24);
     const convo = (data ?? []).reverse().map((m) => `${m.role === "user" ? "Learner" : "Tutor"}: ${m.content}`).join("\n").slice(0, 8000);
-    const out = await deepseek([
+    const out = await deepseek(uid, [
       { role: "system", content: `You keep a short memory file about one English learner of Mandarin, used by their tutor. Reply with ONLY JSON: {"memory": "..."}.
 The memory is plain text, at most 1200 characters, with these short sections:
 About them: (name, life facts, goal)
@@ -288,7 +293,7 @@ Keep everything still true from the old memory, add what's new, drop what's outd
       { role: "user", content: `Current level: HSK ${pf.level}\nOld memory:\n${pf.memory || "(empty)"}\n\nRecent conversation:\n${convo}` },
     ], day, { maxTokens: 700, temperature: 0.3 });
     const mem = String(out.memory ?? "").trim().slice(0, 1600);
-    if (mem) await db.from("zh_profile").update({ memory: mem, msgs_since_summary: 0 }).eq("id", 1);
+    if (mem) await setProfile(uid, { memory: mem, msgs_since_summary: 0 });
   } catch (e) { console.error("summarize", String(e)); }
 }
 
@@ -306,9 +311,9 @@ async function pushOne(sub: Sub, payload: Record<string, unknown>) {
     return { ok: false, status };
   }
 }
-async function pushAll(payload: Record<string, unknown>) {
+async function pushAll(uid: string, payload: Record<string, unknown>) {
   await config();
-  const { data: subs } = await db.from("zh_push_subs").select("endpoint,p256dh,auth");
+  const { data: subs } = await db.from("zh_push_subs").select("endpoint,p256dh,auth").eq("user_id", uid);
   let sent = 0;
   for (const s of subs ?? []) if ((await pushOne(s as Sub, payload)).ok) sent++;
   return sent;
@@ -322,21 +327,21 @@ const CHECKIN_KINDS = [
   "small talk about something you (the tutor persona) are doing right now, then ask them about theirs",
   "a mini quiz about a word or phrase they learned recently",
 ];
-async function makeCheckin(day: string, hhmm: string) {
-  const st = await settings();
+async function makeCheckin(uid: string, day: string, hhmm: string) {
+  const st = await settings(uid);
   const kind = pick(CHECKIN_KINDS);
-  const sys = await systemPrompt("chat", null, `START A NEW CONVERSATION YOURSELF: the learner has not written anything; you are messaging them first, out of the blue, like a friend texting. It is ${hhmm} their time. Type of message: ${kind}.
+  const sys = await systemPrompt(uid, "chat", null, `START A NEW CONVERSATION YOURSELF: the learner has not written anything; you are messaging them first, out of the blue, like a friend texting. It is ${hhmm} their time. Type of message: ${kind}.
 Keep it to 1 or 2 short lines at their level. Also add to the JSON "push": {"body": "notification text, max 70 characters: the Chinese line, then ' · ' and a very short English meaning"}.`);
-  const out = await deepseek([{ role: "system", content: sys }, { role: "user", content: "(start the check-in now)" }], day, { maxTokens: 700 });
+  const out = await deepseek(uid, [{ role: "system", content: sys }, { role: "user", content: "(start the check-in now)" }], day, { maxTokens: 700 });
   const reply = tidy(out);
   if (!reply.lines.length) throw new Error("empty_checkin");
   const body = clean(out.push?.body, 120) || `${reply.lines[0].zh} · ${reply.lines[0].en}`;
-  const { data: m } = await db.from("zh_messages").insert({ role: "assistant", content: replyText(reply), data: reply, mode: "checkin" }).select("id").single();
+  const { data: m } = await db.from("zh_messages").insert({ user_id: uid, role: "assistant", content: replyText(reply), data: reply, mode: "checkin" }).select("id").single();
   return { reply, body, title: st.tutor_name, message_id: m?.id ?? null };
 }
 
-async function planToday(st: any, now: ReturnType<typeof localParts>, pf: any, force = false) {
-  const { data: rows0 } = await db.from("zh_checkins").select("status").eq("day", now.date);
+async function planToday(uid: string, st: any, now: ReturnType<typeof localParts>, pf: any, force = false) {
+  const { data: rows0 } = await db.from("zh_checkins").select("status").eq("user_id", uid).eq("day", now.date);
   if ((rows0 ?? []).length && !force) return;
   const already = (rows0 ?? []).filter((r) => r.status === "sent").length;
   let n = Math.max(0, Math.min(6, st.checkins_per_day | 0));
@@ -357,52 +362,63 @@ async function planToday(st: any, now: ReturnType<typeof localParts>, pf: any, f
   }
   if (!times.length) {
     // nothing to send today; one marker row so the day counts as planned
-    if (!(rows0 ?? []).length) await db.from("zh_checkins").insert({ day: now.date, scheduled_at: new Date().toISOString(), status: "none" });
+    if (!(rows0 ?? []).length) await db.from("zh_checkins").insert({ user_id: uid, day: now.date, scheduled_at: new Date().toISOString(), status: "none" });
     return;
   }
   await db.from("zh_checkins").insert(times.sort((a, b) => a - b).map((t) => ({
+    user_id: uid,
     day: now.date,
     scheduled_at: zonedToUtc(t >= 1440 ? addDays(now.date, 1) : now.date, t % 1440, st.tz).toISOString(),
   })));
 }
 
-async function lastUserMessageAt() {
-  const { data } = await db.from("zh_messages").select("created_at").eq("role", "user").order("id", { ascending: false }).limit(1).maybeSingle();
+async function lastUserMessageAt(uid: string) {
+  const { data } = await db.from("zh_messages").select("created_at").eq("user_id", uid).eq("role", "user").order("id", { ascending: false }).limit(1).maybeSingle();
   return data ? new Date(data.created_at).getTime() : 0;
 }
 
 async function runCron() {
   await config();
-  const st = await settings();
-  const pf = await profile();
+  const { data: subs } = await db.from("zh_push_subs").select("user_id");
+  const users = [...new Set<string>((subs ?? []).map((s: { user_id: string }) => s.user_id))].sort(() => Math.random() - 0.5);
+  const started = Date.now(), done: unknown[] = [];
+  for (const uid of users) {
+    if (Date.now() - started > 40_000) break; // the rest get their turn in 15 minutes
+    try { done.push(await cronUser(uid)); } catch (e) { console.error("cron user", String(e)); }
+  }
+  return { users: users.length, done };
+}
+
+async function cronUser(uid: string) {
+  const st = await settings(uid);
+  const pf = await profile(uid);
   const now = localParts(st.tz);
   const nowMs = Date.now();
-  const { count: subs } = await db.from("zh_push_subs").select("endpoint", { count: "exact", head: true });
-  if (!subs || !pf.placement_done) return { skip: subs ? "no_placement" : "no_subs" };
+  if (!pf.placement_done) return { skip: "no_placement" };
   const paused = st.paused_until && new Date(st.paused_until).getTime() > nowMs;
 
   // 1) random check-ins
   if (!paused) {
-    await planToday(st, now, pf);
-    const { data: due } = await db.from("zh_checkins").select("id,scheduled_at").eq("status", "planned")
+    await planToday(uid, st, now, pf);
+    const { data: due } = await db.from("zh_checkins").select("id,scheduled_at").eq("user_id", uid).eq("status", "planned")
       .lte("scheduled_at", new Date().toISOString()).order("scheduled_at").limit(1).maybeSingle();
     if (due) {
       const lateMs = nowMs - new Date(due.scheduled_at).getTime();
-      const lastUser = await lastUserMessageAt();
+      const lastUser = await lastUserMessageAt(uid);
       if (lateMs > 3 * 3600_000 || !inWindow(now.minutes, st.active_start, st.active_end)) {
         await db.from("zh_checkins").update({ status: "skipped" }).eq("id", due.id);
       } else if (nowMs - lastUser < 20 * 60_000) {
         await db.from("zh_checkins").update({ status: "skipped" }).eq("id", due.id); // already chatting
       } else {
         // was the previous check-in ignored?
-        const { data: prev } = await db.from("zh_checkins").select("sent_at").eq("status", "sent").order("sent_at", { ascending: false }).limit(1).maybeSingle();
+        const { data: prev } = await db.from("zh_checkins").select("sent_at").eq("user_id", uid).eq("status", "sent").order("sent_at", { ascending: false }).limit(1).maybeSingle();
         if (prev?.sent_at && lastUser < new Date(prev.sent_at).getTime()) {
-          await db.from("zh_profile").update({ ignored: pf.ignored + 1 }).eq("id", 1);
+          await setProfile(uid, { ignored: pf.ignored + 1 });
         }
-        if (await aiAllowed(now.date)) {
+        if (await aiAllowed(uid, now.date)) {
           try {
-            const c = await makeCheckin(now.date, now.hhmm);
-            const sent = await pushAll({ title: c.title, body: c.body, tag: "zh-checkin", url: "./?from=checkin" });
+            const c = await makeCheckin(uid, now.date, now.hhmm);
+            const sent = await pushAll(uid, { title: c.title, body: c.body, tag: "zh-checkin", url: "./?from=checkin" });
             await db.from("zh_checkins").update({ status: "sent", sent_at: new Date().toISOString(), message_id: c.message_id }).eq("id", due.id);
             return { checkin: true, sent };
           } catch (e) {
@@ -419,13 +435,13 @@ async function runCron() {
   // 2) weekly summary (Sunday evening)
   const wkTime = Math.min(Math.max(hm("18:00"), hm(st.active_start)), Math.max(hm(st.active_start), hm(st.active_end) - 30));
   if (now.weekday === "Sun" && now.minutes >= wkTime) {
-    const { data: was } = await db.from("zh_sent").select("slot").eq("day", now.date).eq("slot", "weekly").maybeSingle();
+    const { data: was } = await db.from("zh_sent").select("slot").eq("user_id", uid).eq("day", now.date).eq("slot", "weekly").maybeSingle();
     if (!was) {
-      await db.from("zh_sent").insert({ day: now.date, slot: "weekly" });
-      if (await aiAllowed(now.date)) {
+      await db.from("zh_sent").insert({ user_id: uid, day: now.date, slot: "weekly" });
+      if (await aiAllowed(uid, now.date)) {
         try {
-          const w = await weeklySummary(now.date);
-          if (!paused) await pushAll({ title: `${st.tutor_name} · your week`, body: w.push, tag: "zh-weekly", url: "./?tab=progress" });
+          const w = await weeklySummary(uid, now.date);
+          if (!paused) await pushAll(uid, { title: `${st.tutor_name} · your week`, body: w.push, tag: "zh-weekly", url: "./?tab=progress" });
           return { weekly: true };
         } catch (e) { console.error("weekly", String(e)); }
       }
@@ -434,12 +450,12 @@ async function runCron() {
 
   // 3) evening streak reminder
   if (!paused && st.streak_reminder && isHM(st.streak_time) && now.minutes >= hm(st.streak_time) && now.minutes < hm(st.streak_time) + 120) {
-    const { data: was } = await db.from("zh_sent").select("slot").eq("day", now.date).eq("slot", "streak").maybeSingle();
+    const { data: was } = await db.from("zh_sent").select("slot").eq("user_id", uid).eq("day", now.date).eq("slot", "streak").maybeSingle();
     if (!was) {
-      const { data: d } = await db.from("zh_days").select("msgs,reviews").eq("day", now.date).maybeSingle();
-      await db.from("zh_sent").insert({ day: now.date, slot: "streak" });
+      const { data: d } = await db.from("zh_days").select("msgs,reviews").eq("user_id", uid).eq("day", now.date).maybeSingle();
+      await db.from("zh_sent").insert({ user_id: uid, day: now.date, slot: "streak" });
       if (!d || (d.msgs === 0 && d.reviews === 0)) {
-        const sk = await streak(addDays(now.date, -1));
+        const sk = await streak(uid, addDays(now.date, -1));
         const lines = [
           ["今天还没练习哦！", "jīntiān hái méi liànxí o", "No practice yet today!"],
           ["来聊两句吧？", "lái liáo liǎng jù ba?", "Fancy a quick chat?"],
@@ -448,7 +464,7 @@ async function runCron() {
         ];
         const l = pick(lines);
         const body = `${l[0]} ${l[1]} · ${l[2]}${sk ? ` Keep your ${sk}-day streak 🔥` : ""}`;
-        await pushAll({ title: st.tutor_name, body, tag: "zh-streak", url: "./" });
+        await pushAll(uid, { title: st.tutor_name, body, tag: "zh-streak", url: "./" });
         return { streak: true };
       }
     }
@@ -456,12 +472,12 @@ async function runCron() {
   return { sent: 0 };
 }
 
-async function weeklySummary(day: string) {
+async function weeklySummary(uid: string, day: string) {
   const from = addDays(day, -6);
   const [{ data: days }, { data: words }, pf, st, sk] = await Promise.all([
-    db.from("zh_days").select("*").gte("day", from).lte("day", day),
-    db.from("zh_words").select("hanzi,pinyin,english").gte("created_at", from + "T00:00:00Z"),
-    profile(), settings(), streak(day),
+    db.from("zh_days").select("*").eq("user_id", uid).gte("day", from).lte("day", day),
+    db.from("zh_words").select("hanzi,pinyin,english").eq("user_id", uid).gte("created_at", from + "T00:00:00Z"),
+    profile(uid), settings(uid), streak(uid, day),
   ]);
   const mins = Math.round((days ?? []).reduce((a, r) => a + r.active_sec, 0) / 60);
   const msgs = (days ?? []).reduce((a, r) => a + r.msgs, 0);
@@ -474,11 +490,11 @@ This week: ${active} active days, ${msgs} messages sent, ${reviews} flashcards r
 New words this week (${(words ?? []).length}): ${(words ?? []).map((w) => `${w.hanzi} (${w.english})`).join(", ").slice(0, 1500) || "none"}
 "lines": 1 or 2 short Chinese lines at their level (a warm greeting, celebrate the week). "note": 3 to 4 short English sentences: what they learned, one thing that improved, and the focus for next week. Also add "push": a notification text, max 80 characters, in English. Be honest but kind if the week was quiet.
 ${FORMAT}`;
-  const out = await deepseek([{ role: "system", content: sys }, { role: "user", content: "(write this week's summary)" }], day, { maxTokens: 800 });
+  const out = await deepseek(uid, [{ role: "system", content: sys }, { role: "user", content: "(write this week's summary)" }], day, { maxTokens: 800 });
   const reply = tidy(out);
   reply.weekly = { mins, msgs, reviews, active, words: (words ?? []).length };
-  await db.from("zh_messages").insert({ role: "assistant", content: replyText(reply), data: reply, mode: "weekly" });
-  await db.from("zh_profile").update({ weekly_text: reply.note, weekly_at: new Date().toISOString() }).eq("id", 1);
+  await db.from("zh_messages").insert({ user_id: uid, role: "assistant", content: replyText(reply), data: reply, mode: "weekly" });
+  await setProfile(uid, { weekly_text: reply.note, weekly_at: new Date().toISOString() });
   return { reply, push: clean(out.push, 120) || `This week: ${active} active days and ${(words ?? []).length} new words. Tap for your summary.` };
 }
 
@@ -499,39 +515,33 @@ function schedule(w: any, grade: number) {
   return { ease, interval_days: iv, reps, lapses, due_at: due.toISOString(), last_review: new Date().toISOString() };
 }
 
-// ---------- auth ----------
-async function sessionOk(token: unknown) {
-  if (typeof token !== "string" || token.length < 32) return false;
-  const h = await sha256(token);
-  const { data } = await db.from("zh_sessions").select("token_hash,last_used").eq("token_hash", h).maybeSingle();
-  if (!data) return false;
-  if (Date.now() - new Date(data.last_used).getTime() > 3600_000) {
-    await db.from("zh_sessions").update({ last_used: new Date().toISOString() }).eq("token_hash", h);
-  }
-  return true;
-}
-async function newSession() {
-  const token = randHex(32);
-  await db.from("zh_sessions").insert({ token_hash: await sha256(token) });
-  await db.from("zh_sessions").delete().lt("last_used", new Date(Date.now() - 180 * 86400_000).toISOString());
-  return token;
+// ---------- auth (Supabase access token from the app) ----------
+async function learnerFrom(req: Request) {
+  const h = req.headers.get("authorization") ?? "";
+  const jwt = h.toLowerCase().startsWith("bearer ") ? h.slice(7).trim() : "";
+  if (!jwt || jwt.split(".").length !== 3) return null;
+  const { data, error } = await db.auth.getUser(jwt);
+  if (error || !data.user) return null;
+  const { data: l } = await db.from("zh_learners").select("user_id,username").eq("user_id", data.user.id).maybeSingle();
+  return l as { user_id: string; username: string } | null;
 }
 
 const MSG_COLS = "id,role,content,data,mode,scene,created_at";
 const WORD_COLS = "id,hanzi,pinyin,english,example,example_en,created_at,due_at,interval_days,reps,lapses";
 const SETTING_COLS = "tz,tutor_name,show_pinyin,show_english,checkins_per_day,active_start,active_end,paused_until,streak_reminder,streak_time,natural_voice,ai_daily_limit";
 
-async function progressData(day: string) {
+async function progressData(uid: string, day: string) {
   const from = addDays(day, -13);
-  const pf = await profile();
+  const pf = await profile(uid);
+  const W = () => db.from("zh_words").select("id", { count: "exact", head: true }).eq("user_id", uid);
   const [{ data: days }, { count: words }, { count: learned }, { count: due }, sk, { count: sinceLevel }, { data: all }] = await Promise.all([
-    db.from("zh_days").select("*").gte("day", from).lte("day", day),
-    db.from("zh_words").select("id", { count: "exact", head: true }),
-    db.from("zh_words").select("id", { count: "exact", head: true }).gte("interval_days", 7),
-    db.from("zh_words").select("id", { count: "exact", head: true }).lte("due_at", new Date().toISOString()),
-    streak(day),
-    db.from("zh_words").select("id", { count: "exact", head: true }).gte("created_at", pf.level_up_at ?? "2000-01-01"),
-    db.from("zh_days").select("active_sec"),
+    db.from("zh_days").select("*").eq("user_id", uid).gte("day", from).lte("day", day),
+    W(),
+    W().gte("interval_days", 7),
+    W().lte("due_at", new Date().toISOString()),
+    streak(uid, day),
+    W().gte("created_at", pf.level_up_at ?? "2000-01-01"),
+    db.from("zh_days").select("active_sec").eq("user_id", uid),
   ]);
   const list = [];
   for (let i = 0; i < 14; i++) {
@@ -551,101 +561,59 @@ async function progressData(day: string) {
 }
 
 // ---------- app actions ----------
-async function handleApp(a: string, b: Record<string, any>) {
-  // --- PIN ---
-  if (a === "status") {
-    const { data } = await db.from("zh_auth").select("pin_hash").eq("id", 1).single();
-    return json({ ok: true, has_pin: !!data?.pin_hash });
-  }
-  if (a === "set_pin") {
-    if (!/^\d{4}$/.test(String(b.pin))) return fail("bad_pin");
-    const { data } = await db.from("zh_auth").select("pin_hash").eq("id", 1).single();
-    if (data?.pin_hash) return fail("pin_exists");
-    const salt = randHex(16);
-    await db.from("zh_auth").update({ pin_hash: salt + ":" + await pbkdf2(String(b.pin), salt), fails: 0, locked_until: null }).eq("id", 1);
-    return json({ ok: true, token: await newSession() });
-  }
-  if (a === "login") {
-    const { data } = await db.from("zh_auth").select("pin_hash,fails,locked_until").eq("id", 1).single();
-    if (!data?.pin_hash) return fail("no_pin");
-    if (data.locked_until && new Date(data.locked_until) > new Date()) return fail("locked", 429);
-    const [salt, h] = data.pin_hash.split(":");
-    if (await pbkdf2(String(b.pin ?? ""), salt) !== h) {
-      const fails = (data.fails ?? 0) + 1;
-      await db.from("zh_auth").update(fails >= 5
-        ? { fails: 0, locked_until: new Date(Date.now() + 15 * 60_000).toISOString() } : { fails }).eq("id", 1);
-      return fail(fails >= 5 ? "locked" : "wrong_pin", 401);
-    }
-    await db.from("zh_auth").update({ fails: 0, locked_until: null }).eq("id", 1);
-    return json({ ok: true, token: await newSession() });
-  }
-
-  if (!(await sessionOk(b.token))) return fail("auth", 401);
-
-  if (a === "logout") {
-    await db.from("zh_sessions").delete().eq("token_hash", await sha256(b.token));
-    return json({ ok: true });
-  }
-  if (a === "change_pin") {
-    if (!/^\d{4}$/.test(String(b.new_pin))) return fail("bad_pin");
-    const { data } = await db.from("zh_auth").select("pin_hash").eq("id", 1).single();
-    const [salt, h] = String(data?.pin_hash ?? ":").split(":");
-    if (await pbkdf2(String(b.old_pin ?? ""), salt) !== h) return fail("wrong_pin", 401);
-    const s2 = randHex(16);
-    await db.from("zh_auth").update({ pin_hash: s2 + ":" + await pbkdf2(String(b.new_pin), s2) }).eq("id", 1);
-    return json({ ok: true });
-  }
+async function handleApp(a: string, b: Record<string, any>, me: { user_id: string; username: string }) {
+  const uid = me.user_id;
+  const Words = () => db.from("zh_words").select("id", { count: "exact", head: true }).eq("user_id", uid);
 
   // --- load ---
   if (a === "state") {
+    await ensureRows(uid);
     if (validTz(b.tz)) {
-      const st0 = await settings();
-      if (st0.tz !== b.tz) await db.from("zh_settings").update({ tz: b.tz }).eq("id", 1);
+      const st0 = await settings(uid);
+      if (st0.tz !== b.tz) await db.from("zh_settings").update({ tz: b.tz }).eq("user_id", uid);
     }
     const [st, pf, msgs, c] = await Promise.all([
-      db.from("zh_settings").select(SETTING_COLS).eq("id", 1).single(),
-      profile(),
-      db.from("zh_messages").select(MSG_COLS).order("id", { ascending: false }).limit(40),
+      db.from("zh_settings").select(SETTING_COLS).eq("user_id", uid).single(),
+      profile(uid),
+      db.from("zh_messages").select(MSG_COLS).eq("user_id", uid).order("id", { ascending: false }).limit(40),
       config(),
     ]);
     const day = localParts(st.data!.tz).date;
     const [{ count: due }, { count: words }, sk] = await Promise.all([
-      db.from("zh_words").select("id", { count: "exact", head: true }).lte("due_at", new Date().toISOString()),
-      db.from("zh_words").select("id", { count: "exact", head: true }),
-      streak(day),
+      Words().lte("due_at", new Date().toISOString()), Words(), streak(uid, day),
     ]);
     return json({
-      ok: true, settings: st.data, vapid: c.quran_vapid_public, tts: !!Deno.env.get("GOOGLE_TTS_KEY"),
+      ok: true, username: me.username, settings: st.data, vapid: c.quran_vapid_public, tts: !!Deno.env.get("GOOGLE_TTS_KEY"),
       profile: { level: pf.level, placement_done: pf.placement_done },
       messages: (msgs.data ?? []).reverse(), due: due ?? 0, words: words ?? 0, streak: sk, day,
     });
   }
   if (a === "older") {
-    const { data } = await db.from("zh_messages").select(MSG_COLS).lt("id", Number(b.before) || 0).order("id", { ascending: false }).limit(40);
+    const { data } = await db.from("zh_messages").select(MSG_COLS).eq("user_id", uid).lt("id", Number(b.before) || 0).order("id", { ascending: false }).limit(40);
     return json({ ok: true, messages: (data ?? []).reverse() });
   }
 
   // --- chat ---
   if (a === "send") {
-    const day = await today();
+    const day = await today(uid);
     const mode = ["chat", "roleplay", "placement", "levelcheck"].includes(b.mode) ? b.mode : "chat";
     const scene = mode === "roleplay" ? clean(b.scene, 200) || "food" : null;
     const msg = clean(b.message, 1000);
     const starting = !!b.start;
     if (!msg && !starting) return fail("bad_data");
-    if (!(await aiAllowed(day))) return fail("ai_limit", 429);
+    if (!(await aiAllowed(uid, day))) return fail("ai_limit", 429);
 
     let userId: number | null = null;
     if (msg) {
-      const { data: u } = await db.from("zh_messages").insert({ role: "user", content: msg, mode, scene }).select("id").single();
+      const { data: u } = await db.from("zh_messages").insert({ user_id: uid, role: "user", content: msg, mode, scene }).select("id").single();
       userId = u?.id ?? null;
-      await db.rpc("zh_day_add", { p_day: day, p_msgs: 1, p_reviews: 0, p_sec: 0 });
-      const pf0 = await profile();
-      await db.from("zh_profile").update({ ignored: 0, msgs_since_summary: pf0.msgs_since_summary + 1 }).eq("id", 1);
+      await dayAdd(uid, day, 1, 0, 0);
+      const pf0 = await profile(uid);
+      await setProfile(uid, { ignored: 0, msgs_since_summary: pf0.msgs_since_summary + 1 });
     }
 
     // history: this session for special modes, recent everyday chat otherwise
-    let q = db.from("zh_messages").select("id,role,content,mode").order("id", { ascending: false }).limit(16);
+    let q = db.from("zh_messages").select("id,role,content,mode").eq("user_id", uid).order("id", { ascending: false }).limit(16);
     if (mode === "chat") q = q.in("mode", ["chat", "checkin", "weekly"]);
     else q = q.eq("mode", mode).gte("id", Number(b.since_id) || 0);
     const { data: hist } = await q;
@@ -661,38 +629,38 @@ async function handleApp(a: string, b: Record<string, any>) {
     if (!history.length || history[history.length - 1].role !== "user") history.push({ role: "user", content: msg || "(continue)" });
 
     try {
-      const sys = await systemPrompt(mode, scene);
-      const out = await deepseek([{ role: "system", content: sys }, ...history], day);
+      const sys = await systemPrompt(uid, mode, scene);
+      const out = await deepseek(uid, [{ role: "system", content: sys }, ...history], day);
       const reply = tidy(out);
       if (!reply.lines.length) reply.lines = [{ zh: "嗯？再说一次好吗？", py: "Ǹg? Zài shuō yí cì hǎo ma?", en: "Hm? Could you say that again?", w: [["嗯", "ǹg", "hm"], ["再", "zài", "again"], ["说", "shuō", "say"], ["一次", "yí cì", "once"], ["好吗", "hǎo ma", "okay?"]] }];
       const ex = reply.lines[0];
-      reply.saved = await saveWords(reply.new, ex.zh, ex.en);
+      reply.saved = await saveWords(uid, reply.new, ex.zh, ex.en);
       const extra: Record<string, unknown> = {};
       if (mode === "placement" && reply.placement) {
-        const pf = await profile();
-        await db.from("zh_profile").update({
+        const pf = await profile(uid);
+        await setProfile(uid, {
           placement_done: true, level: reply.placement.level, level_up_at: new Date().toISOString(),
           memory: (pf.memory ? pf.memory + "\n" : "") + "Placement: " + reply.placement.summary,
-        }).eq("id", 1);
+        });
         extra.placement_done = true; extra.level = reply.placement.level;
       }
       if (mode === "levelcheck" && reply.level_result) {
-        const pf = await profile();
+        const pf = await profile(uid);
         if (reply.level_result.passed && pf.level < 6) {
-          await db.from("zh_profile").update({ level: pf.level + 1, level_up_at: new Date().toISOString() }).eq("id", 1);
+          await setProfile(uid, { level: pf.level + 1, level_up_at: new Date().toISOString() });
           extra.level = pf.level + 1;
         }
         extra.level_done = true;
       }
-      const { data: m } = await db.from("zh_messages").insert({ role: "assistant", content: replyText(reply), data: reply, mode, scene }).select(MSG_COLS).single();
-      const pf = await profile();
-      if (pf.msgs_since_summary >= 10) bg(summarize(day));
+      const { data: m } = await db.from("zh_messages").insert({ user_id: uid, role: "assistant", content: replyText(reply), data: reply, mode, scene }).select(MSG_COLS).single();
+      const pf = await profile(uid);
+      if (pf.msgs_since_summary >= 10) bg(summarize(uid, day));
       return json({ ok: true, message: m, user_id: userId, ...extra });
     } catch (e) {
       console.error("send", String(e));
       if (userId) {
-        await db.from("zh_messages").delete().eq("id", userId);
-        await db.rpc("zh_day_add", { p_day: day, p_msgs: -1, p_reviews: 0, p_sec: 0 });
+        await db.from("zh_messages").delete().eq("user_id", uid).eq("id", userId);
+        await dayAdd(uid, day, -1, 0, 0);
       }
       const s = String(e);
       return fail(s.includes("missing_key") ? "ai_key" : s.includes("bad_key") ? "ai_bad_key" : s.includes("no_balance") ? "ai_balance" : "ai_down", 502);
@@ -700,12 +668,12 @@ async function handleApp(a: string, b: Record<string, any>) {
   }
 
   if (a === "hint") {
-    const day = await today();
-    if (!(await aiAllowed(day))) return fail("ai_limit", 429);
-    const { data: hist } = await db.from("zh_messages").select("role,content").order("id", { ascending: false }).limit(6);
-    const pf = await profile();
+    const day = await today(uid);
+    if (!(await aiAllowed(uid, day))) return fail("ai_limit", 429);
+    const { data: hist } = await db.from("zh_messages").select("role,content").eq("user_id", uid).order("id", { ascending: false }).limit(6);
+    const pf = await profile(uid);
     try {
-      const out = await deepseek([
+      const out = await deepseek(uid, [
         { role: "system", content: `You help an English learner of Mandarin (level: ${LEVELS[pf.level]}) reply to their tutor. Suggest 2 different natural replies they could send next, at their level, short and easy. Simplified characters, pinyin with tone marks. Reply with ONLY JSON: {"options": [{"zh": "", "py": "", "en": ""}, {"zh": "", "py": "", "en": ""}]}` },
         { role: "user", content: (hist ?? []).reverse().map((m) => `${m.role === "user" ? "Learner" : "Tutor"}: ${m.content}`).join("\n") || "Tutor: 你好！" },
       ], day, { maxTokens: 300, temperature: 0.9 });
@@ -719,7 +687,7 @@ async function handleApp(a: string, b: Record<string, any>) {
   }
 
   if (a === "skip_placement") {
-    await db.from("zh_profile").update({ placement_done: true, level_up_at: new Date().toISOString() }).eq("id", 1);
+    await setProfile(uid, { placement_done: true, level_up_at: new Date().toISOString() });
     return json({ ok: true });
   }
 
@@ -727,22 +695,22 @@ async function handleApp(a: string, b: Record<string, any>) {
   if (a === "save_word") {
     const w = { hanzi: clean(b.hanzi, 20), pinyin: clean(b.pinyin, 60), english: clean(b.english, 80) };
     if (!w.hanzi) return fail("bad_data");
-    const saved = await saveWords([w], clean(b.example, 200), clean(b.example_en, 300), "tap");
+    const saved = await saveWords(uid, [w], clean(b.example, 200), clean(b.example_en, 300), "tap");
     return json({ ok: true, saved: saved.length > 0 });
   }
   if (a === "words") {
-    const { data } = await db.from("zh_words").select(WORD_COLS).order("created_at", { ascending: false }).limit(2000);
+    const { data } = await db.from("zh_words").select(WORD_COLS).eq("user_id", uid).order("created_at", { ascending: false }).limit(2000);
     return json({ ok: true, words: data ?? [] });
   }
   if (a === "delete_word") {
-    await db.from("zh_words").delete().eq("id", String(b.id));
+    await db.from("zh_words").delete().eq("user_id", uid).eq("id", String(b.id));
     return json({ ok: true });
   }
   if (a === "review_list") {
     const now = new Date().toISOString();
-    let { data } = await db.from("zh_words").select(WORD_COLS).lte("due_at", now).order("due_at").limit(30);
+    let { data } = await db.from("zh_words").select(WORD_COLS).eq("user_id", uid).lte("due_at", now).order("due_at").limit(30);
     if (b.extra && (!data || !data.length)) {
-      const r = await db.from("zh_words").select(WORD_COLS).order("last_review", { ascending: true, nullsFirst: true }).limit(60);
+      const r = await db.from("zh_words").select(WORD_COLS).eq("user_id", uid).order("last_review", { ascending: true, nullsFirst: true }).limit(60);
       data = (r.data ?? []).sort(() => Math.random() - 0.5).slice(0, 10);
     }
     return json({ ok: true, words: data ?? [] });
@@ -750,22 +718,22 @@ async function handleApp(a: string, b: Record<string, any>) {
   if (a === "review") {
     const grade = Number(b.grade);
     if (![0, 1, 2, 3].includes(grade)) return fail("bad_data");
-    const { data: w } = await db.from("zh_words").select("*").eq("id", String(b.id)).maybeSingle();
+    const { data: w } = await db.from("zh_words").select("*").eq("user_id", uid).eq("id", String(b.id)).maybeSingle();
     if (!w) return fail("not_found", 404);
     const patch = schedule(w, grade);
-    await db.from("zh_words").update(patch).eq("id", w.id);
-    await db.rpc("zh_day_add", { p_day: await today(), p_msgs: 0, p_reviews: 1, p_sec: 0 });
+    await db.from("zh_words").update(patch).eq("user_id", uid).eq("id", w.id);
+    await dayAdd(uid, await today(uid), 0, 1, 0);
     return json({ ok: true, ...patch });
   }
 
   // --- progress ---
-  if (a === "progress") return json({ ok: true, ...(await progressData(await today())) });
+  if (a === "progress") return json({ ok: true, ...(await progressData(uid, await today(uid))) });
   if (a === "ping") {
-    const pf = await profile();
+    const pf = await profile(uid);
     const last = pf.last_ping ? new Date(pf.last_ping).getTime() : 0;
     if (Date.now() - last >= 50_000) {
-      await db.from("zh_profile").update({ last_ping: new Date().toISOString() }).eq("id", 1);
-      await db.rpc("zh_day_add", { p_day: await today(), p_msgs: 0, p_reviews: 0, p_sec: 60 });
+      await setProfile(uid, { last_ping: new Date().toISOString() });
+      await dayAdd(uid, await today(uid), 0, 0, 60);
     }
     return json({ ok: true });
   }
@@ -784,21 +752,20 @@ async function handleApp(a: string, b: Record<string, any>) {
     if (typeof s.streak_reminder === "boolean") patch.streak_reminder = s.streak_reminder;
     if (isHM(s.streak_time)) patch.streak_time = s.streak_time;
     if (typeof s.natural_voice === "boolean") patch.natural_voice = s.natural_voice;
-    if (Number.isInteger(s.ai_daily_limit) && s.ai_daily_limit >= 10 && s.ai_daily_limit <= 2000) patch.ai_daily_limit = s.ai_daily_limit;
     if (validTz(s.tz)) patch.tz = s.tz;
     if (typeof s.pause_days === "number") {
       patch.paused_until = s.pause_days > 0 ? new Date(Date.now() + Math.min(30, s.pause_days) * 86400_000).toISOString() : null;
     }
-    await db.from("zh_settings").update(patch).eq("id", 1);
+    await db.from("zh_settings").update(patch).eq("user_id", uid);
     // re-plan today's check-ins if timing changed
     if ("checkins_per_day" in patch || "active_start" in patch || "active_end" in patch) {
-      const st = await settings();
+      const st = await settings(uid);
       const now = localParts(st.tz);
-      await db.from("zh_checkins").delete().eq("day", now.date).in("status", ["planned", "none"]);
-      await planToday(st, now, await profile(), true);
+      await db.from("zh_checkins").delete().eq("user_id", uid).eq("day", now.date).in("status", ["planned", "none"]);
+      await planToday(uid, st, now, await profile(uid), true);
     }
-    if (s.pause_days === 0) await db.from("zh_profile").update({ ignored: 0 }).eq("id", 1);
-    const { data } = await db.from("zh_settings").select(SETTING_COLS).eq("id", 1).single();
+    if (s.pause_days === 0) await setProfile(uid, { ignored: 0 });
+    const { data } = await db.from("zh_settings").select(SETTING_COLS).eq("user_id", uid).single();
     return json({ ok: true, settings: data });
   }
 
@@ -806,24 +773,24 @@ async function handleApp(a: string, b: Record<string, any>) {
   if (a === "subscribe") {
     const s = b.sub ?? {};
     if (typeof s.endpoint !== "string" || !s.endpoint.startsWith("https://") || !s.keys?.p256dh || !s.keys?.auth) return fail("bad_sub");
-    const row = { endpoint: s.endpoint, p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) };
-    await db.from("zh_push_subs").upsert(row);
+    const row = { endpoint: s.endpoint, user_id: uid, p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) };
+    await db.from("zh_push_subs").upsert(row); // a phone belongs to whoever signed in on it last
     await config();
-    const st = await settings();
+    const st = await settings(uid);
     const r = await pushOne(row, { title: st.tutor_name, body: "太好了！Tài hǎo le! · Great! I'll message you now and then for a little chat. 🌙", tag: "zh-on", url: "./" });
     return json({ ok: r.ok, status: r.status });
   }
   if (a === "unsubscribe") {
-    if (typeof b.endpoint === "string") await db.from("zh_push_subs").delete().eq("endpoint", b.endpoint);
+    if (typeof b.endpoint === "string") await db.from("zh_push_subs").delete().eq("user_id", uid).eq("endpoint", b.endpoint);
     return json({ ok: true });
   }
   if (a === "checkin_now") {
-    const st = await settings();
+    const st = await settings(uid);
     const now = localParts(st.tz);
-    if (!(await aiAllowed(now.date))) return fail("ai_limit", 429);
+    if (!(await aiAllowed(uid, now.date))) return fail("ai_limit", 429);
     try {
-      const c = await makeCheckin(now.date, now.hhmm);
-      const sent = await pushAll({ title: c.title, body: c.body, tag: "zh-checkin", url: "./?from=checkin" });
+      const c = await makeCheckin(uid, now.date, now.hhmm);
+      const sent = await pushAll(uid, { title: c.title, body: c.body, tag: "zh-checkin", url: "./?from=checkin" });
       return json({ ok: true, sent });
     } catch (e) {
       console.error("checkin_now", String(e));
@@ -837,9 +804,13 @@ async function handleApp(a: string, b: Record<string, any>) {
     if (!key) return fail("tts_key");
     const text = clean(b.text, 300);
     if (!text) return fail("bad_data");
-    const day = await today();
-    const { data: u } = await db.from("zh_usage").select("tts_chars").eq("day", day).maybeSingle();
-    if ((u?.tts_chars ?? 0) > TTS_MAX_PER_DAY) return fail("tts_limit", 429);
+    const day = await today(uid);
+    const [{ data: u }, { data: all }] = await Promise.all([
+      db.from("zh_usage").select("tts_chars").eq("user_id", uid).eq("day", day).maybeSingle(),
+      db.from("zh_usage").select("tts_chars").eq("day", day),
+    ]);
+    const site = (all ?? []).reduce((n, r) => n + (r.tts_chars ?? 0), 0);
+    if ((u?.tts_chars ?? 0) > TTS_MAX_PER_DAY || site > TTS_SITE_MAX_PER_DAY) return fail("tts_limit", 429);
     const r = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key },
@@ -852,7 +823,7 @@ async function handleApp(a: string, b: Record<string, any>) {
     });
     if (!r.ok) { console.error("tts", r.status, (await r.text()).slice(0, 300)); return fail("tts_down", 502); }
     const d = await r.json();
-    await db.rpc("zh_usage_add", { p_day: day, p_in: 0, p_out: 0, p_tts: text.length });
+    await db.rpc("zh_usage_add", { p_user: uid, p_day: day, p_in: 0, p_out: 0, p_tts: text.length });
     return json({ ok: true, audio: d.audioContent });
   }
 
@@ -870,7 +841,9 @@ Deno.serve(async (req) => {
       return json(await runCron());
     }
     const b = await req.json().catch(() => ({}));
-    return await handleApp(String(b.action ?? ""), b);
+    const me = await learnerFrom(req);
+    if (!me) return fail("auth", 401);
+    return await handleApp(String(b.action ?? ""), b, me);
   } catch (e) {
     console.error(e);
     return fail("server", 500);
