@@ -1,6 +1,6 @@
 // 小月 Chinese Companion service worker: install to home screen, open on a weak connection, show check-in notifications.
 // Only files in /chinese/ are cached (network first). Supabase, AI and audio requests are never touched.
-const CACHE = 'zh-app-v4';
+const CACHE = 'zh-app-v5';
 const SHELL = ['./', './index.html', './tutor-art.js', './sounds.js', './vendor/supabase.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png', './icons/tutor-192.png'];
 
 self.addEventListener('install', e => {

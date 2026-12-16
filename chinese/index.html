@@ -203,6 +203,24 @@ rt{font:500 11.5px/1 var(--ui);color:var(--ver);letter-spacing:0;opacity:.85}
 .sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
 .sheet h3{margin:0 0 4px;font-size:19px}
 .sheet .sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.nudge{text-align:center}
+.nudge .art{width:116px;height:116px;margin:0 auto 8px}
+.nudge .art svg{width:100%;height:100%;display:block}
+.nudge .zh{font:700 21px/1.3 var(--zh)}
+.nudge .py{color:var(--ver);font-size:13.5px;font-weight:600;margin:3px 0 2px}
+.nudge .en{color:var(--ink2);font-size:14px}
+.nudge .sub{margin:12px 0 14px}
+.nsteps{display:flex;flex-direction:column;gap:10px;text-align:left;margin-bottom:14px}
+.nstep{display:flex;gap:12px;align-items:center;background:var(--paper);border-radius:16px;padding:12px 12px 12px 13px;transition:background .2s}
+.nstep .num{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:14px;color:var(--ver)}
+.nstep.done{background:var(--jade-soft)}
+.nstep.done .num{background:var(--jade);color:#fff;box-shadow:none}
+.nstep .l{flex:1;min-width:0;font-weight:700;font-size:15px}
+.nstep .l small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.35}
+.nstep .btn{flex:none}
+.nstep.tall{align-items:flex-start}
+.nstep.tall .btn{margin-top:9px}
+.nhow{font-weight:500;font-size:13px;color:var(--ink2);background:var(--gold-soft);border-radius:11px;padding:8px 10px;margin-top:7px;line-height:1.45}
 .ws{text-align:center;padding:4px 0 14px}
 .ws .h{font:700 60px/1.15 var(--zh)}
 .ws .p{color:var(--ver);font-size:20px;font-weight:600;margin-top:4px}
@@ -637,6 +655,7 @@ async function boot() {
   const q = new URLSearchParams(location.search);
   if (q.get('tab') === 'progress') switchTab('prog');
   if (q.toString()) history.replaceState(null, '', location.pathname);
+  scheduleNudge(standalone() ? 6000 : 20000);
 }
 // A little celebration the first time the app opens on a streak milestone
 function celebrateStreak() {
@@ -734,11 +753,9 @@ function sessionCard() {
   const d = last && last.role === 'assistant' ? last.data || {} : {};
   if (s.mode === 'roleplay' && d.scene_done) return `<div class="sys"><div class="sic g">${ic('star')}</div><b>Scene complete</b><p>Nice work! Ready to go back to our normal chat?</p><button class="btn jade" data-act="endSession">Back to chat</button></div>`;
   if (s.mode === 'levelcheck' && d.level_result) return `<div class="sys"><button class="btn jade" data-act="endSession">Back to chat</button></div>`;
-  if (s.mode === 'chat' && S.profile.placement_done && notifNeeded()) return `<div class="sys"><div class="sic v">${ic('bell')}</div><b>Let ${esc(tutorName())} message you</b><p>Turn on notifications and I'll check in at random times for a little chat in Chinese.</p><div class="row"><button class="btn ghost sm" data-act="notifLater">Not now</button><button class="btn sm" data-act="notifOn">Turn on</button></div></div>`;
   if (!S.messages.length && s.mode === 'chat') return `<div class="sys welcome"><div class="art">${bust('wave')}</div><b>Say hello to ${esc(tutorName())}</b><p>Write in Chinese, pinyin or English. Tap any word to hear it.</p><div class="starters">${STARTERS.map((x, i) => `<button data-start="${i}">${x[0] ? `<span class="zh">${x[0]}</span>` : ''}<span>${esc(x[1])}</span>${ic('chev', 's')}</button>`).join('')}</div></div>`;
   return '';
 }
-function notifNeeded() { return 'Notification' in window && 'PushManager' in window && Notification.permission === 'default' && !LS.get('zh_notif_later'); }
 function appendMsg(m) {
   const prev = S.messages[S.messages.length - 1];
   S.messages.push(m);
@@ -815,7 +832,7 @@ async function send(start = false, preset) {
   SFX.play(r.placement_done ? 'placement' : md.level_result ? (r.level > lvBefore ? 'levelUp' : 'receive') : md.scene_done ? 'scene' : 'receive');
   if (s.mode !== 'chat' && !s.since) { s.since = r.user_id || m.id; saveSession(); }
   if (r.level) S.profile.level = r.level;
-  if (r.placement_done) { S.profile.placement_done = true; S.session = { mode: 'chat', scene: null, since: 0, label: '' }; saveSession(); }
+  if (r.placement_done) { S.profile.placement_done = true; S.session = { mode: 'chat', scene: null, since: 0, label: '' }; saveSession(); scheduleNudge(15000); }
   const sv = (m.data && m.data.saved) || [];
   sv.forEach(h => S.saved.add(h));
   if (sv.length) { S.due += sv.length; S.words += sv.length; S.wordList = null; updateBadge(); }
@@ -828,7 +845,7 @@ function endSession() { S.session = { mode: 'chat', scene: null, since: 0, label
 $('#bannerEnd').addEventListener('click', () => {
   if (S.session.mode === 'placement') {
     if (!confirm('Skip the getting-to-know-you chat? You will start from the very basics (HSK 1).')) return;
-    api('skip_placement'); S.profile.placement_done = true;
+    api('skip_placement'); S.profile.placement_done = true; scheduleNudge(15000);
   }
   endSession();
 });
@@ -853,8 +870,6 @@ $('#msgs').addEventListener('click', e => {
 });
 const ACT = {
   endSession,
-  notifLater() { LS.set('zh_notif_later', 1); renderChat(false); },
-  notifOn() { enablePush(); },
 };
 async function loadOlder() {
   const first = S.messages.find(m => typeof m.id === 'number');
@@ -1152,9 +1167,9 @@ async function renderSettings() {
     <div class="si">${sic('bell', J, Jf)}<div class="l">Sound effects<small>Little chimes, plucks and a gong for big moments</small></div><button class="sw ${SFX.on ? 'on' : ''}" id="sfxOn" aria-label="Sound effects"></button></div>
     <div class="si col">${sic('vol', G, Gf)}<div class="l">Volume</div><div class="times"><input type="range" id="sfxVol" min="0" max="100" step="5" value="${Math.round(SFX.vol * 100)}" ${SFX.on ? '' : 'disabled'} style="flex:1;accent-color:var(--jade)"><button class="btn ghost sm" id="sfxTry">Play</button></div></div>
   </div>
-  ${deferredInstall ? `<div class="sect">App</div>
+  ${canInstall() ? `<div class="sect">App</div>
   <div class="set">
-    <div class="si">${sic('download', J, Jf)}<div class="l">Install on home screen<small>Needed for notifications</small></div><button class="btn sm" id="instBtn">Install</button></div>
+    <div class="si">${sic('download', J, Jf)}<div class="l">Add to home screen<small>${deferredInstall ? 'Opens full screen, like a real app' : HOW_INSTALL}</small></div>${deferredInstall ? '<button class="btn sm" id="instBtn">Install</button>' : ''}</div>
   </div>` : ''}
   <div class="sect">Account</div>
   <div class="set">
@@ -1214,18 +1229,20 @@ function changePin() {
 // ---------- push ----------
 const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
 async function enablePush() {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('Notifications need the installed app (Chrome on Android).', 4000);
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) { toast(IOS ? 'Add the app to your home screen first, then open it from there.' : "This browser can't show notifications. Try Chrome.", 4000); return false; }
+  let ok = false;
   try {
     const perm = await Notification.requestPermission();
-    if (perm !== 'granted') return toast('Notifications were not allowed.');
+    if (perm !== 'granted') { toast(perm === 'denied' ? 'Notifications are blocked for this app.' : 'Notifications were not allowed.'); return false; }
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(S.vapid) });
     const r = await api('subscribe', { sub: sub.toJSON() });
+    ok = !r.error; // saved (even if the test notification itself didn't arrive)
     toast(r.ok ? 'Notifications are on' : 'Saved, but the test notification failed.');
-    LS.set('zh_notif_later', 1);
   } catch { toast("Couldn't turn on notifications."); }
-  renderChat(false); if (S.tab === 'set') renderSettings();
+  if (S.tab === 'set') renderSettings();
+  return ok;
 }
 async function disablePush() {
   try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) { await api('unsubscribe', { endpoint: sub.endpoint }); await sub.unsubscribe(); } } catch { }
@@ -1234,8 +1251,95 @@ async function disablePush() {
 
 // ---------- install ----------
 let deferredInstall = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (S.tab === 'set') renderSettings(); });
-async function doInstall() { if (!deferredInstall) return; deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; renderSettings(); }
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const ANDROID = /android/i.test(navigator.userAgent);
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let appOnPhone = false; // installed on this phone, but opened in the browser right now
+if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(a => { appOnPhone = a.length > 0; }).catch(() => { });
+const canInstall = () => !standalone() && !appOnPhone && (!!deferredInstall || ANDROID || IOS);
+const HOW_INSTALL = IOS ? 'Tap <b>Share</b> at the bottom of Safari, then <b>Add to Home Screen</b>.'
+  : 'In Chrome, tap <b>⋮</b> at the top right, then <b>Add to Home screen</b> or <b>Install app</b>.';
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (S.tab === 'set') renderSettings(); if (nudgeOpen()) renderNudge(); });
+window.addEventListener('appinstalled', () => {
+  appOnPhone = true; deferredInstall = null;
+  if (nudgeOpen()) { NUDGE.installed = true; renderNudge(); } else toast('Installed! Open it any time from your home screen.', 4000);
+  if (S.tab === 'set') renderSettings();
+});
+async function installNow() {
+  if (!deferredInstall) return false;
+  const p = deferredInstall; deferredInstall = null;
+  p.prompt();
+  const c = await p.userChoice.catch(() => ({}));
+  return c.outcome === 'accepted';
+}
+async function doInstall() { if (await installNow()) { appOnPhone = true; SFX.play('word'); } renderSettings(); }
+
+// ---------- "install the app + turn on notifications" pop-up ----------
+// Pops up now and then until the app is on the home screen and notifications are on for this phone.
+// Each showing pushes the next one further away: 1, 3, 7, then every 14 days. Never twice in one visit,
+// and only at a calm moment (not mid-reply, recording, reviewing cards or typing).
+const NUDGE_DAYS = [1, 3, 7, 14];
+let NUDGE = null, nudgeT = null, nudgedNow = false;
+const nudgeOpen = () => !!NUDGE && $('#sheet').classList.contains('on') && !!$('#sheetBody .nudge');
+function scheduleNudge(ms) { clearTimeout(nudgeT); nudgeT = setTimeout(() => tryNudge(0), ms); }
+async function tryNudge(tries) {
+  if (nudgedNow || !SIGNED || $('#app').classList.contains('hidden') || !S.profile.placement_done) return;
+  const st = LS.get('zh_nudge') || { n: 0, next: 0 };
+  const firstHomeOpen = standalone() && !st.home; // just installed: ask about notifications straight away
+  if (Date.now() < st.next && !firstHomeOpen) return;
+  const calm = !S.busy && !rec && document.visibilityState === 'visible' && !$('#sheet').classList.contains('on')
+    && $('#flash').classList.contains('hidden') && !$('#inp').value.trim();
+  if (!calm) { if (tries < 20) nudgeT = setTimeout(() => tryNudge(tries + 1), 15000); return; }
+  const ps = await pushState();
+  const install = canInstall();
+  const notif = ps === 'off' || ps === 'denied' || (ps === 'unsupported' && IOS && !standalone());
+  if (standalone()) st.home = 1;
+  if (!install && !notif) { LS.set('zh_nudge', st); return; }
+  nudgedNow = true;
+  st.next = Date.now() + NUDGE_DAYS[Math.min(st.n, NUDGE_DAYS.length - 1)] * 86400_000; st.n++;
+  LS.set('zh_nudge', st);
+  NUDGE = { install, notif, ps, installed: false, notifOn: false };
+  renderNudge(); SFX.play('checkin');
+}
+function renderNudge() {
+  const n = NUDGE; if (!n) return;
+  const both = n.install && n.notif, blocked = n.ps === 'denied' && !n.notifOn;
+  const iosWait = n.ps === 'unsupported' && IOS && !standalone();
+  const [zh, py, en, mood] = both ? ['我们每天聊一聊吧！', 'wǒmen měitiān liáo yi liáo ba', 'Let’s have a little chat every day!', 'wave']
+    : n.install ? ['把我放在主屏幕上吧！', 'bǎ wǒ fàng zài zhǔpíngmù shang ba', 'Put me on your home screen!', 'wave']
+    : blocked ? ['我的消息被挡住了', 'wǒ de xiāoxi bèi dǎngzhù le', 'My messages are blocked', 'think']
+    : ['我可以给你发消息吗？', 'wǒ kěyǐ gěi nǐ fā xiāoxi ma?', 'Can I send you messages?', 'tea'];
+  const sub = both ? 'Two quick steps so I can reach you:'
+    : n.install ? 'It opens full screen like a real app, so I’m one tap away whenever you have a minute.'
+    : blocked ? 'Notifications are switched off for this app, so I can’t check in with you.'
+    : 'Turn them on and I’ll check in at random times for a little chat in Chinese.';
+  const num = (i, icon, done) => `<div class="num">${done ? ic('check', 's') : both ? i : ic(icon, 's')}</div>`;
+  const instRow = !n.install ? '' : `<div class="nstep ${n.installed ? 'done' : !deferredInstall ? 'tall' : ''}">${num(1, 'download', n.installed)}
+    <div class="l">${n.installed ? 'Added to your home screen' : 'Add to home screen'}<small>${n.installed ? 'Open it from there any time' : 'Opens full screen, like a real app'}</small>
+    ${!n.installed && !deferredInstall ? `<div class="nhow">${HOW_INSTALL}</div>` : ''}</div>
+    ${!n.installed && deferredInstall ? '<button class="btn sm" id="nuInst">Install</button>' : ''}</div>`;
+  const howUnblock = standalone() ? 'Long-press the app icon on your home screen, tap <b>App info</b> → <b>Notifications</b> and turn them on. Then tap Retry.'
+    : 'Tap the icon to the left of the address bar, then <b>Permissions</b> → <b>Notifications</b> → <b>Allow</b>. Then tap Retry.';
+  const notifRow = !n.notif ? '' : `<div class="nstep ${n.notifOn ? 'done' : blocked ? 'tall' : ''}">${num(2, 'bell', n.notifOn)}
+    <div class="l">${n.notifOn ? 'Notifications are on' : blocked ? 'Notifications are blocked' : 'Turn on notifications'}<small>${n.notifOn ? 'Look out for my first message!' : iosWait ? 'Open me from your home screen first, then turn these on there.' : blocked ? 'Allow them in your phone settings' : 'I’ll message you at random times for a chat'}</small>
+    ${blocked ? `<div class="nhow">${howUnblock}</div><button class="btn sm ${both ? 'jade' : ''}" id="nuNotif">Retry</button>` : ''}</div>
+    ${!n.notifOn && !iosWait && !blocked ? `<button class="btn sm ${both ? 'jade' : ''}" id="nuNotif">Turn on</button>` : ''}</div>`;
+  const allDone = (!n.install || n.installed) && (!n.notif || n.notifOn);
+  openSheet(`<div class="nudge"><div class="art">${bust(allDone ? 'cheer' : mood)}</div>
+    <div class="zh">${zh}</div><div class="py">${py}</div><div class="en">${en}</div>
+    <p class="sub">${sub}</p><div class="nsteps">${instRow}${notifRow}</div>
+    <button class="btn ${allDone ? 'jade' : 'ghost'} wide" id="nuLater">${allDone ? '太好了！ Great!' : 'Not now'}</button></div>`);
+  if ($('#nuInst')) $('#nuInst').onclick = async () => {
+    if (await installNow()) { n.installed = true; appOnPhone = true; SFX.play('word'); }
+    renderNudge();
+  };
+  if ($('#nuNotif')) $('#nuNotif').onclick = async e => {
+    e.currentTarget.disabled = true;
+    if (await enablePush()) { n.notifOn = true; n.ps = 'on'; SFX.play('word'); } else n.ps = await pushState();
+    renderNudge();
+  };
+  $('#nuLater').onclick = closeSheet;
+}
 
 // ---------- refresh + practice time ----------
 async function refreshMessages() {
@@ -1251,7 +1355,11 @@ async function refreshMessages() {
 let lastAct = Date.now();
 ['pointerdown', 'keydown', 'scroll'].forEach(ev => document.addEventListener(ev, () => lastAct = Date.now(), { passive: true, capture: true }));
 setInterval(() => { if (SIGNED && document.visibilityState === 'visible' && Date.now() - lastAct < 120000) api('ping'); }, 60000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshMessages(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  refreshMessages();
+  if (!nudgeOpen()) { nudgedNow = false; scheduleNudge(20000); } // the snooze in tryNudge keeps this rare
+});
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => { });
