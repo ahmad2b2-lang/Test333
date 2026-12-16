@@ -747,13 +747,13 @@ function renderChat(toBottom) {
   box.innerHTML = h;
   if (toBottom) box.scrollTop = box.scrollHeight;
 }
-const STARTERS = [['你好！', 'Say hello'], ['', 'How do I say "thank you"?'], ['', 'Teach me to count to ten']];
+const STARTERS = [['你好！', 'Say hello'], ['', 'How do I say "thank you"?'], ['', 'Tell me about your cat 🐱']];
 function sessionCard() {
   const s = S.session, last = S.messages[S.messages.length - 1];
   const d = last && last.role === 'assistant' ? last.data || {} : {};
   if (s.mode === 'roleplay' && d.scene_done) return `<div class="sys"><div class="sic g">${ic('star')}</div><b>Scene complete</b><p>Nice work! Ready to go back to our normal chat?</p><button class="btn jade" data-act="endSession">Back to chat</button></div>`;
   if (s.mode === 'levelcheck' && d.level_result) return `<div class="sys"><button class="btn jade" data-act="endSession">Back to chat</button></div>`;
-  if (!S.messages.length && s.mode === 'chat') return `<div class="sys welcome"><div class="art">${bust('wave')}</div><b>Say hello to ${esc(tutorName())}</b><p>Write in Chinese, pinyin or English. Tap any word to hear it.</p><div class="starters">${STARTERS.map((x, i) => `<button data-start="${i}">${x[0] ? `<span class="zh">${x[0]}</span>` : ''}<span>${esc(x[1])}</span>${ic('chev', 's')}</button>`).join('')}</div></div>`;
+  if (!S.messages.length && s.mode === 'chat') return `<div class="sys welcome"><div class="art">${bust('wave')}</div><b>嗨！Say hi to ${esc(tutorName())}</b><p>Tell her about your day, ask her anything, or try a little Chinese. Tap any word to hear it.</p><div class="starters">${STARTERS.map((x, i) => `<button data-start="${i}">${x[0] ? `<span class="zh">${x[0]}</span>` : ''}<span>${esc(x[1])}</span>${ic('chev', 's')}</button>`).join('')}</div></div>`;
   return '';
 }
 function appendMsg(m) {

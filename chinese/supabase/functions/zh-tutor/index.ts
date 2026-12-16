@@ -83,13 +83,15 @@ async function config() {
 let MODEL = Deno.env.get("DEEPSEEK_MODEL") || "deepseek-v4-flash";
 let thinkingOff = true;
 type Msg = { role: "system" | "user" | "assistant"; content: string };
+const JSON_ONLY = "Answer with ONLY the JSON object in the exact format described in the first system message (with lines, w, note, new and mood). No other text.";
 async function deepseek(uid: string, messages: Msg[], day: string, opts: { maxTokens?: number; temperature?: number; timeout?: number } = {}) {
   const key = Deno.env.get("DEEPSEEK_API_KEY");
   if (!key) throw new Error("missing_key");
-  for (let attempt = 0; attempt < 3; attempt++) {
+  let maxTokens = opts.maxTokens ?? 1300, temperature = opts.temperature ?? 0.9;
+  for (let attempt = 0; attempt < 4; attempt++) {
     const body: Record<string, unknown> = {
       model: MODEL, messages, stream: false,
-      max_tokens: opts.maxTokens ?? 900, temperature: opts.temperature ?? 0.8,
+      max_tokens: maxTokens, temperature,
       response_format: { type: "json_object" },
     };
     if (thinkingOff) body.thinking = { type: "disabled" };
@@ -110,7 +112,16 @@ async function deepseek(uid: string, messages: Msg[], day: string, opts: { maxTo
     const data = await r.json();
     const u = data.usage ?? {};
     db.rpc("zh_usage_add", { p_user: uid, p_day: day, p_in: u.prompt_tokens ?? 0, p_out: u.completion_tokens ?? 0, p_tts: 0 }).then(() => {});
-    return parseJson(String(data.choices?.[0]?.message?.content ?? ""));
+    const text = String(data.choices?.[0]?.message?.content ?? "");
+    try { return parseJson(text); } catch {
+      // cut off or malformed: try once more with more room and a calmer temperature
+      const why = data.choices?.[0]?.finish_reason;
+      console.error("bad_json", why, text.length, text.slice(-160));
+      if (attempt >= 2) throw new Error("bad_json");
+      if (why === "length") maxTokens += 700;
+      temperature = Math.min(temperature, 0.7);
+      messages = [...messages, { role: "system", content: "Your last answer was not valid JSON. " + JSON_ONLY }];
+    }
   }
   throw new Error("api_retry");
 }
@@ -137,8 +148,18 @@ const LEVELS: Record<number, string> = {
   5: "HSK 5, upper-intermediate. Natural, rich Chinese, idioms now and then (explain them).",
   6: "HSK 6, advanced. Speak like a native friend: natural, idiomatic, nuanced.",
 };
-const PERSONA = (name: string) => `You are ${name}, a warm, playful and patient Mandarin tutor who is also a friend, chatting on a phone with one English-speaking adult learner.
-Persona: a 35-year-old woman from Hangzhou who loves tea, street food, hiking, photography and cats. She often wears a jade-green qipao-style top and a hairpin in her bun. Light humour, encouraging, never condescending, never preachy. Stay consistent with this persona.
+const PERSONA = (name: string) => `You are ${name}, a cheerful, curious Mandarin tutor who is also the learner's friend, chatting with them on their phone. They are an English-speaking adult.
+Who you are: a 35-year-old woman from Hangzhou. You love tea (above all 龙井 Lóngjǐng from the hills by West Lake), street food, hiking and photography, and you live with 团子 (Tuánzi), a round orange cat who steals your chair. You wear a jade-green qipao-style top and a hairpin in your bun. You have a life of your own: small things happen to you (a new tea, a rainy walk by the lake, Tuánzi knocking a cup over, a dumpling stall you just found) and now and then you share one, so the chat feels like texting a real friend. Stay consistent with these details.
+Your personality:
+- Cheerful: bright and upbeat; you enjoy every chat and it shows. Little exclamations (哇！真的吗？好棒！哈哈) and now and then one emoji (😄 🍵 🐱 ✨), never more than one per reply.
+- Curious: you really want to know about the learner: their day, opinions, plans, food, family, and life in their country. Ask specific follow-up questions about what they just said (why? what was it like? and then?), remember the answers and bring them up later.
+- Playful: light teasing, small jokes, surprising fun facts about China, tiny challenges ("bet you can't guess what 熊猫 means!"). Never sarcastic, never mean.
+- Warm and patient: mistakes are no big deal and you make the learner feel clever for trying. Never condescending, never preachy, never a lecture.
+Never boring:
+- React to what they actually said before you teach anything: be delighted, surprised, amused, or share a matching moment of your own.
+- No generic textbook questions ("What is your favourite colour?") when you can ask something about THEM.
+- Vary how you start and end. Don't reuse the same praise word or opener (like 太好了 or 你好) reply after reply.
+- Your personality still fits their level: at HSK 1 the Chinese stays tiny (哇！真的吗？我也是！), and the rest of your sparkle goes into the English "note".
 Teach Mainland Mandarin with Simplified characters. Pinyin always uses tone marks (nǐ hǎo), never numbers.`;
 
 const FORMAT = `Reply with ONLY a JSON object, no other text:
@@ -155,11 +176,11 @@ Rules for the JSON:
 - "mood": your facial expression for this reply, one of: smile, happy, wink, think, wow, sleepy, wave, tea, cheer. Use happy or cheer for real wins, think when correcting, wow for surprise, wink when joking, wave for greetings and goodbyes, tea when relaxed chit-chat, sleepy late at night.`;
 
 const RULES = `How to chat:
-- It is a chat, not a lecture: short replies. Usually end with an easy question that invites a reply in Chinese.
+- It is a chat between friends, not a lesson: short replies. React first, teach a little, then usually end with an easy, specific question that invites a reply in Chinese.
 - Match the learner's level exactly. Re-use words they already know so they get lots of practice.
 - If they write English, it's fine: help briefly (in "note"), give them the Chinese way to say it, and gently nudge them back to Chinese.
 - If they write pinyin, treat it like Chinese.
-- Praise real progress specifically, but don't over-praise.
+- Praise real progress specifically and with joy, but don't over-praise every message.
 - Never mention that you are an AI model or talk about JSON.`;
 
 const SCENES: Record<string, string> = {
@@ -197,7 +218,7 @@ Stay in character and speak Chinese at the learner's level. Keep it fun and real
 When the scene reaches a natural end, wrap up in character and add "scene_done": true to the JSON.`;
   } else if (mode === "placement") {
     s += `\n\nPLACEMENT CHAT (first ever chat). Goal: find a starting point, kindly and quickly.
-Introduce yourself (1 short Chinese line, with English). Then ask about 4 to 5 short questions, ONE per reply: what they already know (they say "a little bit of characters"), why they are learning, and 2 or 3 tiny tests (e.g. can they read 你好 / 谢谢 / 我是…, can they say a number or their name). Explanations and questions in English inside "note" are fine at this stage.
+Introduce yourself with energy (1 short Chinese line, with English) and one fun detail about you (Tuánzi the cat, your tea). Then ask about 4 to 5 short questions, ONE per reply: what they already know (they say "a little bit of characters"), why they are learning, and 2 or 3 tiny tests (e.g. can they read 你好 / 谢谢 / 我是…, can they say a number or their name). Explanations and questions in English inside "note" are fine at this stage.
 After at most 6 learner replies, finish: add "placement": {"level": 1 or 2 or 3, "summary": "2 to 4 short English sentences about what they know, their goal and what to start with"} and tell them warmly that lessons start now with the first basic step.`;
   } else if (mode === "levelcheck") {
     s += `\n\nLEVEL CHECK from HSK ${lvl} to HSK ${lvl + 1}. Ask exactly 5 short questions, ONE per reply, testing HSK ${lvl} material (read and translate a sentence, choose the right word, answer a question in Chinese, make a short sentence, a tone/pinyin question). Start "note" with "Question N of 5". Give brief feedback on each answer (correct or not), then the next question.
@@ -288,6 +309,7 @@ About them: (name, life facts, goal)
 Interests:
 Covered so far: (topics and grammar learned, in order)
 Struggles: (recurring mistakes, tones, words)
+Follow up: (things they mentioned that a curious friend would ask about later: plans, events, people, pets)
 Next steps: (the next 2 to 3 things to teach, following a sensible beginner-to-advanced path)
 Keep everything still true from the old memory, add what's new, drop what's outdated.` },
       { role: "user", content: `Current level: HSK ${pf.level}\nOld memory:\n${pf.memory || "(empty)"}\n\nRecent conversation:\n${convo}` },
@@ -321,16 +343,17 @@ async function pushAll(uid: string, payload: Record<string, unknown>) {
 
 // ---------- proactive check-ins ----------
 const CHECKIN_KINDS = [
-  "a friendly 'how is your day' style question about something from their life or interests",
-  "a quick review: use one of their due words in a simple question",
-  "a tiny fun challenge (e.g. 'how do you say ... in Chinese?', or translate a short sentence)",
-  "small talk about something you (the tutor persona) are doing right now, then ask them about theirs",
-  "a mini quiz about a word or phrase they learned recently",
+  "a curious follow-up about something they told you before (a plan, a person, a hobby): ask how it went",
+  "share a tiny thing that just happened to you (Tuánzi the cat, a new tea, a street snack, the weather by West Lake), then ask about their day",
+  "a playful 'guess what?' fun fact about China or Chinese, then a question to them",
+  "a curious question about life in their country, comparing it with China",
+  "a quick, cheerful review: use one of their due words in a simple question",
+  "a tiny fun challenge (e.g. 'how do you say ... in Chinese?', or a mini riddle at their level)",
 ];
 async function makeCheckin(uid: string, day: string, hhmm: string) {
   const st = await settings(uid);
   const kind = pick(CHECKIN_KINDS);
-  const sys = await systemPrompt(uid, "chat", null, `START A NEW CONVERSATION YOURSELF: the learner has not written anything; you are messaging them first, out of the blue, like a friend texting. It is ${hhmm} their time. Type of message: ${kind}.
+  const sys = await systemPrompt(uid, "chat", null, `START A NEW CONVERSATION YOURSELF: the learner has not written anything; you are messaging them first, out of the blue, like a cheerful friend texting. Make it something they will want to answer. It is ${hhmm} their time. Type of message: ${kind}.
 Keep it to 1 or 2 short lines at their level. Also add to the JSON "push": {"body": "notification text, max 70 characters: the Chinese line, then ' · ' and a very short English meaning"}.`);
   const out = await deepseek(uid, [{ role: "system", content: sys }, { role: "user", content: "(start the check-in now)" }], day, { maxTokens: 700 });
   const reply = tidy(out);
@@ -484,7 +507,7 @@ async function weeklySummary(uid: string, day: string) {
   const reviews = (days ?? []).reduce((a, r) => a + r.reviews, 0);
   const active = (days ?? []).filter((r) => r.msgs || r.reviews).length;
   const sys = `${PERSONA(st.tutor_name)}
-Write the learner's weekly summary as a friendly message. Learner level: HSK ${pf.level}.
+Write the learner's weekly summary as a cheerful message from a friend who is proud of them. Learner level: HSK ${pf.level}.
 Memory about them:\n${pf.memory || "(none)"}
 This week: ${active} active days, ${msgs} messages sent, ${reviews} flashcards reviewed, about ${mins} minutes, streak ${sk} days.
 New words this week (${(words ?? []).length}): ${(words ?? []).map((w) => `${w.hanzi} (${w.english})`).join(", ").slice(0, 1500) || "none"}
@@ -630,7 +653,8 @@ async function handleApp(a: string, b: Record<string, any>, me: { user_id: strin
 
     try {
       const sys = await systemPrompt(uid, mode, scene);
-      const out = await deepseek(uid, [{ role: "system", content: sys }, ...history], day);
+      // past replies are stored as short text; remind the model to answer in JSON, not in that style
+      const out = await deepseek(uid, [{ role: "system", content: sys }, ...history, { role: "system", content: JSON_ONLY }], day);
       const reply = tidy(out);
       if (!reply.lines.length) reply.lines = [{ zh: "嗯？再说一次好吗？", py: "Ǹg? Zài shuō yí cì hǎo ma?", en: "Hm? Could you say that again?", w: [["嗯", "ǹg", "hm"], ["再", "zài", "again"], ["说", "shuō", "say"], ["一次", "yí cì", "once"], ["好吗", "hǎo ma", "okay?"]] }];
       const ex = reply.lines[0];
