@@ -1,0 +1,20 @@
+{
+  "name": "Talk Buddy · Chinese & Afaan Oromoo",
+  "short_name": "Talk Buddy",
+  "description": "Your friendly AI language tutor and chat buddy. Learn Chinese with 小月 or Afaan Oromoo with Hawwii, one little chat at a time.",
+  "id": "/chinese/",
+  "start_url": "/chinese/",
+  "scope": "/chinese/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf7f2",
+  "theme_color": "#faf7f2",
+  "lang": "en",
+  "prefer_related_applications": false,
+  "related_applications": [{ "platform": "webapp", "url": "https://project-tools-directory.com/chinese/manifest.webmanifest" }],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
