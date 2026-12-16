@@ -2426,6 +2426,54 @@ function lesson(){
   };
 }
 
+/* ---------- lesson-complete celebration: three canvas animations, rotated so none repeats back to back ---------- */
+let lastCel=-1;
+function celebrate(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const badge=document.querySelector('.badge i'); if(!badge) return;
+  let pick; do{ pick=Math.floor(Math.random()*3); }while(pick===lastCel); lastCel=pick;
+  const cs=getComputedStyle(document.documentElement), v=n=>cs.getPropertyValue(n).trim()||'#1f7bff';
+  const pal=[v('--accent'),v('--ok'),v('--gold'),v('--accentInk')].filter(Boolean);
+  const dpr=Math.min(devicePixelRatio||1,2), W=innerWidth, H=innerHeight;
+  const cv=document.createElement('canvas'); cv.width=W*dpr; cv.height=H*dpr;
+  cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
+  document.body.appendChild(cv); const c=cv.getContext('2d'); c.scale(dpr,dpr);
+  const r=badge.getBoundingClientRect(), ox=r.left+r.width/2, oy=r.top+r.height/2, R=n=>Math.random()*n, C=()=>pal[Math.floor(R(pal.length))];
+  let parts=[], rings=[], last=performance.now(), t=0, END=2.8;
+  if(pick===0){ /* confetti: ribbons burst up from the badge, then flutter down */
+    for(let i=0;i<90;i++){ const a=-Math.PI/2+(R(1)-.5)*1.9, sp=380+R(420);
+      parts.push({x:ox,y:oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,w:5+R(6),h:9+R(8),rot:R(6.3),vr:(R(1)-.5)*14,col:C(),ph:R(6.3),life:2.2+R(.6)}); }
+  } else if(pick===1){ /* ripple: expanding rings with a gold star burst */
+    for(let i=0;i<3;i++) rings.push({d:i*.22,col:i===1?v('--gold'):v('--accent')});
+    for(let i=0;i<14;i++){ const a=i/14*6.283+R(.2); parts.push({x:ox,y:oy,vx:Math.cos(a)*(260+R(80)),vy:Math.sin(a)*(260+R(80)),col:v('--gold'),sz:3+R(3),life:1.1+R(.4),star:true}); }
+  } else { /* fireworks: three shells climb and burst */
+    for(let k=0;k<3;k++){ const bx=W*(.2+.3*k+R(.1)), by=H*(.18+R(.18)), d=k*.55;
+      parts.push({shell:true,x:bx+(ox-bx)*.0,y:H+10,tx:bx,ty:by,d,col:C(),life:9,sx:bx,vy:0}); }
+  }
+  const burst=(x,y,col)=>{ for(let i=0;i<34;i++){ const a=R(6.283), sp=90+R(230);
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,col:Math.random()<.3?v('--gold'):col,sz:2+R(2.2),life:1+R(.7),spark:true}); } };
+  function frame(now){
+    const dt=Math.min(.033,(now-last)/1000); last=now; t+=dt; c.clearRect(0,0,W,H);
+    if(pick===1) rings.forEach(g=>{ const q=(t-g.d)/1.3; if(q<=0||q>=1) return;
+      c.globalAlpha=(1-q)*.7; c.strokeStyle=g.col; c.lineWidth=5*(1-q)+1; c.beginPath(); c.arc(ox,oy,r.width*.5+q*Math.min(W,H)*.55,0,6.283); c.stroke(); });
+    for(let i=parts.length-1;i>=0;i--){ const p=parts[i];
+      if(p.shell){ if(t<p.d) continue; const q=Math.min(1,(t-p.d)/.6), e=1-(1-q)*(1-q);
+        const y=H+10+(p.ty-H-10)*e; c.globalAlpha=1; c.fillStyle=p.col; c.fillRect(p.x-1.5+(p.tx-p.x)*0,y,3,10);
+        if(q>=1){ burst(p.tx,p.ty,p.col); parts.splice(i,1); } continue; }
+      p.life-=dt; if(p.life<=0){ parts.splice(i,1); continue; }
+      if(p.spark){ p.vy+=260*dt; p.vx*=1-1.6*dt; p.vy*=1-1.2*dt; }
+      else if(p.star){ p.vx*=1-2.4*dt; p.vy*=1-2.4*dt; }
+      else { p.vy+=700*dt; p.vx*=1-1.3*dt; p.vy*=1-1.1*dt; p.vx+=Math.sin(t*5+p.ph)*30*dt; p.rot+=p.vr*dt; }
+      p.x+=p.vx*dt; p.y+=p.vy*dt; c.globalAlpha=Math.max(0,Math.min(1,p.life*1.4)); c.fillStyle=p.col;
+      if(p.spark){ c.beginPath(); c.arc(p.x,p.y,p.sz,0,6.283); c.fill(); }
+      else if(p.star){ c.save(); c.translate(p.x,p.y); c.rotate(t*3); c.beginPath(); for(let k=0;k<8;k++){ const rr=k%2?p.sz*.8:p.sz*2.4, a=k/8*6.283; c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr); } c.closePath(); c.fill(); c.restore(); }
+      else { c.save(); c.translate(p.x,p.y); c.rotate(p.rot); c.scale(1,Math.cos(t*8+p.ph)); c.fillRect(-p.w/2,-p.h/2,p.w,p.h); c.restore(); }
+    }
+    if(t<END&&document.body.contains(cv)&&view.name==='done') requestAnimationFrame(frame); else cv.remove();
+  }
+  requestAnimationFrame(frame);
+}
+
 /* ---------- lesson complete ---------- */
 function done(){
   const p=PAT[view.pid], i=PATTERNS.indexOf(p);
@@ -2440,6 +2488,7 @@ function done(){
     <div class="bottom">${nx?`<button class="btn" id="nx">${tr('الدرس التالي','Next lesson')}: ${fx(nx,nx.name)}</button>`:''}<button class="link" id="home">${tr('العودة إلى المسار','Back to the path')}</button></div>`;
   if(nx) document.getElementById('nx').onclick=()=>openPattern(nx.id);
   document.getElementById('home').onclick=()=>go({name:'path',sel:nx&&trackOf(nx)===trackOf(p)?nx.id:p.id});
+  celebrate();
 }
 
 /* ---------- rules: every learned rule, for a quick review ---------- */
