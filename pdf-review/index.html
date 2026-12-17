@@ -220,6 +220,50 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
 .agent-row .txt{font-size:13px}
 .btn.ai{background:linear-gradient(135deg,#6d4bd8,#2456d3);color:#fff;border-color:transparent}
 
+/* Popovers */
+.pop{position:fixed;z-index:48;padding:8px;min-width:210px;max-width:min(360px,calc(100vw - 16px))}
+.pop-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.pop-tool{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--ink);font-size:11px;font-weight:600;cursor:pointer;min-height:58px}
+.pop-tool.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pop-sec{display:flex;flex-direction:column;gap:6px;padding:6px}
+.pop-lbl{font-size:12px;font-weight:700;color:var(--muted)}
+.pop-item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--ink);border-radius:8px;font-weight:600;cursor:pointer;text-align:left;font-size:14px}
+.pop-item:hover{background:var(--panel2)}
+.pop-item .ck{margin-left:auto;color:var(--accent);font-weight:800}
+#tb-style{position:relative}
+.sty-dot{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--muted)}
+.sty-m{position:absolute;right:2px;bottom:2px;font-size:9px;font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:5px;padding:0 3px}
+@media (max-width:430px){.toolbar .icon-btn{width:40px;min-width:40px}.toolbar .sep{margin:0 2px}}
+/* Tour */
+.tour{position:fixed;inset:0;z-index:45}
+.tour .spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(8,10,14,.62);outline:2px solid rgba(255,255,255,.7);transition:all .35s ease;pointer-events:none}
+.tour .bub{position:fixed;width:min(380px,calc(100vw - 24px));padding:16px;display:flex;flex-direction:column;gap:10px;transition:top .3s,left .3s}
+.tour .step{font-size:12px;font-weight:700;color:var(--accent)}
+/* Player */
+.player{position:fixed;inset:0;z-index:55;background:#121419;display:flex;flex-direction:column;color:#fff}
+.pl-top{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
+.pl-top .icon-btn,.pl-ctl .icon-btn{color:#fff}
+.pl-tag{font-size:11px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:6px;background:#2456d3}
+.pl-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a3040,#121419)}
+.pl-stage svg{position:absolute;inset:0;width:100%;height:100%}
+.pl-cap{position:absolute;left:50%;bottom:14px;transform:translate(-50%,12px);width:min(720px,calc(100% - 20px));background:rgba(16,18,24,.93);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;opacity:0;transition:opacity .3s,transform .3s;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.pl-cap.show{opacity:1;transform:translate(-50%,0)}
+.pl-who{font-size:12px;color:#aab3c2;margin-bottom:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pl-card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .5s;padding:20px}
+.pl-card.show{opacity:1}
+.pl-card>div{background:rgba(16,18,24,.9);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:20px 24px;text-align:center;display:flex;flex-direction:column;gap:10px;max-width:560px}
+.pl-big{font-size:22px;font-weight:800}
+.pl-sub{font-size:13px;color:#aab3c2}
+.pl-ctl{display:flex;align-items:center;gap:4px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#0c0e12}
+.pl-pp{background:#2456d3!important;border-radius:50%!important}
+.pl-bar{flex:1;height:32px;position:relative;cursor:pointer;touch-action:none;margin:0 6px}
+.pl-bar .trk{position:absolute;left:0;right:0;top:14px;height:4px;background:rgba(255,255,255,.22);border-radius:2px}
+.pl-bar .fill{position:absolute;left:0;top:14px;height:4px;background:#6d93ff;border-radius:2px}
+.pl-bar .tick{position:absolute;top:11px;width:2px;height:10px;background:rgba(255,255,255,.45)}
+.pl-ctl .lbl{font-size:12px;color:#cfd5df;white-space:nowrap}
+.pl-speed{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.3)!important;min-height:34px!important}
+@media (max-width:560px){.pl-ctl .lbl{display:none}.pl-cap{font-size:14px}}
+
 /* Dialogs, busy, toast */
 .modal{position:fixed;inset:0;background:rgba(10,12,16,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .dlg{width:min(520px,100%);max-height:90dvh;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
@@ -271,6 +315,13 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
   <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
  </defs>
 </svg>
@@ -307,7 +358,7 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
      </button>
      <button class="card action" id="btn-demo">
       <div class="ic"><svg class="i"><use href="#i-spark"/></svg></div>
-      <div><h3>Try the demo</h3><div class="muted small">A sample datasheet with the manager's comments. Let the AI agent rectify them.</div></div>
+      <div><h3>See the demo step by step</h3><div class="muted small">A one-minute guided tour: the manager's comments, the AI agent fixing them, and a Before / After playback.</div></div>
      </button>
     </div>
     <div class="row"><h3 class="grow">Reviews</h3><span class="muted small" id="sess-count"></span></div>
@@ -333,9 +384,7 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
    </nav>
    <span class="save-st saved" id="rv-dirty">Saved</span>
    <button class="btn sm ai" id="btn-ai" title="AI agent: rectify the open comments"><svg class="i"><use href="#i-spark"/></svg><span class="hide-sm">AI agent</span></button>
-   <button class="icon-btn" id="btn-save" title="Save now (Ctrl+S)"><svg class="i"><use href="#i-save"/></svg></button>
-   <button class="btn sm" id="btn-export" title="Export"><svg class="i"><use href="#i-down"/></svg><span class="hide-sm">Export</span></button>
-   <button class="icon-btn" data-go="settings" title="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
+   <button class="icon-btn" id="btn-menu" title="More: save, export, tour, settings"><svg class="i"><use href="#i-more"/></svg></button>
   </div>
 
   <!-- Markup tab -->
@@ -344,26 +393,15 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
     <div class="toolbar" id="toolbar">
      <button class="icon-btn" data-tool="select" title="Select / move (V)"><svg class="i"><use href="#i-select"/></svg></button>
      <button class="icon-btn" data-tool="pen" title="Pen (P)"><svg class="i"><use href="#i-pen"/></svg></button>
-     <button class="icon-btn" data-tool="hl" title="Highlighter (H)"><svg class="i"><use href="#i-hl"/></svg></button>
-     <span class="sep"></span>
-     <button class="icon-btn" data-tool="rect" title="Rectangle (R)"><svg class="i"><use href="#i-rect"/></svg></button>
-     <button class="icon-btn" data-tool="ellipse" title="Circle (O)"><svg class="i"><use href="#i-ellipse"/></svg></button>
-     <button class="icon-btn" data-tool="arrow" title="Arrow (A)"><svg class="i"><use href="#i-arrow"/></svg></button>
-     <button class="icon-btn" data-tool="line" title="Line (L)"><svg class="i"><use href="#i-line"/></svg></button>
      <button class="icon-btn" data-tool="cloud" title="Revision cloud (C)"><svg class="i"><use href="#i-cloud"/></svg></button>
-     <button class="icon-btn" data-tool="text" title="Text box (T)"><svg class="i"><use href="#i-text"/></svg></button>
      <button class="icon-btn" data-tool="pin" title="Comment pin (N)"><svg class="i"><use href="#i-pin"/></svg></button>
-     <button class="icon-btn" data-tool="stamp" title="Stamp (S)"><svg class="i"><use href="#i-stamp"/></svg></button>
-     <button class="icon-btn" data-tool="eraser" title="Eraser: tap a markup to delete it (E)"><svg class="i"><use href="#i-eraser"/></svg></button>
+     <button class="icon-btn" data-tool="text" title="Text box (T)"><svg class="i"><use href="#i-text"/></svg></button>
+     <button class="icon-btn" id="tb-more" title="More tools"><svg class="i"><use href="#i-dots"/></svg></button>
      <span class="sep"></span>
-     <span id="swatches" class="row" style="gap:0"></span>
-     <select id="sel-width" style="width:auto;min-height:38px;padding:4px 8px;margin-left:4px" title="Thickness"><option value="thin">Thin</option><option value="medium">Medium</option><option value="thick">Thick</option></select>
+     <button class="icon-btn" id="tb-style" title="Colour, thickness, who is marking"><span class="sty-dot" id="tb-dot"></span><span class="sty-m hide" id="tb-m">M</span></button>
      <span class="sep"></span>
      <button class="icon-btn" id="btn-undo" title="Undo (Ctrl+Z)"><svg class="i"><use href="#i-undo"/></svg></button>
      <button class="icon-btn" id="btn-redo" title="Redo (Ctrl+Y)"><svg class="i"><use href="#i-redo"/></svg></button>
-     <span class="sep"></span>
-     <span class="muted small" style="white-space:nowrap;margin-right:6px">Marking as</span>
-     <div class="seg" id="seg-role"><button data-role="employee">Me (Employee)</button><button data-role="manager">Exec. Manager</button></div>
     </div>
     <aside class="thumbs" id="thumbs"></aside>
     <div class="canvaswrap">
@@ -414,11 +452,9 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
     <button class="icon-btn" id="c-prevpg" title="Previous page"><svg class="i"><use href="#i-back"/></svg></button>
     <select id="c-page" style="width:auto;min-height:38px"></select>
     <button class="icon-btn" id="c-nextpg" title="Next page"><svg class="i"><use href="#i-next"/></svg></button>
-    <button class="chip" id="c-pins">Show pins</button>
-    <button class="chip" id="c-marks">Markups on After too</button>
-    <span class="row" style="gap:0"><button class="icon-btn" id="c-zout" title="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button><button class="icon-btn" id="c-zfit" title="Fit"><svg class="i"><use href="#i-fit"/></svg></button><button class="icon-btn" id="c-zin" title="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button></span>
     <span class="grow"></span>
-    <button class="btn sm" id="c-load"><svg class="i"><use href="#i-file"/></svg><span id="c-load-lbl">Load After PDF</span></button>
+    <button class="btn sm pri" id="c-play"><svg class="i"><use href="#i-play"/></svg>Play</button>
+    <button class="icon-btn" id="c-more" title="Pins, zoom, After PDF"><svg class="i"><use href="#i-more"/></svg></button>
    </div>
    <div class="cmp" id="cmp"></div>
    <div class="navc" id="navc"></div>
@@ -444,7 +480,7 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
 
 <script type="module">
 'use strict';
-const VERSION='V2';
+const VERSION='V3';
 const API='https://bhfgwlkzkbwcwyoypwhy.supabase.co/functions/v1/pdf-review';
 const APP='PDF Markup Review Tracker';
 const $=(s,r=document)=>r.querySelector(s);
@@ -739,7 +775,7 @@ async function lkKey(k){
   else lkShake(e.message==='locked'?'Too many wrong tries. Wait 15 minutes.':e.message==='wrong_pin'?'Wrong PIN':errText(e));
  }finally{lk.busy=false;}
 }
-async function enterApp(){go('home');}
+async function enterApp(){go('home');maybeWelcome();}
 $('#btn-lock').onclick=async()=>{try{await api('logout');}catch(e){}setToken(null);showLock();};
 
 /* ---------------- Navigation ---------------- */
@@ -747,6 +783,7 @@ function go(screen){
  if(screen===ui.screen)return;
  if(screen==='review'&&!R)screen='home';
  if(ui.screen==='review'&&screen==='home'&&R&&R.dirty)saveData();
+ if(screen!=='review'&&TOUR)tourEnd();closePop();
  ui.prevScreen=ui.screen;ui.screen=screen;
  $$('.screen').forEach(s=>s.classList.toggle('on',s.id===screen));
  if(screen==='home')loadList();
@@ -839,7 +876,7 @@ async function resetDemo(){
  if(R&&R.isDemo){R=null;}
  if(ui.screen==='home')loadList();else go('home');
 }
-async function openReviewById(id){
+async function openReviewById(id,opts={}){
  busy('Opening…');
  try{
   const {review:r}=await api('get',{id});
@@ -851,11 +888,11 @@ async function openReviewById(id){
   if(r.after_url){try{after=await fetchPdf(r.after_url,r.after_name||'After.pdf');}catch(e){console.warn(e);toast('The After PDF could not be loaded');}}
   const rv=makeReview(data,before,after);rv.id=r.id;rv.rev=r.rev;rv.isDemo=r.is_demo;
   busy(false);openReview(rv);
-  if(rv.isDemo&&!rv.after&&rv.data.comments.some(c=>!isClosed(c)))setTimeout(()=>toast('Tip: tap “AI agent” to let it rectify the manager\'s comments'),700);
+  if(!opts.quiet&&rv.isDemo&&!rv.after&&rv.data.comments.some(c=>!isClosed(c)))setTimeout(()=>toast('Tip: tap “AI agent” to let it rectify the manager\'s comments'),700);
  }catch(e){busy(false);if(e.message!=='auth')alertDlg('Could not open this review',esc(errText(e)));}
 }
 $('#btn-new').onclick=newReview;
-$('#btn-demo').onclick=async()=>{let d=reviews.find(r=>r.is_demo);if(!d){await loadList();d=reviews.find(r=>r.is_demo);}if(d)openReviewById(d.id);};
+$('#btn-demo').onclick=()=>startTour();
 
 /* ---------------- Geometry (shared by screen and PDF export) ---------------- */
 const P=(pts,W,H)=>pts.map(([u,v])=>[u*W,v*H]);
@@ -1039,20 +1076,98 @@ function renderThumbBadges(){
 }
 
 /* Toolbar */
-function renderToolbar(){
- $$('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===ui.tool));
- const active=ui.tool==='hl'?prefs.hlColor:prefs.color;
- $('#swatches').innerHTML=SWATCHES.map(c=>`<button class="sw ${c===active?'on':''}" data-sw="${c}" style="background:${c}" title="Colour"></button>`).join('');
- $('#sel-width').value=prefs.width;
- $$('#seg-role button').forEach(b=>b.classList.toggle('on',b.dataset.role===ui.role));
+/* ---------------- Small menus (popovers) ---------------- */
+let popEl=null,popAnchor=null;
+function closePop(){if(popEl){popEl.remove();popEl=null;popAnchor=null;}}
+function popover(anchor,html,onClick){
+ if(popEl&&popAnchor===anchor){closePop();return;}
+ closePop();
+ const p=document.createElement('div');p.className='pop card';p.innerHTML=html;document.body.appendChild(p);popEl=p;popAnchor=anchor;
+ const r=anchor.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight;
+ let x=Math.min(Math.max(8,r.right-pw),innerWidth-pw-8);if(r.left+pw<innerWidth-8&&r.left<innerWidth/2)x=Math.max(8,r.left);
+ let y=r.bottom+6;if(y+ph>innerHeight-8)y=Math.max(8,r.top-ph-6);
+ p.style.left=x+'px';p.style.top=y+'px';
+ p.addEventListener('click',e=>{if(onClick&&onClick(e.target)===true)closePop();});
 }
-function setTool(t){ui.tool=t;if(t!=='select'&&ui.sel&&ui.sel.type==='c'){/*keep selection*/}renderToolbar();renderOverlay();}
+document.addEventListener('pointerdown',e=>{if(popEl&&!popEl.contains(e.target)&&!(popAnchor&&popAnchor.contains(e.target)))closePop();},true);
+window.addEventListener('resize',closePop);
+const menuItem=(m,icon,label,extra='')=>`<button class="pop-item" data-m="${m}">${ic(icon)}<span>${esc(label)}</span>${extra}</button>`;
+
+/* Toolbar: 5 main tools, the rest under "More"; colour, thickness and role under the colour dot */
+const MORE_TOOLS=[['hl','Highlighter'],['rect','Rectangle'],['ellipse','Circle'],['arrow','Arrow'],['line','Line'],['stamp','Stamp'],['eraser','Eraser']];
+function renderToolbar(){
+ $$('#toolbar [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===ui.tool));
+ const more=MORE_TOOLS.find(m=>m[0]===ui.tool),mb=$('#tb-more');
+ mb.classList.toggle('on',!!more);mb.innerHTML=ic(more?more[0]:'dots');mb.title=more?more[1]+' (tap for more tools)':'More tools';
+ $('#tb-dot').style.background=ui.tool==='hl'?prefs.hlColor:prefs.color;
+ $('#tb-m').classList.toggle('hide',ui.role!=='manager');
+}
+function setTool(t){ui.tool=t;renderToolbar();renderOverlay();}
+function styleHtml(){
+ const active=ui.tool==='hl'?prefs.hlColor:prefs.color;
+ return `<div class="pop-sec"><div class="pop-lbl">Colour${ui.tool==='hl'?' (highlighter)':''}</div><div class="row" style="gap:6px">${SWATCHES.map(c=>`<button class="sw ${c===active?'on':''}" data-sw="${c}" style="background:${c}"></button>`).join('')}</div></div>
+  <div class="pop-sec"><div class="pop-lbl">Thickness</div><div class="seg">${['thin','medium','thick'].map(w=>`<button data-w="${w}" class="${prefs.width===w?'on':''}">${w[0].toUpperCase()+w.slice(1)}</button>`).join('')}</div></div>
+  <div class="pop-sec"><div class="pop-lbl">Marking as</div><div class="seg"><button data-role="employee" class="${ui.role==='employee'?'on':''}">Me (Employee)</button><button data-role="manager" class="${ui.role==='manager'?'on':''}">Exec. Manager</button></div></div>`;
+}
 $('#toolbar').addEventListener('click',e=>{
- const t=e.target.closest('[data-tool]');if(t){setTool(t.dataset.tool);return;}
- const s=e.target.closest('[data-sw]');if(s){if(ui.tool==='hl')prefs.hlColor=s.dataset.sw;else prefs.color=s.dataset.sw;savePrefs();applyStyleToSel({color:s.dataset.sw});renderToolbar();return;}
- const r=e.target.closest('[data-role]');if(r){ui.role=r.dataset.role;renderToolbar();toast('Marking as '+(ui.role==='manager'?'Executive Manager':'Employee'));}
+ const t=e.target.closest('[data-tool]');if(t){closePop();setTool(t.dataset.tool);return;}
+ if(e.target.closest('#tb-more')){
+  popover($('#tb-more'),`<div class="pop-grid">${MORE_TOOLS.map(([id,l])=>`<button class="pop-tool ${ui.tool===id?'on':''}" data-ptool="${id}">${ic(id)}<span>${l}</span></button>`).join('')}</div>`,
+   el=>{const b=el.closest('[data-ptool]');if(b){setTool(b.dataset.ptool);return true;}});
+  return;
+ }
+ if(e.target.closest('#tb-style')){
+  popover($('#tb-style'),styleHtml(),el=>{
+   const s=el.closest('[data-sw]');if(s){if(ui.tool==='hl')prefs.hlColor=s.dataset.sw;else prefs.color=s.dataset.sw;savePrefs();applyStyleToSel({color:s.dataset.sw});}
+   const w=el.closest('[data-w]');if(w){prefs.width=w.dataset.w;savePrefs();applyStyleToSel({width:WID[prefs.width]});}
+   const r=el.closest('[data-role]');if(r){ui.role=r.dataset.role;toast('Marking as '+(ui.role==='manager'?'Executive Manager':'Employee'));}
+   if(s||w||r){renderToolbar();popEl.innerHTML=styleHtml();}
+  });
+ }
 });
-$('#sel-width').onchange=e=>{prefs.width=e.target.value;savePrefs();applyStyleToSel({width:WID[prefs.width]});};
+
+/* Header menu */
+function saveNow(){if(R&&!R.dirty){toast('Everything is saved');return;}saveData();}
+async function lockNow(){try{await api('logout');}catch(e){}setToken(null);showLock();}
+$('#btn-menu').onclick=()=>popover($('#btn-menu'),
+ menuItem('save','save','Save now')+menuItem('export','down','Export…')+menuItem('tour','spark','Demo step by step')+menuItem('settings','gear','Settings')+menuItem('lock','lock','Lock the app'),
+ el=>{const b=el.closest('[data-m]');if(!b)return;closePop();const m=b.dataset.m;
+  if(m==='save')saveNow();else if(m==='export')openExport();else if(m==='tour')startTour();else if(m==='settings')go('settings');else if(m==='lock')lockNow();});
+
+/* Before / After menu */
+$('#c-more').onclick=()=>{
+ const ck=on=>on?'<span class="ck">✓</span>':'';
+ popover($('#c-more'),
+  menuItem('pins','pin','Show pins',ck(ui.cmpPins))+menuItem('marks','pen','Markups on After too',ck(ui.cmpMarks))+
+  `<div class="pop-sec"><div class="pop-lbl">Zoom</div><div class="seg"><button data-z="out">−</button><button data-z="fit">Fit</button><button data-z="in">+</button></div></div>`+
+  menuItem('load','file',R&&R.after?'Change After PDF':'Load After PDF'),
+  el=>{
+   const z=el.closest('[data-z]');if(z){ui.cmpZoom=z.dataset.z==='fit'?1:clamp(ui.cmpZoom*(z.dataset.z==='in'?1.25:0.8),1,5);renderCompare();return;}
+   const b=el.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+   if(m==='pins'){ui.cmpPins=!ui.cmpPins;renderCompare();}
+   else if(m==='marks'){ui.cmpMarks=!ui.cmpMarks;renderCompare();}
+   else if(m==='load'){closePop();loadAfter();return;}
+   popEl.querySelectorAll('[data-m]').forEach(x=>{if(x.dataset.m==='pins'||x.dataset.m==='marks'){const on=x.dataset.m==='pins'?ui.cmpPins:ui.cmpMarks;const c=x.querySelector('.ck');if(on&&!c)x.insertAdjacentHTML('beforeend','<span class="ck">✓</span>');if(!on&&c)c.remove();}});
+  });
+};
+$('#c-play').onclick=()=>playCompare();
+
+/* Welcome popup */
+async function maybeWelcome(){
+ let off=false;try{off=localStorage.getItem('pr.welcomeOff')==='1';}catch(e){}
+ if(off||maybeWelcome.shown)return;maybeWelcome.shown=true;
+ let dont=false;const onCh=e=>{if(e.target&&e.target.id==='wl-off')dont=e.target.checked;};
+ document.addEventListener('change',onCh);
+ const v=await dialog({title:'Welcome to PDF Markup Review',icon:'info',
+  body:`<span>Record your manager's comments on a PDF, track every fix, and compare the document before and after.</span>
+   <span>New here? The demo shows the whole idea step by step in about a minute, including the AI agent fixing the comments and a Before / After playback.</span>
+   <label class="chk"><input type="checkbox" id="wl-off"> Don't show this again</label>`,
+  buttons:[{label:'Not now',value:false},{label:'See the demo step by step',value:true,pri:true}],cancelValue:false});
+ document.removeEventListener('change',onCh);
+ if(dont)try{localStorage.setItem('pr.welcomeOff','1');}catch(e){}
+ if(v)startTour();
+}
+
 function applyStyleToSel(o){
  const it=findSel();if(!it||ui.tool!=='select')return;
  if(o.width&&ui.sel.type!=='c')return;
@@ -1324,8 +1439,6 @@ function cmpList(){return sortedComments();}
 async function renderCompare(){
  if(!R||ui.tab!=='compare')return;
  const box=$('#cmp');
- $('#c-load-lbl').textContent=R.after?'Change After PDF':'Load After PDF';
- $('#c-pins').classList.toggle('on',ui.cmpPins);$('#c-marks').classList.toggle('on',ui.cmpMarks);
  const bN=R.before.doc.numPages,aN=R.after?R.after.doc.numPages:0,maxN=Math.max(bN,aN);
  ui.cmpPage=clamp(ui.cmpPage,1,maxN);
  $('#c-page').innerHTML=Array.from({length:maxN},(_,i)=>`<option value="${i+1}" ${ui.cmpPage===i+1?'selected':''}>Page ${i+1} / ${maxN}</option>`).join('');
@@ -1395,15 +1508,9 @@ async function loadAfter(){
  if(a.doc.numPages!==R.before.doc.numPages)toast(`Note: Before has ${R.before.doc.numPages} pages, After has ${a.doc.numPages}`);
  renderHeader();renderCompare();
 }
-$('#c-load').onclick=loadAfter;
 $('#c-page').onchange=e=>{ui.cmpPage=+e.target.value;renderCompare();};
 $('#c-prevpg').onclick=()=>{ui.cmpPage--;renderCompare();};
 $('#c-nextpg').onclick=()=>{ui.cmpPage++;renderCompare();};
-$('#c-pins').onclick=()=>{ui.cmpPins=!ui.cmpPins;renderCompare();};
-$('#c-marks').onclick=()=>{ui.cmpMarks=!ui.cmpMarks;renderCompare();};
-$('#c-zin').onclick=()=>{ui.cmpZoom=clamp(ui.cmpZoom*1.25,1,5);renderCompare();};
-$('#c-zout').onclick=()=>{ui.cmpZoom=clamp(ui.cmpZoom/1.25,1,5);renderCompare();};
-$('#c-zfit').onclick=()=>{ui.cmpZoom=1;renderCompare();};
 
 /* ---------------- Summary ---------------- */
 function renderSummary(){
@@ -1499,9 +1606,8 @@ function renderSettings(){
 }
 
 /* ---------------- Exports ---------------- */
-$('#btn-save').onclick=()=>{if(R&&!R.dirty){toast('Everything is saved');return;}saveData();};
 $('#btn-ai').onclick=()=>runAgent();
-$('#btn-export').onclick=async()=>{
+async function openExport(){
  if(!R)return;
  const v=await dialog({title:'Export',icon:'info',body:`
   <button class="optrow" data-opt="pdf">${ic('file')}<span class="grow"><b>Marked-up PDF</b><br><span class="muted small">Copy of the PDF with every markup, stamp and number drawn on it</span></span></button>
@@ -1509,7 +1615,7 @@ $('#btn-export').onclick=async()=>{
   <button class="optrow" data-opt="sheet">${ic('file')}<span class="grow"><b>Comment sheet PDF</b><br><span class="muted small">Summary and table, ready to send to the manager</span></span></button>`,
   buttons:[{label:'Close',value:null}]});
  if(v==='pdf')exportMarked();else if(v==='xlsx')exportXlsx();else if(v==='sheet')exportSheet();
-};
+}
 function hexRgb(h){const {rgb}=PDFLib;h=h.replace('#','');return rgb(parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255);}
 function safeFor(font){
  const cache=new Map();
@@ -1690,7 +1796,7 @@ async function docText(){
  }
  return out.slice(0,6000);
 }
-async function runAgent(){
+async function runAgent(opts={}){
  if(!R)return;
  const open=sortedComments().filter(c=>!isClosed(c));
  if(!open.length){alertDlg('Nothing to rectify','All comments are already closed.','info');return;}
@@ -1698,7 +1804,7 @@ async function runAgent(){
  const src0=demo?(R.data.demo.sourceAfter||R.data.demo.source):null;
  const nextRev=demo?String((parseInt(src0.rev,10)||0)+1):'';
  const n=open.length,pl=n>1?'s':'';
- const ok=await dialog({title:'AI agent',icon:'info',body:demo
+ const ok=opts.skipConfirm?true:await dialog({title:'AI agent',icon:'info',body:demo
   ?`<span>The agent acts as the employee. It reads the <b>${n} open comment${pl}</b> from the Executive Manager, edits the datasheet to rectify them, and issues <b>Rev ${nextRev}</b> as the After copy. It writes what it did on each comment and sets its status.</span><span class="muted small">Uses your Claude API key (Claude Sonnet 5.5). Takes about 20 to 60 seconds.</span>`
   :`<span>The agent reads the <b>${n} open comment${pl}</b> and the text around each markup, then writes a response and a proposed fix for each one.</span><span class="muted small">It cannot change your PDF: after you fix the document, load the corrected PDF in Before / After. Uses your Claude API key (Claude Sonnet 5.5).</span>`,
   buttons:[{label:'Cancel',value:false},{label:'Run the agent',value:true,pri:true}],cancelValue:false});
@@ -1754,6 +1860,7 @@ async function runAgent(){
  markDirty();await saveData();
  renderHeader();
  if(ui.tab==='markup'){renderOverlay();renderPanel();renderThumbBadges();}else switchTab(ui.tab,true);
+ if(opts.quiet){m.classList.add('hide');m.innerHTML='';toast(res.summary?res.summary.slice(0,140):'The agent has finished');return;}
  const rows=res.responses.map(r=>{const c=byNo.get(r.no);return c?`<div class="agent-row">${numBadge(c)}<div class="grow txt"><div>${stChip(c.status)}</div><div style="margin-top:4px">${esc(r.action)}</div></div></div>`:'';}).join('');
  const v=await dialog({title:'The agent has finished',icon:'info',
   body:`${res.summary?`<span><b>${esc(res.summary)}</b></span>`:''}${afterMsg}<div>${rows}</div><span class="muted small">Each comment's history shows “AI agent”. You can still change any status or action.</span>`,
@@ -1761,8 +1868,272 @@ async function runAgent(){
  if(v==='cmp'){ui.cmpIdx=0;ui.cmpPage=1;switchTab('compare');}else if(v==='tbl')switchTab('table');
 }
 
+/* ---------------- Guided demo tour ---------------- */
+let TOUR=null;
+const TOUR_STEPS=[
+ {tab:'markup',target:'#page',title:'The reviewed document',
+  prep:()=>{sheet(false);ui.sel=null;setTool('select');renderOverlay();renderPanel();},
+  text:()=>'This sample datasheet came back from the Executive Manager. Each red mark is one of his comments, with its number.'},
+ {tab:'markup',target:'.panel',title:'Every mark has a comment',
+  prep:()=>{const c=sortedComments()[0];if(c){ui.sel={type:'c',id:c.id};renderOverlay();renderPanel(true);}if(isPhone())sheet(true);},
+  text:()=>'Tap a mark or a card to read it. Each comment has a status (Open, In progress, Need clarification or Done) and the action taken to fix it.'},
+ {tab:'markup',target:'#toolbar',title:'Marking up',
+  prep:()=>{if(isPhone())sheet(false);},
+  text:()=>'Use these tools to add your own clouds, pins and text. More tools are under ⋯, and the colour dot sets colour, thickness and who is marking (you or the manager).'},
+ {tab:'table',target:'#t-wrap',title:'The comments table',
+  text:()=>'One list of every comment with its status and the action taken. You can change a status right here.'},
+ {tab:'markup',target:'#btn-ai',title:'Let the AI agent do the work',
+  prep:()=>{if(isPhone())sheet(false);},
+  text:()=>R.after?'The agent already rectified this demo and issued the revised copy. To watch it work again, reset the demo from Home.'
+   :'The agent plays the employee: it reads each open comment, edits the datasheet, writes what it did, sets the status and issues the revised copy (Rev 1). It takes about 30 seconds.',
+  action:()=>R.after?null:{label:'Run the agent',fn:()=>runAgent({skipConfirm:true,quiet:true})}},
+ {tab:'compare',target:'#c-play',title:'Before and After',
+  text:()=>R.after?'Both copies side by side, pins at the same places. Press Play to watch each comment and its fix, like a short video.'
+   :'Here you compare the original with the revised copy. Press Play to walk through each comment.',
+  action:()=>({label:'▶ Play',fn:()=>playCompare()})},
+ {tab:'summary',target:'#sum',title:'The manager\'s summary',
+  text:()=>'Totals by status, progress, and the oldest comments that are still open, at a glance.'},
+ {tab:'markup',target:'#btn-menu',title:'That\'s the demo',
+  prep:()=>{if(isPhone())sheet(false);},
+  text:()=>'This menu has the tour, Export and Settings. To start your own review, go back Home and tap New review.'},
+];
+async function startTour(){
+ closePop();
+ if(R&&R.dirty)await saveData();
+ let d=reviews.find(r=>r.is_demo);
+ if(!d){await loadList();d=reviews.find(r=>r.is_demo);}
+ if(!d)return;
+ if(!(R&&R.isDemo&&ui.screen==='review'))await openReviewById(d.id,{quiet:true});
+ if(!(R&&R.isDemo))return;
+ TOUR={i:0};tourShow();
+}
+function tourEnd(){TOUR=null;const t=$('#tour');if(t)t.remove();}
+async function tourShow(){
+ if(!TOUR)return;
+ const st=TOUR_STEPS[TOUR.i];
+ if(ui.screen!=='review'||!R||!R.isDemo){tourEnd();return;}
+ let el=$('#tour');
+ if(!el){el=document.createElement('div');el.id='tour';el.className='tour';el.innerHTML='<div class="spot"></div><div class="bub card"></div>';document.body.appendChild(el);}
+ el.style.display='';
+ if(ui.tab!==st.tab)switchTab(st.tab);
+ if(st.prep)st.prep();
+ await sleep(st.tab==='compare'?700:380);
+ if(!TOUR)return;
+ const act=st.action?st.action():null,n=TOUR_STEPS.length,last=TOUR.i===n-1;
+ $('.bub',el).innerHTML=`<div class="step">Step ${TOUR.i+1} of ${n}</div><h3>${esc(st.title)}</h3><div style="font-size:14px">${esc(st.text())}</div>
+  <div class="row" style="flex-wrap:wrap"><button class="btn sm" data-t="skip">${last?'Close':'Skip tour'}</button><span class="grow"></span>
+  ${TOUR.i?'<button class="btn sm" data-t="back">Back</button>':''}${act?`<button class="btn sm pri" data-t="act">${esc(act.label)}</button>`:''}
+  <button class="btn sm ${act?'':'pri'}" data-t="next">${last?'Finish':act?'Skip this':'Next'}</button></div>`;
+ $('.bub',el).onclick=async e=>{
+  const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
+  if(t==='skip'||(t==='next'&&last)){tourEnd();return;}
+  if(t==='back'){TOUR.i--;tourShow();return;}
+  if(t==='next'){TOUR.i++;tourShow();return;}
+  if(t==='act'){el.style.display='none';try{await act.fn();}catch(err){console.warn(err);}if(!TOUR)return;TOUR.i++;tourShow();}
+ };
+ tourPlace();
+}
+function tourPlace(){
+ const el=$('#tour');if(!el||!TOUR)return;
+ const st=TOUR_STEPS[TOUR.i],t=$(st.target),spot=$('.spot',el),bub=$('.bub',el);
+ let r=t?t.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0,right:innerWidth/2,bottom:innerHeight/2};
+ const pad=6,x0=Math.max(4,r.left-pad),y0=Math.max(4,r.top-pad),x1=Math.min(innerWidth-4,r.right+pad),y1=Math.min(innerHeight-4,r.bottom+pad);
+ Object.assign(spot.style,{left:x0+'px',top:y0+'px',width:(x1-x0)+'px',height:(y1-y0)+'px'});
+ const bw=bub.offsetWidth,bh=bub.offsetHeight;
+ let bx,by;
+ if(innerWidth<700){bx=(innerWidth-bw)/2;by=((y0+y1)/2<innerHeight/2)?innerHeight-bh-14:14;
+  if(y1-y0>innerHeight*0.6)by=innerHeight-bh-14;}
+ else{
+  bx=clamp((x0+x1)/2-bw/2,12,innerWidth-bw-12);
+  if(innerHeight-y1>bh+20)by=y1+12;else if(y0>bh+20)by=y0-bh-12;
+  else{by=clamp((y0+y1)/2-bh/2,12,innerHeight-bh-12);bx=x1+bw+24<innerWidth?x1+12:Math.max(12,x0-bw-12);}
+ }
+ Object.assign(bub.style,{left:bx+'px',top:by+'px'});
+}
+window.addEventListener('resize',()=>{if(TOUR)tourPlace();});
+
+/* ---------------- Before / After player (animated SVG, plays like a video) ---------------- */
+let PL=null;
+const ease=x=>x<0?0:x>1?1:(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2);
+const c01=x=>x<0?0:x>1?1:x;
+async function plPageImage(doc,n){
+ const {page,W,H}=await pageInfo(doc,n);const scale=Math.min(3,1800/W),vp=page.getViewport({scale});
+ const cv=document.createElement('canvas');cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);
+ await page.render({canvas:cv,canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+ return {url:cv.toDataURL('image/jpeg',0.9),W,H};
+}
+function plFull(W,H,asp){let w=W*1.06,h=w/asp;if(h<H*1.06){h=H*1.06;w=h*asp;}return {x:W/2-w/2,y:H/2-h/2+h*0.04,w,h};}
+function plRegion(b,W,H,asp){
+ const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
+ let w=Math.max((b.x1-b.x0)*2.8,W*(asp>1.2?0.9:0.66)),h=w/asp;
+ const minH=Math.max((b.y1-b.y0)*3,H*(asp>1.2?0.34:0.2));if(h<minH){h=minH;w=h*asp;}
+ return {x:cx-w/2,y:cy-h/2+h*0.14,w,h};
+}
+const lerpCam=(a,b,p)=>({x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p,w:a.w+(b.w-a.w)*p,h:a.h+(b.h-a.h)*p});
+async function playCompare(){
+ if(!R)return;closePop();
+ const list=sortedComments();
+ if(!list.length){await alertDlg('Nothing to play','There are no comments yet.','info');return;}
+ busy('Preparing the playback…');
+ const imgs={b:{},a:{}};let bAn=null;
+ const aAn=R.after&&R.data.demo&&R.data.demo.afterAnchors;
+ const segs=[];
+ try{
+  if(aAn&&R.data.demo.source){const mod=await import('./demo-doc.js');bAn=(await mod.renderDatasheet(PDFLib,R.data.demo.source)).anchors;}
+  for(const c of list){
+   if(!imgs.b[c.page])imgs.b[c.page]=await plPageImage(R.before.doc,c.page);
+   const {W,H}=imgs.b[c.page];let ap=c.page,dy=0;
+   if(R.after){
+    const ka=aAn&&c.anchorKey&&aAn[c.anchorKey],kb=bAn&&c.anchorKey&&bAn[c.anchorKey];
+    if(ka&&kb){ap=ka.page;dy=((kb.y0+kb.y1)/2-(ka.y0+ka.y1)/2)*H;}
+    if(ap<=R.after.doc.numPages&&!imgs.a[ap])imgs.a[ap]=await plPageImage(R.after.doc,ap);
+   }
+   const hasAfter=!!(R.after&&imgs.a[ap]);
+   segs.push({kind:'c',c,page:c.page,ap,dy,hasAfter,D:hasAfter?6.8:5.4});
+  }
+  if(R.after&&!imgs.a[1]&&R.after.doc.numPages)imgs.a[1]=await plPageImage(R.after.doc,1);
+ }catch(e){busy(false);console.warn(e);await alertDlg('Could not prepare the playback',esc(errText(e)));return;}
+ busy(false);
+ segs.unshift({kind:'intro',page:list[0].page,D:3.6});
+ segs.push({kind:'outro',page:1,D:5});
+ let t0=0;segs.forEach(s=>{s.t0=t0;t0+=s.D;});
+ const el=document.createElement('div');el.className='player';el.id='player';
+ el.innerHTML=`<div class="pl-top"><b class="grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(R.data.title)}</b><span class="pl-tag">Before → After</span>
+   <button class="icon-btn" id="pl-close" title="Close (Esc)">${ic('x')}</button></div>
+  <div class="pl-stage" id="pl-stage">
+   <svg id="pl-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+    <defs><clipPath id="pl-wipe" clipPathUnits="userSpaceOnUse"><rect id="pl-wr" x="0" y="0" width="0" height="0"/></clipPath></defs>
+    <g id="pl-b"><image id="pl-bimg" preserveAspectRatio="none"/><g id="pl-bm"></g></g>
+    <g clip-path="url(#pl-wipe)" id="pl-aw"><g id="pl-a"><image id="pl-aimg" preserveAspectRatio="none"/><g id="pl-am"></g></g><g id="pl-ab"></g></g>
+    <line id="pl-wl" stroke="#6d93ff" stroke-linecap="round"/>
+   </svg>
+   <div class="pl-card" id="pl-card"></div>
+   <div class="pl-cap" id="pl-cap"></div>
+  </div>
+  <div class="pl-ctl">
+   <button class="icon-btn" id="pl-prev" title="Previous">${ic('prev')}</button>
+   <button class="icon-btn pl-pp" id="pl-pp" title="Play / pause (Space)">${ic('pause')}</button>
+   <button class="icon-btn" id="pl-next" title="Next">${ic('skip')}</button>
+   <div class="pl-bar" id="pl-bar"><div class="trk"></div><div class="fill" id="pl-fill"></div>${segs.slice(1).map(s=>`<div class="tick" style="left:${s.t0/t0*100}%"></div>`).join('')}</div>
+   <span class="lbl" id="pl-lbl"></span>
+   <button class="btn sm pl-speed" id="pl-speed">1×</button>
+  </div>`;
+ document.body.appendChild(el);
+ PL={el,segs,imgs,total:t0,t:0,playing:true,speed:1,last:performance.now(),seg:-1,capKey:'',cardKey:'',asp:1,done:null};
+ const stage=$('#pl-stage');
+ const measure=()=>{if(PL)PL.asp=Math.max(0.3,stage.clientWidth/Math.max(1,stage.clientHeight));};measure();
+ PL.onResize=()=>{measure();PL.seg=-1;};window.addEventListener('resize',PL.onResize);
+ $('#pl-close').onclick=plClose;
+ $('#pl-pp').onclick=()=>{if(PL.t>=PL.total)PL.t=0;PL.playing=!PL.playing;plBtns();};
+ $('#pl-prev').onclick=()=>plJump(-1);$('#pl-next').onclick=()=>plJump(1);
+ $('#pl-speed').onclick=()=>{PL.speed=PL.speed===1?1.5:PL.speed===1.5?2:1;$('#pl-speed').textContent=PL.speed+'×';};
+ $('#pl-bar').onpointerdown=e=>{const r=$('#pl-bar').getBoundingClientRect();PL.t=clamp((e.clientX-r.left)/r.width,0,1)*PL.total;PL.seg=-1;};
+ plBtns();
+ PL.raf=requestAnimationFrame(plFrame);
+ return new Promise(res=>{PL.done=res;});
+}
+function plBtns(){if(!PL)return;$('#pl-pp').innerHTML=ic(PL.playing?'pause':'play');}
+function plSegAt(t){const s=PL.segs;for(let i=s.length-1;i>=0;i--)if(t>=s[i].t0)return i;return 0;}
+function plJump(d){
+ const i=plSegAt(PL.t),u=PL.t-PL.segs[i].t0;
+ let j=d<0?(u>1.2?i:i-1):i+1;j=clamp(j,0,PL.segs.length-1);
+ PL.t=PL.segs[j].t0;PL.seg=-1;if(!PL.playing){PL.playing=true;plBtns();}
+}
+function plClose(){
+ if(!PL)return;cancelAnimationFrame(PL.raf);window.removeEventListener('resize',PL.onResize);PL.el.remove();
+ const d=PL.done;PL=null;if(d)d();
+}
+function plFrame(now){
+ if(!PL)return;
+ if(PL.playing){PL.t=Math.min(PL.total,PL.t+(now-PL.last)/1000*PL.speed);if(PL.t>=PL.total){PL.playing=false;plBtns();}}
+ PL.last=now;plRender();PL.raf=requestAnimationFrame(plFrame);
+}
+function plCamOf(i){
+ const s=PL.segs[i],asp=PL.asp;
+ if(s.kind==='intro'){const im=PL.imgs.b[s.page];return plFull(im.W,im.H,asp);}
+ if(s.kind==='outro'){const im=PL.imgs.a[1]||PL.imgs.b[1]||PL.imgs.b[PL.segs[1].page];return plFull(im.W,im.H,asp);}
+ const im=PL.imgs.b[s.page];return plRegion(mBox(s.c,im.W,im.H),im.W,im.H,asp);
+}
+function plSetup(i){
+ const s=PL.segs[i],svg=$('#pl-svg');
+ const setImg=(id,im,W,H)=>{const e=$(id);if(!im){e.setAttribute('href','');e.setAttribute('width',0);return;}e.setAttribute('href',im.url);e.setAttribute('x',0);e.setAttribute('y',0);e.setAttribute('width',W);e.setAttribute('height',H);};
+ const cam=plCamOf(i),k=1.7*cam.w/Math.max(1,$('#pl-stage').clientWidth);
+ PL.k=k;PL.curPaths=[];PL.curTexts=[];
+ $('#pl-am').innerHTML='';$('#pl-ab').innerHTML='';$('#pl-a').removeAttribute('transform');
+ if(s.kind==='outro'){
+  const im=PL.imgs.a[1];
+  if(im){$('#pl-b').style.display='none';setImg('#pl-aimg',im,im.W,im.H);
+   $('#pl-am').innerHTML=overlayContent(1,im.W,im.H,k,{marks:false,ghost:true,remap:afterRemap()});}
+  else{const ib=PL.imgs.b[PL.segs[1].page];$('#pl-b').style.display='';setImg('#pl-bimg',ib,ib.W,ib.H);setImg('#pl-aimg',null);
+   $('#pl-bm').innerHTML=overlayContent(PL.segs[1].page,ib.W,ib.H,k,{marks:true});}
+  return;
+ }
+ $('#pl-b').style.display='';
+ const ib=PL.imgs.b[s.page];setImg('#pl-bimg',ib,ib.W,ib.H);
+ if(s.kind==='intro'){$('#pl-bm').innerHTML=overlayContent(s.page,ib.W,ib.H,k,{marks:true});setImg('#pl-aimg',null);return;}
+ const c=s.c,W=ib.W,H=ib.H;
+ let marks='';
+ for(const m of R.data.stampMarks.filter(m=>m.page===s.page))marks+=`<g opacity=".25">${primsSvg(stampGeom(m,W,H))}</g>`;
+ for(const o of R.data.comments.filter(o=>o.page===s.page&&o.kind!=='pin'&&o.id!==c.id))marks+=`<g opacity=".22">${primsSvg(geom(o,W,H))}</g>`;
+ marks+=`<g id="pl-cur">${c.kind==='pin'?`<circle cx="${c.pts[0][0]*W}" cy="${c.pts[0][1]*H}" r="${22*k}" fill="none" stroke="${c.color||'#d63a3a'}" stroke-width="${3*k}" pathLength="1" stroke-dasharray="1" class="pl-draw"/>`:primsSvg(geom(c,W,H)).replace(/<path /g,'<path pathLength="1" stroke-dasharray="1" class="pl-draw" ')}</g>`;
+ marks+=`<g id="pl-bbadge" opacity="0">${badgeSvg({...c,status:R.data.statuses[0].name},W,H,k,{})}</g>`;
+ $('#pl-bm').innerHTML=marks;
+ PL.curPaths=[...$('#pl-bm').querySelectorAll('.pl-draw')];PL.curTexts=[...$('#pl-cur').querySelectorAll('text')];
+ if(s.hasAfter){
+  const ia=PL.imgs.a[s.ap];setImg('#pl-aimg',ia,W,H);
+  $('#pl-a').setAttribute('transform',`translate(0 ${s.dy.toFixed(2)})`);
+  $('#pl-ab').innerHTML=`<g id="pl-abadge" opacity="0">${badgeSvg(c,W,H,k,{ghost:true,ring:true})}</g>`;
+ }else setImg('#pl-aimg',null);
+}
+function plCaption(key,html){const cap=$('#pl-cap');if(PL.capKey===key)return;PL.capKey=key;
+ if(!html){cap.classList.remove('show');return;}
+ cap.classList.remove('show');setTimeout(()=>{if(!PL||PL.capKey!==key)return;cap.innerHTML=html;cap.classList.add('show');},key.endsWith(':m')?0:160);
+}
+function plCard(key,html){const cd=$('#pl-card');if(PL.cardKey===key)return;PL.cardKey=key;if(!html){cd.classList.remove('show');return;}cd.innerHTML=`<div>${html}</div>`;cd.classList.add('show');}
+function plRender(){
+ const i=plSegAt(PL.t),s=PL.segs[i],u=PL.t-s.t0;
+ if(i!==PL.seg){PL.seg=i;plSetup(i);}
+ const svg=$('#pl-svg'),wr=$('#pl-wr'),wl=$('#pl-wl');
+ let cam=plCamOf(i),wp=0;
+ const nC=PL.segs.length-2;
+ if(s.kind==='intro'){
+  const d=R.data,after=R.after?` → <b>${esc(R.after.name)}</b>`:'';
+  plCard('intro',`<div class="pl-big">${esc(d.title)}</div><div><b>${esc(R.before.name)}</b>${after}</div><div class="pl-sub">${nC} comment${nC===1?'':'s'} from ${esc(prefs.manager||'Executive Manager')} · each one, then its fix</div>`);
+  plCaption('intro',null);
+ }else if(s.kind==='outro'){
+  const p=ease(c01(u/1.2));cam=lerpCam(plCamOf(i-1),plCamOf(i),p);wp=1;
+  const cnt=counts(R.data);
+  plCard('outro',`<div class="pl-big">${cnt.closed} of ${cnt.total} closed</div><div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${R.data.statuses.filter(x=>cnt.by[x.name]).map(x=>`<span class="st" style="color:${x.color};background:#0008">${cnt.by[x.name]} ${esc(x.name)}</span>`).join('')}</div>${R.data.demo&&R.data.demo.lastRun&&R.data.demo.lastRun.summary?`<div class="pl-sub">${esc(R.data.demo.lastRun.summary)}</div>`:''}`);
+  plCaption('outro',null);
+ }else{
+  plCard('c'+i,null);
+  const prev=PL.segs[i-1],from=(prev.kind==='c'&&prev.page===s.page)||prev.kind==='intro'&&prev.page===s.page?plCamOf(i-1):plFull(PL.imgs.b[s.page].W,PL.imgs.b[s.page].H,PL.asp);
+  cam=lerpCam(from,cam,ease(c01(u/1.1)));
+  const dp=ease(c01((u-1.1)/0.9));
+  PL.curPaths.forEach(p=>p.style.strokeDashoffset=String(1-dp));PL.curTexts.forEach(t=>t.style.opacity=String(dp));
+  const bb=$('#pl-bbadge');if(bb)bb.setAttribute('opacity',dp>0.7?1:0);
+  const c=s.c,mgr=c.markedBy==='Manager'?'Executive Manager (marked it himself)':(c.from||'Executive Manager');
+  const head=`<span class="num" style="background:${s.hasAfter&&u>=4.6||!s.hasAfter&&u>=3?stInfo(c.status).color:'#d63a3a'}">${cNo(c)}</span>`;
+  if(s.hasAfter){wp=ease(c01((u-3.4)/1.2));}
+  const fixed=s.hasAfter?u>=4.6:u>=3;
+  const ab=$('#pl-abadge');if(ab)ab.setAttribute('opacity',u>=4.5?1:0);
+  if(u<1.0)plCaption(i+':0',null);
+  else if(!fixed)plCaption(i+':m',`${head}<div class="grow"><div class="pl-who">${esc(mgr)} · page ${c.page}</div><div>${c.comment?esc(c.comment):'<i>(no comment text)</i>'}</div></div>`);
+  else plCaption(i+':f',`${head}<div class="grow"><div class="pl-who"><span class="st" style="color:${stInfo(c.status).color};background:#0008">${esc(c.status)}</span>${s.hasAfter?' · shown on the After copy':''}</div><div>${c.action?esc(c.action):'<i>No action written yet.</i>'}</div></div>`);
+ }
+ svg.setAttribute('viewBox',`${cam.x} ${cam.y} ${cam.w} ${cam.h}`);
+ wr.setAttribute('x',cam.x-1);wr.setAttribute('y',cam.y-1);wr.setAttribute('width',Math.max(0,cam.w*wp+2));wr.setAttribute('height',cam.h+2);
+ const lx=cam.x+cam.w*wp;
+ wl.setAttribute('x1',lx);wl.setAttribute('x2',lx);wl.setAttribute('y1',cam.y);wl.setAttribute('y2',cam.y+cam.h);
+ wl.setAttribute('stroke-width',cam.w/220);wl.style.opacity=wp>0.01&&wp<0.99?1:0;
+ $('#pl-fill').style.width=(PL.t/PL.total*100)+'%';
+ $('#pl-lbl').textContent=s.kind==='c'?`${cNo(s.c)} · ${i} of ${nC}`:s.kind==='intro'?'Start':'Summary';
+}
+
 /* ---------------- Keyboard ---------------- */
 document.addEventListener('keydown',e=>{
+ if(PL){if(e.key===' '){e.preventDefault();$('#pl-pp').click();}else if(e.key==='Escape')plClose();else if(e.key==='ArrowRight')plJump(1);else if(e.key==='ArrowLeft')plJump(-1);return;}
+ if(TOUR&&e.key==='Escape'){tourEnd();return;}
  if(!$('#modal').classList.contains('hide')){if(e.key==='Escape'&&dlgResolve)dlgResolve();return;}
  if(ui.screen!=='review')return;
  const typing=e.target.closest('input,textarea,select');
@@ -1786,8 +2157,8 @@ window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(u
 /* ---------------- Start ---------------- */
 renderToolbar();updUndo();
 initPdfjs().catch(e=>{console.warn(e);alertDlg('PDF reader did not start','This browser could not start the PDF reader. Try the latest Microsoft Edge or Google Chrome.');});
-(async()=>{if(!token){showLock();return;}go('home');})();
-window.__pmrt={get R(){return R;},ui};
+(async()=>{if(!token){showLock();return;}go('home');setTimeout(()=>{if(ui.screen==='home')maybeWelcome();},600);})();
+window.__pmrt={get R(){return R;},ui,get PL(){return PL;}};
 </script>
 </body>
 </html>
