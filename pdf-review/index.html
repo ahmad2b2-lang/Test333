@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>PDF Markup Review Tracker</title>
+<title>Document Comment Log</title>
 <style>
 :root{color-scheme:light;
 --bg:#f3f4f7;--panel:#ffffff;--panel2:#f8f9fb;--ink:#1a1d23;--muted:#667085;--line:#e2e5ea;
@@ -338,7 +338,7 @@ details.more summary::-webkit-details-marker{display:none}
   <div class="scroll" style="display:flex">
    <div class="lock-wrap">
     <div class="logo"><svg class="i" style="width:28px;height:28px"><use href="#i-pin"/></svg></div>
-    <h2 id="lk-title">PDF Markup Review</h2>
+    <h2 id="lk-title">Document Comment Log</h2>
     <div class="muted lk-msg" id="lk-msg">Checking…</div>
     <div class="dots" id="lk-dots"><span></span><span></span><span></span><span></span></div>
     <div class="pinpad" id="lk-pad"></div>
@@ -352,7 +352,7 @@ details.more summary::-webkit-details-marker{display:none}
    <div class="home-wrap">
     <div class="row">
      <div class="logo"><svg class="i"><use href="#i-pin"/></svg></div>
-     <div class="grow"><h2>PDF Markup Review</h2></div>
+     <div class="grow"><h2>Document Comment Log</h2></div>
      <button class="icon-btn" id="btn-lock" title="Lock the app"><svg class="i"><use href="#i-lock"/></svg></button>
      <button class="icon-btn" data-go="settings" title="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
     </div>
@@ -484,9 +484,10 @@ details.more summary::-webkit-details-marker{display:none}
 
 <script type="module">
 'use strict';
-const VERSION='V6';
+const VERSION='V7';
 const API='https://bhfgwlkzkbwcwyoypwhy.supabase.co/functions/v1/pdf-review';
-const APP='PDF Markup Review Tracker';
+const APP='PDF Markup Review Tracker'; // internal data id, kept so saved reviews still open
+const NAME='Document Comment Log';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -752,7 +753,7 @@ async function showLock(){
  R=null;go('lock');lk.buf='';lk.first='';drawDots();lkMsg('Checking…');
  try{const j=await api('status');lk.mode=j.has_pin?'login':'setup1';}
  catch(e){lkMsg(errText(e),true);lk.mode='login';return;}
- $('#lk-title').textContent=lk.mode==='login'?'PDF Markup Review':'Set up your PIN';
+ $('#lk-title').textContent=lk.mode==='login'?'Document Comment Log':'Set up your PIN';
  lkMsg(lk.mode==='login'?'Enter your PIN':'First use: choose a 4-digit PIN for this app');
 }
 ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k=>{
@@ -775,7 +776,7 @@ async function lkKey(k){
   }else{const j=await api('login',{pin:lk.buf});setToken(j.token);}
   lk.buf='';drawDots();await enterApp();
  }catch(e){
-  if(e.message==='pin_exists'){lk.mode='login';$('#lk-title').textContent='PDF Markup Review';lkShake('A PIN is already set. Enter it.');}
+  if(e.message==='pin_exists'){lk.mode='login';$('#lk-title').textContent='Document Comment Log';lkShake('A PIN is already set. Enter it.');}
   else lkShake(e.message==='locked'?'Too many wrong tries. Wait 15 minutes.':e.message==='wrong_pin'?'Wrong PIN':errText(e));
  }finally{lk.busy=false;}
 }
@@ -1184,7 +1185,7 @@ async function maybeWelcome(){
  if(off||maybeWelcome.shown)return;maybeWelcome.shown=true;
  let dont=false;const onCh=e=>{if(e.target&&e.target.id==='wl-off')dont=e.target.checked;};
  document.addEventListener('change',onCh);
- const v=await dialog({title:'Welcome',icon:'info',
+ const v=await dialog({title:'Welcome to Document Comment Log',icon:'info',
   body:`<span>Mark up PDFs, track every fix, compare before and after.</span>
    <label class="chk"><input type="checkbox" id="wl-off"> Don't show again</label>`,
   buttons:[{label:'Not now',value:false},{label:'Watch the 1-minute demo',value:true,pri:true}],cancelValue:false});
@@ -1594,7 +1595,7 @@ function renderSettings(){
   <div class="card set-sec"><h3>Security</h3>
    <span class="muted small">The app is locked with a 4-digit PIN. Five wrong tries lock it for 15 minutes. Forgot the PIN? Ask Claude to reset it, then choose a new one when the app opens.</span>
    <button class="btn sm" style="align-self:flex-start" id="s-lock">${ic('lock')}Lock the app now</button></div>
-  <div class="muted small" style="text-align:center">${APP} · ${VERSION} · PDFs are kept in private storage</div>`;
+  <div class="muted small" style="text-align:center">${NAME} · ${VERSION} · PDFs are kept in private storage</div>`;
  $('#s-lock').onclick=async()=>{try{await api('logout');}catch(e){}setToken(null);showLock();};
  $('#s-emp').oninput=e=>{prefs.employee=e.target.value.trim();savePrefs();};
  $('#s-mgr').oninput=e=>{prefs.manager=e.target.value.trim()||'Executive Manager';savePrefs();};
@@ -1738,7 +1739,7 @@ async function exportSheet(){
    y-=h;page.drawLine({start:{x:M,y},end:{x:PW-M,y},thickness:.6,color:line});
   });
   const all=pdf.getPages();
-  all.forEach((p,i)=>p.drawText(`${APP} · Page ${i+1} of ${all.length}`,{x:M,y:14,size:7.5,font,color:mut}));
+  all.forEach((p,i)=>p.drawText(`${NAME} · Page ${i+1} of ${all.length}`,{x:M,y:14,size:7.5,font,color:mut}));
   const out=await pdf.save();
   download(new Blob([out],{type:'application/pdf'}),baseName(d.before.fileName)+'_Comment_Sheet.pdf');
   toast('Comment sheet downloaded');
