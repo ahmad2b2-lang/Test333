@@ -46,7 +46,7 @@ button{font:inherit}
 .grow{flex:1;min-width:0}
 .st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
 .st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.num{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:24px;padding:0 6px;border-radius:6px;font-weight:700;font-size:12px;color:#fff;flex:none}
+.num{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:24px;padding:0 6px;border-radius:6px;font-weight:700;font-size:12px;color:#fff;flex:none}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);flex:none}
@@ -198,9 +198,9 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
 .dots span.on{background:var(--accent);border-color:var(--accent)}
 .dots.shake{animation:shk .35s}
 @keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;margin-top:6px}
-.pad button{width:76px;height:76px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:26px;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
-.pad button.ghost{background:transparent;box-shadow:none;border-color:transparent;font-size:20px}
+.pinpad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;margin-top:6px}
+.pinpad button{width:76px;height:76px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:26px;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
+.pinpad button.ghost{background:transparent;box-shadow:none;border-color:transparent;font-size:20px}
 .lk-msg{text-align:center;min-height:20px}
 .lk-msg.err{color:var(--danger)}
 .save-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--muted)}
@@ -255,6 +255,18 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
 .pl-ctl .lbl{font-size:12px;color:var(--muted);white-space:nowrap}
 .pl-speed{min-height:34px!important}
 @media (max-width:560px){.pl-ctl .lbl{display:none}.pl-cap{font-size:14px}}
+
+/* Next-step pulse */
+.nudge{animation:nudge 1.8s ease-in-out infinite;position:relative;z-index:1}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 rgba(36,86,211,.55)}60%{box-shadow:0 0 0 10px rgba(36,86,211,0)}}
+.save-st.saved{font-size:0;gap:0}
+.cc .one{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
+.sdot{width:10px;height:10px;border-radius:50%;flex:none}
+details.more{border-top:1px dashed var(--line);padding-top:6px}
+details.more summary{font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;list-style:none;min-height:32px;display:flex;align-items:center}
+details.more summary::-webkit-details-marker{display:none}
+.review .meta{display:flex;align-items:center;gap:8px;font-size:13px}
+.review .meta b{color:var(--danger)}
 
 /* Dialogs, busy, toast */
 .modal{position:fixed;inset:0;background:rgba(10,12,16,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -328,7 +340,7 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
     <h2 id="lk-title">PDF Markup Review</h2>
     <div class="muted lk-msg" id="lk-msg">Checking…</div>
     <div class="dots" id="lk-dots"><span></span><span></span><span></span><span></span></div>
-    <div class="pad" id="lk-pad"></div>
+    <div class="pinpad" id="lk-pad"></div>
    </div>
   </div>
  </section>
@@ -339,23 +351,22 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
    <div class="home-wrap">
     <div class="row">
      <div class="logo"><svg class="i"><use href="#i-pin"/></svg></div>
-     <div class="grow"><h2>PDF Markup Review</h2><span class="muted small">Record manager comments on PDFs and track every fix</span></div>
+     <div class="grow"><h2>PDF Markup Review</h2></div>
      <button class="icon-btn" id="btn-lock" title="Lock the app"><svg class="i"><use href="#i-lock"/></svg></button>
      <button class="icon-btn" data-go="settings" title="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
     </div>
     <div class="actions">
      <button class="card action" id="btn-new">
       <div class="ic"><svg class="i"><use href="#i-file"/></svg></div>
-      <div><h3>New review</h3><div class="muted small">Pick a PDF. It is uploaded to your private storage.</div></div>
+      <div><h3>New review</h3><div class="muted small">Pick a PDF</div></div>
      </button>
      <button class="card action" id="btn-demo">
       <div class="ic"><svg class="i"><use href="#i-spark"/></svg></div>
-      <div><h3>See the demo step by step</h3><div class="muted small">A one-minute guided tour: the manager's comments, the AI agent fixing them, and a Before / After playback.</div></div>
+      <div><h3>Watch the demo</h3><div class="muted small">1-minute guided tour</div></div>
      </button>
     </div>
     <div class="row"><h3 class="grow">Reviews</h3><span class="muted small" id="sess-count"></span></div>
     <div id="sess-list" style="display:flex;flex-direction:column;gap:12px"></div>
-    <div class="note">Reviews and PDFs are saved online in your private storage and open on any device after the PIN. Changes save automatically.</div>
    </div>
   </div>
  </section>
@@ -414,12 +425,11 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
     <aside class="panel">
      <button class="sheet-handle" id="sheet-tg"><span class="grab"></span><span class="lbl" id="sheet-lbl">Comments</span></button>
      <div class="panel-head">
-      <div class="row"><h3 class="grow">Comments <span class="muted" id="p-count"></span></h3></div>
+      <div class="row hide"><span id="p-count"></span></div>
       <div class="chips" id="p-chips">
        <button class="chip" data-pf="page">This page</button>
+       <button class="chip" data-pf="open">Open</button>
        <button class="chip" data-pf="all">All</button>
-       <button class="chip" data-pf="open">Not closed</button>
-       <button class="chip" data-pf="closed">Closed</button>
       </div>
      </div>
      <div class="clist" id="plist"></div>
@@ -435,7 +445,6 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
     <select id="t-page" style="width:auto;min-height:38px"></select>
    </div>
    <div class="card tbl-wrap" id="t-wrap"></div>
-   <span class="muted small">Change a status right in the table. Tap “Show” to jump to the comment's spot on the page.</span>
   </div></div></div>
 
   <!-- Compare tab -->
@@ -472,7 +481,7 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
 
 <script type="module">
 'use strict';
-const VERSION='V4';
+const VERSION='V5';
 const API='https://bhfgwlkzkbwcwyoypwhy.supabase.co/functions/v1/pdf-review';
 const APP='PDF Markup Review Tracker';
 const $=(s,r=document)=>r.querySelector(s);
@@ -632,7 +641,7 @@ function normalize(d){
 function makeReview(data,before,after){
  return {id:uid(),data,before,after:after||null,handle:null,dataName:null,dirty:false,undo:[],redo:[]};
 }
-function setSaveState(st){const el=$('#rv-dirty');el.className='save-st '+st;el.textContent={unsaved:'Unsaved',saving:'Saving…',saved:'Saved',error:'Not saved'}[st];}
+function setSaveState(st){const el=$('#rv-dirty');el.className='save-st '+st;el.textContent={unsaved:'Unsaved',saving:'Saving…',saved:'Saved',error:'Not saved'}[st];el.title=st==='saved'?'All changes saved':'';}
 let saveT=null,saving=false,saveAgain=false;
 function markDirty(){if(!R)return;R.dirty=true;setSaveState('unsaved');clearTimeout(saveT);saveT=setTimeout(()=>saveData(),1500);}
 window.addEventListener('beforeunload',e=>{if(R&&(R.dirty||saving)){saveData();e.preventDefault();e.returnValue='';}});
@@ -806,6 +815,8 @@ function switchTab(t,force){
  if(t==='table')renderTable();
  if(t==='compare')requestAnimationFrame(renderCompare);
  if(t==='summary')renderSummary();
+ if(t==='compare'&&R)R.seenCompare=true;
+ updateNudge();
 }
 $$('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 
@@ -813,7 +824,7 @@ function renderHeader(){
  if(!R)return;
  $('#rv-title').textContent=R.data.title;
  const a=R.data.after?(' → After: '+R.data.after.fileName+(R.after?'':' (not opened)')):'';
- $('#rv-sub').textContent=(R.isDemo?'DEMO · ':'')+'Before: '+R.data.before.fileName+a;
+ $('#rv-sub').textContent='';$('#rv-sub').style.display='none';
 }
 
 /* ---------------- Home ---------------- */
@@ -843,15 +854,14 @@ async function loadList(){
 }
 function renderHome(){
  const own=reviews.filter(r=>!r.is_demo).length;
- $('#sess-count').textContent=own?own+(own>1?' reviews':' review'):'';
+ $('#sess-count').textContent=own?String(own):'';
  $('#sess-list').innerHTML=reviews.map(r=>{
-  const sm=r.summary;
+  const sm=r.summary,closed=sm.statuses.filter(s=>s.closed).reduce((a,s)=>a+(sm.by[s.name]||0),0),open=sm.total-closed;
   return `<div class="card review" data-rv="${r.id}">
-   <div class="row">${r.is_demo?'<span class="demo-tag">DEMO</span>':''}<b class="grow">${esc(r.title)}</b>${r.is_demo?`<button class="btn sm" data-reset="1">Reset demo</button>`:''}</div>
+   <div class="row">${r.is_demo?'<span class="demo-tag">DEMO</span>':''}<b class="grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.title)}</b>${r.is_demo?`<button class="icon-btn" data-reset="1" title="Reset the demo">${ic('undo')}</button>`:''}</div>
    ${sumBar(sm)}
-   <div class="row small" style="flex-wrap:wrap">${sm.statuses.filter(s=>sm.by[s.name]).map(s=>`<span class="st" style="color:${s.color}">${sm.by[s.name]} ${esc(s.name)}</span>`).join('')||'<span class="muted">No comments yet</span>'}
-   <span class="muted grow" style="text-align:right">${r.after_name?'After: '+esc(r.after_name)+' · ':''}${fmtDT(r.updated_at)}</span></div></div>`;}).join('')
-  +(own?'':`<div class="card empty">No reviews of your own yet. Tap “New review” and pick a PDF.</div>`);
+   <div class="meta">${sm.total?(open?`<b>${open} open</b>`:'<span style="color:var(--ok);font-weight:700">All closed</span>')+`<span class="muted">· ${closed} of ${sm.total} closed</span>`:'<span class="muted">No comments yet</span>'}<span class="grow"></span><span class="muted small">${fmtDate(r.updated_at)}</span></div></div>`;}).join('')
+  +(own?'':`<div class="card empty">Your reviews will appear here.</div>`);
 }
 $('#sess-list').addEventListener('click',async e=>{
  const c=e.target.closest('[data-rv]');if(!c)return;
@@ -1150,11 +1160,10 @@ async function maybeWelcome(){
  if(off||maybeWelcome.shown)return;maybeWelcome.shown=true;
  let dont=false;const onCh=e=>{if(e.target&&e.target.id==='wl-off')dont=e.target.checked;};
  document.addEventListener('change',onCh);
- const v=await dialog({title:'Welcome to PDF Markup Review',icon:'info',
-  body:`<span>Record your manager's comments on a PDF, track every fix, and compare the document before and after.</span>
-   <span>New here? The demo shows the whole idea step by step in about a minute, including the AI agent fixing the comments and a Before / After playback.</span>
-   <label class="chk"><input type="checkbox" id="wl-off"> Don't show this again</label>`,
-  buttons:[{label:'Not now',value:false},{label:'See the demo step by step',value:true,pri:true}],cancelValue:false});
+ const v=await dialog({title:'Welcome',icon:'info',
+  body:`<span>Mark up PDFs, track every fix, compare before and after.</span>
+   <label class="chk"><input type="checkbox" id="wl-off"> Don't show again</label>`,
+  buttons:[{label:'Not now',value:false},{label:'Watch the 1-minute demo',value:true,pri:true}],cancelValue:false});
  document.removeEventListener('change',onCh);
  if(dont)try{localStorage.setItem('pr.welcomeOff','1');}catch(e){}
  if(v)startTour();
@@ -1289,7 +1298,7 @@ function addComment(kind,ptsUnits,extra={}){
  R.data.comments.push(c);
  ui.sel={type:'c',id:c.id};
  if(ui.pf==='closed')ui.pf='page';
- markDirty();renderOverlay();renderPanel();renderThumbBadges();
+ markDirty();renderOverlay();renderPanel();renderThumbBadges();updateNudge();
  if(isPhone())sheet(true);
  setTimeout(()=>{const ta=$(`[data-card="${c.id}"] [data-f=comment]`);if(ta){ta.focus();if(c.kind==='text')ta.select();}},40);
  return c;
@@ -1322,18 +1331,18 @@ function panelList(){
  return l;
 }
 function cardHtml(c,sel){
- const head=`<div class="row">${numBadge(c)}${c.markedBy==='Manager'?'<span class="who">by Manager</span>':''}<span class="muted small grow">Page ${c.page} · ${KIND_LABEL[c.kind]||c.kind}</span>${stChip(c.status)}</div>`;
- if(!sel)return `<div class="cc" data-card="${c.id}">${head}<div class="txt">${c.comment?esc(c.comment):'<span class="muted">No comment text yet</span>'}</div>${c.action?`<div class="muted small">Action: ${esc(c.action)}</div>`:''}</div>`;
- return `<div class="cc sel" data-card="${c.id}">${head}
-  <div class="field"><label>Comment (from ${esc(c.from||'Executive Manager')})</label><textarea data-f="comment" rows="3" placeholder="Type the manager's comment…">${esc(c.comment)}</textarea></div>
-  ${c.kind==='text'?`<div class="field"><label>Text shown on the page</label><textarea data-f="text" rows="2">${esc(c.text)}</textarea></div>`:''}
-  <div class="grid2">
-   <div class="field"><label>Status</label><select data-f="status">${statusOptions(c.status)}</select></div>
-   <div class="field"><label>Marked by</label><input readonly value="${esc(whoText(c))}"></div>
-  </div>
-  <div class="field"><label>Action taken</label><textarea data-f="action" rows="2" placeholder="What was done to fix it…">${esc(c.action)}</textarea></div>
-  <div class="hist">${c.history.map(h=>`<span>${fmtDT(h.t)} · ${esc(h.what)} · ${esc(h.by)}</span>`).join('')}${c.closed?`<span>Closed ${fmtDate(c.closed)}</span>`:''}</div>
-  <div class="row"><button class="btn sm" data-act="show">Show on page</button><span class="grow"></span><button class="btn sm danger" data-act="del">${ic('trash')}Delete</button></div></div>`;
+ const dot=`<span class="sdot" style="background:${stInfo(c.status).color}" title="${esc(c.status)}"></span>`;
+ if(!sel)return `<div class="cc" data-card="${c.id}"><div class="row" style="align-items:flex-start">${numBadge(c)}<div class="one grow">${c.comment?esc(c.comment):'<span class="muted">Tap to add the comment</span>'}</div>${dot}</div></div>`;
+ return `<div class="cc sel" data-card="${c.id}">
+  <div class="row">${numBadge(c)}${c.markedBy==='Manager'?'<span class="who">by Manager</span>':''}<span class="grow"></span><button class="btn sm" data-act="show" title="Show on the page">${ic('search')}</button></div>
+  <textarea data-f="comment" rows="3" placeholder="What did the manager say?">${esc(c.comment)}</textarea>
+  ${c.kind==='text'?`<div class="field"><label>Text on the page</label><textarea data-f="text" rows="2">${esc(c.text)}</textarea></div>`:''}
+  <div class="field"><label>Status</label><select data-f="status">${statusOptions(c.status)}</select></div>
+  <div class="field"><label>Fix</label><textarea data-f="action" rows="2" placeholder="What was done">${esc(c.action)}</textarea></div>
+  <details class="more"><summary>More ▾</summary>
+   <div class="hist"><span>Page ${c.page} · ${esc(KIND_LABEL[c.kind]||c.kind)} · by ${esc(whoText(c))}</span>${c.history.map(h=>`<span>${fmtDT(h.t)} · ${esc(h.what)} · ${esc(h.by)}</span>`).join('')}${c.closed?`<span>Closed ${fmtDate(c.closed)}</span>`:''}</div>
+   <button class="btn sm danger" data-act="del" style="margin-top:8px">${ic('trash')}Delete</button>
+  </details></div>`;
 }
 function renderPanel(scrollToSel){
  if(!R)return;
@@ -1342,7 +1351,9 @@ function renderPanel(scrollToSel){
  if(selC&&!l.includes(selC)){ui.pf=ui.pf==='page'&&selC.page===ui.page?'page':'all';return renderPanel(scrollToSel);}
  $$('#p-chips .chip').forEach(b=>b.classList.toggle('on',b.dataset.pf===ui.pf));
  $('#p-count').textContent=`(${R.data.comments.length})`;
- const empty=ui.pf==='page'?'No comments on this page yet. Pick a tool and mark up the page.':'Nothing here.';
+ const empty=ui.pf==='page'?'No marks on this page.<br>Pick a tool, then tap the page.':ui.pf==='open'?'Nothing open. ✓':'No comments yet.';
+ const nOpen=R.data.comments.filter(x=>!isClosed(x)).length;
+ $$('#p-chips .chip').forEach(b=>{b.textContent=b.dataset.pf==='page'?'This page':b.dataset.pf==='open'?`Open ${nOpen}`:`All ${R.data.comments.length}`;});
  $('#plist').innerHTML=l.length?l.map(c=>cardHtml(c,c.id===selId)).join(''):`<div class="empty">${empty}</div>`;
  if(scrollToSel&&selId){const el=$(`[data-card="${selId}"]`);if(el)el.scrollIntoView({block:'nearest'});}
  renderSheetLbl();
@@ -1411,13 +1422,13 @@ function renderTable(){
  if(!R)return;
  const cnt=counts(R.data);
  $('#t-chips').innerHTML=`<button class="chip ${ui.tst==='all'?'on':''}" data-st="all">All ${cnt.total}</button>`+
-  R.data.statuses.map(s=>`<button class="chip ${ui.tst===s.name?'on':''}" data-st="${esc(s.name)}"><span class="dot" style="background:${s.color};width:9px;height:9px"></span>${esc(s.name)} ${cnt.by[s.name]||0}</button>`).join('');
+  R.data.statuses.filter(s=>cnt.by[s.name]||ui.tst===s.name).map(s=>`<button class="chip ${ui.tst===s.name?'on':''}" data-st="${esc(s.name)}"><span class="dot" style="background:${s.color};width:9px;height:9px"></span>${esc(s.name)} ${cnt.by[s.name]||0}</button>`).join('');
  const n=R.before.doc.numPages;
  $('#t-page').innerHTML=`<option value="all">All pages</option>`+Array.from({length:n},(_,i)=>`<option value="${i+1}" ${ui.tpg===String(i+1)?'selected':''}>Page ${i+1}</option>`).join('');
  const rows=tableRows();
- $('#t-wrap').innerHTML=rows.length?`<table><thead><tr><th>No.</th><th>Page</th><th>Comment</th><th>From</th><th>Marked by</th><th>Recorded</th><th>Status</th><th>Action taken</th><th>Closed</th><th></th></tr></thead><tbody>`+
-  rows.map(c=>`<tr data-row="${c.id}"><td>${numBadge(c)}</td><td>${c.page}</td><td class="wrap">${c.comment?esc(c.comment):'<span class="muted">—</span>'}</td><td>${esc(c.from)}</td><td>${c.markedBy==='Manager'?'<span class="who">Manager</span><div class="muted small">'+esc(c.recordedBy)+'</div>':esc(c.recordedBy||'Employee')}</td><td>${fmtDate(c.created)}</td>
-  <td><select data-ts="${c.id}" style="color:${stInfo(c.status).color};font-weight:600">${statusOptions(c.status)}</select></td><td class="wrap">${c.action?esc(c.action):'<span class="muted">—</span>'}</td><td>${c.closed?fmtDate(c.closed):'<span class="muted">—</span>'}</td><td><button class="go" data-show="${c.id}">Show ›</button></td></tr>`).join('')+`</tbody></table>`
+ $('#t-wrap').innerHTML=rows.length?`<table style="min-width:640px"><thead><tr><th>No.</th><th>Comment</th><th>Status</th><th>Fix</th><th></th></tr></thead><tbody>`+
+  rows.map(c=>`<tr data-row="${c.id}"><td>${numBadge(c)}<div class="muted small" style="margin-top:4px">p. ${c.page}</div></td><td class="wrap">${c.comment?esc(c.comment):'<span class="muted">—</span>'}</td>
+  <td><select data-ts="${c.id}" style="color:${stInfo(c.status).color};font-weight:600">${statusOptions(c.status)}</select></td><td class="wrap">${c.action?esc(c.action):'<span class="muted">—</span>'}</td><td><button class="go" data-show="${c.id}">Show ›</button></td></tr>`).join('')+`</tbody></table>`
   :`<div class="empty">${R.data.comments.length?'No comments match these filters.':'No comments yet. Mark up the PDF on the Markup tab.'}</div>`;
 }
 $('#t-chips').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;ui.tst=b.dataset.st;renderTable();});
@@ -1477,7 +1488,7 @@ function renderNav(){
  ui.cmpIdx=clamp(ui.cmpIdx,0,cl.length-1);const c=cl[ui.cmpIdx];
  el.innerHTML=`<button class="icon-btn" id="n-prev" title="Previous comment" ${ui.cmpIdx<=0?'disabled':''}>${ic('back')}</button>${numBadge(c)}
   <div class="grow" style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${c.comment?esc(c.comment):'(no comment text)'}</b></div>
-  <div class="muted small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Page ${c.page} · Action: ${c.action?esc(c.action):'—'} · ${ui.cmpIdx+1} of ${cl.length}</div></div>
+  <div class="muted small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.action?'Fix: '+esc(c.action):'No fix yet'}</div></div>
   <select id="n-st" style="color:${stInfo(c.status).color};font-weight:600">${statusOptions(c.status)}</select>
   <button class="icon-btn" id="n-next" title="Next comment" ${ui.cmpIdx>=cl.length-1?'disabled':''}>${ic('next')}</button>`;
  $('#n-prev').onclick=()=>stepCmp(-1);$('#n-next').onclick=()=>stepCmp(1);
@@ -1518,24 +1529,14 @@ function renderSummary(){
  gradient+=`var(--line) ${acc}% 100%`;
  $('#sum').innerHTML=`
   <div class="tiles"><div class="card tile"><span class="muted small">Total</span><b>${c.total}</b></div>
-  ${d.statuses.map(s=>`<div class="card tile"><span class="muted small">${esc(s.name)}</span><b style="color:${s.color}">${c.by[s.name]||0}</b></div>`).join('')}</div>
+  ${d.statuses.filter(s=>c.by[s.name]).map(s=>`<div class="card tile"><span class="muted small">${esc(s.name)}</span><b style="color:${s.color}">${c.by[s.name]}</b></div>`).join('')}</div>
   <div class="two">
-   <div class="card box"><h3>Progress</h3>
-    <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start">
-     <div class="ring" style="background:conic-gradient(${gradient})"><div><b>${pct}%</b><span class="muted small">closed</span></div></div>
-     <div class="grow" style="display:flex;flex-direction:column;gap:10px;min-width:200px">
-      ${stackBar(d,14)}
-      <div class="legend">${d.statuses.map(s=>`<span style="--c:${s.color}">${esc(s.name)} ${c.by[s.name]||0}</span>`).join('')}</div>
-      <div class="kv"><span>Document</span><span>${esc(d.title)}</span><span>Before</span><span>${esc(d.before.fileName)} · ${d.before.pages} pages</span>
-      <span>After</span><span>${d.after?esc(d.after.fileName)+' · '+d.after.pages+' pages':'not loaded yet'}</span>
-      <span>Review started</span><span>${fmtDate(d.created)}</span><span>Last saved</span><span>${d.saved?fmtDT(d.saved):'not saved yet'}${R.dirty?' (unsaved changes)':''}</span></div>
-     </div></div></div>
-   <div class="card box olist"><h3>Oldest comments not closed</h3>
-    ${open.length?open.map(x=>`<div class="row" data-oc="${x.id}">${numBadge(x)}<span class="grow small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.comment?esc(x.comment):'(no text)'}</span><span class="muted small">${daysSince(x.created)} d</span></div>`).join(''):'<span class="muted">Everything is closed. 🎉</span>'}
-    <button class="btn sm" style="align-self:flex-start" id="sum-table">See all in table</button></div>
-  </div>
-  <div class="card box"><h3>Comments per page</h3>
-   ${pages.length?pages.map(p=>{const cs=d.comments.filter(x=>x.page===p);return `<div class="pbar"><span>Page ${p}</span><div class="bar" style="height:12px">${d.statuses.map(s=>{const n=cs.filter(x=>x.status===s.name).length;return n?`<i style="width:${n/maxP*100}%;background:${s.color}"></i>`:'';}).join('')}</div><b>${cs.length}</b></div>`;}).join(''):'<span class="muted">No comments yet.</span>'}
+   <div class="card box" style="align-items:center;justify-content:center">
+    <div class="ring" style="background:conic-gradient(${gradient})"><div><b>${pct}%</b><span class="muted small">closed</span></div></div>
+   </div>
+   <div class="card box olist"><h3>Still open</h3>
+    ${open.length?open.slice(0,5).map(x=>`<div class="row" data-oc="${x.id}">${numBadge(x)}<span class="grow small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.comment?esc(x.comment):'(no text)'}</span><span class="muted small">${daysSince(x.created)} d</span></div>`).join(''):'<span class="muted">Everything is closed. 🎉</span>'}
+    <button class="btn sm" style="align-self:flex-start" id="sum-table">All comments</button></div>
   </div>`;
  $('#sum-table').onclick=()=>switchTab('table');
  $$('[data-oc]').forEach(r=>r.onclick=()=>{const x=R.data.comments.find(y=>y.id===r.dataset.oc);if(x)focusOnComment(x);});
@@ -1796,9 +1797,9 @@ async function runAgent(opts={}){
  const nextRev=demo?String((parseInt(src0.rev,10)||0)+1):'';
  const n=open.length,pl=n>1?'s':'';
  const ok=opts.skipConfirm?true:await dialog({title:'AI agent',icon:'info',body:demo
-  ?`<span>The agent acts as the employee. It reads the <b>${n} open comment${pl}</b> from the Executive Manager and redesigns the slides to rectify them (diagrams instead of walls of text, charts instead of tables), then issues <b>Rev ${nextRev}</b> as the After copy. It writes what it did on each comment and sets its status.</span><span class="muted small">Uses your Claude API key (Claude Sonnet 5.5). Takes about 20 to 60 seconds.</span>`
-  :`<span>The agent reads the <b>${n} open comment${pl}</b> and the text around each markup, then writes a response and a proposed fix for each one.</span><span class="muted small">It cannot change your PDF: after you fix the document, load the corrected PDF in Before / After. Uses your Claude API key (Claude Sonnet 5.5).</span>`,
-  buttons:[{label:'Cancel',value:false},{label:'Run the agent',value:true,pri:true}],cancelValue:false});
+  ?`<span>Fix <b>${n} open comment${pl}</b> and issue <b>Rev ${nextRev}</b>.</span><span class="muted small">About 30–60 seconds.</span>`
+  :`<span>Draft a fix for <b>${n} open comment${pl}</b>.</span><span class="muted small">It can't edit your PDF. About 30 seconds.</span>`,
+  buttons:[{label:'Cancel',value:false},{label:'Run',value:true,pri:true}],cancelValue:false});
  if(!ok)return;
  await saveData();
  const rv=R,m=$('#modal');
@@ -1848,14 +1849,28 @@ async function runAgent(opts={}){
   }catch(e){console.warn(e);afterMsg=`<span class="muted">The responses are saved, but the revised PDF could not be made (${esc(errText(e))}).</span>`;}
  }
  markDirty();await saveData();
- renderHeader();
+ renderHeader();updateNudge();
  if(ui.tab==='markup'){renderOverlay();renderPanel();renderThumbBadges();}else switchTab(ui.tab,true);
  if(opts.quiet){m.classList.add('hide');m.innerHTML='';toast(res.summary?res.summary.slice(0,140):'The agent has finished');return;}
  const rows=res.responses.map(r=>{const c=byNo.get(r.no);return c?`<div class="agent-row">${numBadge(c)}<div class="grow txt"><div>${stChip(c.status)}</div><div style="margin-top:4px">${esc(r.action)}</div></div></div>`:'';}).join('');
- const v=await dialog({title:'The agent has finished',icon:'info',
-  body:`${res.summary?`<span><b>${esc(res.summary)}</b></span>`:''}${afterMsg}<div>${rows}</div><span class="muted small">Each comment's history shows “AI agent”. You can still change any status or action.</span>`,
+ const cnt=counts(rv.data);
+ const v=await dialog({title:'Done',icon:'info',
+  body:`<div class="row" style="flex-wrap:wrap;gap:6px">${rv.data.statuses.filter(s=>cnt.by[s.name]).map(s=>`<span class="st" style="color:${s.color}">${cnt.by[s.name]} ${esc(s.name)}</span>`).join('')}</div>${afterMsg}<details class="more"><summary>What the agent did ▾</summary>${res.summary?`<p style="margin:6px 0">${esc(res.summary)}</p>`:''}${rows}</details>`,
   buttons:[{label:'Close',value:'close'},rv.after?{label:'See Before / After',value:'cmp',pri:true}:{label:'See the table',value:'tbl',pri:true}],cancelValue:'close'});
  if(v==='cmp'){ui.cmpIdx=0;ui.cmpPage=1;switchTab('compare');}else if(v==='tbl')switchTab('table');
+}
+
+/* ---------------- Next-step pulse: one button glows to show where to look ---------------- */
+function updateNudge(){
+ $$('.nudge').forEach(e=>e.classList.remove('nudge'));
+ if(!R||ui.screen!=='review'||TOUR||PL)return;
+ const open=R.data.comments.some(c=>!isClosed(c));
+ let t=null;
+ if(!R.data.comments.length)t=ui.tab==='markup'?'#toolbar [data-tool="cloud"]':'.tab[data-tab="markup"]';
+ else if(R.isDemo&&!R.after&&open)t='#btn-ai';
+ else if(R.after&&ui.tab!=='compare'&&!R.seenCompare)t='.tab[data-tab="compare"]';
+ else if(R.after&&ui.tab==='compare'&&!R.played)t='#c-play';
+ const el=t&&$(t);if(el)el.classList.add('nudge');
 }
 
 /* ---------------- Guided demo tour ---------------- */
@@ -1863,29 +1878,28 @@ let TOUR=null;
 const TOUR_STEPS=[
  {tab:'markup',target:'#page',title:'The reviewed document',
   prep:()=>{sheet(false);ui.sel=null;setTool('select');renderOverlay();renderPanel();},
-  text:()=>'This sample 5-slide presentation came back from the Executive Manager. Each red mark is one of his comments, with its number. Use the page arrows to see all 5 slides.'},
+  text:()=>'A 5-slide deck your manager marked up. Each red number is a comment.'},
  {tab:'markup',target:'.panel',title:'Every mark has a comment',
   prep:()=>{const c=sortedComments()[0];if(c){ui.sel={type:'c',id:c.id};renderOverlay();renderPanel(true);}if(isPhone())sheet(true);},
-  text:()=>'Tap a mark or a card to read it. Each comment has a status (Open, In progress, Need clarification or Done) and the action taken to fix it.'},
+  text:()=>'Tap a number to read the comment and set its status.'},
  {tab:'markup',target:'#toolbar',title:'Marking up',
   prep:()=>{if(isPhone())sheet(false);},
-  text:()=>'Use these tools to add your own clouds, pins and text. More tools are under ⋯, and the colour dot sets colour, thickness and who is marking (you or the manager).'},
+  text:()=>'Draw your own marks here. More under ⋯.'},
  {tab:'table',target:'#t-wrap',title:'The comments table',
-  text:()=>'One list of every comment with its status and the action taken. You can change a status right here.'},
+  text:()=>'Every comment in one list.'},
  {tab:'markup',target:'#btn-ai',title:'Let the AI agent do the work',
   prep:()=>{if(isPhone())sheet(false);},
-  text:()=>R.after?'The agent already rectified this demo and issued the revised copy. To watch it work again, reset the demo from Home.'
-   :'The agent plays the employee: it reads each comment, redesigns the slides (a process diagram instead of text, charts instead of the table and lists, a timeline for the plan), writes what it did, sets the status and issues the clean Rev 1. It takes about 30 to 60 seconds.',
+  text:()=>R.after?'Already done for this demo. Reset it on Home to watch again.'
+   :'Let the agent fix every comment and redesign the slides.',
   action:()=>R.after?null:{label:'Run the agent',fn:()=>runAgent({skipConfirm:true,quiet:true})}},
  {tab:'compare',target:'#c-play',title:'Before and After',
-  text:()=>R.after?'Both copies side by side, pins at the same places. Press Play to watch each comment and its fix, like a short video.'
-   :'Here you compare the original with the revised copy. Press Play to walk through each comment.',
+  text:()=>'Press Play to watch each comment and its fix.',
   action:()=>({label:'▶ Play',fn:()=>playCompare()})},
  {tab:'summary',target:'#sum',title:'The manager\'s summary',
-  text:()=>'Totals by status, progress, and the oldest comments that are still open, at a glance.'},
+  text:()=>'Progress and what is still open, for the manager.'},
  {tab:'markup',target:'#btn-menu',title:'That\'s the demo',
   prep:()=>{if(isPhone())sheet(false);},
-  text:()=>'This menu has the tour, Export and Settings. To start your own review, go back Home and tap New review.'},
+  text:()=>'Export, tour and settings are here. Start your own from Home.'},
 ];
 async function startTour(){
  closePop();
@@ -1897,7 +1911,7 @@ async function startTour(){
  if(!(R&&R.isDemo))return;
  TOUR={i:0};tourShow();
 }
-function tourEnd(){TOUR=null;const t=$('#tour');if(t)t.remove();}
+function tourEnd(){TOUR=null;const t=$('#tour');if(t)t.remove();updateNudge();}
 async function tourShow(){
  if(!TOUR)return;
  const st=TOUR_STEPS[TOUR.i];
@@ -1905,13 +1919,14 @@ async function tourShow(){
  let el=$('#tour');
  if(!el){el=document.createElement('div');el.id='tour';el.className='tour';el.innerHTML='<div class="spot"></div><div class="bub card"></div>';document.body.appendChild(el);}
  el.style.display='';
+ $$('.nudge').forEach(e=>e.classList.remove('nudge'));
  if(ui.tab!==st.tab)switchTab(st.tab);
  if(st.prep)st.prep();
  await sleep(st.tab==='compare'?700:380);
  if(!TOUR)return;
  const act=st.action?st.action():null,n=TOUR_STEPS.length,last=TOUR.i===n-1;
- $('.bub',el).innerHTML=`<div class="step">Step ${TOUR.i+1} of ${n}</div><h3>${esc(st.title)}</h3><div style="font-size:14px">${esc(st.text())}</div>
-  <div class="row" style="flex-wrap:wrap"><button class="btn sm" data-t="skip">${last?'Close':'Skip tour'}</button><span class="grow"></span>
+ $('.bub',el).innerHTML=`<div class="step">${TOUR.i+1} / ${n}</div><h3>${esc(st.title)}</h3><div style="font-size:14px">${esc(st.text())}</div>
+  <div class="row" style="flex-wrap:wrap"><button class="btn sm" data-t="skip">${last?'Close':'Skip'}</button><span class="grow"></span>
   ${TOUR.i?'<button class="btn sm" data-t="back">Back</button>':''}${act?`<button class="btn sm pri" data-t="act">${esc(act.label)}</button>`:''}
   <button class="btn sm ${act?'':'pri'}" data-t="next">${last?'Finish':act?'Skip this':'Next'}</button></div>`;
  $('.bub',el).onclick=async e=>{
@@ -2003,6 +2018,7 @@ async function playCompare(){
    <button class="btn sm pl-speed" id="pl-speed">1×</button>
   </div>`;
  document.body.appendChild(el);
+ R.played=true;$$('.nudge').forEach(e=>e.classList.remove('nudge'));
  PL={el,segs,imgs,total:t0,t:0,playing:true,speed:1,last:performance.now(),seg:-1,capKey:'',cardKey:'',asp:1,done:null,whole:!!(R.data.demo&&R.data.demo.kind==='deck')||(imgs.b[list[0].page]&&imgs.b[list[0].page].W>imgs.b[list[0].page].H)};
  const stage=$('#pl-stage');
  const measure=()=>{if(PL)PL.asp=Math.max(0.3,stage.clientWidth/Math.max(1,stage.clientHeight));};measure();
@@ -2025,7 +2041,7 @@ function plJump(d){
 }
 function plClose(){
  if(!PL)return;cancelAnimationFrame(PL.raf);window.removeEventListener('resize',PL.onResize);PL.el.remove();
- const d=PL.done;PL=null;if(d)d();
+ const d=PL.done;PL=null;updateNudge();if(d)d();
 }
 function plFrame(now){
  if(!PL)return;
