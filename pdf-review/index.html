@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>PDF Markup Review Tracker</title>
+<style>
+:root{color-scheme:light dark;
+--bg:#f3f4f7;--panel:#ffffff;--panel2:#f8f9fb;--ink:#1a1d23;--muted:#667085;--line:#e2e5ea;
+--accent:#2456d3;--accent-soft:#e8eefc;--accent-ink:#fff;--canvas:#dfe3e9;--shadow:0 1px 3px rgba(16,24,40,.08),0 4px 12px rgba(16,24,40,.06);
+--danger:#d63a3a;--warn:#d98a0b;--ok:#1e9a57}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+--bg:#121417;--panel:#1b1e23;--panel2:#22262c;--ink:#e8eaee;--muted:#9aa2ae;--line:#2e333b;
+--accent:#6d93ff;--accent-soft:#1f2a44;--accent-ink:#0d1222;--canvas:#0c0e11;--shadow:0 1px 3px rgba(0,0,0,.4);
+--danger:#f06464;--warn:#f0a83a;--ok:#3cc27a}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#121417;--panel:#1b1e23;--panel2:#22262c;--ink:#e8eaee;--muted:#9aa2ae;--line:#2e333b;
+--accent:#6d93ff;--accent-soft:#1f2a44;--accent-ink:#0d1222;--canvas:#0c0e11;--shadow:0 1px 3px rgba(0,0,0,.4);
+--danger:#f06464;--warn:#f0a83a;--ok:#3cc27a}
+
+*,*::before,*::after{box-sizing:border-box;touch-action:manipulation}
+html,body{margin:0;height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);
+-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+input[readonly]{background:var(--panel2);color:var(--muted)}
+textarea{resize:vertical;min-height:44px}
+img,svg,canvas{-webkit-user-drag:none}
+.hide{display:none!important}
+button{font:inherit}
+
+.app{height:100dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);padding-top:env(safe-area-inset-top)}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.on{display:flex}
+.scroll{overflow:auto;flex:1;min-height:0}
+
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--danger)}
+.btn.danger.pri{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.sm{min-height:38px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.icon-btn{width:44px;min-width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--ink);cursor:pointer}
+.icon-btn.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.icon-btn:disabled{opacity:.35;cursor:default}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.row{display:flex;align-items:center;gap:8px}
+.grow{flex:1;min-width:0}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:24px;padding:0 6px;border-radius:6px;font-weight:700;font-size:12px;color:#fff;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);flex:none}
+.seg button{border:0;background:transparent;color:var(--ink);padding:0 12px;min-height:38px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.note{font-size:12px;color:var(--muted);border-left:3px solid var(--accent);padding:6px 10px;background:var(--accent-soft);border-radius:0 8px 8px 0}
+.empty{padding:30px 16px;text-align:center;color:var(--muted)}
+h1,h2,h3{margin:0}
+h2{font-size:18px}h3{font-size:15px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field>label{font-size:12px;font-weight:600;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+
+/* Home */
+.home-wrap{max-width:900px;width:100%;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:18px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;flex:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.action{padding:18px;display:flex;gap:14px;align-items:flex-start;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.action .ic{width:46px;height:46px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.review{padding:14px;display:flex;flex-direction:column;gap:8px;cursor:pointer}
+@media (max-width:640px){.actions{grid-template-columns:1fr}}
+
+/* Review header */
+.rv-head{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+.rv-title{min-width:0}
+.rv-title b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-title span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin:0 auto}
+.tab{min-height:40px;padding:0 14px;display:flex;align-items:center;border-radius:9px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;border:0;background:transparent}
+.tab.on{background:var(--accent-soft);color:var(--accent)}
+.unsaved{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--warn);font-weight:600;white-space:nowrap}
+.unsaved::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.tabpane{display:none;flex:1;min-height:0;flex-direction:column}
+.tabpane.on{display:flex}
+@media (max-width:760px){.rv-head{flex-wrap:wrap}.tabs{order:5;width:100%;margin:0}.hide-sm{display:none!important}}
+
+/* Markup */
+.mk{display:grid;grid-template-columns:108px minmax(0,1fr) 350px;grid-template-rows:auto minmax(0,1fr);flex:1;min-height:0}
+.toolbar{grid-column:1/-1;display:flex;align-items:center;gap:2px;padding:4px 8px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+.sep{width:1px;height:28px;background:var(--line);margin:0 6px;flex:none}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);flex:none;margin:0 3px;cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--accent)}
+.thumbs{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;background:var(--panel2);border-right:1px solid var(--line)}
+.thumb{position:relative;cursor:pointer;text-align:center;font-size:12px;color:var(--muted)}
+.thumb canvas{width:100%;min-height:50px;background:#fff;border-radius:4px;border:2px solid transparent;box-shadow:var(--shadow);display:block}
+.thumb.on canvas{border-color:var(--accent)}
+.thumb .badge{position:absolute;top:4px;right:4px;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:0 6px}
+.canvaswrap{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--canvas)}
+.pagescroll{flex:1;min-height:0;overflow:auto;padding:16px}
+.page{position:relative;margin:0 auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.page canvas{display:block;position:absolute;inset:0}
+.page svg.ovl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;overflow:visible}
+.ovl.t-select{cursor:grab}.ovl.t-draw{cursor:crosshair}.ovl.t-eraser{cursor:not-allowed}
+.ovl [data-id],.ovl [data-sid]{cursor:pointer}
+.ovl [data-h]{cursor:nwse-resize}
+.floatbar{display:flex;align-items:center;gap:2px;padding:4px;margin:8px auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);flex:none}
+.floatbar span.lbl{font-size:13px;font-weight:600;padding:0 8px;white-space:nowrap}
+.panel{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-left:1px solid var(--line)}
+.panel-head{padding:12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto}
+.clist{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.cc{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;cursor:pointer;background:var(--panel)}
+.cc.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);cursor:default}
+.cc .txt{font-size:13px;white-space:pre-wrap;word-break:break-word}
+.hist{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px;border-top:1px dashed var(--line);padding-top:6px}
+.who{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+@media (max-width:900px){
+ .mk{display:flex;flex-direction:column;overflow:auto}
+ .toolbar{flex:none;position:sticky;top:0;z-index:3}
+ .thumbs{display:none}
+ .canvaswrap{flex:none;height:62dvh}
+ .panel{border-left:0;border-top:1px solid var(--line);flex:none}
+ .clist{overflow:visible}
+}
+
+/* Table */
+.pad{padding:14px 16px;display:flex;flex-direction:column;gap:12px;max-width:1400px;width:100%;margin:0 auto}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{position:relative;flex:1;min-width:200px;max-width:340px}
+.search .i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{padding-left:36px}
+.tbl-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:1000px;font-size:13px}
+th{position:sticky;top:0;background:var(--panel2);text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.wrap{white-space:pre-wrap;word-break:break-word;min-width:180px}
+tr:hover td{background:var(--panel2)}
+td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
+.go{color:var(--accent);font-weight:600;font-size:13px;white-space:nowrap;background:none;border:0;cursor:pointer;min-height:34px}
+
+/* Compare */
+.cmp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.cmp{flex:1;min-height:0;overflow:auto;background:var(--canvas);padding:12px;display:grid;grid-template-columns:max-content max-content;gap:12px;justify-content:center;align-content:start}
+.cmp-col{display:flex;flex-direction:column;gap:8px}
+.cmp-label{display:flex;align-items:center;gap:8px;color:var(--ink);background:var(--panel);border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px;min-width:0}
+.cmp-label span.f{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.nopage{display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--panel);border-radius:6px}
+.navc{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line)}
+.navc select{width:auto;min-height:36px;padding:4px 8px;font-size:13px}
+@media (max-width:760px){.cmp{grid-template-columns:max-content}}
+
+/* Summary */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.tile{padding:12px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:26px;line-height:1.1}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+.box{padding:14px;display:flex;flex-direction:column;gap:10px}
+.ring{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.ring div{width:88px;height:88px;border-radius:50%;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:24px}
+.pbar{display:grid;grid-template-columns:60px 1fr 30px;gap:8px;align-items:center;font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--c)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span{word-break:break-word}
+.olist .row{cursor:pointer;padding:4px 0}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+
+/* Settings */
+.set-wrap{max-width:720px;width:100%;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.set-sec{padding:14px;display:flex;flex-direction:column;gap:12px}
+.stat-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-height:48px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.colors{display:flex;gap:6px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.chk input{width:20px;height:20px}
+
+/* Lock */
+.lock-wrap{margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 16px;width:100%;max-width:360px}
+.lock-wrap .logo{width:56px;height:56px;border-radius:16px}
+.dots{display:flex;gap:16px;margin:8px 0}
+.dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted)}
+.dots span.on{background:var(--accent);border-color:var(--accent)}
+.dots.shake{animation:shk .35s}
+@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;margin-top:6px}
+.pad button{width:76px;height:76px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:26px;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
+.pad button.ghost{background:transparent;box-shadow:none;border-color:transparent;font-size:20px}
+.lk-msg{text-align:center;min-height:20px}
+.lk-msg.err{color:var(--danger)}
+.save-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--muted)}
+.save-st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.save-st.unsaved{color:var(--warn)}.save-st.saving{color:var(--accent)}.save-st.saved{color:var(--ok)}.save-st.error{color:var(--danger)}
+.demo-tag{font-size:11px;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:6px;background:var(--accent);color:var(--accent-ink)}
+.agent-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.agent-row:last-child{border-bottom:0}
+.agent-row .txt{font-size:13px}
+.btn.ai{background:linear-gradient(135deg,#6d4bd8,#2456d3);color:#fff;border-color:transparent}
+
+/* Dialogs, busy, toast */
+.modal{position:fixed;inset:0;background:rgba(10,12,16,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.dlg{width:min(520px,100%);max-height:90dvh;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.dlg .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--accent-soft);color:var(--accent)}
+.dlg .ic.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.dlg .ic.danger{background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}
+.dlg-body{font-size:14px;display:flex;flex-direction:column;gap:8px}
+.dlg-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.optrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--panel);color:var(--ink);text-align:left;width:100%;min-height:52px}
+.optrow:hover{border-color:var(--accent)}
+.busy{position:fixed;inset:0;background:rgba(10,12,16,.4);display:flex;align-items:center;justify-content:center;z-index:60}
+.busy div{background:var(--panel);padding:16px 20px;border-radius:12px;box-shadow:var(--shadow);font-weight:600;display:flex;gap:10px;align-items:center}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-select" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></symbol>
+  <symbol id="i-hl" viewBox="0 0 24 24"><path d="M9 14l-3 6h6l1-3M8 12l7-8 5 5-8 7z"/></symbol>
+  <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></symbol>
+  <symbol id="i-ellipse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24"><path d="M5 19L19 5"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5 5 0 0 1 16 8a4 4 0 0 1 1 10z"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></symbol>
+  <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M8 14h8l2 4H6zM10 14V9a2 2 0 1 1 4 0v5M5 21h14"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M16 4l4 4-10 10H6l-2-2zM12 8l4 4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+ </defs>
+</svg>
+
+<div class="app">
+
+ <!-- ============ LOCK ============ -->
+ <section class="screen" id="lock">
+  <div class="scroll" style="display:flex">
+   <div class="lock-wrap">
+    <div class="logo"><svg class="i" style="width:28px;height:28px"><use href="#i-pin"/></svg></div>
+    <h2 id="lk-title">PDF Markup Review</h2>
+    <div class="muted lk-msg" id="lk-msg">Checking…</div>
+    <div class="dots" id="lk-dots"><span></span><span></span><span></span><span></span></div>
+    <div class="pad" id="lk-pad"></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ============ HOME ============ -->
+ <section class="screen" id="home">
+  <div class="scroll">
+   <div class="home-wrap">
+    <div class="row">
+     <div class="logo"><svg class="i"><use href="#i-pin"/></svg></div>
+     <div class="grow"><h2>PDF Markup Review</h2><span class="muted small">Record manager comments on PDFs and track every fix</span></div>
+     <button class="icon-btn" id="btn-lock" title="Lock the app"><svg class="i"><use href="#i-lock"/></svg></button>
+     <button class="icon-btn" data-go="settings" title="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
+    </div>
+    <div class="actions">
+     <button class="card action" id="btn-new">
+      <div class="ic"><svg class="i"><use href="#i-file"/></svg></div>
+      <div><h3>New review</h3><div class="muted small">Pick a PDF. It is uploaded to your private storage.</div></div>
+     </button>
+     <button class="card action" id="btn-demo">
+      <div class="ic"><svg class="i"><use href="#i-spark"/></svg></div>
+      <div><h3>Try the demo</h3><div class="muted small">A sample datasheet with the manager's comments. Let the AI agent rectify them.</div></div>
+     </button>
+    </div>
+    <div class="row"><h3 class="grow">Reviews</h3><span class="muted small" id="sess-count"></span></div>
+    <div id="sess-list" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="note">Reviews and PDFs are saved online in your private storage and open on any device after the PIN. Changes save automatically.</div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ============ REVIEW ============ -->
+ <section class="screen" id="review">
+  <div class="rv-head">
+   <button class="icon-btn" data-go="home" title="Back to home"><svg class="i"><use href="#i-back"/></svg></button>
+   <div class="rv-title grow">
+    <b id="rv-title"></b>
+    <span class="muted small" id="rv-sub"></span>
+   </div>
+   <nav class="tabs">
+    <button class="tab" data-tab="markup">Markup</button>
+    <button class="tab" data-tab="table">Comments</button>
+    <button class="tab" data-tab="compare">Before / After</button>
+    <button class="tab" data-tab="summary">Summary</button>
+   </nav>
+   <span class="save-st saved" id="rv-dirty">Saved</span>
+   <button class="btn sm ai" id="btn-ai" title="AI agent: rectify the open comments"><svg class="i"><use href="#i-spark"/></svg><span class="hide-sm">AI agent</span></button>
+   <button class="icon-btn" id="btn-save" title="Save now (Ctrl+S)"><svg class="i"><use href="#i-save"/></svg></button>
+   <button class="btn sm" id="btn-export" title="Export"><svg class="i"><use href="#i-down"/></svg><span class="hide-sm">Export</span></button>
+   <button class="icon-btn" data-go="settings" title="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
+  </div>
+
+  <!-- Markup tab -->
+  <div class="tabpane" id="t-markup">
+   <div class="mk">
+    <div class="toolbar" id="toolbar">
+     <button class="icon-btn" data-tool="select" title="Select / move (V)"><svg class="i"><use href="#i-select"/></svg></button>
+     <button class="icon-btn" data-tool="pen" title="Pen (P)"><svg class="i"><use href="#i-pen"/></svg></button>
+     <button class="icon-btn" data-tool="hl" title="Highlighter (H)"><svg class="i"><use href="#i-hl"/></svg></button>
+     <span class="sep"></span>
+     <button class="icon-btn" data-tool="rect" title="Rectangle (R)"><svg class="i"><use href="#i-rect"/></svg></button>
+     <button class="icon-btn" data-tool="ellipse" title="Circle (O)"><svg class="i"><use href="#i-ellipse"/></svg></button>
+     <button class="icon-btn" data-tool="arrow" title="Arrow (A)"><svg class="i"><use href="#i-arrow"/></svg></button>
+     <button class="icon-btn" data-tool="line" title="Line (L)"><svg class="i"><use href="#i-line"/></svg></button>
+     <button class="icon-btn" data-tool="cloud" title="Revision cloud (C)"><svg class="i"><use href="#i-cloud"/></svg></button>
+     <button class="icon-btn" data-tool="text" title="Text box (T)"><svg class="i"><use href="#i-text"/></svg></button>
+     <button class="icon-btn" data-tool="pin" title="Comment pin (N)"><svg class="i"><use href="#i-pin"/></svg></button>
+     <button class="icon-btn" data-tool="stamp" title="Stamp (S)"><svg class="i"><use href="#i-stamp"/></svg></button>
+     <button class="icon-btn" data-tool="eraser" title="Eraser: tap a markup to delete it (E)"><svg class="i"><use href="#i-eraser"/></svg></button>
+     <span class="sep"></span>
+     <span id="swatches" class="row" style="gap:0"></span>
+     <select id="sel-width" style="width:auto;min-height:38px;padding:4px 8px;margin-left:4px" title="Thickness"><option value="thin">Thin</option><option value="medium">Medium</option><option value="thick">Thick</option></select>
+     <span class="sep"></span>
+     <button class="icon-btn" id="btn-undo" title="Undo (Ctrl+Z)"><svg class="i"><use href="#i-undo"/></svg></button>
+     <button class="icon-btn" id="btn-redo" title="Redo (Ctrl+Y)"><svg class="i"><use href="#i-redo"/></svg></button>
+     <span class="sep"></span>
+     <span class="muted small" style="white-space:nowrap;margin-right:6px">Marking as</span>
+     <div class="seg" id="seg-role"><button data-role="employee">Me (Employee)</button><button data-role="manager">Exec. Manager</button></div>
+    </div>
+    <aside class="thumbs" id="thumbs"></aside>
+    <div class="canvaswrap">
+     <div class="pagescroll" id="pagescroll">
+      <div class="page" id="page"><canvas id="cv"></canvas><svg class="ovl" id="ovl" xmlns="http://www.w3.org/2000/svg"></svg></div>
+     </div>
+     <div class="floatbar">
+      <button class="icon-btn" id="pg-prev" title="Previous page"><svg class="i"><use href="#i-back"/></svg></button>
+      <span class="lbl" id="pg-lbl">Page 1 / 1</span>
+      <button class="icon-btn" id="pg-next" title="Next page"><svg class="i"><use href="#i-next"/></svg></button>
+      <span class="sep"></span>
+      <button class="icon-btn" id="zm-out" title="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button>
+      <span class="lbl" id="zm-lbl">100%</span>
+      <button class="icon-btn" id="zm-in" title="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button>
+      <button class="icon-btn" id="zm-fit" title="Fit width"><svg class="i"><use href="#i-fit"/></svg></button>
+     </div>
+    </div>
+    <aside class="panel">
+     <div class="panel-head">
+      <div class="row"><h3 class="grow">Comments <span class="muted" id="p-count"></span></h3></div>
+      <div class="chips" id="p-chips">
+       <button class="chip" data-pf="page">This page</button>
+       <button class="chip" data-pf="all">All</button>
+       <button class="chip" data-pf="open">Not closed</button>
+       <button class="chip" data-pf="closed">Closed</button>
+      </div>
+     </div>
+     <div class="clist" id="plist"></div>
+    </aside>
+   </div>
+  </div>
+
+  <!-- Table tab -->
+  <div class="tabpane" id="t-table"><div class="scroll"><div class="pad">
+   <div class="filters">
+    <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="t-q" placeholder="Search comments…"></div>
+    <span id="t-chips" class="row" style="flex-wrap:wrap;gap:8px"></span>
+    <select id="t-page" style="width:auto;min-height:38px"></select>
+   </div>
+   <div class="card tbl-wrap" id="t-wrap"></div>
+   <span class="muted small">Change a status right in the table. Tap “Show” to jump to the comment's spot on the page.</span>
+  </div></div></div>
+
+  <!-- Compare tab -->
+  <div class="tabpane" id="t-compare">
+   <div class="cmp-tools">
+    <button class="icon-btn" id="c-prevpg" title="Previous page"><svg class="i"><use href="#i-back"/></svg></button>
+    <select id="c-page" style="width:auto;min-height:38px"></select>
+    <button class="icon-btn" id="c-nextpg" title="Next page"><svg class="i"><use href="#i-next"/></svg></button>
+    <button class="chip" id="c-pins">Show pins</button>
+    <button class="chip" id="c-marks">Markups on After too</button>
+    <span class="row" style="gap:0"><button class="icon-btn" id="c-zout" title="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button><button class="icon-btn" id="c-zfit" title="Fit"><svg class="i"><use href="#i-fit"/></svg></button><button class="icon-btn" id="c-zin" title="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button></span>
+    <span class="grow"></span>
+    <button class="btn sm" id="c-load"><svg class="i"><use href="#i-file"/></svg><span id="c-load-lbl">Load After PDF</span></button>
+   </div>
+   <div class="cmp" id="cmp"></div>
+   <div class="navc" id="navc"></div>
+  </div>
+
+  <!-- Summary tab -->
+  <div class="tabpane" id="t-summary"><div class="scroll"><div class="pad" id="sum"></div></div></div>
+ </section>
+
+ <!-- ============ SETTINGS ============ -->
+ <section class="screen" id="settings">
+  <div class="scroll"><div class="set-wrap" id="set"></div></div>
+ </section>
+</div>
+
+<div class="modal hide" id="modal"></div>
+<div class="busy hide" id="busy"><div><span class="spin"></span><span id="busy-msg">Working…</span></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="f-pdf" accept="application/pdf,.pdf" class="hide">
+<input type="file" id="f-data" class="hide">
+
+<script src="lib/pdf-lib.min.js"></script>
+
+<script type="module">
+'use strict';
+const VERSION='V2';
+const API='https://bhfgwlkzkbwcwyoypwhy.supabase.co/functions/v1/pdf-review';
+const APP='PDF Markup Review Tracker';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
+const nowISO=()=>new Date().toISOString();
+const fmtDate=iso=>iso?new Date(iso).toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}):'—';
+const fmtDT=iso=>iso?new Date(iso).toLocaleString(undefined,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+const ymd=iso=>{if(!iso)return'';const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const daysSince=iso=>Math.max(0,Math.floor((Date.now()-new Date(iso).getTime())/86400000));
+const r4=n=>Math.round(n*10000)/10000;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const baseName=n=>String(n||'document').replace(/\.[^.]+$/,'');
+const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------------- Mobile-app feel: no page zoom ---------------- */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});
+
+/* ---------------- Preferences (light conveniences only) ---------------- */
+const prefs=Object.assign({theme:'device',employee:'',manager:'Executive Manager',color:'#d63a3a',hlColor:'#ffd400',width:'medium'},
+ (()=>{try{return JSON.parse(localStorage.getItem('pmrt.prefs')||'{}')}catch(e){return{}}})());
+function savePrefs(){try{localStorage.setItem('pmrt.prefs',JSON.stringify(prefs))}catch(e){}}
+function applyTheme(){const r=document.documentElement;if(prefs.theme==='device')r.removeAttribute('data-theme');else r.setAttribute('data-theme',prefs.theme);}
+applyTheme();
+
+/* ---------------- Constants ---------------- */
+const DEFAULT_STATUSES=[
+ {name:'Open',color:'#d63a3a',closed:false,fixed:true},
+ {name:'In progress',color:'#d98a0b',closed:false,fixed:true},
+ {name:'Need clarification',color:'#7a4fd3',closed:false,fixed:true},
+ {name:'Done',color:'#1e9a57',closed:true,fixed:true},
+ {name:'Not applicable',color:'#8a909b',closed:true,fixed:true}];
+const DEFAULT_STAMPS=['Reviewed','Approved','Revise and Resubmit'];
+const SWATCHES=['#d63a3a','#2456d3','#1e9a57','#111111','#ffd400'];
+const STATUS_COLORS=['#d63a3a','#d98a0b','#7a4fd3','#1e9a57','#8a909b','#2456d3','#0e9aa7','#c2417a'];
+const WID={thin:1.2,medium:2.2,thick:4};
+const KIND_LABEL={pen:'pen',hl:'highlight',rect:'rectangle',ellipse:'circle',arrow:'arrow',line:'line',cloud:'cloud',text:'text box',pin:'pin'};
+const DRAG_KINDS=['line','arrow','rect','ellipse','cloud'];
+const RESIZABLE=['pen','hl','line','arrow','rect','ellipse','cloud'];
+
+/* ---------------- State ---------------- */
+let R=null;            // current review
+let reviews=[];        // list from the server
+const ui={screen:'',prevScreen:'home',tab:'markup',page:1,zoom:1,tool:'select',role:'employee',sel:null,pf:'page',
+ tq:'',tst:'all',tpg:'all',cmpPage:1,cmpIdx:0,cmpZoom:1,cmpPins:true,cmpMarks:false};
+let cur={W:600,H:800,scale:1,k:1,page:1};
+
+/* ---------------- PDF.js (embedded, offline) ---------------- */
+let pdfjsLib=null;
+function b64ToBytes(s){const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+async function initPdfjs(){
+ if(pdfjsLib)return;
+ pdfjsLib=await import(new URL('lib/pdf.min.mjs',location.href).href);
+ pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.mjs',location.href).href;
+}
+async function openPdfBytes(bytes){
+ await initPdfjs();
+ const task=pdfjsLib.getDocument({data:bytes.slice(),wasmUrl:new URL('lib/wasm/',location.href).href,isEvalSupported:false,useSystemFonts:true});
+ return await task.promise;
+}
+const pageCaches=new WeakMap();
+async function pageInfo(doc,n){
+ let m=pageCaches.get(doc);if(!m){m=new Map();pageCaches.set(doc,m);}
+ if(m.has(n))return m.get(n);
+ const page=await doc.getPage(n);const vp=page.getViewport({scale:1});
+ const info={page,vp,W:vp.width,H:vp.height};m.set(n,info);return info;
+}
+const renderTasks={};
+async function renderCanvas(doc,n,canvas,scale,key){
+ const {page,W,H}=await pageInfo(doc,n);
+ if(renderTasks[key]){try{renderTasks[key].cancel();}catch(e){}renderTasks[key]=null;}
+ let dpr=Math.min(window.devicePixelRatio||1,2);
+ while((W*scale*dpr)*(H*scale*dpr)>16e6&&dpr>0.3)dpr*=0.8;
+ const vp=page.getViewport({scale:scale*dpr});
+ canvas.width=Math.max(1,Math.floor(vp.width));canvas.height=Math.max(1,Math.floor(vp.height));
+ canvas.style.width=(W*scale)+'px';canvas.style.height=(H*scale)+'px';
+ const t=page.render({canvas,canvasContext:canvas.getContext('2d'),viewport:vp});
+ renderTasks[key]=t;
+ try{await t.promise;}catch(e){if(e&&e.name!=='RenderingCancelledException')console.warn(e);}
+ if(renderTasks[key]===t)renderTasks[key]=null;
+ return {W,H};
+}
+
+/* ---------------- Small UI helpers ---------------- */
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200);}
+function busy(msg){const b=$('#busy');if(msg){$('#busy-msg').textContent=msg;b.classList.remove('hide');}else b.classList.add('hide');}
+let dlgResolve=null;
+function dialog({title,body='',icon=null,buttons=[{label:'OK',value:true,pri:true}],input=null,cancelValue=null}){
+ return new Promise(res=>{
+  const m=$('#modal');
+  m.innerHTML=`<div class="dlg card" role="dialog" aria-modal="true">
+   <div class="row">${icon?`<div class="ic ${icon}">${ic(icon==='warn'||icon==='danger'?'warn':'info')}</div>`:''}<h3 class="grow">${esc(title)}</h3></div>
+   ${body?`<div class="dlg-body">${body}</div>`:''}
+   ${input?`<textarea id="dlg-in" rows="${input.rows||3}" placeholder="${esc(input.placeholder||'')}">${esc(input.value||'')}</textarea>`:''}
+   <div class="dlg-btns">${buttons.map((b,i)=>`<button class="btn ${b.pri?'pri':''} ${b.danger?'danger':''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
+  m.classList.remove('hide');
+  const inp=$('#dlg-in');if(inp)setTimeout(()=>{inp.focus();inp.select();},30);
+  const close=v=>{m.classList.add('hide');m.innerHTML='';m.onclick=null;dlgResolve=null;res(v);};
+  dlgResolve=()=>close(cancelValue);
+  m.onclick=e=>{
+   const o=e.target.closest('[data-opt]');if(o){close(o.dataset.opt);return;}
+   const b=e.target.closest('[data-i]');if(!b)return;
+   const v=buttons[+b.dataset.i].value;
+   close(input?(v?{value:v,text:inp.value}:null):v);
+  };
+ });
+}
+const alertDlg=(title,body,icon='warn')=>dialog({title,body:body?`<span>${body}</span>`:'',icon});
+
+function download(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function pickViaInput(sel){
+ return new Promise(res=>{
+  const inp=$(sel);inp.value='';let done=false;
+  inp.onchange=()=>{if(done)return;done=true;res(inp.files[0]||null);};
+  inp.oncancel=()=>{if(done)return;done=true;res(null);};
+  inp.click();
+ });
+}
+
+/* ---------------- Status helpers ---------------- */
+const statuses=()=>(R?R.data.statuses:DEFAULT_STATUSES);
+function stInfo(name){return statuses().find(s=>s.name===name)||{name,color:'#8a909b',closed:false};}
+const isClosed=c=>!!stInfo(c.status).closed;
+const stChip=name=>`<span class="st" style="color:${stInfo(name).color}">${esc(name)}</span>`;
+const cNo=c=>'C-'+String(c.no).padStart(2,'0');
+const numBadge=c=>`<span class="num" style="background:${stInfo(c.status).color}">${cNo(c)}</span>`;
+const actorName=()=>ui.role==='manager'?(prefs.manager||'Executive Manager'):(prefs.employee||'Employee');
+const roleLabel=()=>ui.role==='manager'?'Manager':'Employee';
+const whoText=c=>{const n=c.recordedBy||c.markedBy||'';return c.markedBy==='Manager'&&!/manager/i.test(n)?n+' (Manager)':n;};
+const sortedComments=()=>R.data.comments.slice().sort((a,b)=>a.no-b.no);
+function statusOptions(sel){return statuses().map(s=>`<option ${s.name===sel?'selected':''}>${esc(s.name)}</option>`).join('');}
+
+/* ---------------- Data ---------------- */
+function newData(pdf){
+ return {app:APP,format:1,appVersion:VERSION,created:nowISO(),saved:null,title:baseName(pdf.name),
+  before:{fileName:pdf.name,size:pdf.size,pages:pdf.doc.numPages,fingerprint:pdf.fp},after:null,
+  statuses:DEFAULT_STATUSES.map(s=>({...s})),stamps:[...DEFAULT_STAMPS],nextNo:1,comments:[],stampMarks:[]};
+}
+function normalize(d){
+ d.statuses=Array.isArray(d.statuses)&&d.statuses.length?d.statuses:DEFAULT_STATUSES.map(s=>({...s}));
+ d.stamps=Array.isArray(d.stamps)?d.stamps:[...DEFAULT_STAMPS];
+ d.comments=Array.isArray(d.comments)?d.comments:[];
+ d.stampMarks=Array.isArray(d.stampMarks)?d.stampMarks:[];
+ d.comments.forEach(c=>{c.history=Array.isArray(c.history)?c.history:[];c.pts=Array.isArray(c.pts)?c.pts:[[.5,.5]];c.page=c.page||1;if(!c.status)c.status=d.statuses[0].name;});
+ const maxNo=d.comments.reduce((m,c)=>Math.max(m,c.no||0),0);
+ d.nextNo=Math.max(d.nextNo||1,maxNo+1);
+ d.title=d.title||baseName(d.before.fileName);
+ return d;
+}
+function makeReview(data,before,after){
+ return {id:uid(),data,before,after:after||null,handle:null,dataName:null,dirty:false,undo:[],redo:[]};
+}
+function setSaveState(st){const el=$('#rv-dirty');el.className='save-st '+st;el.textContent={unsaved:'Unsaved',saving:'Saving…',saved:'Saved',error:'Not saved'}[st];}
+let saveT=null,saving=false,saveAgain=false;
+function markDirty(){if(!R)return;R.dirty=true;setSaveState('unsaved');clearTimeout(saveT);saveT=setTimeout(()=>saveData(),1500);}
+window.addEventListener('beforeunload',e=>{if(R&&(R.dirty||saving)){saveData();e.preventDefault();e.returnValue='';}});
+
+/* Undo / redo */
+const snapState=()=>JSON.stringify({c:R.data.comments,s:R.data.stampMarks,n:R.data.nextNo});
+function snap(){R.undo.push(snapState());if(R.undo.length>80)R.undo.shift();R.redo=[];updUndo();}
+function restore(str){const o=JSON.parse(str);R.data.comments=o.c;R.data.stampMarks=o.s;R.data.nextNo=o.n;}
+function undo(){if(!R||!R.undo.length)return;R.redo.push(snapState());restore(R.undo.pop());afterHistory();}
+function redo(){if(!R||!R.redo.length)return;R.undo.push(snapState());restore(R.redo.pop());afterHistory();}
+function afterHistory(){
+ if(ui.sel&&!findSel())ui.sel=null;
+ markDirty();updUndo();renderOverlay();renderPanel();renderThumbBadges();
+}
+function updUndo(){$('#btn-undo').disabled=!(R&&R.undo.length);$('#btn-redo').disabled=!(R&&R.redo.length);}
+
+/* ---------------- Files: open ---------------- */
+async function loadPdfFile(){
+ const f=await pickViaInput('#f-pdf');if(!f)return null;
+ busy('Opening '+f.name+'…');
+ try{
+  const bytes=new Uint8Array(await f.arrayBuffer());
+  const doc=await openPdfBytes(bytes);
+  return {name:f.name,size:f.size,bytes,doc,fp:(doc.fingerprints&&doc.fingerprints[0])||(f.size+'-'+doc.numPages)};
+ }catch(e){
+  console.warn(e);
+  const pw=e&&e.name==='PasswordException';
+  await alertDlg('Could not open this PDF',pw?'This PDF is password protected. Open it without a password first.':esc(e&&e.message||'The file may be damaged or not a PDF.'));
+  return null;
+ }finally{busy(false);}
+}
+async function newReview(){
+ const pdf=await loadPdfFile();if(!pdf)return;
+ busy('Uploading '+pdf.name+'…');
+ try{
+  const data=newData(pdf);
+  const j=await api('create',{title:data.title,file_name:pdf.name,data});
+  await putFile(j.upload_url,pdf.bytes);
+  const rv=makeReview(data,pdf);rv.id=j.id;rv.rev=j.rev;rv.isDemo=false;
+  busy(false);openReview(rv);toast('Pick a tool and mark up the page');
+ }catch(e){busy(false);if(e.message!=='auth')alertDlg('Could not upload the PDF',esc(errText(e)));}
+}
+function mismatchBody(exp,pdf){
+ return `<div class="kv"><span>Data file expects</span><span>${esc(exp.fileName)} · ${exp.pages} pages</span><span>You picked</span><span>${esc(pdf.name)} · ${pdf.doc.numPages} pages</span></div>
+ <span class="muted small">Markups may land in the wrong spots on a different PDF. To check a revised copy, open the original here and load the revised one in Before / After.</span>`;
+}
+function mismatchDlg(exp,pdf){
+ return dialog({title:'This PDF does not match the data file',icon:'warn',body:mismatchBody(exp,pdf),
+  buttons:[{label:'Cancel',value:'cancel'},{label:'Pick another PDF',value:'again'},{label:'Open anyway',value:'open',pri:true}],cancelValue:'cancel'});
+}
+
+/* ---------------- Files: save ---------------- */
+/* ---------------- Server (Supabase function) ---------------- */
+let token=(()=>{try{return localStorage.getItem('pr.token')}catch(e){return null}})();
+function setToken(t){token=t;try{t?localStorage.setItem('pr.token',t):localStorage.removeItem('pr.token');}catch(e){}}
+async function api(action,body={}){
+ let r;
+ try{r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,token,...body})});}
+ catch(e){throw Object.assign(new Error('offline'),{status:0});}
+ const j=await r.json().catch(()=>({ok:false,error:'server'}));
+ if(!j.ok){
+  if(j.error==='auth'&&action!=='login'){setToken(null);showLock();}
+  throw Object.assign(new Error(j.error||'server'),{status:r.status,data:j});
+ }
+ return j;
+}
+const errText=e=>({offline:'No connection. Check the internet and try again.',ai_limit:'The AI agent reached today\'s limit. Try again tomorrow.',ai_key:'The Claude API key is missing on the server.',ai_down:'The AI service did not answer. Try again in a minute.',not_found:'This review no longer exists.',server:'Server error. Try again.'}[e&&e.message]||(e&&e.message)||'Something went wrong.');
+async function putFile(url,bytes){
+ const r=await fetch(url,{method:'PUT',headers:{'content-type':'application/pdf','x-upsert':'true'},body:new Blob([bytes],{type:'application/pdf'})});
+ if(!r.ok)throw new Error('Upload failed ('+r.status+')');
+}
+async function fetchPdf(url,name){
+ const res=await fetch(url);if(!res.ok)throw new Error('Could not download the PDF ('+res.status+')');
+ const bytes=new Uint8Array(await res.arrayBuffer());const doc=await openPdfBytes(bytes);
+ return {name,size:bytes.length,bytes,doc,fp:(doc.fingerprints&&doc.fingerprints[0])||''};
+}
+async function saveData(){
+ if(!R||!R.dirty)return;
+ const rv=R;
+ if(saving){saveAgain=true;return;}
+ saving=true;clearTimeout(saveT);setSaveState('saving');
+ rv.dirty=false;rv.data.saved=nowISO();rv.data.appVersion=VERSION;
+ try{
+  const j=await api('save',{id:rv.id,rev:rv.rev,data:rv.data,title:rv.data.title});
+  rv.rev=j.rev;if(R===rv)setSaveState(rv.dirty?'unsaved':'saved');
+ }catch(e){
+  rv.dirty=true;if(R===rv)setSaveState('error');
+  if(e.message==='conflict'){
+   saving=false;
+   const v=await dialog({title:'Changed somewhere else',icon:'warn',body:'<span>This review was saved from another device or tab. Reload to get that version (your newest changes here are lost), or keep yours and overwrite it.</span>',
+    buttons:[{label:'Keep mine',value:'keep'},{label:'Reload',value:'reload',pri:true}],cancelValue:'keep'});
+   if(v==='reload'){rv.dirty=false;openReviewById(rv.id);}else{rv.rev=e.data.rev;setTimeout(saveData,0);}
+   return;
+  }
+  if(e.message!=='auth'){if(R===rv)toast('Not saved: '+errText(e));clearTimeout(saveT);saveT=setTimeout(()=>saveData(),8000);}
+ }finally{saving=false;if(saveAgain){saveAgain=false;if(R&&R.dirty)saveData();}}
+}
+
+/* ---------------- Lock (PIN set on first use) ---------------- */
+const lk={mode:'login',buf:'',first:'',busy:false};
+function drawDots(){$$('#lk-dots span').forEach((d,i)=>d.classList.toggle('on',i<lk.buf.length));}
+function lkMsg(t,err){const m=$('#lk-msg');m.textContent=t;m.classList.toggle('err',!!err);}
+function lkShake(t){lkMsg(t,true);$('#lk-dots').classList.add('shake');setTimeout(()=>{$('#lk-dots').classList.remove('shake');lk.buf='';drawDots();},350);}
+async function showLock(){
+ R=null;go('lock');lk.buf='';lk.first='';drawDots();lkMsg('Checking…');
+ try{const j=await api('status');lk.mode=j.has_pin?'login':'setup1';}
+ catch(e){lkMsg(errText(e),true);lk.mode='login';return;}
+ $('#lk-title').textContent=lk.mode==='login'?'PDF Markup Review':'Set up your PIN';
+ lkMsg(lk.mode==='login'?'Enter your PIN':'First use: choose a 4-digit PIN for this app');
+}
+['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k=>{
+ const b=document.createElement('button');b.type='button';b.textContent=k;
+ if(!k)b.style.visibility='hidden';else if(k==='⌫')b.className='ghost';
+ b.onclick=()=>lkKey(k);$('#lk-pad').appendChild(b);
+});
+document.addEventListener('keydown',e=>{if(ui.screen!=='lock')return;if(/^\d$/.test(e.key))lkKey(e.key);else if(e.key==='Backspace')lkKey('⌫');});
+async function lkKey(k){
+ if(lk.busy)return;
+ if(k==='⌫'){lk.buf=lk.buf.slice(0,-1);drawDots();return;}
+ if(lk.buf.length>=4)return;
+ lk.buf+=k;drawDots();if(lk.buf.length<4)return;
+ if(lk.mode==='setup1'){lk.first=lk.buf;lk.mode='setup2';lk.busy=true;setTimeout(()=>{lk.busy=false;lk.buf='';drawDots();lkMsg('Type the same PIN again to confirm');},200);return;}
+ lk.busy=true;
+ try{
+  if(lk.mode==='setup2'){
+   if(lk.buf!==lk.first){lk.mode='setup1';lkShake('The PINs did not match. Choose a PIN again.');return;}
+   const j=await api('set_pin',{pin:lk.buf});setToken(j.token);
+  }else{const j=await api('login',{pin:lk.buf});setToken(j.token);}
+  lk.buf='';drawDots();await enterApp();
+ }catch(e){
+  if(e.message==='pin_exists'){lk.mode='login';$('#lk-title').textContent='PDF Markup Review';lkShake('A PIN is already set. Enter it.');}
+  else lkShake(e.message==='locked'?'Too many wrong tries. Wait 15 minutes.':e.message==='wrong_pin'?'Wrong PIN':errText(e));
+ }finally{lk.busy=false;}
+}
+async function enterApp(){go('home');}
+$('#btn-lock').onclick=async()=>{try{await api('logout');}catch(e){}setToken(null);showLock();};
+
+/* ---------------- Navigation ---------------- */
+function go(screen){
+ if(screen===ui.screen)return;
+ if(screen==='review'&&!R)screen='home';
+ if(ui.screen==='review'&&screen==='home'&&R&&R.dirty)saveData();
+ ui.prevScreen=ui.screen;ui.screen=screen;
+ $$('.screen').forEach(s=>s.classList.toggle('on',s.id===screen));
+ if(screen==='home')loadList();
+ if(screen==='settings')renderSettings();
+ if(screen==='review')switchTab(ui.tab,true);
+}
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(!g)return;
+ const s=g.dataset.go;
+ if(s==='settings')go('settings');
+ else if(ui.screen==='settings'&&s==='back')go(ui.prevScreen==='settings'?'home':ui.prevScreen);
+ else go(s);
+});
+function openReview(rv){
+ R=rv;
+ ui.page=1;ui.zoom=1;ui.sel=null;ui.tab='markup';ui.cmpPage=1;ui.cmpIdx=0;ui.cmpZoom=1;ui.pf='page';
+ ui.tq='';ui.tst='all';ui.tpg='all';$('#t-q').value='';
+ setSaveState(rv.dirty?'unsaved':'saved');
+ buildThumbs();renderHeader();updUndo();
+ ui.screen='';go('review');
+}
+function switchTab(t,force){
+ if(ui.tab===t&&!force)return;
+ ui.tab=t;
+ $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+ $$('.tabpane').forEach(p=>p.classList.toggle('on',p.id==='t-'+t));
+ if(t==='markup')requestAnimationFrame(()=>{renderMain();renderPanel();renderThumbBadges();});
+ if(t==='table')renderTable();
+ if(t==='compare')requestAnimationFrame(renderCompare);
+ if(t==='summary')renderSummary();
+}
+$$('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+function renderHeader(){
+ if(!R)return;
+ $('#rv-title').textContent=R.data.title;
+ const a=R.data.after?(' → After: '+R.data.after.fileName+(R.after?'':' (not opened)')):'';
+ $('#rv-sub').textContent=(R.isDemo?'DEMO · ':'')+'Before: '+R.data.before.fileName+a;
+}
+
+/* ---------------- Home ---------------- */
+function counts(data){
+ const c={total:data.comments.length,closed:0,by:{}};
+ data.statuses.forEach(s=>c.by[s.name]=0);
+ data.comments.forEach(x=>{c.by[x.status]=(c.by[x.status]||0)+1;if((data.statuses.find(s=>s.name===x.status)||{}).closed)c.closed++;});
+ return c;
+}
+function stackBar(data,h=8){
+ const c=counts(data);if(!c.total)return `<div class="bar" style="height:${h}px"></div>`;
+ return `<div class="bar" style="height:${h}px">${data.statuses.map(s=>c.by[s.name]?`<i style="width:${c.by[s.name]/c.total*100}%;background:${s.color}" title="${esc(s.name)} ${c.by[s.name]}"></i>`:'').join('')}</div>`;
+}
+function sumBar(sm,h=8){
+ if(!sm.total)return `<div class="bar" style="height:${h}px"></div>`;
+ return `<div class="bar" style="height:${h}px">${sm.statuses.map(s=>sm.by[s.name]?`<i style="width:${sm.by[s.name]/sm.total*100}%;background:${s.color}"></i>`:'').join('')}</div>`;
+}
+async function loadList(){
+ if(!token){showLock();return;}
+ if(!reviews.length)$('#sess-list').innerHTML='<div class="card empty">Loading…</div>';
+ try{const j=await api('list');reviews=j.reviews;renderHome();}
+ catch(e){
+  if(e.message==='auth')return;
+  $('#sess-list').innerHTML=`<div class="card empty">${esc(errText(e))}<br><br><button class="btn sm" id="rl-retry">Try again</button></div>`;
+  const b=$('#rl-retry');if(b)b.onclick=loadList;
+ }
+}
+function renderHome(){
+ const own=reviews.filter(r=>!r.is_demo).length;
+ $('#sess-count').textContent=own?own+(own>1?' reviews':' review'):'';
+ $('#sess-list').innerHTML=reviews.map(r=>{
+  const sm=r.summary;
+  return `<div class="card review" data-rv="${r.id}">
+   <div class="row">${r.is_demo?'<span class="demo-tag">DEMO</span>':''}<b class="grow">${esc(r.title)}</b>${r.is_demo?`<button class="btn sm" data-reset="1">Reset demo</button>`:''}</div>
+   ${sumBar(sm)}
+   <div class="row small" style="flex-wrap:wrap">${sm.statuses.filter(s=>sm.by[s.name]).map(s=>`<span class="st" style="color:${s.color}">${sm.by[s.name]} ${esc(s.name)}</span>`).join('')||'<span class="muted">No comments yet</span>'}
+   <span class="muted grow" style="text-align:right">${r.after_name?'After: '+esc(r.after_name)+' · ':''}${fmtDT(r.updated_at)}</span></div></div>`;}).join('')
+  +(own?'':`<div class="card empty">No reviews of your own yet. Tap “New review” and pick a PDF.</div>`);
+}
+$('#sess-list').addEventListener('click',async e=>{
+ const c=e.target.closest('[data-rv]');if(!c)return;
+ if(e.target.closest('[data-reset]')){e.stopPropagation();await resetDemo();return;}
+ openReviewById(c.dataset.rv);
+});
+async function resetDemo(){
+ const ok=await dialog({title:'Reset the demo?',icon:'warn',body:'<span>This puts the demo back to the start: the 9 open comments from the manager, and no After copy.</span>',buttons:[{label:'Cancel',value:false},{label:'Reset',value:true,pri:true}],cancelValue:false});
+ if(!ok)return;
+ if(R&&R.isDemo){R.dirty=false;clearTimeout(saveT);}
+ busy('Resetting the demo…');
+ try{await api('demo_reset');toast('Demo reset');}catch(e){busy(false);alertDlg('Could not reset',esc(errText(e)));return;}
+ busy(false);
+ if(R&&R.isDemo){R=null;}
+ if(ui.screen==='home')loadList();else go('home');
+}
+async function openReviewById(id){
+ busy('Opening…');
+ try{
+  const {review:r}=await api('get',{id});
+  const data=normalize(r.data);
+  const bUrl=r.is_demo?'demo/Pump_Datasheet_Rev0.pdf':r.before_url;
+  if(!bUrl)throw new Error('The PDF file of this review is missing.');
+  const before=await fetchPdf(bUrl,r.before_name||data.before.fileName);
+  let after=null;
+  if(r.after_url){try{after=await fetchPdf(r.after_url,r.after_name||'After.pdf');}catch(e){console.warn(e);toast('The After PDF could not be loaded');}}
+  const rv=makeReview(data,before,after);rv.id=r.id;rv.rev=r.rev;rv.isDemo=r.is_demo;
+  busy(false);openReview(rv);
+  if(rv.isDemo&&!rv.after&&rv.data.comments.some(c=>!isClosed(c)))setTimeout(()=>toast('Tip: tap “AI agent” to let it rectify the manager\'s comments'),700);
+ }catch(e){busy(false);if(e.message!=='auth')alertDlg('Could not open this review',esc(errText(e)));}
+}
+$('#btn-new').onclick=newReview;
+$('#btn-demo').onclick=async()=>{let d=reviews.find(r=>r.is_demo);if(!d){await loadList();d=reviews.find(r=>r.is_demo);}if(d)openReviewById(d.id);};
+
+/* ---------------- Geometry (shared by screen and PDF export) ---------------- */
+const P=(pts,W,H)=>pts.map(([u,v])=>[u*W,v*H]);
+function bboxPts(pts){let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const [x,y] of pts){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y;}return {x0,y0,x1,y1};}
+const rectPts=b=>[[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]];
+function textBox(c,W,H){
+ const x=c.pts[0][0]*W,y=c.pts[0][1]*H,fs=c.fontSize||12;
+ const lines=String(c.text||'').split('\n');
+ const w=Math.max(30,Math.max(...lines.map(l=>l.length))*fs*0.56+12),h=lines.length*fs*1.25+8;
+ return {x,y,w,h,fs,lines};
+}
+function cloudPts(b){
+ const w=b.x1-b.x0,h=b.y1-b.y0,chord=Math.max(6,Math.min(22,Math.min(w,h)/2||6));
+ const cs=rectPts(b),out=[];
+ for(let e=0;e<4;e++){
+  const a=cs[e],z=cs[(e+1)%4],len=Math.hypot(z[0]-a[0],z[1]-a[1]);
+  const n=Math.max(1,Math.round(len/chord));const dx=len?(z[0]-a[0])/len:0,dy=len?(z[1]-a[1])/len:0;
+  const nx=dy,ny=-dx,s=(len/n)*0.36;
+  for(let i=0;i<n;i++)for(let k=0;k<8;k++){const t=k/8,f=(i+t)/n,b2=Math.sin(Math.PI*t)*s;out.push([a[0]+(z[0]-a[0])*f+nx*b2,a[1]+(z[1]-a[1])*f+ny*b2]);}
+ }
+ return out;
+}
+function geom(c,W,H){
+ const col=c.color||'#d63a3a',w=c.width||2.2,pts=P(c.pts,W,H),out=[];
+ switch(c.kind){
+  case 'pen':case 'line':out.push({t:'path',pts,w,color:col});break;
+  case 'hl':out.push({t:'path',pts,w:w*6,color:col,opacity:.38,hl:true});break;
+  case 'arrow':{const [a,b]=pts;out.push({t:'path',pts:[a,b],w,color:col});
+   const L=Math.max(9,w*4.5),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+   out.push({t:'path',closed:true,fill:true,w:1,color:col,pts:[[b[0]-L*Math.cos(ang-0.42),b[1]-L*Math.sin(ang-0.42)],b,[b[0]-L*Math.cos(ang+0.42),b[1]-L*Math.sin(ang+0.42)]]});break;}
+  case 'rect':out.push({t:'path',pts:rectPts(bboxPts(pts)),closed:true,w,color:col});break;
+  case 'ellipse':{const b=bboxPts(pts),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,rx=(b.x1-b.x0)/2,ry=(b.y1-b.y0)/2,e=[];
+   for(let i=0;i<64;i++){const a=i/64*Math.PI*2;e.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)]);}
+   out.push({t:'path',pts:e,closed:true,w,color:col});break;}
+  case 'cloud':out.push({t:'path',pts:cloudPts(bboxPts(pts)),closed:true,w,color:col});break;
+  case 'text':{const tb=textBox(c,W,H);
+   out.push({t:'path',pts:rectPts({x0:tb.x,y0:tb.y,x1:tb.x+tb.w,y1:tb.y+tb.h}),closed:true,w:1.2,color:col,fillColor:'#ffffff'});
+   tb.lines.forEach((l,i)=>out.push({t:'text',x:tb.x+6,y:tb.y+4+tb.fs*(i+1)*1.25-tb.fs*0.28,size:tb.fs,text:l,color:col}));break;}
+ }
+ return out;
+}
+function stampBox(m,W,H){const fs=14,text=String(m.text||'').toUpperCase(),w=text.length*fs*0.7+24,h=fs+18;return {x:m.pts[0][0]*W-w/2,y:m.pts[0][1]*H-h/2,w,h,fs,text};}
+function stampGeom(m,W,H){
+ const b=stampBox(m,W,H),col=m.color||'#d63a3a';
+ return [{t:'path',closed:true,w:2.4,color:col,pts:rectPts({x0:b.x,y0:b.y,x1:b.x+b.w,y1:b.y+b.h})},
+  {t:'path',closed:true,w:0.8,color:col,pts:rectPts({x0:b.x+3,y0:b.y+3,x1:b.x+b.w-3,y1:b.y+b.h-3})},
+  {t:'text',x:b.x+12,y:b.y+b.h/2+b.fs*0.36,size:b.fs,text:b.text,color:col,bold:true}];
+}
+function mBox(c,W,H){
+ if(c.kind==='text'){const tb=textBox(c,W,H);return {x0:tb.x,y0:tb.y,x1:tb.x+tb.w,y1:tb.y+tb.h};}
+ if(c.kind==='pin'){const x=c.pts[0][0]*W,y=c.pts[0][1]*H;return {x0:x-12,y0:y-12,x1:x+12,y1:y+12};}
+ const b=bboxPts(P(c.pts,W,H));const p=(c.kind==='hl'?(c.width||2.2)*3:(c.width||2.2)/2)+(c.kind==='cloud'?8:0);
+ return {x0:b.x0-p,y0:b.y0-p,x1:b.x1+p,y1:b.y1+p};
+}
+function anchor(c,W,H){if(c.kind==='pin')return [c.pts[0][0]*W,c.pts[0][1]*H];const b=mBox(c,W,H);return [b.x1+6,b.y0-6];}
+
+function primsSvg(prims){
+ return prims.map(p=>{
+  if(p.t==='path'){
+   const d='M'+p.pts.map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')+(p.closed?'Z':'');
+   return `<path d="${d}" fill="${p.fill?p.color:(p.fillColor||'none')}" stroke="${p.color}" stroke-width="${p.w}" stroke-linecap="round" stroke-linejoin="round"${p.opacity!=null?` opacity="${p.opacity}"`:''}${p.hl?' style="mix-blend-mode:multiply"':''}/>`;
+  }
+  return `<text x="${p.x.toFixed(2)}" y="${p.y.toFixed(2)}" font-size="${p.size}" font-family="Helvetica,Arial,sans-serif"${p.bold?' font-weight="bold"':''} fill="${p.color}" style="white-space:pre">${esc(p.text)}</text>`;
+ }).join('');
+}
+function hitSvg(prims,k){
+ return prims.filter(p=>p.t==='path').map(p=>{
+  const d='M'+p.pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+(p.closed?'Z':'');
+  return `<path d="${d}" fill="${p.fillColor||p.fill?'transparent':'none'}" stroke="transparent" stroke-width="${Math.max(p.w,14*k)}" pointer-events="${p.fillColor||p.fill?'all':'stroke'}"/>`;
+ }).join('');
+}
+function badgeSvg(c,W,H,k,o={}){
+ const [x,y]=o.at||anchor(c,W,H),r=11*k,col=stInfo(c.status).color,closed=isClosed(c);
+ let s=`<g data-id="${c.id}" data-badge="1">`;
+ if(o.ring)s+=`<circle cx="${x}" cy="${y}" r="${r+6*k}" fill="none" stroke="#2456d3" stroke-width="${3*k}"/>`;
+ if(o.ghost&&!closed){s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${col}" stroke-width="${3*k}"/><text x="${x}" y="${y+4*k}" font-size="${11*k}" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" fill="${col}">${c.no}</text>`;}
+ else if(o.ghost&&closed){s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="#fff" stroke-width="${2*k}"/><path d="M${x-5*k} ${y}l${3.5*k} ${3.5*k} ${7*k} ${-7*k}" stroke="#fff" stroke-width="${2.5*k}" fill="none"/>`;}
+ else s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="#fff" stroke-width="${2*k}"/><text x="${x}" y="${y+4*k}" font-size="${11*k}" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" fill="#fff">${c.no}</text>`;
+ return s+'</g>';
+}
+function overlayContent(page,W,H,k,o={}){
+ let s='';
+ if(o.marks!==false){
+  for(const m of R.data.stampMarks.filter(m=>m.page===page)){const g=stampGeom(m,W,H);s+=`<g data-sid="${m.id}">${primsSvg(g)}${o.hit?hitSvg(g.slice(0,1).map(p=>({...p,fillColor:'#fff'})),k):''}</g>`;}
+  for(const c of R.data.comments.filter(c=>c.page===page&&c.kind!=='pin')){const g=geom(c,W,H);s+=`<g data-id="${c.id}">${primsSvg(g)}${o.hit?hitSvg(g,k):''}</g>`;}
+ }
+ if(o.sel)s+=o.sel;
+ if(o.pins!==false){
+  if(o.remap)for(const c of R.data.comments){const at=o.remap(c,W,H);if(at&&at.page===page)s+=badgeSvg(c,W,H,k,{ring:o.ring===c.id,ghost:o.ghost,at:at.xy});}
+  else for(const c of R.data.comments.filter(c=>c.page===page))s+=badgeSvg(c,W,H,k,{ring:o.ring===c.id,ghost:o.ghost});
+ }
+ return s;
+}
+
+/* ---------------- Markup: page view ---------------- */
+const ovl=$('#ovl'),pageEl=$('#page'),cv=$('#cv'),pscroll=$('#pagescroll');
+async function renderMain(){
+ if(!R||ui.screen!=='review'||ui.tab!=='markup')return;
+ const doc=R.before.doc;ui.page=clamp(ui.page,1,doc.numPages);
+ const {W,H}=await pageInfo(doc,ui.page);
+ const avail=Math.max(200,pscroll.clientWidth-32);
+ const scale=avail/W*ui.zoom;
+ cur={W,H,scale,k:1/scale,page:ui.page};
+ ovl.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ pageEl.style.width=W*scale+'px';pageEl.style.height=H*scale+'px';
+ $('#pg-lbl').textContent=`Page ${ui.page} / ${doc.numPages}`;
+ $('#zm-lbl').textContent=Math.round(ui.zoom*100)+'%';
+ $('#pg-prev').disabled=ui.page<=1;$('#pg-next').disabled=ui.page>=doc.numPages;
+ renderOverlay();
+ await renderCanvas(doc,ui.page,cv,scale,'main');
+}
+function findSel(){
+ if(!ui.sel||!R)return null;
+ return ui.sel.type==='c'?R.data.comments.find(c=>c.id===ui.sel.id):R.data.stampMarks.find(m=>m.id===ui.sel.id);
+}
+function selSvg(){
+ const it=findSel();if(!it||it.page!==cur.page)return '';
+ const {W,H,k}=cur;
+ const b=ui.sel.type==='s'?(()=>{const s=stampBox(it,W,H);return {x0:s.x,y0:s.y,x1:s.x+s.w,y1:s.y+s.h};})():mBox(it,W,H);
+ const p=4*k;let s=`<rect x="${b.x0-p}" y="${b.y0-p}" width="${b.x1-b.x0+2*p}" height="${b.y1-b.y0+2*p}" fill="none" stroke="#2456d3" stroke-width="${1.4*k}" stroke-dasharray="${5*k} ${4*k}" pointer-events="none"/>`;
+ if(ui.sel.type==='c'&&RESIZABLE.includes(it.kind)&&ui.tool==='select'){
+  const hs=12*k,cs=[[b.x0-p,b.y0-p],[b.x1+p,b.y0-p],[b.x1+p,b.y1+p],[b.x0-p,b.y1+p]];
+  cs.forEach(([x,y],i)=>s+=`<rect data-h="${i}" x="${x-hs/2}" y="${y-hs/2}" width="${hs}" height="${hs}" fill="#fff" stroke="#2456d3" stroke-width="${1.6*k}"/>`);
+ }
+ return s;
+}
+let tempSvg='';
+function renderOverlay(){
+ if(!R)return;
+ ovl.innerHTML=overlayContent(cur.page,cur.W,cur.H,cur.k,{hit:true,sel:selSvg(),ring:ui.sel&&ui.sel.type==='c'?ui.sel.id:null})+tempSvg;
+ ovl.setAttribute('class','ovl '+(ui.tool==='select'?'t-select':ui.tool==='eraser'?'t-eraser':'t-draw'));
+}
+async function showPage(n){
+ if(!R)return;
+ n=clamp(n,1,R.before.doc.numPages);
+ if(n!==ui.page){ui.page=n;const s=findSel();if(s&&s.page!==n)ui.sel=null;pscroll.scrollTop=0;}
+ await renderMain();renderPanel();renderThumbBadges();
+}
+function setZoom(z){ui.zoom=clamp(z,0.25,6);renderMain();}
+$('#pg-prev').onclick=()=>showPage(ui.page-1);
+$('#pg-next').onclick=()=>showPage(ui.page+1);
+$('#zm-in').onclick=()=>setZoom(ui.zoom*1.25);
+$('#zm-out').onclick=()=>setZoom(ui.zoom/1.25);
+$('#zm-fit').onclick=()=>setZoom(1);
+let wheelT=null;
+pscroll.addEventListener('wheel',e=>{
+ if(!e.ctrlKey)return;e.preventDefault();
+ const f=e.deltaY<0?1.1:1/1.1;const nz=clamp(ui.zoom*f,0.25,6);
+ pageEl.style.transformOrigin='top left';pageEl.style.transform=`scale(${nz/ui.zoom})`;
+ ui.zoomPending=nz;clearTimeout(wheelT);
+ wheelT=setTimeout(()=>{pageEl.style.transform='';setZoom(ui.zoomPending);},180);
+},{passive:false});
+
+/* Thumbnails */
+let thumbIO=null;
+function buildThumbs(){
+ const el=$('#thumbs'),n=R.before.doc.numPages;
+ el.innerHTML=Array.from({length:n},(_,i)=>`<div class="thumb" data-p="${i+1}"><canvas></canvas><span class="badge hide"></span><div>Page ${i+1}</div></div>`).join('');
+ if(thumbIO)thumbIO.disconnect();
+ const doc=R.before.doc;
+ thumbIO=new IntersectionObserver(ents=>{
+  ents.forEach(en=>{
+   if(!en.isIntersecting||en.target.dataset.done)return;
+   en.target.dataset.done='1';thumbIO.unobserve(en.target);
+   const p=+en.target.dataset.p;
+   pageInfo(doc,p).then(({W})=>renderCanvas(doc,p,$('canvas',en.target),84/W,'th'+p)).catch(()=>{});
+  });
+ },{root:el,rootMargin:'300px'});
+ $$('.thumb',el).forEach(t=>thumbIO.observe(t));
+}
+$('#thumbs').addEventListener('click',e=>{const t=e.target.closest('.thumb');if(t)showPage(+t.dataset.p);});
+function renderThumbBadges(){
+ if(!R)return;
+ $$('#thumbs .thumb').forEach(t=>{
+  const p=+t.dataset.p,cs=R.data.comments.filter(c=>c.page===p),open=cs.filter(c=>!isClosed(c)).length,b=$('.badge',t);
+  t.classList.toggle('on',p===ui.page);
+  if(!cs.length)b.classList.add('hide');
+  else{b.classList.remove('hide');b.textContent=open||cs.length;b.style.background=open?'#d63a3a':'#1e9a57';b.title=open?open+' not closed':'all closed';}
+ });
+ const on=$('#thumbs .thumb.on');if(on){const el=$('#thumbs');if(on.offsetTop<el.scrollTop||on.offsetTop>el.scrollTop+el.clientHeight-80)el.scrollTop=on.offsetTop-20;}
+}
+
+/* Toolbar */
+function renderToolbar(){
+ $$('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===ui.tool));
+ const active=ui.tool==='hl'?prefs.hlColor:prefs.color;
+ $('#swatches').innerHTML=SWATCHES.map(c=>`<button class="sw ${c===active?'on':''}" data-sw="${c}" style="background:${c}" title="Colour"></button>`).join('');
+ $('#sel-width').value=prefs.width;
+ $$('#seg-role button').forEach(b=>b.classList.toggle('on',b.dataset.role===ui.role));
+}
+function setTool(t){ui.tool=t;if(t!=='select'&&ui.sel&&ui.sel.type==='c'){/*keep selection*/}renderToolbar();renderOverlay();}
+$('#toolbar').addEventListener('click',e=>{
+ const t=e.target.closest('[data-tool]');if(t){setTool(t.dataset.tool);return;}
+ const s=e.target.closest('[data-sw]');if(s){if(ui.tool==='hl')prefs.hlColor=s.dataset.sw;else prefs.color=s.dataset.sw;savePrefs();applyStyleToSel({color:s.dataset.sw});renderToolbar();return;}
+ const r=e.target.closest('[data-role]');if(r){ui.role=r.dataset.role;renderToolbar();toast('Marking as '+(ui.role==='manager'?'Executive Manager':'Employee'));}
+});
+$('#sel-width').onchange=e=>{prefs.width=e.target.value;savePrefs();applyStyleToSel({width:WID[prefs.width]});};
+function applyStyleToSel(o){
+ const it=findSel();if(!it||ui.tool!=='select')return;
+ if(o.width&&ui.sel.type!=='c')return;
+ if(o.width&&!['pen','hl','line','arrow','rect','ellipse','cloud'].includes(it.kind))return;
+ snap();Object.assign(it,o);markDirty();renderOverlay();
+}
+$('#btn-undo').onclick=undo;$('#btn-redo').onclick=redo;
+
+/* Pointer handling on the page */
+const pointers=new Map();let drag=null;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function svgPt(e){const r=ovl.getBoundingClientRect();return [(e.clientX-r.left)/r.width*cur.W,(e.clientY-r.top)/r.height*cur.H];}
+const toFrac=([x,y])=>[r4(clamp(x/cur.W,0,1)),r4(clamp(y/cur.H,0,1))];
+function itemBoxFrac(it){return bboxPts(it.pts);}
+ovl.addEventListener('pointerdown',e=>{
+ if(!R)return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ try{ovl.setPointerCapture(e.pointerId);}catch(_){}
+ if(pointers.size===2){
+  if(drag&&drag.mode==='move'&&drag.moved&&drag.orig){drag.item.pts=drag.orig;}
+  tempSvg='';renderOverlay();
+  const [a,b]=[...pointers.values()];drag={mode:'pinch',d0:dist(a,b)||1,z0:ui.zoom,f:1};return;
+ }
+ if(pointers.size>2)return;
+ e.preventDefault();
+ const p=svgPt(e),t=ui.tool;
+ const h=e.target.closest('[data-h]'),hitId=e.target.closest('[data-id]'),hitS=e.target.closest('[data-sid]');
+ if(t==='select'){
+  if(h&&findSel()){
+   const it=findSel(),b=mBox(it,cur.W,cur.H),i=+h.dataset.h,cs=[[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]];
+   drag={mode:'resize',item:it,F:cs[(i+2)%4],M0:cs[i],orig:it.pts.map(q=>[...q]),moved:false};return;
+  }
+  if(hitId||hitS){
+   const id=hitId?hitId.dataset.id:hitS.dataset.sid;
+   ui.sel={type:hitId?'c':'s',id};
+   const it=findSel();
+   drag={mode:'move',item:it,start:p,orig:it.pts.map(q=>[...q]),moved:false};
+   renderOverlay();if(hitId)renderPanel(true);return;
+  }
+  if(ui.sel){ui.sel=null;renderOverlay();renderPanel();}
+  drag={mode:'pan',x:e.clientX,y:e.clientY,sl:pscroll.scrollLeft,st:pscroll.scrollTop};return;
+ }
+ if(t==='eraser'){
+  if(hitId)deleteComment(hitId.dataset.id);else if(hitS)deleteStamp(hitS.dataset.sid);
+  else toast('Tap a markup to delete it');
+  return;
+ }
+ if(t==='pen'||t==='hl'){drag={mode:'draw',kind:t,pts:[p]};return;}
+ if(DRAG_KINDS.includes(t)){drag={mode:'draw',kind:t,pts:[p,p]};return;}
+ if(t==='text'||t==='pin'||t==='stamp'){drag={mode:'click',kind:t,p};return;}
+});
+ovl.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(!drag)return;
+ if(drag.mode==='pinch'){
+  if(pointers.size<2)return;
+  const [a,b]=[...pointers.values()];drag.f=dist(a,b)/drag.d0;
+  pageEl.style.transformOrigin='top left';pageEl.style.transform=`scale(${drag.f})`;return;
+ }
+ const p=svgPt(e);
+ if(drag.mode==='pan'){pscroll.scrollLeft=drag.sl-(e.clientX-drag.x);pscroll.scrollTop=drag.st-(e.clientY-drag.y);return;}
+ if(drag.mode==='draw'){
+  if(drag.kind==='pen'||drag.kind==='hl'){const l=drag.pts[drag.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>1.5*cur.k)drag.pts.push(p);}
+  else drag.pts[1]=p;
+  drawTemp();return;
+ }
+ if(drag.mode==='move'){
+  if(!drag.moved){if(Math.hypot(p[0]-drag.start[0],p[1]-drag.start[1])<4*cur.k)return;snap();drag.moved=true;}
+  const bb=bboxPts(drag.orig);
+  const du=clamp((p[0]-drag.start[0])/cur.W,-bb.x0,1-bb.x1),dv=clamp((p[1]-drag.start[1])/cur.H,-bb.y0,1-bb.y1);
+  drag.item.pts=drag.orig.map(([u,v])=>[r4(u+du),r4(v+dv)]);renderOverlay();return;
+ }
+ if(drag.mode==='resize'){
+  if(!drag.moved){snap();drag.moved=true;}
+  const {F,M0}=drag;const sx=(M0[0]-F[0])?(p[0]-F[0])/(M0[0]-F[0]):1,sy=(M0[1]-F[1])?(p[1]-F[1])/(M0[1]-F[1]):1;
+  drag.item.pts=drag.orig.map(([u,v])=>toFrac([F[0]+(u*cur.W-F[0])*sx,F[1]+(v*cur.H-F[1])*sy]));renderOverlay();
+ }
+});
+function endPointer(e){
+ pointers.delete(e.pointerId);
+ if(!drag)return;
+ if(drag.mode==='pinch'){
+  if(pointers.size<2){const z=clamp(drag.z0*(drag.f||1),0.25,6);pageEl.style.transform='';drag=null;setZoom(z);}
+  return;
+ }
+ const d=drag;drag=null;
+ if(e.type==='pointercancel'){tempSvg='';renderOverlay();return;}
+ if(d.mode==='draw'){tempSvg='';finishDraw(d);}
+ else if(d.mode==='click')finishClick(d);
+ else if((d.mode==='move'||d.mode==='resize')&&d.moved){markDirty();renderOverlay();}
+}
+ovl.addEventListener('pointerup',endPointer);
+ovl.addEventListener('pointercancel',endPointer);
+function drawTemp(){
+ const c={kind:drag.kind,color:drag.kind==='hl'?prefs.hlColor:prefs.color,width:WID[prefs.width],pts:drag.pts.map(([x,y])=>[x/cur.W,y/cur.H])};
+ tempSvg=`<g pointer-events="none">${primsSvg(geom(c,cur.W,cur.H))}</g>`;renderOverlay();
+}
+function finishDraw(d){
+ if(d.kind==='pen'||d.kind==='hl'){if(d.pts.length<2){renderOverlay();return;}}
+ else{const [a,b]=d.pts;if(Math.hypot(b[0]-a[0],b[1]-a[1])<6*cur.k){renderOverlay();toast('Drag to draw the shape');return;}}
+ addComment(d.kind,d.pts);
+}
+async function finishClick(d){
+ if(d.kind==='pin'){addComment('pin',[d.p]);return;}
+ if(d.kind==='text'){
+  const r=await dialog({title:'Text on the page',input:{rows:3,placeholder:'Type the text to show on the page…'},buttons:[{label:'Cancel',value:false},{label:'Add',value:true,pri:true}]});
+  if(!r||!r.text.trim())return;
+  addComment('text',[d.p],{text:r.text.trim(),fontSize:12,comment:r.text.trim()});return;
+ }
+ if(d.kind==='stamp'){
+  const list=R.data.stamps.length?R.data.stamps:DEFAULT_STAMPS;
+  const v=await dialog({title:'Choose a stamp',body:list.map((s,i)=>`<button class="optrow" data-opt="${i}">${ic('stamp')}<b>${esc(s.toUpperCase())}</b></button>`).join(''),buttons:[{label:'Cancel',value:null}]});
+  if(v==null)return;
+  snap();
+  const m={id:uid(),page:cur.page,text:list[+v],pts:[toFrac(d.p)],color:prefs.color,by:actorName(),created:nowISO()};
+  R.data.stampMarks.push(m);ui.sel={type:'s',id:m.id};markDirty();renderOverlay();
+ }
+}
+function addComment(kind,ptsUnits,extra={}){
+ snap();
+ const c=Object.assign({id:uid(),no:R.data.nextNo++,page:cur.page,kind,color:kind==='hl'?prefs.hlColor:prefs.color,width:WID[prefs.width],
+  pts:ptsUnits.map(toFrac),comment:'',from:prefs.manager||'Executive Manager',markedBy:roleLabel(),recordedBy:actorName(),created:nowISO(),
+  status:R.data.statuses[0].name,action:'',closed:null,history:[{t:nowISO(),by:actorName(),what:'Created ('+(KIND_LABEL[kind]||kind)+')'}]},extra);
+ if(kind==='pin')delete c.width;
+ R.data.comments.push(c);
+ ui.sel={type:'c',id:c.id};
+ if(ui.pf==='closed')ui.pf='page';
+ markDirty();renderOverlay();renderPanel();renderThumbBadges();
+ setTimeout(()=>{const ta=$(`[data-card="${c.id}"] [data-f=comment]`);if(ta){ta.focus();if(c.kind==='text')ta.select();}},40);
+ return c;
+}
+async function deleteComment(id){
+ const c=R.data.comments.find(x=>x.id===id);if(!c)return;
+ const ok=await dialog({title:`Delete ${cNo(c)}?`,icon:'danger',body:`<span>This removes the markup and its comment${c.comment?': “'+esc(c.comment.slice(0,80))+'”':''}. You can bring it back with Undo.</span>`,
+  buttons:[{label:'Cancel',value:false},{label:'Delete',value:true,pri:true,danger:true}],cancelValue:false});
+ if(!ok)return;
+ snap();R.data.comments=R.data.comments.filter(x=>x.id!==id);if(ui.sel&&ui.sel.id===id)ui.sel=null;
+ markDirty();renderOverlay();renderPanel();renderThumbBadges();toast(cNo(c)+' deleted');
+}
+function deleteStamp(id){snap();R.data.stampMarks=R.data.stampMarks.filter(m=>m.id!==id);if(ui.sel&&ui.sel.id===id)ui.sel=null;markDirty();renderOverlay();toast('Stamp removed');}
+
+/* ---------------- Comments panel ---------------- */
+function panelList(){
+ let l=sortedComments();
+ if(ui.pf==='page')l=l.filter(c=>c.page===ui.page);
+ else if(ui.pf==='open')l=l.filter(c=>!isClosed(c));
+ else if(ui.pf==='closed')l=l.filter(isClosed);
+ return l;
+}
+function cardHtml(c,sel){
+ const head=`<div class="row">${numBadge(c)}${c.markedBy==='Manager'?'<span class="who">by Manager</span>':''}<span class="muted small grow">Page ${c.page} · ${KIND_LABEL[c.kind]||c.kind}</span>${stChip(c.status)}</div>`;
+ if(!sel)return `<div class="cc" data-card="${c.id}">${head}<div class="txt">${c.comment?esc(c.comment):'<span class="muted">No comment text yet</span>'}</div>${c.action?`<div class="muted small">Action: ${esc(c.action)}</div>`:''}</div>`;
+ return `<div class="cc sel" data-card="${c.id}">${head}
+  <div class="field"><label>Comment (from ${esc(c.from||'Executive Manager')})</label><textarea data-f="comment" rows="3" placeholder="Type the manager's comment…">${esc(c.comment)}</textarea></div>
+  ${c.kind==='text'?`<div class="field"><label>Text shown on the page</label><textarea data-f="text" rows="2">${esc(c.text)}</textarea></div>`:''}
+  <div class="grid2">
+   <div class="field"><label>Status</label><select data-f="status">${statusOptions(c.status)}</select></div>
+   <div class="field"><label>Marked by</label><input readonly value="${esc(whoText(c))}"></div>
+  </div>
+  <div class="field"><label>Action taken</label><textarea data-f="action" rows="2" placeholder="What was done to fix it…">${esc(c.action)}</textarea></div>
+  <div class="hist">${c.history.map(h=>`<span>${fmtDT(h.t)} · ${esc(h.what)} · ${esc(h.by)}</span>`).join('')}${c.closed?`<span>Closed ${fmtDate(c.closed)}</span>`:''}</div>
+  <div class="row"><button class="btn sm" data-act="show">Show on page</button><span class="grow"></span><button class="btn sm danger" data-act="del">${ic('trash')}Delete</button></div></div>`;
+}
+function renderPanel(scrollToSel){
+ if(!R)return;
+ const l=panelList(),selId=ui.sel&&ui.sel.type==='c'?ui.sel.id:null;
+ const selC=selId&&R.data.comments.find(c=>c.id===selId);
+ if(selC&&!l.includes(selC)){ui.pf=ui.pf==='page'&&selC.page===ui.page?'page':'all';return renderPanel(scrollToSel);}
+ $$('#p-chips .chip').forEach(b=>b.classList.toggle('on',b.dataset.pf===ui.pf));
+ $('#p-count').textContent=`(${R.data.comments.length})`;
+ const empty=ui.pf==='page'?'No comments on this page yet. Pick a tool and mark up the page.':'Nothing here.';
+ $('#plist').innerHTML=l.length?l.map(c=>cardHtml(c,c.id===selId)).join(''):`<div class="empty">${empty}</div>`;
+ if(scrollToSel&&selId){const el=$(`[data-card="${selId}"]`);if(el)el.scrollIntoView({block:'nearest'});}
+}
+$('#p-chips').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;ui.pf=b.dataset.pf;renderPanel();});
+const plist=$('#plist');
+plist.addEventListener('click',async e=>{
+ const card=e.target.closest('[data-card]');if(!card)return;
+ const c=R.data.comments.find(x=>x.id===card.dataset.card);if(!c)return;
+ const act=e.target.closest('[data-act]');
+ if(act&&act.dataset.act==='del'){deleteComment(c.id);return;}
+ if(act&&act.dataset.act==='show'){await focusOnComment(c);return;}
+ if(!card.classList.contains('sel')){ui.sel={type:'c',id:c.id};if(c.page!==ui.page)await showPage(c.page);else{renderOverlay();renderPanel();}}
+});
+let fieldOrig=null;
+plist.addEventListener('focusin',e=>{const f=e.target.closest('[data-f]');if(!f||f.dataset.f==='status')return;fieldOrig=f.value;snap();});
+plist.addEventListener('focusout',e=>{
+ const f=e.target.closest('[data-f]');if(!f||f.dataset.f==='status')return;
+ const c=R.data.comments.find(x=>x.id===f.closest('[data-card]').dataset.card);
+ if(c&&fieldOrig!==null&&f.value!==fieldOrig){
+  const what={comment:'Comment edited',action:'Action taken updated',text:'Page text edited'}[f.dataset.f];
+  c.history.push({t:nowISO(),by:actorName(),what});
+  const h=f.closest('.cc').querySelector('.hist');if(h)h.insertAdjacentHTML('beforeend',`<span>${fmtDT(nowISO())} · ${esc(what)} · ${esc(actorName())}</span>`);
+ }else if(R.undo.length&&fieldOrig!==null&&f.value===fieldOrig){R.undo.pop();updUndo();}
+ fieldOrig=null;
+});
+plist.addEventListener('input',e=>{
+ const f=e.target.closest('[data-f]');if(!f||f.dataset.f==='status')return;
+ const c=R.data.comments.find(x=>x.id===f.closest('[data-card]').dataset.card);if(!c)return;
+ c[f.dataset.f]=f.value;markDirty();
+ if(f.dataset.f==='text')renderOverlay();
+});
+plist.addEventListener('change',e=>{
+ const f=e.target.closest('[data-f=status]');if(!f)return;
+ const c=R.data.comments.find(x=>x.id===f.closest('[data-card]').dataset.card);
+ if(c){setStatus(c,f.value);renderOverlay();renderPanel();renderThumbBadges();}
+});
+function setStatus(c,v,by,noSnap){
+ const was=c.status;if(was===v)return;
+ if(!noSnap)snap();c.status=v;
+ c.history.push({t:nowISO(),by:by||actorName(),what:`Status: ${was} → ${v}`});
+ if(stInfo(v).closed&&!stInfo(was).closed)c.closed=nowISO();
+ if(!stInfo(v).closed)c.closed=null;
+ markDirty();
+}
+async function focusOnComment(c){
+ ui.sel={type:'c',id:c.id};
+ if(ui.tab!=='markup')switchTab('markup');
+ if(c.page!==ui.page)await showPage(c.page);else{await renderMain();renderPanel(true);renderThumbBadges();}
+ const b=ovl.querySelector(`[data-badge][data-id="${c.id}"]`);
+ if(b){const r=b.getBoundingClientRect(),pr=pscroll.getBoundingClientRect();pscroll.scrollLeft+=r.left-pr.left-pr.width/2;pscroll.scrollTop+=r.top-pr.top-pr.height/2;}
+ renderPanel(true);
+}
+
+/* ---------------- Comments table ---------------- */
+function tableRows(){
+ let l=sortedComments();
+ if(ui.tst!=='all')l=l.filter(c=>c.status===ui.tst);
+ if(ui.tpg!=='all')l=l.filter(c=>String(c.page)===ui.tpg);
+ const q=ui.tq.trim().toLowerCase();
+ if(q)l=l.filter(c=>[cNo(c),c.comment,c.action,c.text,c.from,c.recordedBy,c.status].join(' ').toLowerCase().includes(q));
+ return l;
+}
+function renderTable(){
+ if(!R)return;
+ const cnt=counts(R.data);
+ $('#t-chips').innerHTML=`<button class="chip ${ui.tst==='all'?'on':''}" data-st="all">All ${cnt.total}</button>`+
+  R.data.statuses.map(s=>`<button class="chip ${ui.tst===s.name?'on':''}" data-st="${esc(s.name)}"><span class="dot" style="background:${s.color};width:9px;height:9px"></span>${esc(s.name)} ${cnt.by[s.name]||0}</button>`).join('');
+ const n=R.before.doc.numPages;
+ $('#t-page').innerHTML=`<option value="all">All pages</option>`+Array.from({length:n},(_,i)=>`<option value="${i+1}" ${ui.tpg===String(i+1)?'selected':''}>Page ${i+1}</option>`).join('');
+ const rows=tableRows();
+ $('#t-wrap').innerHTML=rows.length?`<table><thead><tr><th>No.</th><th>Page</th><th>Comment</th><th>From</th><th>Marked by</th><th>Recorded</th><th>Status</th><th>Action taken</th><th>Closed</th><th></th></tr></thead><tbody>`+
+  rows.map(c=>`<tr data-row="${c.id}"><td>${numBadge(c)}</td><td>${c.page}</td><td class="wrap">${c.comment?esc(c.comment):'<span class="muted">—</span>'}</td><td>${esc(c.from)}</td><td>${c.markedBy==='Manager'?'<span class="who">Manager</span><div class="muted small">'+esc(c.recordedBy)+'</div>':esc(c.recordedBy||'Employee')}</td><td>${fmtDate(c.created)}</td>
+  <td><select data-ts="${c.id}" style="color:${stInfo(c.status).color};font-weight:600">${statusOptions(c.status)}</select></td><td class="wrap">${c.action?esc(c.action):'<span class="muted">—</span>'}</td><td>${c.closed?fmtDate(c.closed):'<span class="muted">—</span>'}</td><td><button class="go" data-show="${c.id}">Show ›</button></td></tr>`).join('')+`</tbody></table>`
+  :`<div class="empty">${R.data.comments.length?'No comments match these filters.':'No comments yet. Mark up the PDF on the Markup tab.'}</div>`;
+}
+$('#t-chips').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;ui.tst=b.dataset.st;renderTable();});
+$('#t-page').onchange=e=>{ui.tpg=e.target.value;renderTable();};
+$('#t-q').addEventListener('input',e=>{ui.tq=e.target.value;renderTable();});
+$('#t-wrap').addEventListener('change',e=>{const s=e.target.closest('[data-ts]');if(!s)return;const c=R.data.comments.find(x=>x.id===s.dataset.ts);if(c){setStatus(c,s.value);renderTable();}});
+$('#t-wrap').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;const c=R.data.comments.find(x=>x.id===b.dataset.show);if(c)focusOnComment(c);});
+
+/* ---------------- Before / After ---------------- */
+function cmpList(){return sortedComments();}
+async function renderCompare(){
+ if(!R||ui.tab!=='compare')return;
+ const box=$('#cmp');
+ $('#c-load-lbl').textContent=R.after?'Change After PDF':'Load After PDF';
+ $('#c-pins').classList.toggle('on',ui.cmpPins);$('#c-marks').classList.toggle('on',ui.cmpMarks);
+ const bN=R.before.doc.numPages,aN=R.after?R.after.doc.numPages:0,maxN=Math.max(bN,aN);
+ ui.cmpPage=clamp(ui.cmpPage,1,maxN);
+ $('#c-page').innerHTML=Array.from({length:maxN},(_,i)=>`<option value="${i+1}" ${ui.cmpPage===i+1?'selected':''}>Page ${i+1} / ${maxN}</option>`).join('');
+ if(!R.after){
+  const hint=R.data.after?`<p>This review's After copy is <b>${esc(R.data.after.fileName)}</b>. Open it to compare.</p>`:'<p>Load the revised PDF (after the fixes) to see it side by side with the marked-up original. Pins show at the same spots on both.</p>';
+  box.style.display='block';
+  box.innerHTML=`<div class="card empty" style="max-width:520px;margin:30px auto">${hint}<button class="btn pri" id="c-load2">${ic('file')}${R.data.after?'Open After PDF':'Load After PDF'}</button></div>`;
+  $('#c-load2').onclick=loadAfter;renderNav();return;
+ }
+ box.style.display='';
+ const narrow=box.clientWidth<760;
+ const paneW=Math.max(160,(narrow?box.clientWidth-24:(box.clientWidth-36)/2))*ui.cmpZoom;
+ const cl=cmpList(),curC=cl[ui.cmpIdx];
+ const pane=(which,label,file,doc,n)=>`<div class="cmp-col" style="width:${paneW}px"><div class="cmp-label"><span class="st" style="color:${which==='b'?'#d63a3a':'#1e9a57'}">${label}</span><span class="f">${esc(file)}</span></div>
+   ${n<=doc.numPages?`<div class="page" id="cp-${which}"><canvas></canvas><svg class="ovl" xmlns="http://www.w3.org/2000/svg"></svg></div>`:`<div class="nopage" style="height:${paneW*0.7}px">No page ${n} in this PDF</div>`}</div>`;
+ box.innerHTML=pane('b','Before',R.before.name,R.before.doc,ui.cmpPage)+pane('a','After',R.after.name,R.after.doc,ui.cmpPage);
+ const draw=async(which,doc,opts)=>{
+  const el=$('#cp-'+which);if(!el)return;
+  const {W,H}=await pageInfo(doc,ui.cmpPage);const scale=paneW/W,k=1/scale;
+  el.style.width=W*scale+'px';el.style.height=H*scale+'px';
+  const svg=$('svg',el);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=overlayContent(ui.cmpPage,W,H,k,{...opts,pins:ui.cmpPins,ring:curC&&curC.page===ui.cmpPage?curC.id:null});
+  svg.style.cursor='default';
+  svg.onclick=ev=>{const b=ev.target.closest('[data-badge]');if(!b)return;const i=cl.findIndex(c=>c.id===b.dataset.id);if(i>=0){ui.cmpIdx=i;renderCompare();}};
+  await renderCanvas(doc,ui.cmpPage,$('canvas',el),scale,'cmp-'+which);
+ };
+ renderNav();
+ await Promise.all([draw('b',R.before.doc,{marks:true}),draw('a',R.after.doc,{marks:ui.cmpMarks,ghost:true,remap:afterRemap()})]);
+}
+// Demo: the After copy is rebuilt from the edited datasheet, so rows can move. Put each pin where its row is now.
+function afterRemap(){
+ const an=R.data.demo&&R.data.demo.afterAnchors;if(!an)return null;
+ return (c,W,H)=>{
+  const a=c.anchorKey&&an[c.anchorKey];if(!a)return {page:c.page,xy:anchor(c,W,H)};
+  if(c.kind==='pin')return {page:a.page,xy:[(a.x1+0.03)*W,(a.y0+a.y1)/2*H]};
+  return {page:a.page,xy:[a.x1*W+14,(a.y0+a.y1)/2*H]};
+ };
+}
+function renderNav(){
+ const cl=cmpList(),el=$('#navc');
+ if(!cl.length){el.innerHTML='<span class="muted">No comments to step through yet.</span>';return;}
+ ui.cmpIdx=clamp(ui.cmpIdx,0,cl.length-1);const c=cl[ui.cmpIdx];
+ el.innerHTML=`<button class="icon-btn" id="n-prev" title="Previous comment" ${ui.cmpIdx<=0?'disabled':''}>${ic('back')}</button>${numBadge(c)}
+  <div class="grow" style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${c.comment?esc(c.comment):'(no comment text)'}</b></div>
+  <div class="muted small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Page ${c.page} · Action: ${c.action?esc(c.action):'—'} · ${ui.cmpIdx+1} of ${cl.length}</div></div>
+  <select id="n-st" style="color:${stInfo(c.status).color};font-weight:600">${statusOptions(c.status)}</select>
+  <button class="icon-btn" id="n-next" title="Next comment" ${ui.cmpIdx>=cl.length-1?'disabled':''}>${ic('next')}</button>`;
+ $('#n-prev').onclick=()=>stepCmp(-1);$('#n-next').onclick=()=>stepCmp(1);
+ $('#n-st').onchange=e=>{setStatus(c,e.target.value);renderCompare();};
+}
+function stepCmp(d){const cl=cmpList();ui.cmpIdx=clamp(ui.cmpIdx+d,0,cl.length-1);const c=cl[ui.cmpIdx];if(c)ui.cmpPage=c.page;renderCompare();}
+async function loadAfter(){
+ const a=await loadPdfFile();if(!a)return;
+ if(a.fp===R.data.before.fingerprint){await alertDlg('This is the same file as Before','Pick the revised PDF (after the fixes).');return;}
+ if(R.data.after&&R.data.after.fingerprint!==a.fp&&R.after===null){
+  const ch=await dialog({title:'Different After PDF',icon:'warn',body:mismatchBody(R.data.after,a),buttons:[{label:'Cancel',value:false},{label:'Use this one',value:true,pri:true}],cancelValue:false});
+  if(!ch)return;
+ }
+ busy('Uploading the After PDF…');
+ try{const j=await api('after_upload',{id:R.id,file_name:a.name});await putFile(j.upload_url,a.bytes);}
+ catch(e){busy(false);if(e.message!=='auth')alertDlg('Could not upload the After PDF',esc(errText(e)));return;}
+ busy(false);
+ if(R.data.demo)delete R.data.demo.afterAnchors;
+ const changed=true;
+ R.after=a;R.data.after={fileName:a.name,size:a.size,pages:a.doc.numPages,fingerprint:a.fp,loaded:nowISO()};
+ if(changed)markDirty();
+ if(a.doc.numPages!==R.before.doc.numPages)toast(`Note: Before has ${R.before.doc.numPages} pages, After has ${a.doc.numPages}`);
+ renderHeader();renderCompare();
+}
+$('#c-load').onclick=loadAfter;
+$('#c-page').onchange=e=>{ui.cmpPage=+e.target.value;renderCompare();};
+$('#c-prevpg').onclick=()=>{ui.cmpPage--;renderCompare();};
+$('#c-nextpg').onclick=()=>{ui.cmpPage++;renderCompare();};
+$('#c-pins').onclick=()=>{ui.cmpPins=!ui.cmpPins;renderCompare();};
+$('#c-marks').onclick=()=>{ui.cmpMarks=!ui.cmpMarks;renderCompare();};
+$('#c-zin').onclick=()=>{ui.cmpZoom=clamp(ui.cmpZoom*1.25,1,5);renderCompare();};
+$('#c-zout').onclick=()=>{ui.cmpZoom=clamp(ui.cmpZoom/1.25,1,5);renderCompare();};
+$('#c-zfit').onclick=()=>{ui.cmpZoom=1;renderCompare();};
+
+/* ---------------- Summary ---------------- */
+function renderSummary(){
+ if(!R)return;
+ const d=R.data,c=counts(d),pct=c.total?Math.round(c.closed/c.total*100):0;
+ const open=sortedComments().filter(x=>!isClosed(x)).sort((a,b)=>new Date(a.created)-new Date(b.created)).slice(0,6);
+ const pages=[...new Set(d.comments.map(x=>x.page))].sort((a,b)=>a-b);
+ const maxP=Math.max(1,...pages.map(p=>d.comments.filter(x=>x.page===p).length));
+ let gradient='',acc=0;
+ d.statuses.forEach(s=>{const n=c.by[s.name]||0;if(!n||!s.closed)return;const w=n/Math.max(1,c.total)*100;gradient+=`${s.color} ${acc}% ${acc+w}%,`;acc+=w;});
+ gradient+=`var(--line) ${acc}% 100%`;
+ $('#sum').innerHTML=`
+  <div class="tiles"><div class="card tile"><span class="muted small">Total</span><b>${c.total}</b></div>
+  ${d.statuses.map(s=>`<div class="card tile"><span class="muted small">${esc(s.name)}</span><b style="color:${s.color}">${c.by[s.name]||0}</b></div>`).join('')}</div>
+  <div class="two">
+   <div class="card box"><h3>Progress</h3>
+    <div class="row" style="gap:18px;flex-wrap:wrap;align-items:flex-start">
+     <div class="ring" style="background:conic-gradient(${gradient})"><div><b>${pct}%</b><span class="muted small">closed</span></div></div>
+     <div class="grow" style="display:flex;flex-direction:column;gap:10px;min-width:200px">
+      ${stackBar(d,14)}
+      <div class="legend">${d.statuses.map(s=>`<span style="--c:${s.color}">${esc(s.name)} ${c.by[s.name]||0}</span>`).join('')}</div>
+      <div class="kv"><span>Document</span><span>${esc(d.title)}</span><span>Before</span><span>${esc(d.before.fileName)} · ${d.before.pages} pages</span>
+      <span>After</span><span>${d.after?esc(d.after.fileName)+' · '+d.after.pages+' pages':'not loaded yet'}</span>
+      <span>Review started</span><span>${fmtDate(d.created)}</span><span>Last saved</span><span>${d.saved?fmtDT(d.saved):'not saved yet'}${R.dirty?' (unsaved changes)':''}</span></div>
+     </div></div></div>
+   <div class="card box olist"><h3>Oldest comments not closed</h3>
+    ${open.length?open.map(x=>`<div class="row" data-oc="${x.id}">${numBadge(x)}<span class="grow small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.comment?esc(x.comment):'(no text)'}</span><span class="muted small">${daysSince(x.created)} d</span></div>`).join(''):'<span class="muted">Everything is closed. 🎉</span>'}
+    <button class="btn sm" style="align-self:flex-start" id="sum-table">See all in table</button></div>
+  </div>
+  <div class="card box"><h3>Comments per page</h3>
+   ${pages.length?pages.map(p=>{const cs=d.comments.filter(x=>x.page===p);return `<div class="pbar"><span>Page ${p}</span><div class="bar" style="height:12px">${d.statuses.map(s=>{const n=cs.filter(x=>x.status===s.name).length;return n?`<i style="width:${n/maxP*100}%;background:${s.color}"></i>`:'';}).join('')}</div><b>${cs.length}</b></div>`;}).join(''):'<span class="muted">No comments yet.</span>'}
+  </div>`;
+ $('#sum-table').onclick=()=>switchTab('table');
+ $$('[data-oc]').forEach(r=>r.onclick=()=>{const x=R.data.comments.find(y=>y.id===r.dataset.oc);if(x)focusOnComment(x);});
+}
+
+/* ---------------- Settings ---------------- */
+function renderSettings(){
+ const st=R?R.data.statuses:DEFAULT_STATUSES;
+ $('#set').innerHTML=`
+  <div class="row"><button class="icon-btn" data-go="back">${ic('back')}</button><h2>Settings</h2></div>
+  <div class="card set-sec"><h3>Theme</h3>
+   <div class="seg" style="align-self:flex-start" id="s-theme">${['device','light','dark'].map(t=>`<button data-th="${t}" class="${prefs.theme===t?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
+  <div class="card set-sec"><h3>People</h3>
+   <div class="grid2"><div class="field"><label>Your name (Employee)</label><input id="s-emp" placeholder="e.g. Ahmed" value="${esc(prefs.employee)}"></div>
+   <div class="field"><label>Manager name or title</label><input id="s-mgr" value="${esc(prefs.manager)}"></div></div>
+   <span class="muted small">Names are written into each comment and its history. Use “Marking as” on the Markup screen when the manager marks up himself.</span></div>
+  <div class="card set-sec"><h3>Status list ${R?'<span class="muted small">for this review</span>':''}</h3>
+   ${st.map((s,i)=>`<div class="stat-row"><span class="dot" style="background:${s.color}"></span><span class="grow">${esc(s.name)}</span>${i===0?'<span class="muted small">new comments start here</span>':''}${s.closed?'<span class="muted small">counts as closed</span>':''}${R&&!s.fixed?`<button class="icon-btn" data-delst="${i}" title="Remove">${ic('trash')}</button>`:''}</div>`).join('')}
+   ${R?`<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:none">
+    <div class="field"><label>Add a status</label><input id="s-newst" placeholder="e.g. Waiting for vendor"></div>
+    <div class="colors" id="s-colors">${STATUS_COLORS.map((c,i)=>`<button class="sw ${i===5?'on':''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="s-closed"> Counts as closed</label>
+    <button class="btn sm" style="align-self:flex-start" id="s-addst">${ic('plus')}Add status</button></div>`:'<span class="muted small">Open a review to change its status list. Each review keeps its own list in its data file.</span>'}
+  </div>
+  ${R?`<div class="card set-sec"><h3>Stamps <span class="muted small">for this review</span></h3>
+   <div class="field"><label>Stamp names, separated by commas</label><input id="s-stamps" value="${esc(R.data.stamps.join(', '))}"></div></div>
+   <div class="card set-sec"><h3>This review</h3>
+   <div class="kv"><span>Title</span><span>${esc(R.data.title)}</span><span>Last saved</span><span>${R.data.saved?fmtDT(R.data.saved):'not yet'}</span></div>
+   <div class="row" style="flex-wrap:wrap">
+    <button class="btn sm" id="s-backup">${ic('down')}Download data file (backup)</button>
+    ${R.isDemo?`<button class="btn sm" id="s-reset">Reset the demo</button>`:`<button class="btn sm danger" id="s-del">${ic('trash')}Delete this review</button>`}
+   </div></div>`:''}
+  <div class="card set-sec"><h3>Security</h3>
+   <span class="muted small">The app is locked with a 4-digit PIN. Five wrong tries lock it for 15 minutes. Forgot the PIN? Ask Claude to reset it, then choose a new one when the app opens.</span>
+   <button class="btn sm" style="align-self:flex-start" id="s-lock">${ic('lock')}Lock the app now</button></div>
+  <div class="muted small" style="text-align:center">${APP} · ${VERSION} · PDFs are kept in private storage</div>`;
+ $('#s-lock').onclick=async()=>{try{await api('logout');}catch(e){}setToken(null);showLock();};
+ $('#s-theme').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;prefs.theme=b.dataset.th;savePrefs();applyTheme();renderSettings();};
+ $('#s-emp').oninput=e=>{prefs.employee=e.target.value.trim();savePrefs();};
+ $('#s-mgr').oninput=e=>{prefs.manager=e.target.value.trim()||'Executive Manager';savePrefs();};
+ if(!R)return;
+ let pick=STATUS_COLORS[5];
+ $('#s-colors').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;pick=b.dataset.c;$$('#s-colors .sw').forEach(x=>x.classList.toggle('on',x===b));};
+ $('#s-addst').onclick=()=>{
+  const n=$('#s-newst').value.trim();if(!n)return toast('Type a status name');
+  if(R.data.statuses.some(s=>s.name.toLowerCase()===n.toLowerCase()))return toast('That status already exists');
+  R.data.statuses.push({name:n,color:pick,closed:$('#s-closed').checked,fixed:false});markDirty();renderSettings();toast('Status added');
+ };
+ $$('[data-delst]').forEach(b=>b.onclick=async()=>{
+  const s=R.data.statuses[+b.dataset.delst];const used=R.data.comments.filter(c=>c.status===s.name).length;
+  if(used)return alertDlg('This status is in use',`${used} comment${used>1?'s use':' uses'} “${esc(s.name)}”. Change them first.`);
+  R.data.statuses.splice(+b.dataset.delst,1);markDirty();renderSettings();
+ });
+ $('#s-stamps').onchange=e=>{R.data.stamps=e.target.value.split(',').map(x=>x.trim()).filter(Boolean);markDirty();};
+ $('#s-backup').onclick=()=>download(new Blob([JSON.stringify(R.data)],{type:'application/octet-stream'}),baseName(R.data.before.fileName)+'_Review_Data');
+ if($('#s-reset'))$('#s-reset').onclick=resetDemo;
+ if($('#s-del'))$('#s-del').onclick=async()=>{
+  const ok=await dialog({title:'Delete this review?',icon:'danger',body:`<span>This deletes <b>${esc(R.data.title)}</b>, its comments and its PDFs from the online storage. It cannot be undone.</span>`,buttons:[{label:'Cancel',value:false},{label:'Delete',value:true,pri:true,danger:true}],cancelValue:false});
+  if(!ok)return;
+  try{await api('delete',{id:R.id});R.dirty=false;R=null;toast('Review deleted');go('home');}catch(e){alertDlg('Could not delete',esc(errText(e)));}
+ };
+}
+
+/* ---------------- Exports ---------------- */
+$('#btn-save').onclick=()=>{if(R&&!R.dirty){toast('Everything is saved');return;}saveData();};
+$('#btn-ai').onclick=()=>runAgent();
+$('#btn-export').onclick=async()=>{
+ if(!R)return;
+ const v=await dialog({title:'Export',icon:'info',body:`
+  <button class="optrow" data-opt="pdf">${ic('file')}<span class="grow"><b>Marked-up PDF</b><br><span class="muted small">Copy of the PDF with every markup, stamp and number drawn on it</span></span></button>
+  <button class="optrow" data-opt="xlsx">${ic('down')}<span class="grow"><b>Comments table (Excel)</b><br><span class="muted small">All comments with status, action taken and dates</span></span></button>
+  <button class="optrow" data-opt="sheet">${ic('file')}<span class="grow"><b>Comment sheet PDF</b><br><span class="muted small">Summary and table, ready to send to the manager</span></span></button>`,
+  buttons:[{label:'Close',value:null}]});
+ if(v==='pdf')exportMarked();else if(v==='xlsx')exportXlsx();else if(v==='sheet')exportSheet();
+};
+function hexRgb(h){const {rgb}=PDFLib;h=h.replace('#','');return rgb(parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255);}
+function safeFor(font){
+ const cache=new Map();
+ return s=>Array.from(String(s??'')).map(ch=>{
+  if(ch==='\t')return ' ';
+  if(ch==='\n')return '\n';
+  if(cache.has(ch))return cache.get(ch);
+  let ok=ch;try{font.encodeText(ch);}catch(e){ok='?';}cache.set(ch,ok);return ok;}).join('');
+}
+async function exportMarked(){
+ if(!window.PDFLib)return alertDlg('Export not available','The PDF tools did not load.');
+ busy('Making the marked-up PDF…');
+ try{
+  const {PDFDocument,StandardFonts,degrees,LineCapStyle,BlendMode}=PDFLib;
+  const pdf=await PDFDocument.load(R.before.bytes,{ignoreEncryption:true});
+  const font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold);
+  const sf=safeFor(font),sb=safeFor(bold);
+  const pages=pdf.getPages();
+  for(let n=1;n<=pages.length&&n<=R.before.doc.numPages;n++){
+   const cs=R.data.comments.filter(c=>c.page===n),ss=R.data.stampMarks.filter(m=>m.page===n);
+   if(!cs.length&&!ss.length)continue;
+   const info=await pageInfo(R.before.doc,n),vp=info.vp,rot=((info.page.rotate||0)%360+360)%360,pg=pages[n-1];
+   const T=(x,y)=>vp.convertToPdfPoint(x,y);
+   const drawPrims=prims=>{for(const p of prims){
+    if(p.t==='path'){
+     const d=p.pts.map((q,i)=>{const [X,Y]=T(q[0],q[1]);return (i?'L':'M')+X.toFixed(2)+' '+(-Y).toFixed(2);}).join(' ')+(p.closed?' Z':'');
+     const col=hexRgb(p.color);
+     const o={x:0,y:0,borderColor:col,borderWidth:p.w,borderLineCap:LineCapStyle.Round,borderOpacity:p.opacity??1};
+     if(p.hl)o.blendMode=BlendMode.Multiply;
+     if(p.fill){o.color=col;o.opacity=p.opacity??1;}else if(p.fillColor)o.color=hexRgb(p.fillColor);
+     pg.drawSvgPath(d,o);
+    }else{
+     const [X,Y]=T(p.x,p.y);const f=p.bold?bold:font;
+     pg.drawText((p.bold?sb:sf)(p.text),{x:X,y:Y,size:p.size,font:f,color:hexRgb(p.color),rotate:degrees(rot)});
+    }}};
+   const W=info.W,H=info.H;
+   ss.forEach(m=>drawPrims(stampGeom(m,W,H)));
+   cs.filter(c=>c.kind!=='pin').forEach(c=>drawPrims(geom(c,W,H)));
+   cs.forEach(c=>{
+    const [ax,ay]=anchor(c,W,H),[X,Y]=T(ax,ay),col=hexRgb(stInfo(c.status).color);
+    pg.drawCircle({x:X,y:Y,size:9,color:col,borderColor:hexRgb('#ffffff'),borderWidth:1.5});
+    const t=String(c.no),tw=bold.widthOfTextAtSize(t,9),[tx,ty]=T(ax-tw/2,ay+3.2);
+    pg.drawText(t,{x:tx,y:ty,size:9,font:bold,color:hexRgb('#ffffff'),rotate:degrees(rot)});
+   });
+  }
+  const out=await pdf.save();
+  download(new Blob([out],{type:'application/pdf'}),baseName(R.data.before.fileName)+'_Marked-up.pdf');
+  toast('Marked-up PDF downloaded');
+ }catch(e){console.warn(e);alertDlg('Could not make the marked-up PDF',esc(e.message||String(e)));}
+ finally{busy(false);}
+}
+function wrapText(text,font,size,width){
+ const out=[];
+ String(text||'').split('\n').forEach(par=>{
+  const words=par.split(/\s+/);let line='';
+  const push=w=>{while(font.widthOfTextAtSize(w,size)>width&&w.length>1){let i=w.length;while(i>1&&font.widthOfTextAtSize(w.slice(0,i),size)>width)i--;out.push(w.slice(0,i));w=w.slice(i);}return w;};
+  words.forEach(w=>{const t=line?line+' '+w:w;if(font.widthOfTextAtSize(t,size)<=width)line=t;else{if(line)out.push(line);line=push(w);}});
+  out.push(line);
+ });
+ return out;
+}
+async function exportSheet(){
+ if(!window.PDFLib)return alertDlg('Export not available','The PDF tools did not load.');
+ busy('Making the comment sheet…');
+ try{
+  const {PDFDocument,StandardFonts,rgb}=PDFLib;
+  const pdf=await PDFDocument.create();
+  const font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold);
+  const sf=safeFor(font),sb=safeFor(bold);
+  const PW=842,PH=595,M=30,FS=8.5,LH=10.5;
+  const cols=[['No.',44],['Page',32],['Comment',232],['Status',88],['Action taken',200],['Marked by',74],['Recorded',56],['Closed',56]];
+  const d=R.data,c=counts(d),ink=rgb(.1,.11,.14),mut=rgb(.4,.44,.5),line=rgb(.86,.88,.9);
+  let page,y;
+  const header=()=>{page.drawRectangle({x:M,y:y-18,width:PW-2*M,height:18,color:rgb(.91,.93,.99)});let x=M;cols.forEach(([t,w])=>{page.drawText(t,{x:x+4,y:y-12.5,size:8.5,font:bold,color:ink});x+=w;});y-=18;};
+  const newPage=first=>{page=pdf.addPage([PW,PH]);y=PH-M;
+   if(first){
+    page.drawText('Comment Sheet',{x:M,y:y-16,size:18,font:bold,color:ink});y-=26;
+    page.drawText(sb(d.title),{x:M,y:y-11,size:11,font:bold,color:ink});y-=18;
+    const info=[['Before',d.before.fileName+' ('+d.before.pages+' pages)'],['After',d.after?d.after.fileName+' ('+d.after.pages+' pages)':'not loaded'],['Comments from',prefs.manager||'Executive Manager'],['Printed',fmtDT(nowISO())]];
+    info.forEach(([k,v])=>{page.drawText(k+':',{x:M,y:y-9,size:9,font:bold,color:mut});page.drawText(sf(v),{x:M+80,y:y-9,size:9,font,color:ink});y-=13;});
+    y-=6;let x=M;
+    page.drawText('Total '+c.total,{x,y:y-10,size:10,font:bold,color:ink});x+=70;
+    d.statuses.forEach(s=>{const t=sf(s.name+' '+(c.by[s.name]||0));page.drawCircle({x:x+4,y:y-6.5,size:4,color:hexRgb(s.color)});page.drawText(t,{x:x+12,y:y-10,size:10,font,color:ink});x+=font.widthOfTextAtSize(t,10)+28;});
+    page.drawText(`${c.total?Math.round(c.closed/c.total*100):0}% closed`,{x,y:y-10,size:10,font:bold,color:ink});
+    y-=26;
+   }else{page.drawText(sb(d.title)+'  (continued)',{x:M,y:y-10,size:9,font:bold,color:mut});y-=18;}
+   header();
+  };
+  newPage(true);
+  const rows=sortedComments();
+  if(!rows.length){page.drawText('No comments recorded.',{x:M+4,y:y-14,size:10,font,color:mut});}
+  rows.forEach(r=>{
+   const cells=[cNo(r),String(r.page),r.comment||'—',r.status,r.action||'—',whoText(r),ymd(r.created),r.closed?ymd(r.closed):'—'];
+   const lines=cells.map((t,i)=>wrapText(sf(t),font,FS,cols[i][1]-8));
+   const h=Math.max(...lines.map(l=>l.length))*LH+8;
+   if(y-h<M+16)newPage(false);
+   let x=M;
+   lines.forEach((ls,i)=>{
+    if(i===0){page.drawRectangle({x:x+3,y:y-15,width:36,height:12,color:hexRgb(stInfo(r.status).color)});page.drawText(ls[0],{x:x+7,y:y-12,size:8,font:bold,color:rgb(1,1,1)});}
+    else if(i===3){page.drawCircle({x:x+7,y:y-9.5,size:3.5,color:hexRgb(stInfo(r.status).color)});ls.forEach((l,j)=>page.drawText(l,{x:x+14,y:y-12-j*LH,size:FS,font:bold,color:ink}));}
+    else ls.forEach((l,j)=>page.drawText(l,{x:x+4,y:y-12-j*LH,size:FS,font,color:ink}));
+    x+=cols[i][1];
+   });
+   y-=h;page.drawLine({start:{x:M,y},end:{x:PW-M,y},thickness:.6,color:line});
+  });
+  const all=pdf.getPages();
+  all.forEach((p,i)=>p.drawText(`${APP} · Page ${i+1} of ${all.length}`,{x:M,y:14,size:7.5,font,color:mut}));
+  const out=await pdf.save();
+  download(new Blob([out],{type:'application/pdf'}),baseName(d.before.fileName)+'_Comment_Sheet.pdf');
+  toast('Comment sheet downloaded');
+ }catch(e){console.warn(e);alertDlg('Could not make the comment sheet',esc(e.message||String(e)));}
+ finally{busy(false);}
+}
+
+/* Excel (.xlsx) writer: plain zip, no outside library */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipFiles(files){
+ const enc=new TextEncoder(),parts=[],central=[];let off=0;
+ const d=new Date(),time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+ files.forEach(f=>{
+  const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,time,true);h.setUint16(12,date,true);
+  h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+  parts.push(new Uint8Array(h.buffer),name,data);
+  const c=new DataView(new ArrayBuffer(46));
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,time,true);c.setUint16(14,date,true);
+  c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint16(30,0,true);c.setUint16(32,0,true);
+  c.setUint16(34,0,true);c.setUint16(36,0,true);c.setUint32(38,0,true);c.setUint32(42,off,true);
+  central.push(new Uint8Array(c.buffer),name);
+  off+=30+name.length+data.length;
+ });
+ const cdSize=central.reduce((s,a)=>s+a.length,0);
+ const e=new DataView(new ArrayBuffer(22));
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xesc=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+function exportXlsx(){
+ const head=['No.','Page','Comment','From','Marked by','Recorded by','Date recorded','Status','Action taken','Date closed','Days open'];
+ const widths=[9,7,60,20,12,18,14,18,50,14,10];
+ const rows=sortedComments().map(c=>[cNo(c),c.page,c.comment||'',c.from||'',c.markedBy||'',c.recordedBy||'',ymd(c.created),c.status,c.action||'',c.closed?ymd(c.closed):'',isClosed(c)?'':daysSince(c.created)]);
+ const cell=(v,r,ci,s)=>{const ref=colL(ci)+r;if(typeof v==='number')return `<c r="${ref}"${s?` s="${s}"`:''}><v>${v}</v></c>`;return `<c r="${ref}" t="inlineStr"${s?` s="${s}"`:''}><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;};
+ let sd=`<row r="1">${head.map((h,i)=>cell(h,1,i,1)).join('')}</row>`;
+ rows.forEach((r,ri)=>{sd+=`<row r="${ri+2}">${r.map((v,ci)=>v===''?'':cell(v,ri+2,ci,2)).join('')}</row>`;});
+ const last=colL(head.length-1)+(rows.length+1);
+ const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`;
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEFC"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ const files=[
+  {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+  {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+  {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Comments" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Comments!$A$1:$${colL(head.length-1)}$${rows.length+1}</definedName></definedNames></workbook>`},
+  {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+  {name:'xl/worksheets/sheet1.xml',data:sheet},
+  {name:'xl/styles.xml',data:styles}];
+ download(zipFiles(files),baseName(R.data.before.fileName)+'_Comments.xlsx');
+ toast('Excel file downloaded');
+}
+
+/* ---------------- AI agent ---------------- */
+async function commentContext(c){
+ try{
+  const info=await pageInfo(R.before.doc,c.page),tc=await info.page.getTextContent(),b=mBox(c,info.W,info.H),near=[];
+  for(const it of tc.items){
+   if(!it.str||!it.str.trim())continue;
+   const [x,y]=info.vp.convertToViewportPoint(it.transform[4],it.transform[5]);
+   if(x>=b.x0-220&&x<=b.x1+40&&y>=b.y0-30&&y<=b.y1+30)near.push(it.str);
+  }
+  return near.join(' ').replace(/\s+/g,' ').trim().slice(0,500);
+ }catch(e){return '';}
+}
+async function docText(){
+ let out='';const doc=R.before.doc;
+ for(let n=1;n<=Math.min(doc.numPages,4)&&out.length<5000;n++){
+  try{const {page}=await pageInfo(doc,n);const tc=await page.getTextContent();out+=`[Page ${n}] `+tc.items.map(i=>i.str).join(' ').replace(/\s+/g,' ')+'\n';}catch(e){}
+ }
+ return out.slice(0,6000);
+}
+async function runAgent(){
+ if(!R)return;
+ const open=sortedComments().filter(c=>!isClosed(c));
+ if(!open.length){alertDlg('Nothing to rectify','All comments are already closed.','info');return;}
+ const demo=!!(R.isDemo&&R.data.demo&&R.data.demo.source);
+ const src0=demo?(R.data.demo.sourceAfter||R.data.demo.source):null;
+ const nextRev=demo?String((parseInt(src0.rev,10)||0)+1):'';
+ const n=open.length,pl=n>1?'s':'';
+ const ok=await dialog({title:'AI agent',icon:'info',body:demo
+  ?`<span>The agent acts as the employee. It reads the <b>${n} open comment${pl}</b> from the Executive Manager, edits the datasheet to rectify them, and issues <b>Rev ${nextRev}</b> as the After copy. It writes what it did on each comment and sets its status.</span><span class="muted small">Uses your Claude API key (Claude Sonnet 5.5). Takes about 20 to 60 seconds.</span>`
+  :`<span>The agent reads the <b>${n} open comment${pl}</b> and the text around each markup, then writes a response and a proposed fix for each one.</span><span class="muted small">It cannot change your PDF: after you fix the document, load the corrected PDF in Before / After. Uses your Claude API key (Claude Sonnet 5.5).</span>`,
+  buttons:[{label:'Cancel',value:false},{label:'Run the agent',value:true,pri:true}],cancelValue:false});
+ if(!ok)return;
+ await saveData();
+ const rv=R,m=$('#modal');
+ m.innerHTML=`<div class="dlg card"><div class="row"><div class="ic">${ic('spark')}</div><h3 class="grow">AI agent at work</h3></div>
+  <div class="dlg-body" id="ag-body">${open.map(c=>`<div class="agent-row" data-ag="${c.no}">${numBadge(c)}<div class="grow txt">${esc(c.comment||'(no text)')}<div class="muted small" data-agst>Waiting…</div></div></div>`).join('')}</div>
+  <div class="row"><span class="spin"></span><span class="muted small" id="ag-msg">Reading the comments…</span></div></div>`;
+ m.classList.remove('hide');m.onclick=null;dlgResolve=null;
+ let i=0;
+ const tick=setInterval(()=>{
+  const rows=$$('#ag-body [data-ag]');
+  if(i<rows.length){rows.forEach((r,j)=>{$('[data-agst]',r).textContent=j<i?'Reviewed':j===i?'Working on it…':'Waiting…';});rows[i].scrollIntoView({block:'nearest'});$('#ag-msg').textContent=`Working on ${cNo(open[i])}…`;i++;}
+  else{rows.forEach(r=>{$('[data-agst]',r).textContent='Reviewed';});$('#ag-msg').textContent=demo?'Writing the corrections…':'Writing the responses…';}
+ },1800);
+ let res;
+ try{
+  const comments=[];
+  for(const c of open)comments.push({no:c.no,page:c.page,kind:c.kind,comment:c.comment,context:await commentContext(c)});
+  const body={comments,doc_title:rv.data.title};
+  if(demo){const mod=await import('./demo-doc.js');body.fields=mod.fieldList(src0);}else body.page_text=await docText();
+  res=await api('ai',body);
+ }catch(e){clearInterval(tick);m.classList.add('hide');m.innerHTML='';if(e.message!=='auth')alertDlg('The agent could not finish',esc(errText(e)));return;}
+ clearInterval(tick);
+ if(R!==rv){m.classList.add('hide');m.innerHTML='';return;}
+ $('#ag-msg').textContent=demo?`Issuing Rev ${nextRev}…`:'Saving the responses…';
+ snap();
+ const byNo=new Map(rv.data.comments.map(c=>[c.no,c]));
+ for(const r of res.responses){
+  const c=byNo.get(r.no);if(!c||isClosed(c))continue;
+  c.action=r.action;
+  c.history.push({t:nowISO(),by:'AI agent',what:'Action taken written'});
+  if(statuses().some(s=>s.name===r.status))setStatus(c,r.status,'AI agent',true);
+ }
+ let afterMsg='';
+ if(demo){
+  try{
+   const mod=await import('./demo-doc.js');
+   const {src,applied}=mod.applyEdits(src0,res.edits);
+   src.rev=nextRev;src.date=ymd(nowISO());
+   src.revisions=[...src.revisions,{rev:nextRev,date:src.date,desc:'Revised per Executive Manager comments'}];
+   const {bytes,anchors}=await mod.renderDatasheet(PDFLib,src);
+   const name=`Pump_Datasheet_Rev${nextRev}.pdf`;
+   const j=await api('after_upload',{id:rv.id,file_name:name});await putFile(j.upload_url,bytes);
+   const doc=await openPdfBytes(bytes);
+   rv.after={name,size:bytes.length,bytes,doc,fp:(doc.fingerprints&&doc.fingerprints[0])||''};
+   rv.data.after={fileName:name,size:bytes.length,pages:doc.numPages,fingerprint:rv.after.fp,loaded:nowISO()};
+   rv.data.demo.sourceAfter=src;rv.data.demo.afterAnchors=anchors;rv.data.demo.lastRun={t:nowISO(),applied,summary:res.summary};
+   afterMsg=`<span>Issued <b>${esc(name)}</b> with ${applied.length} change${applied.length===1?'':'s'} to the datasheet.</span>`;
+  }catch(e){console.warn(e);afterMsg=`<span class="muted">The responses are saved, but the revised PDF could not be made (${esc(errText(e))}).</span>`;}
+ }
+ markDirty();await saveData();
+ renderHeader();
+ if(ui.tab==='markup'){renderOverlay();renderPanel();renderThumbBadges();}else switchTab(ui.tab,true);
+ const rows=res.responses.map(r=>{const c=byNo.get(r.no);return c?`<div class="agent-row">${numBadge(c)}<div class="grow txt"><div>${stChip(c.status)}</div><div style="margin-top:4px">${esc(r.action)}</div></div></div>`:'';}).join('');
+ const v=await dialog({title:'The agent has finished',icon:'info',
+  body:`${res.summary?`<span><b>${esc(res.summary)}</b></span>`:''}${afterMsg}<div>${rows}</div><span class="muted small">Each comment's history shows “AI agent”. You can still change any status or action.</span>`,
+  buttons:[{label:'Close',value:'close'},rv.after?{label:'See Before / After',value:'cmp',pri:true}:{label:'See the table',value:'tbl',pri:true}],cancelValue:'close'});
+ if(v==='cmp'){ui.cmpIdx=0;ui.cmpPage=1;switchTab('compare');}else if(v==='tbl')switchTab('table');
+}
+
+/* ---------------- Keyboard ---------------- */
+document.addEventListener('keydown',e=>{
+ if(!$('#modal').classList.contains('hide')){if(e.key==='Escape'&&dlgResolve)dlgResolve();return;}
+ if(ui.screen!=='review')return;
+ const typing=e.target.closest('input,textarea,select');
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveData();return;}
+ if(typing)return;
+ if(ui.tab!=='markup')return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return;}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return;}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const map={v:'select',p:'pen',h:'hl',r:'rect',o:'ellipse',a:'arrow',l:'line',c:'cloud',t:'text',n:'pin',s:'stamp',e:'eraser'};
+ const k=e.key.toLowerCase();
+ if(map[k]){setTool(map[k]);return;}
+ if((e.key==='Delete'||e.key==='Backspace')&&ui.sel){e.preventDefault();if(ui.sel.type==='c')deleteComment(ui.sel.id);else deleteStamp(ui.sel.id);return;}
+ if(e.key==='Escape'&&ui.sel){ui.sel=null;renderOverlay();renderPanel();return;}
+ if(e.key==='PageDown'||e.key==='ArrowRight'&&e.target===document.body){showPage(ui.page+1);}
+ if(e.key==='PageUp'||e.key==='ArrowLeft'&&e.target===document.body){showPage(ui.page-1);}
+});
+let rzT=null;
+window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(ui.screen!=='review')return;if(ui.tab==='markup')renderMain();if(ui.tab==='compare')renderCompare();},200);});
+
+/* ---------------- Start ---------------- */
+renderToolbar();updUndo();
+initPdfjs().catch(e=>{console.warn(e);alertDlg('PDF reader did not start','This browser could not start the PDF reader. Try the latest Microsoft Edge or Google Chrome.');});
+(async()=>{if(!token){showLock();return;}go('home');})();
+window.__pmrt={get R(){return R;},ui};
+</script>
+</body>
+</html>
