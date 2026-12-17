@@ -484,7 +484,7 @@ details.more summary::-webkit-details-marker{display:none}
 
 <script type="module">
 'use strict';
-const VERSION='V7';
+const VERSION='V8';
 const API='https://bhfgwlkzkbwcwyoypwhy.supabase.co/functions/v1/pdf-review';
 const APP='PDF Markup Review Tracker'; // internal data id, kept so saved reviews still open
 const NAME='Document Comment Log';
@@ -750,6 +750,7 @@ function drawDots(){$$('#lk-dots span').forEach((d,i)=>d.classList.toggle('on',i
 function lkMsg(t,err){const m=$('#lk-msg');m.textContent=t;m.classList.toggle('err',!!err);}
 function lkShake(t){lkMsg(t,true);$('#lk-dots').classList.add('shake');setTimeout(()=>{$('#lk-dots').classList.remove('shake');lk.buf='';drawDots();},350);}
 async function showLock(){
+ if(dlgResolve)dlgResolve();maybeWelcome.shown=false;if(typeof tourEnd==='function'&&TOUR)tourEnd();
  R=null;go('lock');lk.buf='';lk.first='';drawDots();lkMsg('Checking…');
  try{const j=await api('status');lk.mode=j.has_pin?'login':'setup1';}
  catch(e){lkMsg(errText(e),true);lk.mode='login';return;}
@@ -2189,7 +2190,11 @@ window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(u
 /* ---------------- Start ---------------- */
 renderToolbar();updUndo();
 initPdfjs().catch(e=>{console.warn(e);alertDlg('PDF reader did not start','This browser could not start the PDF reader. Try the latest Microsoft Edge or Google Chrome.');});
-(async()=>{if(!token){showLock();return;}go('home');setTimeout(()=>{if(ui.screen==='home')maybeWelcome();},600);})();
+(async()=>{
+ if(!token){showLock();return;}
+ try{const j=await api('list');reviews=j.reviews;}catch(e){if(e.message==='auth')return;}
+ go('home');maybeWelcome();
+})();
 window.__pmrt={get R(){return R;},ui,get PL(){return PL;}};
 </script>
 </body>
