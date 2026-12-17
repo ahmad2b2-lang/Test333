@@ -326,6 +326,7 @@ details.more summary::-webkit-details-marker{display:none}
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></symbol>
   <symbol id="i-skip" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
  </defs>
 </svg>
@@ -420,6 +421,8 @@ details.more summary::-webkit-details-marker{display:none}
       <span class="lbl" id="zm-lbl">100%</span>
       <button class="icon-btn" id="zm-in" title="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button>
       <button class="icon-btn" id="zm-fit" title="Fit width"><svg class="i"><use href="#i-fit"/></svg></button>
+      <span class="sep"></span>
+      <button class="icon-btn on" id="tg-notes" title="Show or hide the comment notes"><svg class="i"><use href="#i-chat"/></svg></button>
      </div>
     </div>
     <aside class="panel">
@@ -481,7 +484,7 @@ details.more summary::-webkit-details-marker{display:none}
 
 <script type="module">
 'use strict';
-const VERSION='V5';
+const VERSION='V6';
 const API='https://bhfgwlkzkbwcwyoypwhy.supabase.co/functions/v1/pdf-review';
 const APP='PDF Markup Review Tracker';
 const $=(s,r=document)=>r.querySelector(s);
@@ -530,7 +533,7 @@ const RESIZABLE=['pen','hl','line','arrow','rect','ellipse','cloud'];
 let R=null;            // current review
 let reviews=[];        // list from the server
 const ui={screen:'',prevScreen:'home',tab:'markup',page:1,zoom:1,tool:'select',role:'employee',sel:null,pf:'page',
- tq:'',tst:'all',tpg:'all',cmpPage:1,cmpIdx:0,cmpZoom:1,cmpPins:true,cmpMarks:false};
+ tq:'',tst:'all',tpg:'all',cmpPage:1,cmpIdx:0,cmpZoom:1,cmpPins:true,cmpMarks:false,notes:true};
 let cur={W:600,H:800,scale:1,k:1,page:1};
 
 /* ---------------- PDF.js (embedded, offline) ---------------- */
@@ -975,6 +978,25 @@ function badgeSvg(c,W,H,k,o={}){
  else s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="#fff" stroke-width="${2*k}"/><text x="${x}" y="${y+4*k}" font-size="${11*k}" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" fill="#fff">${c.no}</text>`;
  return s+'</g>';
 }
+// Comment notes: the manager's words in a small note beside each number
+function wrapChars(t,n,max){const out=[];let line='';for(const w of String(t).split(/\s+/).filter(Boolean)){const x=line?line+' '+w:w;if(x.length<=n||!line)line=x;else{out.push(line);line=w;if(out.length===max)break;}}if(out.length<max&&line)out.push(line);if(out.length===max&&String(t).length>out.join(' ').length)out[max-1]=out[max-1].replace(/.{0,2}$/,'')+'…';return out.slice(0,max);}
+function notesSvg(page,W,H,k,selId){
+ const pw=W/k,wpx=Math.max(118,Math.min(200,pw*0.34)),fs=(pw<500?10:11.5)*k,lh=fs*1.3,w=wpx*k,pad=(pw<500?6:8)*k,placed=[];let s='';
+ const list=R.data.comments.filter(c=>c.page===page&&c.comment&&c.comment.trim()).sort((a,b)=>anchor(a,W,H)[1]-anchor(b,W,H)[1]);
+ for(const c of list){
+  const [ax,ay]=anchor(c,W,H),lines=wrapChars(c.comment,Math.floor(w/(fs*0.53))-1,3),h=lines.length*lh+pad*1.6;
+  let x=ax+16*k,y=ay-12*k;if(x+w>W-4*k)x=ax-16*k-w;if(x<4*k)x=4*k;
+  for(let tries=0;tries<12;tries++){const hit=placed.find(r=>x<r.x+r.w&&x+w>r.x&&y<r.y+r.h+4*k&&y+h+4*k>r.y);if(!hit)break;y=hit.y+hit.h+6*k;}
+  if(y+h>H-2*k)y=Math.max(2*k,H-2*k-h);
+  placed.push({x,y,w,h});
+  const col=stInfo(c.status).color,on=c.id===selId;
+  s+=`<g data-id="${c.id}" data-note="1" style="cursor:pointer"><line x1="${ax}" y1="${ay}" x2="${x<ax?x+w:x}" y2="${Math.min(Math.max(ay,y+6*k),y+h-6*k)}" stroke="${col}" stroke-width="${1.2*k}" stroke-dasharray="${3*k} ${2*k}"/>
+   <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${7*k}" fill="${on?'#eef3ff':'#fffdf3'}" fill-opacity=".97" stroke="${on?'#2456d3':col}" stroke-width="${(on?2:1.2)*k}"/>
+   <rect x="${x}" y="${y}" width="${4*k}" height="${h}" rx="${2*k}" fill="${col}"/>
+   ${lines.map((l,i)=>`<text x="${x+pad+2*k}" y="${y+pad*0.8+fs+i*lh}" font-size="${fs}" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" fill="#1a1d23">${esc(l)}</text>`).join('')}</g>`;
+ }
+ return s;
+}
 function overlayContent(page,W,H,k,o={}){
  let s='';
  if(o.marks!==false){
@@ -982,6 +1004,7 @@ function overlayContent(page,W,H,k,o={}){
   for(const c of R.data.comments.filter(c=>c.page===page&&c.kind!=='pin')){const g=geom(c,W,H);s+=`<g data-id="${c.id}">${primsSvg(g)}${o.hit?hitSvg(g,k):''}</g>`;}
  }
  if(o.sel)s+=o.sel;
+ if(o.notes)s+=notesSvg(page,W,H,k,o.ring);
  if(o.pins!==false){
   if(o.remap)for(const c of R.data.comments){const at=o.remap(c,W,H);if(at&&at.page===page)s+=badgeSvg(c,W,H,k,{ring:o.ring===c.id,ghost:o.ghost,at:at.xy});}
   else for(const c of R.data.comments.filter(c=>c.page===page))s+=badgeSvg(c,W,H,k,{ring:o.ring===c.id,ghost:o.ghost});
@@ -1024,7 +1047,7 @@ function selSvg(){
 let tempSvg='';
 function renderOverlay(){
  if(!R)return;
- ovl.innerHTML=overlayContent(cur.page,cur.W,cur.H,cur.k,{hit:true,sel:selSvg(),ring:ui.sel&&ui.sel.type==='c'?ui.sel.id:null})+tempSvg;
+ ovl.innerHTML=overlayContent(cur.page,cur.W,cur.H,cur.k,{hit:true,sel:selSvg(),ring:ui.sel&&ui.sel.type==='c'?ui.sel.id:null,notes:ui.notes})+tempSvg;
  ovl.setAttribute('class','ovl '+(ui.tool==='select'?'t-select':ui.tool==='eraser'?'t-eraser':'t-draw'));
 }
 async function showPage(n){
@@ -1039,6 +1062,7 @@ $('#pg-next').onclick=()=>showPage(ui.page+1);
 $('#zm-in').onclick=()=>setZoom(ui.zoom*1.25);
 $('#zm-out').onclick=()=>setZoom(ui.zoom/1.25);
 $('#zm-fit').onclick=()=>setZoom(1);
+$('#tg-notes').onclick=()=>{ui.notes=!ui.notes;$('#tg-notes').classList.toggle('on',ui.notes);renderOverlay();toast(ui.notes?'Comment notes shown':'Comment notes hidden');};
 let wheelT=null;
 pscroll.addEventListener('wheel',e=>{
  if(!e.ctrlKey)return;e.preventDefault();
@@ -1878,7 +1902,7 @@ let TOUR=null;
 const TOUR_STEPS=[
  {tab:'markup',target:'#page',title:'The reviewed document',
   prep:()=>{sheet(false);ui.sel=null;setTool('select');renderOverlay();renderPanel();},
-  text:()=>'A 5-slide deck your manager marked up. Each red number is a comment.'},
+  text:()=>'A 5-slide deck your manager marked up. His comments are in the notes.'},
  {tab:'markup',target:'.panel',title:'Every mark has a comment',
   prep:()=>{const c=sortedComments()[0];if(c){ui.sel={type:'c',id:c.id};renderOverlay();renderPanel(true);}if(isPhone())sheet(true);},
   text:()=>'Tap a number to read the comment and set its status.'},
@@ -1907,7 +1931,12 @@ async function startTour(){
  let d=reviews.find(r=>r.is_demo);
  if(!d){await loadList();d=reviews.find(r=>r.is_demo);}
  if(!d)return;
- if(!(R&&R.isDemo&&ui.screen==='review'))await openReviewById(d.id,{quiet:true});
+ if(R&&R.isDemo){R.dirty=false;clearTimeout(saveT);R=null;}
+ busy('Preparing the demo…');
+ try{await api('demo_reset');}catch(e){busy(false);if(e.message!=='auth')alertDlg('Could not start the demo',esc(errText(e)));return;}
+ busy(false);
+ ui.notes=true;$('#tg-notes').classList.add('on');
+ ui.screen='';await openReviewById(d.id,{quiet:true});
  if(!(R&&R.isDemo))return;
  TOUR={i:0};tourShow();
 }
