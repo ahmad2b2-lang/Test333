@@ -124,13 +124,25 @@ h2{font-size:18px}h3{font-size:15px}
 .cc .txt{font-size:13px;white-space:pre-wrap;word-break:break-word}
 .hist{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px;border-top:1px dashed var(--line);padding-top:6px}
 .who{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+/* Phone: the PDF is the only thing that scrolls; comments live in a bottom sheet */
+.sheet-handle{display:none}
 @media (max-width:900px){
- .mk{display:flex;flex-direction:column;overflow:auto}
- .toolbar{flex:none;position:sticky;top:0;z-index:3}
+ .mk{display:flex;flex-direction:column;overflow:hidden;overflow:clip;position:relative}
+ .toolbar{flex:none}
  .thumbs{display:none}
- .canvaswrap{flex:none;height:62dvh}
- .panel{border-left:0;border-top:1px solid var(--line);flex:none}
- .clist{overflow:visible}
+ .canvaswrap{flex:1;min-height:0;padding-bottom:58px}
+ .pagescroll{padding:8px;overscroll-behavior:contain}
+ .floatbar{margin:4px auto}
+ .panel{position:absolute;left:0;right:0;bottom:0;z-index:6;border-left:0;border:1px solid var(--line);border-radius:16px 16px 0 0;
+  box-shadow:0 -6px 24px rgba(0,0,0,.18);height:66%;transform:translateY(calc(100% - 58px));transition:transform .25s ease}
+ .mk.sheet-open .panel{transform:none}
+ .sheet-handle{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-height:58px;padding:6px 14px 8px;border:0;background:transparent;color:var(--ink);cursor:pointer;flex:none}
+ .sheet-handle .grab{width:40px;height:5px;border-radius:3px;background:var(--line)}
+ .sheet-handle .lbl{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;max-width:100%}
+ .sheet-handle .lbl span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .panel-head{padding-top:0}
+ .panel-head .row{display:none}
+ .clist{overflow:auto;overscroll-behavior:contain}
 }
 
 /* Table */
@@ -370,6 +382,7 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
      </div>
     </div>
     <aside class="panel">
+     <button class="sheet-handle" id="sheet-tg"><span class="grab"></span><span class="lbl" id="sheet-lbl">Comments</span></button>
      <div class="panel-head">
       <div class="row"><h3 class="grow">Comments <span class="muted" id="p-count"></span></h3></div>
       <div class="chips" id="p-chips">
@@ -752,7 +765,7 @@ function openReview(rv){
  ui.page=1;ui.zoom=1;ui.sel=null;ui.tab='markup';ui.cmpPage=1;ui.cmpIdx=0;ui.cmpZoom=1;ui.pf='page';
  ui.tq='';ui.tst='all';ui.tpg='all';$('#t-q').value='';
  setSaveState(rv.dirty?'unsaved':'saved');
- buildThumbs();renderHeader();updUndo();
+ $('.mk').classList.remove('sheet-open');buildThumbs();renderHeader();updUndo();
  ui.screen='';go('review');
 }
 function switchTab(t,force){
@@ -1080,6 +1093,7 @@ ovl.addEventListener('pointerdown',e=>{
    renderOverlay();if(hitId)renderPanel(true);return;
   }
   if(ui.sel){ui.sel=null;renderOverlay();renderPanel();}
+  if(isPhone())sheet(false);
   drag={mode:'pan',x:e.clientX,y:e.clientY,sl:pscroll.scrollLeft,st:pscroll.scrollTop};return;
  }
  if(t==='eraser'){
@@ -1169,6 +1183,7 @@ function addComment(kind,ptsUnits,extra={}){
  ui.sel={type:'c',id:c.id};
  if(ui.pf==='closed')ui.pf='page';
  markDirty();renderOverlay();renderPanel();renderThumbBadges();
+ if(isPhone())sheet(true);
  setTimeout(()=>{const ta=$(`[data-card="${c.id}"] [data-f=comment]`);if(ta){ta.focus();if(c.kind==='text')ta.select();}},40);
  return c;
 }
@@ -1183,6 +1198,15 @@ async function deleteComment(id){
 function deleteStamp(id){snap();R.data.stampMarks=R.data.stampMarks.filter(m=>m.id!==id);if(ui.sel&&ui.sel.id===id)ui.sel=null;markDirty();renderOverlay();toast('Stamp removed');}
 
 /* ---------------- Comments panel ---------------- */
+const isPhone=()=>matchMedia('(max-width:900px)').matches;
+function sheet(open){$('.mk').classList.toggle('sheet-open',!!open);renderSheetLbl();}
+function renderSheetLbl(){
+ if(!R)return;const open=$('.mk').classList.contains('sheet-open');
+ const c=ui.sel&&ui.sel.type==='c'?R.data.comments.find(x=>x.id===ui.sel.id):null;
+ $('#sheet-lbl').innerHTML=c?`${numBadge(c)}<span class="t">${esc(c.comment||'Type the comment…')}</span><span class="muted">${open?'▾':'▴'}</span>`
+  :`<span class="t">Comments (${R.data.comments.length}) · ${R.data.comments.filter(x=>!isClosed(x)).length} not closed</span><span class="muted">${open?'▾ close':'▴ open'}</span>`;
+}
+$('#sheet-tg').onclick=()=>sheet(!$('.mk').classList.contains('sheet-open'));
 function panelList(){
  let l=sortedComments();
  if(ui.pf==='page')l=l.filter(c=>c.page===ui.page);
@@ -1214,6 +1238,7 @@ function renderPanel(scrollToSel){
  const empty=ui.pf==='page'?'No comments on this page yet. Pick a tool and mark up the page.':'Nothing here.';
  $('#plist').innerHTML=l.length?l.map(c=>cardHtml(c,c.id===selId)).join(''):`<div class="empty">${empty}</div>`;
  if(scrollToSel&&selId){const el=$(`[data-card="${selId}"]`);if(el)el.scrollIntoView({block:'nearest'});}
+ renderSheetLbl();
 }
 $('#p-chips').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(!b)return;ui.pf=b.dataset.pf;renderPanel();});
 const plist=$('#plist');
@@ -1242,6 +1267,7 @@ plist.addEventListener('input',e=>{
  const c=R.data.comments.find(x=>x.id===f.closest('[data-card]').dataset.card);if(!c)return;
  c[f.dataset.f]=f.value;markDirty();
  if(f.dataset.f==='text')renderOverlay();
+ if(f.dataset.f==='comment'&&isPhone())renderSheetLbl();
 });
 plist.addEventListener('change',e=>{
  const f=e.target.closest('[data-f=status]');if(!f)return;
@@ -1257,7 +1283,7 @@ function setStatus(c,v,by,noSnap){
  markDirty();
 }
 async function focusOnComment(c){
- ui.sel={type:'c',id:c.id};
+ ui.sel={type:'c',id:c.id};if(isPhone())sheet(false);
  if(ui.tab!=='markup')switchTab('markup');
  if(c.page!==ui.page)await showPage(c.page);else{await renderMain();renderPanel(true);renderThumbBadges();}
  const b=ovl.querySelector(`[data-badge][data-id="${c.id}"]`);
