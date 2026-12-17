@@ -3,22 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>PDF Markup Review Tracker</title>
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:#f3f4f7;--panel:#ffffff;--panel2:#f8f9fb;--ink:#1a1d23;--muted:#667085;--line:#e2e5ea;
 --accent:#2456d3;--accent-soft:#e8eefc;--accent-ink:#fff;--canvas:#dfe3e9;--shadow:0 1px 3px rgba(16,24,40,.08),0 4px 12px rgba(16,24,40,.06);
 --danger:#d63a3a;--warn:#d98a0b;--ok:#1e9a57}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
---bg:#121417;--panel:#1b1e23;--panel2:#22262c;--ink:#e8eaee;--muted:#9aa2ae;--line:#2e333b;
---accent:#6d93ff;--accent-soft:#1f2a44;--accent-ink:#0d1222;--canvas:#0c0e11;--shadow:0 1px 3px rgba(0,0,0,.4);
---danger:#f06464;--warn:#f0a83a;--ok:#3cc27a}}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark;
---bg:#121417;--panel:#1b1e23;--panel2:#22262c;--ink:#e8eaee;--muted:#9aa2ae;--line:#2e333b;
---accent:#6d93ff;--accent-soft:#1f2a44;--accent-ink:#0d1222;--canvas:#0c0e11;--shadow:0 1px 3px rgba(0,0,0,.4);
---danger:#f06464;--warn:#f0a83a;--ok:#3cc27a}
+
 
 *,*::before,*::after{box-sizing:border-box;touch-action:manipulation}
 html,body{margin:0;height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
@@ -240,28 +232,28 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
 .tour .bub{position:fixed;width:min(380px,calc(100vw - 24px));padding:16px;display:flex;flex-direction:column;gap:10px;transition:top .3s,left .3s}
 .tour .step{font-size:12px;font-weight:700;color:var(--accent)}
 /* Player */
-.player{position:fixed;inset:0;z-index:55;background:#121419;display:flex;flex-direction:column;color:#fff}
-.pl-top{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
-.pl-top .icon-btn,.pl-ctl .icon-btn{color:#fff}
+.player{position:fixed;inset:0;z-index:55;background:#f3f4f7;display:flex;flex-direction:column;color:var(--ink)}
+.pl-top{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;padding-top:max(8px,env(safe-area-inset-top));background:#fff;border-bottom:1px solid var(--line)}
+.pl-top .icon-btn,.pl-ctl .icon-btn{color:var(--ink)}
 .pl-tag{font-size:11px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:6px;background:#2456d3}
-.pl-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a3040,#121419)}
+.pl-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,#ffffff,#dfe4ec)}
 .pl-stage svg{position:absolute;inset:0;width:100%;height:100%}
-.pl-cap{position:absolute;left:50%;bottom:14px;transform:translate(-50%,12px);width:min(720px,calc(100% - 20px));background:rgba(16,18,24,.93);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;opacity:0;transition:opacity .3s,transform .3s;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.pl-cap{position:absolute;left:50%;bottom:14px;transform:translate(-50%,12px);width:min(720px,calc(100% - 20px));background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;opacity:0;transition:opacity .3s,transform .3s;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(16,24,40,.18)}
 .pl-cap.show{opacity:1;transform:translate(-50%,0)}
-.pl-who{font-size:12px;color:#aab3c2;margin-bottom:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pl-who{font-size:12px;color:var(--muted);margin-bottom:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .pl-card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .5s;padding:20px}
 .pl-card.show{opacity:1}
-.pl-card>div{background:rgba(16,18,24,.9);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:20px 24px;text-align:center;display:flex;flex-direction:column;gap:10px;max-width:560px}
+.pl-card>div{background:rgba(255,255,255,.96);box-shadow:0 10px 40px rgba(16,24,40,.18);border:1px solid var(--line);border-radius:18px;padding:20px 24px;text-align:center;display:flex;flex-direction:column;gap:10px;max-width:560px}
 .pl-big{font-size:22px;font-weight:800}
-.pl-sub{font-size:13px;color:#aab3c2}
-.pl-ctl{display:flex;align-items:center;gap:4px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#0c0e12}
-.pl-pp{background:#2456d3!important;border-radius:50%!important}
+.pl-sub{font-size:13px;color:var(--muted)}
+.pl-ctl{display:flex;align-items:center;gap:4px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.pl-pp{background:#2456d3!important;color:#fff!important;border-radius:50%!important}
 .pl-bar{flex:1;height:32px;position:relative;cursor:pointer;touch-action:none;margin:0 6px}
-.pl-bar .trk{position:absolute;left:0;right:0;top:14px;height:4px;background:rgba(255,255,255,.22);border-radius:2px}
-.pl-bar .fill{position:absolute;left:0;top:14px;height:4px;background:#6d93ff;border-radius:2px}
-.pl-bar .tick{position:absolute;top:11px;width:2px;height:10px;background:rgba(255,255,255,.45)}
-.pl-ctl .lbl{font-size:12px;color:#cfd5df;white-space:nowrap}
-.pl-speed{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.3)!important;min-height:34px!important}
+.pl-bar .trk{position:absolute;left:0;right:0;top:14px;height:4px;background:#dde3ea;border-radius:2px}
+.pl-bar .fill{position:absolute;left:0;top:14px;height:4px;background:#2456d3;border-radius:2px}
+.pl-bar .tick{position:absolute;top:11px;width:2px;height:10px;background:#9aa6b2}
+.pl-ctl .lbl{font-size:12px;color:var(--muted);white-space:nowrap}
+.pl-speed{min-height:34px!important}
 @media (max-width:560px){.pl-ctl .lbl{display:none}.pl-cap{font-size:14px}}
 
 /* Dialogs, busy, toast */
@@ -480,7 +472,7 @@ td select{min-height:34px;padding:4px 6px;font-size:13px;width:auto}
 
 <script type="module">
 'use strict';
-const VERSION='V3';
+const VERSION='V4';
 const API='https://bhfgwlkzkbwcwyoypwhy.supabase.co/functions/v1/pdf-review';
 const APP='PDF Markup Review Tracker';
 const $=(s,r=document)=>r.querySelector(s);
@@ -507,7 +499,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive
 const prefs=Object.assign({theme:'device',employee:'',manager:'Executive Manager',color:'#d63a3a',hlColor:'#ffd400',width:'medium'},
  (()=>{try{return JSON.parse(localStorage.getItem('pmrt.prefs')||'{}')}catch(e){return{}}})());
 function savePrefs(){try{localStorage.setItem('pmrt.prefs',JSON.stringify(prefs))}catch(e){}}
-function applyTheme(){const r=document.documentElement;if(prefs.theme==='device')r.removeAttribute('data-theme');else r.setAttribute('data-theme',prefs.theme);}
+function applyTheme(){document.documentElement.removeAttribute('data-theme');}
 applyTheme();
 
 /* ---------------- Constants ---------------- */
@@ -867,7 +859,7 @@ $('#sess-list').addEventListener('click',async e=>{
  openReviewById(c.dataset.rv);
 });
 async function resetDemo(){
- const ok=await dialog({title:'Reset the demo?',icon:'warn',body:'<span>This puts the demo back to the start: the 9 open comments from the manager, and no After copy.</span>',buttons:[{label:'Cancel',value:false},{label:'Reset',value:true,pri:true}],cancelValue:false});
+ const ok=await dialog({title:'Reset the demo?',icon:'warn',body:'<span>This puts the demo back to the start: the messy 5-slide presentation with the manager\'s 8 open comments, and no After copy.</span>',buttons:[{label:'Cancel',value:false},{label:'Reset',value:true,pri:true}],cancelValue:false});
  if(!ok)return;
  if(R&&R.isDemo){R.dirty=false;clearTimeout(saveT);}
  busy('Resetting the demo…');
@@ -881,7 +873,7 @@ async function openReviewById(id,opts={}){
  try{
   const {review:r}=await api('get',{id});
   const data=normalize(r.data);
-  const bUrl=r.is_demo?'demo/Pump_Datasheet_Rev0.pdf':r.before_url;
+  const bUrl=r.is_demo?'demo/'+encodeURIComponent(data.before.fileName):r.before_url;
   if(!bUrl)throw new Error('The PDF file of this review is missing.');
   const before=await fetchPdf(bUrl,r.before_name||data.before.fileName);
   let after=null;
@@ -1468,13 +1460,15 @@ async function renderCompare(){
  renderNav();
  await Promise.all([draw('b',R.before.doc,{marks:true}),draw('a',R.after.doc,{marks:ui.cmpMarks,ghost:true,remap:afterRemap()})]);
 }
-// Demo: the After copy is rebuilt from the edited datasheet, so rows can move. Put each pin where its row is now.
+// Demo: the After copy is rebuilt by the app, so parts can move. Put each pin where its part is now.
 function afterRemap(){
  const an=R.data.demo&&R.data.demo.afterAnchors;if(!an)return null;
  return (c,W,H)=>{
   const a=c.anchorKey&&an[c.anchorKey];if(!a)return {page:c.page,xy:anchor(c,W,H)};
-  if(c.kind==='pin')return {page:a.page,xy:[(a.x1+0.03)*W,(a.y0+a.y1)/2*H]};
-  return {page:a.page,xy:[a.x1*W+14,(a.y0+a.y1)/2*H]};
+  const fx=x=>Math.min(x,W-16);
+  if(a.x1>0.97&&a.y1>0.97){const p=anchor(c,W,H);return {page:a.page,xy:[fx(p[0]),p[1]]};}
+  if(c.kind==='pin')return {page:a.page,xy:[fx((a.x1+0.03)*W),(a.y0+a.y1)/2*H]};
+  return {page:a.page,xy:[fx(a.x1*W+14),(a.y0+a.y1)/2*H]};
  };
 }
 function renderNav(){
@@ -1552,8 +1546,6 @@ function renderSettings(){
  const st=R?R.data.statuses:DEFAULT_STATUSES;
  $('#set').innerHTML=`
   <div class="row"><button class="icon-btn" data-go="back">${ic('back')}</button><h2>Settings</h2></div>
-  <div class="card set-sec"><h3>Theme</h3>
-   <div class="seg" style="align-self:flex-start" id="s-theme">${['device','light','dark'].map(t=>`<button data-th="${t}" class="${prefs.theme===t?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
   <div class="card set-sec"><h3>People</h3>
    <div class="grid2"><div class="field"><label>Your name (Employee)</label><input id="s-emp" placeholder="e.g. Ahmed" value="${esc(prefs.employee)}"></div>
    <div class="field"><label>Manager name or title</label><input id="s-mgr" value="${esc(prefs.manager)}"></div></div>
@@ -1579,7 +1571,6 @@ function renderSettings(){
    <button class="btn sm" style="align-self:flex-start" id="s-lock">${ic('lock')}Lock the app now</button></div>
   <div class="muted small" style="text-align:center">${APP} · ${VERSION} · PDFs are kept in private storage</div>`;
  $('#s-lock').onclick=async()=>{try{await api('logout');}catch(e){}setToken(null);showLock();};
- $('#s-theme').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;prefs.theme=b.dataset.th;savePrefs();applyTheme();renderSettings();};
  $('#s-emp').oninput=e=>{prefs.employee=e.target.value.trim();savePrefs();};
  $('#s-mgr').oninput=e=>{prefs.manager=e.target.value.trim()||'Executive Manager';savePrefs();};
  if(!R)return;
@@ -1800,12 +1791,12 @@ async function runAgent(opts={}){
  if(!R)return;
  const open=sortedComments().filter(c=>!isClosed(c));
  if(!open.length){alertDlg('Nothing to rectify','All comments are already closed.','info');return;}
- const demo=!!(R.isDemo&&R.data.demo&&R.data.demo.source);
+ const demo=!!(R.isDemo&&R.data.demo&&R.data.demo.kind==='deck'&&R.data.demo.source);
  const src0=demo?(R.data.demo.sourceAfter||R.data.demo.source):null;
  const nextRev=demo?String((parseInt(src0.rev,10)||0)+1):'';
  const n=open.length,pl=n>1?'s':'';
  const ok=opts.skipConfirm?true:await dialog({title:'AI agent',icon:'info',body:demo
-  ?`<span>The agent acts as the employee. It reads the <b>${n} open comment${pl}</b> from the Executive Manager, edits the datasheet to rectify them, and issues <b>Rev ${nextRev}</b> as the After copy. It writes what it did on each comment and sets its status.</span><span class="muted small">Uses your Claude API key (Claude Sonnet 5.5). Takes about 20 to 60 seconds.</span>`
+  ?`<span>The agent acts as the employee. It reads the <b>${n} open comment${pl}</b> from the Executive Manager and redesigns the slides to rectify them (diagrams instead of walls of text, charts instead of tables), then issues <b>Rev ${nextRev}</b> as the After copy. It writes what it did on each comment and sets its status.</span><span class="muted small">Uses your Claude API key (Claude Sonnet 5.5). Takes about 20 to 60 seconds.</span>`
   :`<span>The agent reads the <b>${n} open comment${pl}</b> and the text around each markup, then writes a response and a proposed fix for each one.</span><span class="muted small">It cannot change your PDF: after you fix the document, load the corrected PDF in Before / After. Uses your Claude API key (Claude Sonnet 5.5).</span>`,
   buttons:[{label:'Cancel',value:false},{label:'Run the agent',value:true,pri:true}],cancelValue:false});
  if(!ok)return;
@@ -1826,7 +1817,7 @@ async function runAgent(opts={}){
   const comments=[];
   for(const c of open)comments.push({no:c.no,page:c.page,kind:c.kind,comment:c.comment,context:await commentContext(c)});
   const body={comments,doc_title:rv.data.title};
-  if(demo){const mod=await import('./demo-doc.js');body.fields=mod.fieldList(src0);}else body.page_text=await docText();
+  if(demo){const mod=await import('./demo-deck.js');body.deck=mod.deckForAgent(src0);}else body.page_text=await docText();
   res=await api('ai',body);
  }catch(e){clearInterval(tick);m.classList.add('hide');m.innerHTML='';if(e.message!=='auth')alertDlg('The agent could not finish',esc(errText(e)));return;}
  clearInterval(tick);
@@ -1843,18 +1834,17 @@ async function runAgent(opts={}){
  let afterMsg='';
  if(demo){
   try{
-   const mod=await import('./demo-doc.js');
-   const {src,applied}=mod.applyEdits(src0,res.edits);
-   src.rev=nextRev;src.date=ymd(nowISO());
-   src.revisions=[...src.revisions,{rev:nextRev,date:src.date,desc:'Revised per Executive Manager comments'}];
-   const {bytes,anchors}=await mod.renderDatasheet(PDFLib,src);
-   const name=`Pump_Datasheet_Rev${nextRev}.pdf`;
+   const mod=await import('./demo-deck.js');
+   const {deck,changed}=mod.applySlides(src0,res.slides,res.corporate_style);
+   deck.rev=nextRev;deck.date=ymd(nowISO());
+   const {bytes,anchors}=await mod.renderDeck(PDFLib,deck);
+   const name=`Business_Review_Rev${nextRev}.pdf`;
    const j=await api('after_upload',{id:rv.id,file_name:name});await putFile(j.upload_url,bytes);
    const doc=await openPdfBytes(bytes);
    rv.after={name,size:bytes.length,bytes,doc,fp:(doc.fingerprints&&doc.fingerprints[0])||''};
    rv.data.after={fileName:name,size:bytes.length,pages:doc.numPages,fingerprint:rv.after.fp,loaded:nowISO()};
-   rv.data.demo.sourceAfter=src;rv.data.demo.afterAnchors=anchors;rv.data.demo.lastRun={t:nowISO(),applied,summary:res.summary};
-   afterMsg=`<span>Issued <b>${esc(name)}</b> with ${applied.length} change${applied.length===1?'':'s'} to the datasheet.</span>`;
+   rv.data.demo.sourceAfter=deck;rv.data.demo.afterAnchors=anchors;rv.data.demo.lastRun={t:nowISO(),changed,summary:res.summary};
+   afterMsg=`<span>Issued <b>${esc(name)}</b>: ${changed.length} slide${changed.length===1?'':'s'} redesigned${deck.theme==='clean'?', company style applied':''}.</span>`;
   }catch(e){console.warn(e);afterMsg=`<span class="muted">The responses are saved, but the revised PDF could not be made (${esc(errText(e))}).</span>`;}
  }
  markDirty();await saveData();
@@ -1873,7 +1863,7 @@ let TOUR=null;
 const TOUR_STEPS=[
  {tab:'markup',target:'#page',title:'The reviewed document',
   prep:()=>{sheet(false);ui.sel=null;setTool('select');renderOverlay();renderPanel();},
-  text:()=>'This sample datasheet came back from the Executive Manager. Each red mark is one of his comments, with its number.'},
+  text:()=>'This sample 5-slide presentation came back from the Executive Manager. Each red mark is one of his comments, with its number. Use the page arrows to see all 5 slides.'},
  {tab:'markup',target:'.panel',title:'Every mark has a comment',
   prep:()=>{const c=sortedComments()[0];if(c){ui.sel={type:'c',id:c.id};renderOverlay();renderPanel(true);}if(isPhone())sheet(true);},
   text:()=>'Tap a mark or a card to read it. Each comment has a status (Open, In progress, Need clarification or Done) and the action taken to fix it.'},
@@ -1885,7 +1875,7 @@ const TOUR_STEPS=[
  {tab:'markup',target:'#btn-ai',title:'Let the AI agent do the work',
   prep:()=>{if(isPhone())sheet(false);},
   text:()=>R.after?'The agent already rectified this demo and issued the revised copy. To watch it work again, reset the demo from Home.'
-   :'The agent plays the employee: it reads each open comment, edits the datasheet, writes what it did, sets the status and issues the revised copy (Rev 1). It takes about 30 seconds.',
+   :'The agent plays the employee: it reads each comment, redesigns the slides (a process diagram instead of text, charts instead of the table and lists, a timeline for the plan), writes what it did, sets the status and issues the clean Rev 1. It takes about 30 to 60 seconds.',
   action:()=>R.after?null:{label:'Run the agent',fn:()=>runAgent({skipConfirm:true,quiet:true})}},
  {tab:'compare',target:'#c-play',title:'Before and After',
   text:()=>R.after?'Both copies side by side, pins at the same places. Press Play to watch each comment and its fix, like a short video.'
@@ -1975,19 +1965,13 @@ async function playCompare(){
  const list=sortedComments();
  if(!list.length){await alertDlg('Nothing to play','There are no comments yet.','info');return;}
  busy('Preparing the playback…');
- const imgs={b:{},a:{}};let bAn=null;
- const aAn=R.after&&R.data.demo&&R.data.demo.afterAnchors;
+ const imgs={b:{},a:{}};
  const segs=[];
  try{
-  if(aAn&&R.data.demo.source){const mod=await import('./demo-doc.js');bAn=(await mod.renderDatasheet(PDFLib,R.data.demo.source)).anchors;}
   for(const c of list){
    if(!imgs.b[c.page])imgs.b[c.page]=await plPageImage(R.before.doc,c.page);
-   const {W,H}=imgs.b[c.page];let ap=c.page,dy=0;
-   if(R.after){
-    const ka=aAn&&c.anchorKey&&aAn[c.anchorKey],kb=bAn&&c.anchorKey&&bAn[c.anchorKey];
-    if(ka&&kb){ap=ka.page;dy=((kb.y0+kb.y1)/2-(ka.y0+ka.y1)/2)*H;}
-    if(ap<=R.after.doc.numPages&&!imgs.a[ap])imgs.a[ap]=await plPageImage(R.after.doc,ap);
-   }
+   const ap=c.page,dy=0;
+   if(R.after&&ap<=R.after.doc.numPages&&!imgs.a[ap])imgs.a[ap]=await plPageImage(R.after.doc,ap);
    const hasAfter=!!(R.after&&imgs.a[ap]);
    segs.push({kind:'c',c,page:c.page,ap,dy,hasAfter,D:hasAfter?6.8:5.4});
   }
@@ -2005,7 +1989,7 @@ async function playCompare(){
     <defs><clipPath id="pl-wipe" clipPathUnits="userSpaceOnUse"><rect id="pl-wr" x="0" y="0" width="0" height="0"/></clipPath></defs>
     <g id="pl-b"><image id="pl-bimg" preserveAspectRatio="none"/><g id="pl-bm"></g></g>
     <g clip-path="url(#pl-wipe)" id="pl-aw"><g id="pl-a"><image id="pl-aimg" preserveAspectRatio="none"/><g id="pl-am"></g></g><g id="pl-ab"></g></g>
-    <line id="pl-wl" stroke="#6d93ff" stroke-linecap="round"/>
+    <line id="pl-wl" stroke="#2456d3" stroke-linecap="round"/>
    </svg>
    <div class="pl-card" id="pl-card"></div>
    <div class="pl-cap" id="pl-cap"></div>
@@ -2019,7 +2003,7 @@ async function playCompare(){
    <button class="btn sm pl-speed" id="pl-speed">1×</button>
   </div>`;
  document.body.appendChild(el);
- PL={el,segs,imgs,total:t0,t:0,playing:true,speed:1,last:performance.now(),seg:-1,capKey:'',cardKey:'',asp:1,done:null};
+ PL={el,segs,imgs,total:t0,t:0,playing:true,speed:1,last:performance.now(),seg:-1,capKey:'',cardKey:'',asp:1,done:null,whole:!!(R.data.demo&&R.data.demo.kind==='deck')||(imgs.b[list[0].page]&&imgs.b[list[0].page].W>imgs.b[list[0].page].H)};
  const stage=$('#pl-stage');
  const measure=()=>{if(PL)PL.asp=Math.max(0.3,stage.clientWidth/Math.max(1,stage.clientHeight));};measure();
  PL.onResize=()=>{measure();PL.seg=-1;};window.addEventListener('resize',PL.onResize);
@@ -2052,7 +2036,9 @@ function plCamOf(i){
  const s=PL.segs[i],asp=PL.asp;
  if(s.kind==='intro'){const im=PL.imgs.b[s.page];return plFull(im.W,im.H,asp);}
  if(s.kind==='outro'){const im=PL.imgs.a[1]||PL.imgs.b[1]||PL.imgs.b[PL.segs[1].page];return plFull(im.W,im.H,asp);}
- const im=PL.imgs.b[s.page];return plRegion(mBox(s.c,im.W,im.H),im.W,im.H,asp);
+ const im=PL.imgs.b[s.page];
+ if(PL.whole)return plFull(im.W,im.H,asp);
+ return plRegion(mBox(s.c,im.W,im.H),im.W,im.H,asp);
 }
 function plSetup(i){
  const s=PL.segs[i],svg=$('#pl-svg');
@@ -2103,7 +2089,7 @@ function plRender(){
  }else if(s.kind==='outro'){
   const p=ease(c01(u/1.2));cam=lerpCam(plCamOf(i-1),plCamOf(i),p);wp=1;
   const cnt=counts(R.data);
-  plCard('outro',`<div class="pl-big">${cnt.closed} of ${cnt.total} closed</div><div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${R.data.statuses.filter(x=>cnt.by[x.name]).map(x=>`<span class="st" style="color:${x.color};background:#0008">${cnt.by[x.name]} ${esc(x.name)}</span>`).join('')}</div>${R.data.demo&&R.data.demo.lastRun&&R.data.demo.lastRun.summary?`<div class="pl-sub">${esc(R.data.demo.lastRun.summary)}</div>`:''}`);
+  plCard('outro',`<div class="pl-big">${cnt.closed} of ${cnt.total} closed</div><div class="row" style="justify-content:center;flex-wrap:wrap;gap:6px">${R.data.statuses.filter(x=>cnt.by[x.name]).map(x=>`<span class="st" style="color:${x.color};background:#fff">${cnt.by[x.name]} ${esc(x.name)}</span>`).join('')}</div>${R.data.demo&&R.data.demo.lastRun&&R.data.demo.lastRun.summary?`<div class="pl-sub">${esc(R.data.demo.lastRun.summary)}</div>`:''}`);
   plCaption('outro',null);
  }else{
   plCard('c'+i,null);
@@ -2119,7 +2105,7 @@ function plRender(){
   const ab=$('#pl-abadge');if(ab)ab.setAttribute('opacity',u>=4.5?1:0);
   if(u<1.0)plCaption(i+':0',null);
   else if(!fixed)plCaption(i+':m',`${head}<div class="grow"><div class="pl-who">${esc(mgr)} · page ${c.page}</div><div>${c.comment?esc(c.comment):'<i>(no comment text)</i>'}</div></div>`);
-  else plCaption(i+':f',`${head}<div class="grow"><div class="pl-who"><span class="st" style="color:${stInfo(c.status).color};background:#0008">${esc(c.status)}</span>${s.hasAfter?' · shown on the After copy':''}</div><div>${c.action?esc(c.action):'<i>No action written yet.</i>'}</div></div>`);
+  else plCaption(i+':f',`${head}<div class="grow"><div class="pl-who"><span class="st" style="color:${stInfo(c.status).color};background:#fff">${esc(c.status)}</span>${s.hasAfter?' · shown on the After copy':''}</div><div>${c.action?esc(c.action):'<i>No action written yet.</i>'}</div></div>`);
  }
  svg.setAttribute('viewBox',`${cam.x} ${cam.y} ${cam.w} ${cam.h}`);
  wr.setAttribute('x',cam.x-1);wr.setAttribute('y',cam.y-1);wr.setAttribute('width',Math.max(0,cam.w*wp+2));wr.setAttribute('height',cam.h+2);
