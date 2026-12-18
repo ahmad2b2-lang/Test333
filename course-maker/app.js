@@ -24,7 +24,7 @@ w3:'How should it feel?',w3d:'Tap one',w4:'Pick a look',w4d:'Swipe to see each o
 w5:'Name it',lang:'Language',mk:'Make my course',coursename:'Course name',nameph:'The AI names it if empty',
 building:'Making your course…',about:'About 1 minute',b1:'Reading your photos',b2:'Finding the main ideas',b3:'Writing lessons',b4:'Adding questions',
 ready:'Your course is ready!',start:'Start learning',fixit:'Check and fix the lessons',lessons:'lessons',
-remove:'Remove',addmore:'Add more',done:'Done',draft:'Draft',mine:'My courses',taking:'Courses I take',rv_title:'Check your course',rv_sub:'Read it first. Is it good?',rv_n:'items',looksgood:'It looks good',comments:'I have comments',editself:'Edit it myself',cm_ph:'What should change?',cm_go:'Send to the AI',cm_done:'Changed. Please read it again.',rightans:'Right answer',ready2:'Your course is ready',sharebtn:'Share with students',share:'Share',sharetitle:'Share this course',sharenote:'Students must log in or create an account to open it.',copy:'Copy link',copied:'Link copied',stopshare:'Stop sharing',openc:'Open the course',needlogin:'Log in or create an account to open this course.',badlink:'This link does not work. Ask the teacher for a new one.',editb:'Edit',later:'Back to my courses',e_limit:'You made many courses today. Please try again tomorrow.',e_unreadable:'We could not read the photos. Try clearer photos.',e_busy:'The AI is busy. Please try again in a minute.',e_api:'Something went wrong. Please try again.',e_signin:'Please log in again.',tryagain:'Try again',
+remove:'Remove',addpic:'Add a picture (optional)',delpic:'Remove the picture',editch:'Edit',addmore:'Add more',done:'Done',draft:'Draft',mine:'My courses',taking:'Courses I take',rv_title:'Check your course',rv_sub:'Read it first. Is it good?',rv_n:'items',looksgood:'It looks good',comments:'I have comments',editself:'Edit it myself',cm_ph:'What should change?',cm_go:'Send to the AI',cm_done:'Changed. Please read it again.',rightans:'Right answer',ready2:'Your course is ready',sharebtn:'Share with students',share:'Share',sharetitle:'Share this course',sharenote:'Students must log in or create an account to open it.',copy:'Copy link',copied:'Link copied',stopshare:'Stop sharing',openc:'Open the course',needlogin:'Log in or create an account to open this course.',badlink:'This link does not work. Ask the teacher for a new one.',editb:'Edit',later:'Back to my courses',e_limit:'You made many courses today. Please try again tomorrow.',e_unreadable:'We could not read the photos. Try clearer photos.',e_busy:'The AI is busy. Please try again in a minute.',e_api:'Something went wrong. Please try again.',e_signin:'Please log in again.',tryagain:'Try again',
 story:'Story',storyd:'A journey to follow',flash:'Flash Cards',flashd:'Quick memory practice',steps:'Step by Step',stepsd:'Lessons and quizzes',
 winding:'Winding Path',windingd:'Follow the path, stop by stop',space:'Space Journey',spaced:'Travel from planet to planet',metro:'Metro Line',metrod:'Each lesson is a station',mountain:'Mountain Climb',mountaind:'Climb camp by camp to the top',mind:'Mind Map',mindd:'All the ideas around one topic',planet:'3D Planet',planetd:'Explore the places of a planet',
 flip:'Flip Cards',flipd:'Tap to flip, then say if you know it',swipek:'Swipe Cards',swiped:'Swipe right if you know it',smart:'Smart Review',smartd:'Missed cards come back sooner',match:'Match Game',matchd:'Match each word with its meaning',
@@ -44,7 +44,7 @@ w3:'كيف تريدها؟',w3d:'اضغط على واحد',w4:'اختر الشك�
 w5:'سمّها',lang:'اللغة',mk:'اصنع دورتي',coursename:'اسم الدورة',nameph:'اتركه فارغًا ليختار الذكاء الاصطناعي اسمًا',
 building:'جارٍ صنع دورتك…',about:'حوالي دقيقة',b1:'قراءة الصور',b2:'إيجاد الأفكار الرئيسية',b3:'كتابة الدروس',b4:'إضافة الأسئلة',
 ready:'دورتك جاهزة!',start:'ابدأ التعلم',fixit:'راجع الدروس وعدّلها',lessons:'دروس',
-remove:'إزالة',addmore:'أضف المزيد',done:'تم',draft:'مسودة',mine:'دوراتي',taking:'دورات أدرسها',rv_title:'راجع دورتك',rv_sub:'اقرأها أولًا. هل هي جيدة؟',rv_n:'عناصر',looksgood:'تبدو جيدة',comments:'لدي ملاحظات',editself:'سأعدّلها بنفسي',cm_ph:'ماذا تريد أن يتغير؟',cm_go:'أرسل إلى الذكاء الاصطناعي',cm_done:'تم التغيير. اقرأها مرة أخرى.',rightans:'الإجابة الصحيحة',ready2:'دورتك جاهزة',sharebtn:'شارك مع الطلاب',share:'مشاركة',sharetitle:'شارك هذه الدورة',sharenote:'على الطلاب تسجيل الدخول أو إنشاء حساب لفتحها.',copy:'نسخ الرابط',copied:'تم نسخ الرابط',stopshare:'إيقاف المشاركة',openc:'افتح الدورة',needlogin:'سجّل الدخول أو أنشئ حسابًا لفتح هذه الدورة.',badlink:'هذا الرابط لا يعمل. اطلب رابطًا جديدًا من المعلم.',editb:'تعديل',later:'العودة إلى دوراتي',e_limit:'صنعت دورات كثيرة اليوم. حاول غدًا.',e_unreadable:'لم نستطع قراءة الصور. جرّب صورًا أوضح.',e_busy:'الذكاء الاصطناعي مشغول. حاول بعد دقيقة.',e_api:'حدث خطأ. حاول مرة أخرى.',e_signin:'سجّل الدخول من جديد.',tryagain:'حاول مرة أخرى',
+remove:'إزالة',addpic:'أضف صورة (اختياري)',delpic:'إزالة الصورة',editch:'تعديل',addmore:'أضف المزيد',done:'تم',draft:'مسودة',mine:'دوراتي',taking:'دورات أدرسها',rv_title:'راجع دورتك',rv_sub:'اقرأها أولًا. هل هي جيدة؟',rv_n:'عناصر',looksgood:'تبدو جيدة',comments:'لدي ملاحظات',editself:'سأعدّلها بنفسي',cm_ph:'ماذا تريد أن يتغير؟',cm_go:'أرسل إلى الذكاء الاصطناعي',cm_done:'تم التغيير. اقرأها مرة أخرى.',rightans:'الإجابة الصحيحة',ready2:'دورتك جاهزة',sharebtn:'شارك مع الطلاب',share:'مشاركة',sharetitle:'شارك هذه الدورة',sharenote:'على الطلاب تسجيل الدخول أو إنشاء حساب لفتحها.',copy:'نسخ الرابط',copied:'تم نسخ الرابط',stopshare:'إيقاف المشاركة',openc:'افتح الدورة',needlogin:'سجّل الدخول أو أنشئ حسابًا لفتح هذه الدورة.',badlink:'هذا الرابط لا يعمل. اطلب رابطًا جديدًا من المعلم.',editb:'تعديل',later:'العودة إلى دوراتي',e_limit:'صنعت دورات كثيرة اليوم. حاول غدًا.',e_unreadable:'لم نستطع قراءة الصور. جرّب صورًا أوضح.',e_busy:'الذكاء الاصطناعي مشغول. حاول بعد دقيقة.',e_api:'حدث خطأ. حاول مرة أخرى.',e_signin:'سجّل الدخول من جديد.',tryagain:'حاول مرة أخرى',
 story:'قصة',storyd:'رحلة تتبعها',flash:'بطاقات',flashd:'تدريب سريع للذاكرة',steps:'خطوة بخطوة',stepsd:'دروس واختبارات',
 winding:'الطريق المتعرج',windingd:'اتبع الطريق محطة محطة',space:'رحلة فضائية',spaced:'سافر من كوكب إلى كوكب',metro:'خط المترو',metrod:'كل درس محطة',mountain:'تسلق الجبل',mountaind:'اصعد معسكرًا بعد معسكر',mind:'خريطة ذهنية',mindd:'كل الأفكار حول موضوع واحد',planet:'كوكب ثلاثي الأبعاد',planetd:'استكشف أماكن الكوكب',
 flip:'بطاقات تقلب',flipd:'اضغط لتقلب ثم قل هل تعرفها',swipek:'بطاقات السحب',swiped:'اسحب يمينًا إن كنت تعرفها',smart:'مراجعة ذكية',smartd:'البطاقات الخاطئة تعود أسرع',match:'لعبة المطابقة',matchd:'طابق كل كلمة مع معناها',
@@ -152,10 +152,10 @@ A.open=el=>{const c=COURSES.find(x=>x.id===el.dataset.id)||JOINED.find(x=>x.id==
 V.w1=()=>`${wh(1,'wback')}<div class="wc"><h2>${t('w1')}</h2><p class="sub">${t('w1d')}</p><button class="big" data-act="cam"><div>${t('cam')}</div></button><button class="big" data-act="gal"><div>${t('gal')}</div></button></div>`;
 A.wback=()=>{STACK=[];reset('home')};
 A.cam=()=>{$('#cam').click()};A.gal=()=>{$('#gal').click()};
-async function toJpeg(file){
+async function toJpeg(file,MAX=1400,Q=.78){
   let bmp;try{bmp=await createImageBitmap(file)}catch(e){bmp=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)})}
-  const w=bmp.width,h=bmp.height,k=Math.min(1,1400/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
-  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78)}
+  const w=bmp.width,h=bmp.height,k=Math.min(1,MAX/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',Q)}
 async function addFiles(files){
   const fl=[...files].filter(f=>f.type.startsWith('image/'));let skipped=false;
   for(const f of fl){if(WIZ.photos.length>=8){skipped=true;break}try{WIZ.photos.push(await toJpeg(f))}catch(e){}}
@@ -194,6 +194,15 @@ V.w5=()=>`${wh(5)}<div class="wc"><h2>${t('w5')}</h2><label class="fld" style="m
 A.clang=el=>{WIZ.name=$('#cn').value;WIZ.lang=el.dataset.l;draw()};
 
 /* ---------- build ---------- */
+function itemList(type,d){
+  if(type==='story')return (d.stops||[]).map((o,i)=>[String(i),o]);
+  if(type==='flash')return (d.cards||[]).map((o,i)=>[String(i),o]);
+  return (d.chapters||[]).flatMap((c,ci)=>(c.lessons||[]).map((o,li)=>[ci+'.'+li,o]))}
+async function editWithAI(type,lang,data,instruction){
+  const imgs=itemList(type,data).filter(x=>x[1].img).map(x=>[x[0],x[1].img]);
+  const clean=JSON.parse(JSON.stringify(data,(k,v)=>k==='img'?undefined:v));
+  const out=await callBuild({mode:'edit',type,lang,data:clean,instruction});
+  const m=new Map(itemList(type,out));imgs.forEach(([k,img])=>{const o=m.get(k);if(o)o.img=img});return out}
 async function callBuild(body){
   const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('signin');
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),170000);
@@ -229,15 +238,15 @@ V.review=c=>{
 <div class="wf"><button class="btn g" data-act="approve" data-id="${c.id}">${t('looksgood')}</button><div class="row" style="margin-top:10px"><button class="btn l sm" data-act="rvcomment" data-id="${c.id}">${t('comments')}</button><button class="btn l sm" data-act="editc" data-id="${c.id}">${t('editself')}</button></div></div>`};
 A.rvopen=el=>{
   const c=CUR.arg,r=rvRows(c)[+el.dataset.i],o=at(c.data,r.k);let h;
-  if(c.type==='flash')h=`<h3>${esc(o.f)}</h3><p>${nl(o.b)}</p>`;
+  if(c.type==='flash')h=`<h3>${esc(o.f)}</h3>${o.img?`<img class="pimg" src="${o.img}">`:''}<p>${nl(o.b)}</p>`;
   else if(Array.isArray(o))h=`<h3>${t('quiz')}</h3>`+o.map((q,i)=>`<div class="chh" style="margin-top:6px">${num(i+1)}. ${esc(q.q)}</div><p style="margin:0 0 8px">${t('rightans')}: <b>${esc(q.o[q.a])}</b></p>`).join('');
-  else{h=`<h3>${esc(o.title)}</h3><p>${nl(o.text)}</p>`+(o.key?`<div class="key">${esc(o.key)}</div>`:'');if(o.q)h+=`<div class="chh">${esc(o.q.q)}</div><p>${t('rightans')}: <b>${esc(o.q.o[o.q.a])}</b></p>`}
+  else{h=`<h3>${esc(o.title)}</h3>${o.img?`<img class="pimg" src="${o.img}">`:''}<p>${nl(o.text)}</p>`+(o.key?`<div class="key">${esc(o.key)}</div>`:'');if(o.q)h+=`<div class="chh">${esc(o.q.q)}</div><p>${t('rightans')}: <b>${esc(o.q.o[o.q.a])}</b></p>`}
   sheet(h+`<button class="btn l sm" data-act="close">${t('cancel')}</button>`)};
 A.rvcomment=el=>{sheet(`<h3>${t('comments')}</h3><label class="fld"><b>${t('cm_ph')}</b><textarea id="cmt" rows="4"></textarea></label><div class="row"><button class="btn l sm" data-act="close">${t('cancel')}</button><button class="btn sm" id="cmgo" data-act="rvsend" data-id="${el.dataset.id}">${t('cm_go')}</button></div>`)};
 A.rvsend=async el=>{
   const ins=($('#cmt').value||'').trim();if(!ins||BUSY)return;BUSY=true;const b=$('#cmgo');b.disabled=true;b.textContent=t('wait');
   const c=COURSES.find(x=>x.id===el.dataset.id);
-  try{const data=await callBuild({mode:'edit',type:c.type,lang:c.lang,data:c.data,instruction:ins});
+  try{const data=await editWithAI(c.type,c.lang,c.data,ins);
     const {error}=await sb.from('cm_courses').update({data,updated_at:new Date().toISOString()}).eq('id',c.id);if(error)throw new Error('api');
     c.data=data;closeSheet();CUR={name:'review',arg:c};draw();toast(t('cm_done'))}
   catch(e){toast(t('e_'+(['limit','busy','signin'].includes(e.message)?e.message:'api')));b.disabled=false;b.textContent=t('cm_go')}
@@ -313,7 +322,7 @@ A.stop=el=>{
   openStopSheet(i,S[i],null)};
 function openStopSheet(i,s,pick){
   const q=s.q,ans=pick!=null,ok=ans&&pick===q.a;
-  sheet(`<h3>${esc(s.title)}</h3><p>${nl(s.text)}</p><div class="chh" style="margin-top:0">${esc(q.q)}</div>${q.o.map((o,j)=>`<button class="opt ${ans?(j===q.a?'ok':j===pick?'no':'dim'):''}" ${ans?'':`data-act="sans" data-i="${i}" data-j="${j}"`}>${esc(o)}</button>`).join('')}${ans?`<div class="fb ${ok?'ok':'no'}"><b>${ok?t('correct'):t('notq')}</b>${q.why?'<br>'+esc(q.why):''}</div><button class="btn ${ok?'g':''}" data-act="${ok?'sdone':'sretry'}" data-i="${i}">${ok?t('cont'):t('again')}</button>`:''}`)}
+  sheet(`<h3>${esc(s.title)}</h3>${s.img?`<img class="pimg" src="${s.img}">`:''}<p>${nl(s.text)}</p><div class="chh" style="margin-top:0">${esc(q.q)}</div>${q.o.map((o,j)=>`<button class="opt ${ans?(j===q.a?'ok':j===pick?'no':'dim'):''}" ${ans?'':`data-act="sans" data-i="${i}" data-j="${j}"`}>${esc(o)}</button>`).join('')}${ans?`<div class="fb ${ok?'ok':'no'}"><b>${ok?t('correct'):t('notq')}</b>${q.why?'<br>'+esc(q.why):''}</div><button class="btn ${ok?'g':''}" data-act="${ok?'sdone':'sretry'}" data-i="${i}">${ok?t('cont'):t('again')}</button>`:''}`)}
 A.sans=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],+el.dataset.j)};
 A.sretry=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],null)};
 A.sdone=el=>{const i=+el.dataset.i;closeSheet();if(i===CV.st.done){CV.st.done++;CV.c.progress=Object.assign({},CV.c.progress,{done:CV.st.done});saveProgress(CV.c);draw()}};
@@ -336,8 +345,8 @@ function flashBody(c,st,pv){
   const btns=`<div class="acts"><button class="btn r" data-act="fnot">${t('notyet')}</button><button class="btn g" data-act="fgot">${t('gotit')}</button></div>`;
   if(look==='swipek'){
     const b1=st.q.length>1,b2=st.q.length>2;
-    return head+`<div class="fp">${count}<div class="stk" id="stk">${b2?'<div class="sc b2"></div>':''}${b1?'<div class="sc b1"></div>':''}<div class="sc t" id="topc" data-act="fflip"><span class="tag k" id="tk">${t('gotit')}</span><span class="tag a" id="ta">${t('notyet')}</span><small>${st.fl?t('backs').toUpperCase():t('front').toUpperCase()}</small><b>${esc(st.fl?card.b:card.f)}</b>${st.fl?'':`<span style="margin-top:12px;color:#9a6a8a;font-size:14px">${t('tap')}</span>`}</div></div>${btns}</div>`}
-  return head+`<div class="fp">${boxes}${count}<div class="fcard ${st.fl?'fl':''}" data-act="fflip"><div class="fin"><div class="ff"><small>${t('front').toUpperCase()}</small><b>${esc(card.f)}</b><span>${t('tap')}</span></div><div class="fb2"><small>${t('backs').toUpperCase()}</small><b>${esc(card.b)}</b></div></div></div>${btns}</div>`}
+    return head+`<div class="fp">${count}<div class="stk" id="stk">${b2?'<div class="sc b2"></div>':''}${b1?'<div class="sc b1"></div>':''}<div class="sc t" id="topc" data-act="fflip"><span class="tag k" id="tk">${t('gotit')}</span><span class="tag a" id="ta">${t('notyet')}</span><small>${st.fl?t('backs').toUpperCase():t('front').toUpperCase()}</small>${!st.fl&&card.img?`<img class="fimg" src="${card.img}">`:''}<b>${esc(st.fl?card.b:card.f)}</b>${st.fl?'':`<span style="margin-top:12px;color:#9a6a8a;font-size:14px">${t('tap')}</span>`}</div></div>${btns}</div>`}
+  return head+`<div class="fp">${boxes}${count}<div class="fcard ${st.fl?'fl':''}" data-act="fflip"><div class="fin"><div class="ff"><small>${t('front').toUpperCase()}</small>${card.img?`<img class="fimg" src="${card.img}">`:''}<b>${esc(card.f)}</b><span>${t('tap')}</span></div><div class="fb2"><small>${t('backs').toUpperCase()}</small><b>${esc(card.b)}</b></div></div></div>${btns}</div>`}
 A.fflip=()=>{if(CV.st.swiped){CV.st.swiped=false;return}CV.st.fl=!CV.st.fl;draw()};
 function fAdvance(got){
   const c=CV.c,st=CV.st,i=st.q[0];st.fl=false;
@@ -382,7 +391,7 @@ function stepsBody(c,st,pv){
       return `<button class="chp ${dn?'dn':''} ${lk?'lk':''} ${ci===cur?'cu':''}" data-act="schap" data-ci="${ci}" data-li="${Math.min(lv,x.lessons.length)}"><div class="hd"><div class="nb">${num(ci+1)}</div><div><b>${esc(x.title)}</b><span>${num(x.lessons.length)} ${t('lessons')} · ${t('quiz')}${dn?' · '+t('done'):lk?' · '+t('locked2'):''}</span></div></div>${ci===cur&&!pv||ci===cur?`<div class="ls">${x.lessons.map((l,li)=>`<div class="${li<lv?'d':''}">${esc(l.title)}</div>`).join('')}<div class="q">${t('quiz')}</div></div>`:''}</button>`}).join('')}</div>`}
   const x=ch[st.ci],tot=x.lessons.length;
   if(st.mode==='lesson'){const l=x.lessons[st.li];
-    return `<div class="wh"><button class="back" data-act="cback"><span class="ar">‹</span></button><div class="ttl">${esc(x.title)}</div></div><div class="lp"><div class="segs">${[...Array(tot+1).keys()].map(i=>`<i class="${i<=st.li?'on':''}"></i>`).join('')}</div><div class="tag2">${t('lesson').toUpperCase()} ${num(st.li+1)} ${t('of')} ${num(tot)}</div><h2>${esc(l.title)}</h2><div class="lbody"><p>${nl(l.text)}</p>${l.key?`<div class="key">${esc(l.key)}</div>`:''}</div></div><div class="wf row"><button class="btn l" style="flex:1" data-act="slprev" ${st.li?'':'disabled'}>${t('back')}</button><button class="btn" style="flex:2" data-act="slnext">${st.li<tot-1?t('next'):t('startquiz')}</button></div>`}
+    return `<div class="wh"><button class="back" data-act="cback"><span class="ar">‹</span></button><div class="ttl">${esc(x.title)}</div></div><div class="lp"><div class="segs">${[...Array(tot+1).keys()].map(i=>`<i class="${i<=st.li?'on':''}"></i>`).join('')}</div><div class="tag2">${t('lesson').toUpperCase()} ${num(st.li+1)} ${t('of')} ${num(tot)}</div><h2>${esc(l.title)}</h2><div class="lbody">${l.img?`<img class="pimg" src="${l.img}">`:''}<p>${nl(l.text)}</p>${l.key?`<div class="key">${esc(l.key)}</div>`:''}</div></div><div class="wf row"><button class="btn l" style="flex:1" data-act="slprev" ${st.li?'':'disabled'}>${t('back')}</button><button class="btn" style="flex:2" data-act="slnext">${st.li<tot-1?t('next'):t('startquiz')}</button></div>`}
   if(st.mode==='quiz'){const q=x.quiz[st.qi],ans=st.pick!=null,ok=ans&&st.pick===q.a;
     return `<div class="wh"><button class="back" data-act="cback"><span class="ar">‹</span></button><div class="ttl">${t('quiz')} · ${esc(x.title)}</div></div><div class="lp"><div class="segs">${x.quiz.map((_,i)=>`<i class="${i<=st.qi?'on':''}"></i>`).join('')}</div><div class="tag2" style="color:#e08a1e">${t('qof').toUpperCase()} ${num(st.qi+1)} ${t('of')} ${num(x.quiz.length)}</div><h2 style="font-size:23px">${esc(q.q)}</h2><div class="lbody">${q.o.map((o,j)=>`<button class="opt ${ans?(j===q.a?'ok':j===st.pick?'no':'dim'):''}" ${ans?'':`data-act="sq" data-j="${j}"`}>${esc(o)}</button>`).join('')}${ans?`<div class="fb ${ok?'ok':'no'}"><b>${ok?t('correct'):t('notq')}</b>${q.why?'<br>'+esc(q.why):''}</div>`:''}</div></div>${ans?`<div class="wf"><button class="btn g" data-act="sqnext">${t('cont')}</button></div>`:''}`}
   const p=Math.round(100*st.score/x.quiz.length);
@@ -406,24 +415,29 @@ function items(type,d){
 const at=(o,p)=>p.reduce((a,k)=>a[k],o);
 V.edit=()=>{const e=EDIT;return `<div class="wh"><button class="back" data-act="ebackbtn"><span class="ar">‹</span></button><h1 style="font-size:22px;flex:1">${t('edit')}</h1></div><div class="list">
 <label class="fld"><b>${t('coursetitle')}</b><input id="et" value="${esc(e.title)}" maxlength="120"></label><p class="sub" style="margin:0 0 6px;font-size:14px">${t('editd')}</p>
-${items(e.c.type,e.data).map((x,i)=>x.h!=null?`<div class="chh">${t('chapter')} ${num(x.ci+1)}: ${esc(x.h)}</div>`:`<div class="lsn"><div class="t">${esc(x.t)}</div><div class="e"><button data-act="eitem" data-p="${x.p.join('.')}">${t('editb')}</button><button data-act="edel" data-p="${x.p.join('.')}" style="color:var(--bad)">${t('del')}</button></div></div>`).join('')}
+${items(e.c.type,e.data).map((x,i)=>x.h!=null?`<div class="chh" style="display:flex;align-items:center;gap:8px"><span style="flex:1">${t('chapter')} ${num(x.ci+1)}: ${esc(x.h)}</span><button class="hb" style="background:var(--soft);color:var(--pri)" data-act="eitem" data-p="chapters.${x.ci}">${t('editch')}</button></div>`:`<div class="lsn"><div class="t">${esc(x.t)}</div><div class="e"><button data-act="eitem" data-p="${x.p.join('.')}">${t('editb')}</button><button data-act="edel" data-p="${x.p.join('.')}" style="color:var(--bad)">${t('del')}</button></div></div>`).join('')}
 <label class="fld" style="border-color:var(--pri);margin-top:14px"><b>${t('aiask')}</b><textarea id="ai" rows="2" placeholder="${esc(t('aiph'))}"></textarea></label><button class="btn l sm" id="aigo" data-act="eai">${t('aigo')}</button>
 <div class="lnk" style="color:var(--bad);margin-bottom:10px" data-act="edelc">${t('delcourse')}</div></div><div class="wf"><button class="btn g" data-act="esave">${t('save')}</button></div>`};
 A.editc=el=>{const c=COURSES.find(x=>x.id===el.dataset.id)||CV&&CV.c;EDIT={c,title:c.title,data:JSON.parse(JSON.stringify(c.data))};go('edit')};
 A.ebackbtn=()=>{EDIT=null;back()};
 const P=s=>s.split('.').map(x=>/^\d+$/.test(x)?+x:x);
+const imgBlock=img=>img?`<img class="pimg" src="${img}"><button class="btn l sm" style="margin-bottom:12px" data-act="imgdel">${t('delpic')}</button>`:`<button class="btn l sm" style="margin-bottom:12px" data-act="imgadd">${t('addpic')}</button>`;
 A.eitem=el=>{
-  const p=P(el.dataset.p),o=at(EDIT.data,p),ty=EDIT.c.type;
-  const fields=ty==='flash'?[['f',t('front'),o.f],['b',t('backs'),o.b]]:[['title',t('ltitle'),o.title],['text',t('ltext'),o.text]].concat(ty==='steps'?[['key',t('lkey'),o.key||'']]:[]);
-  sheet(`<h3>${t('editb')}</h3>${fields.map(f=>`<label class="fld"><b>${f[1]}</b><textarea data-f="${f[0]}" rows="${f[0]==='text'?5:2}">${esc(f[2])}</textarea></label>`).join('')}<div class="row"><button class="btn l sm" data-act="close">${t('cancel')}</button><button class="btn sm" data-act="eitemok" data-p="${el.dataset.p}">${t('save')}</button></div>`)};
-A.eitemok=el=>{const o=at(EDIT.data,P(el.dataset.p));layer.querySelectorAll('[data-f]').forEach(f=>{const v=f.value.trim();if(v||f.dataset.f==='key')o[f.dataset.f]=v});closeSheet();draw()};
+  const p=P(el.dataset.p),o=at(EDIT.data,p),ty=EDIT.c.type;EDIT.pimg=undefined;EDIT.cur=o;
+  const isCh=Array.isArray(o.lessons);
+  const fields=isCh?[['title',t('ltitle'),o.title]]:ty==='flash'?[['f',t('front'),o.f],['b',t('backs'),o.b]]:[['title',t('ltitle'),o.title],['text',t('ltext'),o.text]].concat(ty==='steps'?[['key',t('lkey'),o.key||'']]:[]);
+  sheet(`<h3>${t('editb')}</h3>${fields.map(f=>`<label class="fld"><b>${f[1]}</b><textarea data-f="${f[0]}" rows="${f[0]==='text'?5:2}">${esc(f[2])}</textarea></label>`).join('')}${isCh?'':`<div id="pwrap">${imgBlock(o.img)}</div>`}<div class="row"><button class="btn l sm" data-act="close">${t('cancel')}</button><button class="btn sm" data-act="eitemok" data-p="${el.dataset.p}">${t('save')}</button></div>`)};
+A.imgadd=()=>$('#imgin').click();
+A.imgdel=()=>{EDIT.pimg='';const w=$('#pwrap');if(w)w.innerHTML=imgBlock('')};
+$('#imgin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!EDIT)return;try{EDIT.pimg=await toJpeg(f,800,.7);const w=$('#pwrap');if(w)w.innerHTML=imgBlock(EDIT.pimg)}catch(err){toast(t('e_api'))}});
+A.eitemok=el=>{const o=at(EDIT.data,P(el.dataset.p));layer.querySelectorAll('[data-f]').forEach(f=>{const v=f.value.trim();if(v||f.dataset.f==='key')o[f.dataset.f]=v});if(EDIT.pimg!==undefined){if(EDIT.pimg)o.img=EDIT.pimg;else delete o.img;EDIT.pimg=undefined}closeSheet();draw()};
 A.edel=async el=>{
   const p=P(el.dataset.p),ty=EDIT.c.type,arr=at(EDIT.data,p.slice(0,-1)),min=ty==='story'?3:ty==='flash'?4:1;
   if(arr.length<=min)return toast(t('locked2'));
   if(await ask(t('delq'),t('del'),true)){arr.splice(p[p.length-1],1);draw()}};
 A.eai=async()=>{
   const ins=$('#ai').value.trim();if(!ins||BUSY)return;BUSY=true;const b=$('#aigo');b.disabled=true;b.textContent=t('wait');EDIT.title=$('#et').value;
-  try{EDIT.data=await callBuild({mode:'edit',type:EDIT.c.type,lang:EDIT.c.lang,data:EDIT.data,instruction:ins});draw();toast(t('aiok'))}
+  try{EDIT.data=await editWithAI(EDIT.c.type,EDIT.c.lang,EDIT.data,ins);draw();toast(t('aiok'))}
   catch(e){toast(t('e_'+(['limit','busy','signin'].includes(e.message)?e.message:'api')));b.disabled=false;b.textContent=t('aigo')}
   finally{BUSY=false}};
 A.esave=async()=>{
