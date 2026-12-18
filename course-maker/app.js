@@ -168,7 +168,7 @@ function setupPager(kind,items){
   PG={items,i:0,kind};const pg=$('#pager');if(!pg)return;
   const fit=()=>{const h=pg.clientHeight-28,w=pg.clientWidth-28,k=Math.min((h-12)/844,(w-12)/390);document.querySelectorAll('.frame').forEach(f=>{f.style.width=Math.floor(390*k)+12+'px';f.style.height=Math.floor(844*k)+12+'px';f.firstChild.style.transform='scale('+k+')'})};
   const info=()=>{const it=items[PG.i];$('#pname').textContent=t(it.name);$('#pdesc').textContent=t(it.name+'d');document.querySelectorAll('.pdots i').forEach((d,i)=>d.classList.toggle('on',i===PG.i))};
-  fit();info();
+  info();fit();setTimeout(fit,250);addEventListener('resize',fit);
   pg.addEventListener('scroll',()=>{const i=Math.round(Math.abs(pg.scrollLeft)/pg.clientWidth);if(i!==PG.i&&i<items.length){PG.i=i;info()}},{passive:true});
 }
 function previewScreen(it){
