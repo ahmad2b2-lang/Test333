@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Activity Insights</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f4;--card:#ffffff;--ink:#1b2430;--mute:#6a7686;--line:#dfe4ea;--acc:#2f6fed;--acc2:#18a06b;--warn:#e0623a;--soft:#e9f0fe;--c3:#e0a12a;--c4:#9466e8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141a;--card:#1a212b;--ink:#e8edf3;--mute:#93a0b0;--line:#2a3441;--acc:#6b9bff;--acc2:#3fcf92;--warn:#ff8a65;--soft:#1f2b40;--c3:#f2b33d;--c4:#b08cff}}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f141a;--card:#1a212b;--ink:#e8edf3;--mute:#93a0b0;--line:#2a3441;--acc:#6b9bff;--acc2:#3fcf92;--warn:#ff8a65;--soft:#1f2b40;--c3:#f2b33d;--c4:#b08cff}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;height:100%}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input{-webkit-user-select:text;user-select:text;font:inherit;font-size:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:560px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--card)}
+@media (min-width:600px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+/* PIN */
+.pin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.pin .ic{width:64px;height:64px;border-radius:18px;background:var(--soft);display:grid;place-items:center;font-size:30px;margin-bottom:14px}
+.pin b{font-size:19px}
+.pin .msg{color:var(--mute);font-size:14px;min-height:20px;margin-top:4px;text-align:center}
+.pin .msg.err{color:var(--warn)}
+.dots{display:flex;gap:16px;margin:20px 0 28px}
+.dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--acc)}
+.dots i.f{background:var(--acc)}
+.dots.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,74px);gap:14px}
+.pad button{height:66px;border-radius:50%;border:0;background:var(--bg);font-size:24px}
+.pad button:active{background:var(--line)}
+.pad button.blank{visibility:hidden}
+/* header */
+.dbar{padding:calc(env(safe-area-inset-top) + 14px) 16px 10px;border-bottom:1px solid var(--line)}
+.ttl{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ttl b{font-size:18px}
+.ttl span{font-size:12px;color:var(--mute)}
+.month{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:5px}
+.month button{border:0;background:var(--card);width:44px;height:40px;border-radius:10px;font-size:18px}
+.month button:disabled{opacity:.3}
+.month b{font-size:15px}
+.body{flex:1;overflow:auto;padding:16px;position:relative}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;border:0;background:none;font-size:11px;padding:8px 0 10px;color:var(--mute);min-height:54px}
+.tab i{display:block;font-style:normal;font-size:20px;margin-bottom:1px}
+.tab.on{color:var(--acc)}
+/* cards */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:var(--bg);border-radius:14px;padding:12px}
+.kpi small{color:var(--mute);font-size:12px}
+.kpi b{display:block;font-size:23px;margin:2px 0}
+.up{color:var(--acc2);font-size:12px;font-weight:600}
+.down{color:var(--warn);font-size:12px;font-weight:600}
+.flat{color:var(--mute);font-size:12px}
+.card{background:var(--bg);border-radius:14px;padding:12px;margin-bottom:14px}
+.card h4{font-size:14px;margin-bottom:9px;display:flex;justify-content:space-between;gap:8px}
+.card h4 span{font-weight:400;color:var(--mute);font-size:12px;text-align:right}
+.chart{width:100%;display:block}
+.bar{fill:var(--acc);opacity:.5}.bar.hi{opacity:1}
+.ax{fill:var(--mute);font-size:9px}
+.story p{font-size:14px;margin-bottom:8px;padding-left:15px;position:relative}
+.story p:before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.list .it{display:grid;grid-template-columns:1fr auto;font-size:13.5px;margin-bottom:9px;gap:3px 8px}
+.list .it .tr{grid-column:1/3;height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.list .it .tr i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.hg{display:grid;grid-template-columns:32px repeat(8,1fr);gap:3px;font-size:10px}
+.hl{color:var(--mute);text-align:center;align-self:center}
+.hc{background:var(--acc);border-radius:4px;height:22px}
+.funnel .b{height:32px;background:var(--acc);border-radius:8px;color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;padding:0 10px;justify-content:space-between;min-width:130px}
+.funnel .drop{font-size:12px;color:var(--warn);margin:4px 0 6px 6px}
+.split{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:6px 0 8px;background:var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mute)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.c1{background:var(--acc)}.c2{background:var(--acc2)}.c3{background:var(--c3)}.c4{background:var(--c4)}.c5{background:var(--mute)}
+.empty{text-align:center;padding:50px 16px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+.demo-tag{display:inline-block;font-size:11px;background:var(--soft);color:var(--acc);padding:2px 8px;border-radius:999px;margin-bottom:12px}
+/* settings */
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.setrow small{display:block;color:var(--mute);font-size:12px}
+.dbtn{border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;font-size:14px;background:var(--acc);color:#fff;flex:none;text-decoration:none;display:inline-flex;align-items:center}
+.dbtn.red{background:var(--warn)}
+.dbtn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.dbtn:disabled{opacity:.5}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;flex:none}
+.seg button{border:0;background:none;padding:0 11px;min-height:38px;border-radius:8px;font-size:13px;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600}
+/* loading + dialog + toast */
+.loading{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:rt .8s linear infinite}
+@keyframes rt{to{transform:rotate(360deg)}}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.dlg .box{background:var(--card);border-radius:18px;padding:20px;width:100%;max-width:340px}
+.dlg h3{font-size:17px;margin-bottom:8px}
+.dlg p{color:var(--mute);font-size:14px;margin-bottom:14px}
+.dlg input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);margin-bottom:10px;letter-spacing:6px;text-align:center}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 80px);transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+
+const API='https://bhfgwlkzkbwcwyoypwhy.supabase.co/rest/v1/rpc/';
+const KEY='sb_publishable_9YylflVQca-62NHsBKSTeA_GY896nj3';
+const SITE='/activity-site/';
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+async function rpc(fn,args){
+  const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  if(!r.ok)throw new Error('Server error '+r.status);
+  return r.json();
+}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* ---------- Theme ---------- */
+function applyTheme(t){if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;}
+let theme=ls.get('act_theme')||'device'; applyTheme(theme);
+
+/* ---------- State ---------- */
+const now=new Date(); // month in Riyadh time
+const riyadh=new Date(now.getTime()+(now.getTimezoneOffset()+180)*60000);
+const thisMonth={y:riyadh.getFullYear(),m:riyadh.getMonth()};
+let pin=ss.get('act_pin'), month={...thisMonth}, tab='overview', data=null, busy=false;
+const monthKey=m=>`${m.y}-${String(m.m+1).padStart(2,'0')}-01`;
+const addMonth=(m,d)=>{const x=new Date(m.y,m.m+d,1);return{y:x.getFullYear(),m:x.getMonth()};};
+const isThis=m=>m.y===thisMonth.y&&m.m===thisMonth.m;
+const oldest=addMonth(thisMonth,-11);
+const before=(a,b)=>a.y<b.y||(a.y===b.y&&a.m<b.m);
+
+/* ---------- Toast / dialog ---------- */
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+function dialog({title,text,input,ok='OK',cancel='Cancel',danger}){
+  return new Promise(res=>{
+    const d=document.createElement('div');d.className='dlg';
+    d.innerHTML=`<div class="box"><h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}
+      ${(input||[]).map((p,i)=>`<input type="password" inputmode="numeric" maxlength="4" placeholder="${esc(p)}" data-i="${i}">`).join('')}
+      <div class="row">${cancel?`<button class="dbtn ghost" data-a="0">${esc(cancel)}</button>`:''}<button class="dbtn${danger?' red':''}" data-a="1">${esc(ok)}</button></div></div>`;
+    document.body.appendChild(d);
+    const first=d.querySelector('input');if(first)setTimeout(()=>first.focus(),50);
+    d.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+      const vals=[...d.querySelectorAll('input')].map(x=>x.value);d.remove();res(b.dataset.a==='1'?(input?vals:true):null);});
+  });
+}
+
+/* ---------- PIN screen ---------- */
+let entry='',firstPin=null,hasPin=true;
+async function showPin(msg,err){
+  document.getElementById('app').innerHTML=`<div class="pin"><div class="ic">📊</div><b>Activity Insights</b>
+   <div class="msg${err?' err':''}" id="pmsg">${esc(msg||'Enter your PIN')}</div>
+   <div class="dots" id="dots">${'<i></i>'.repeat(4)}</div>
+   <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="blank"></button><button data-k="0">0</button><button data-k="del" aria-label="Delete">⌫</button></div></div>`;
+  entry='';
+  document.querySelector('.pad').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||busy)return;
+    if(b.dataset.k==='del')entry=entry.slice(0,-1);else if(entry.length<4)entry+=b.dataset.k;
+    drawDots(); if(entry.length===4)submitPin();};
+  if(!msg){try{hasPin=await rpc('act_has_pin');}catch(e){hasPin=true;}
+    if(!hasPin)setMsg('Create a 4-digit PIN for this dashboard');}
+}
+function drawDots(){document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('f',i<entry.length));}
+function setMsg(t,err){const m=$('#pmsg');if(m){m.textContent=t;m.classList.toggle('err',!!err);}}
+function shake(){const d=$('#dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');}
+async function submitPin(){
+  const p=entry;
+  if(!hasPin&&!firstPin){firstPin=p;entry='';drawDots();setMsg('Enter the same PIN again');return;}
+  if(!hasPin&&firstPin){if(p!==firstPin){firstPin=null;entry='';drawDots();shake();setMsg("PINs didn't match. Create a 4-digit PIN",true);return;}}
+  busy=true;
+  try{
+    const r=await rpc('act_login',{p_pin:p});
+    if(r==='ok'||r==='created'){pin=p;ss.set('act_pin',p);firstPin=null;busy=false;shell();return;}
+    entry='';drawDots();shake();
+    setMsg(r==='locked'?'Too many wrong tries. Locked for 15 minutes.':'Wrong PIN. Try again.',true);
+  }catch(e){entry='';drawDots();setMsg('No connection. Try again.',true);}
+  busy=false;
+}
+
+/* ---------- Main shell ---------- */
+const TABS=[['overview','◉','Overview'],['behaviour','☷','Behaviour'],['visitors','☺','Visitors'],['settings','⚙','Settings']];
+function shell(){
+  document.getElementById('app').innerHTML=`<div class="dbar" id="dbar"></div><div class="body" id="body"></div>
+   <div class="tabs">${TABS.map(t=>`<button class="tab" data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</div>`;
+  document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;render();}};
+  load();
+}
+async function load(){
+  render(true);
+  try{
+    const r=await rpc('act_stats',{p_pin:pin,p_month:monthKey(month)});
+    if(r&&r.error){lock(r.error==='locked'?'Too many wrong tries. Locked for 15 minutes.':'Please enter your PIN again');return;}
+    data=r;
+  }catch(e){data=null;toast('Could not load data. Check your connection.');}
+  render();
+}
+function lock(msg){pin=null;ss.set('act_pin',null);data=null;showPin(msg,!!msg&&msg.startsWith('Too'));}
+
+function header(){
+  const t=TABS.find(x=>x[0]===tab)[2];
+  const sub=tab==='settings'?'':isThis(month)?(tab==='overview'?'vs same days last month':'month so far'):(tab==='overview'?'vs '+MONTHS[addMonth(month,-1).m]:'');
+  $('#dbar').innerHTML=`<div class="ttl"><b>${t}</b><span>${sub}</span></div>`+(tab==='settings'?'':
+   `<div class="month"><button id="mPrev" aria-label="Previous month" ${before(addMonth(month,-1),oldest)?'disabled':''}>‹</button><b>${MONTHS[month.m]} ${month.y}</b><button id="mNext" aria-label="Next month" ${isThis(month)?'disabled':''}>›</button></div>`);
+  const p=$('#mPrev'),n=$('#mNext');
+  if(p)p.onclick=()=>{month=addMonth(month,-1);load();};
+  if(n)n.onclick=()=>{month=addMonth(month,1);load();};
+}
+function render(loading){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  header();
+  const body=$('#body');
+  if(tab==='settings'){body.innerHTML=settingsView();bindSettings();}
+  else if(loading&&!data){body.innerHTML='';}
+  else if(!data||!data.kpi||!data.kpi.cur||!data.kpi.cur.views){body.innerHTML=emptyView();bindEmpty();}
+  else body.innerHTML=(data.demo>0?'<span class="demo-tag">Includes demo data</span>':'')+({overview:overviewView,behaviour:behaviourView,visitors:visitorsView}[tab])();
+  if(loading&&tab!=='settings')body.insertAdjacentHTML('beforeend','<div class="loading"><div class="spin"></div></div>');
+  body.scrollTop=0;
+}
+function emptyView(){return `<div class="empty"><b>No visits in ${MONTHS[month.m]} yet</b>Fill this month with demo data, or open the dummy shop and click around to create real visits.
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap"><button class="dbtn" id="eFill">Fill demo data</button><a class="dbtn ghost" href="${SITE}" target="_blank" rel="noopener">Open shop ↗</a></div></div>`;}
+function bindEmpty(){const b=$('#eFill');if(b)b.onclick=()=>fillDemo(month,b);}
+
+/* ---------- Helpers ---------- */
+function change(cur,prev,{lowerBetter,pts,suffix=''}={}){
+  if(prev==null||prev===0&&!pts)return '<span class="flat">no earlier data</span>';
+  const diff=pts?cur-prev:Math.round((cur-prev)/prev*100);
+  if(diff===0)return '<span class="flat">no change</span>';
+  const good=lowerBetter?diff<0:diff>0;
+  return `<span class="${good?'up':'down'}">${diff>0?'▲':'▼'} ${Math.abs(diff)}${pts?' pts':'%'}${lowerBetter&&good?' (better)':''}${suffix}</span>`;
+}
+const dur=s=>{s=Math.round(s||0);return s>=60?`${Math.floor(s/60)}m ${s%60}s`:`${s}s`;};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function bars(list,max){return list.map(x=>`<div class="it"><span>${esc(x.l)}</span><b>${fmt(x.n)}</b><div class="tr"><i style="width:${max?Math.max(2,x.n/max*100):0}%"></i></div></div>`).join('')||'<p class="flat">Nothing yet</p>';}
+function split(obj,order,labels){
+  const tot=Object.values(obj||{}).reduce((a,b)=>a+b,0)||1;
+  const keys=order.filter(k=>obj&&obj[k]).concat(Object.keys(obj||{}).filter(k=>!order.includes(k)));
+  const cls=k=>'c'+Math.min(5,keys.indexOf(k)+1);
+  return `<div class="split">${keys.map(k=>`<i class="${cls(k)}" style="width:${obj[k]/tot*100}%"></i>`).join('')}</div>
+   <div class="legend">${keys.map(k=>`<span><i class="${cls(k)}"></i>${esc(labels[k]||k)} ${pct(obj[k],tot)}%</span>`).join('')}</div>`;
+}
+const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const SRC={search:'Search',direct:'Direct',social:'Social',other:'Other sites'};
+const DEV={phone:'Phone',desktop:'Desktop',tablet:'Tablet'};
+
+/* ---------- Overview ---------- */
+function overviewView(){
+  const c=data.kpi.cur,p=data.kpi.prev||{};
+  const days=new Date(month.y,month.m+1,0).getDate();
+  const daily=Array(days).fill(0);(data.daily||[]).forEach(x=>daily[x.d-1]=x.n);
+  const mx=Math.max(1,...daily),pk=daily.indexOf(Math.max(...daily));
+  const W=320,H=120,bw=W/days;
+  const svg=`<svg viewBox="0 0 ${W} ${H+16}" class="chart" role="img" aria-label="Daily visitors">${daily.map((v,i)=>`<rect x="${(i*bw+1).toFixed(1)}" y="${(H-v/mx*H).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${(v/mx*H).toFixed(1)}" rx="2" class="bar${i===pk&&v?' hi':''}"><title>${i+1} ${MONTHS[month.m].slice(0,3)}: ${v}</title></rect>`).join('')}
+   <text x="0" y="${H+13}" class="ax">1 ${MONTHS[month.m].slice(0,3)}</text><text x="${W/2-6}" y="${H+13}" class="ax">15</text><text x="${W-12}" y="${H+13}" class="ax">${days}</text></svg>`;
+  return `<div class="kpis">
+    <div class="kpi"><small>Visitors</small><b>${fmt(c.visitors)}</b>${change(c.visitors,p.visitors)}</div>
+    <div class="kpi"><small>Page views</small><b>${fmt(c.views)}</b>${change(c.views,p.views)}</div>
+    <div class="kpi"><small>Avg time on site</small><b>${dur(c.avg_time)}</b>${change(c.avg_time,p.avg_time)}</div>
+    <div class="kpi"><small>Bounce rate</small><b>${c.bounce}%</b>${p.sessions?change(c.bounce,p.bounce,{lowerBetter:true,pts:true}):'<span class="flat">no earlier data</span>'}</div>
+   </div>
+   <div class="card"><h4>Daily visitors <span>${daily[pk]?'peak '+(pk+1)+' '+MONTHS[month.m].slice(0,3):''}</span></h4>${svg}</div>
+   <div class="card story"><h4>What happened this month</h4>${story().map(s=>`<p>${s}</p>`).join('')}</div>`;
+}
+function story(){
+  const c=data.kpi.cur,p=data.kpi.prev||{},out=[];
+  const same=isThis(month)?'the same days last month':MONTHS[addMonth(month,-1).m];
+  if(p.visitors){const d=Math.round((c.visitors-p.visitors)/p.visitors*100);
+    out.push(d===0?`Visitors were the same as ${same}.`:`Visitors ${d>0?'rose':'fell'} ${Math.abs(d)}% compared with ${same} (${fmt(c.visitors)} vs ${fmt(p.visitors)}).`);}
+  else out.push(`${fmt(c.visitors)} people visited. There's no earlier month to compare with yet.`);
+  const src=data.source||{},st=Object.values(src).reduce((a,b)=>a+b,0);
+  const top=Object.entries(src).sort((a,b)=>b[1]-a[1])[0];
+  if(top)out.push(`Most visits came from ${SRC[top[0]].toLowerCase()} (${pct(top[1],st)}%).`);
+  const daily=data.daily||[];
+  if(daily.length){const b=daily.reduce((a,x)=>x.n>a.n?x:a);const dt=new Date(month.y,month.m,b.d);
+    out.push(`${b.d} ${MONTHS[month.m]} was the busiest day, a ${DOW[dt.getDay()]}, with ${fmt(b.n)} visitors.`);}
+  const f=data.funnel||{};
+  if(f.product){const r=pct(f.form,f.product);
+    out.push(r<30?`Only ${r}% of visitors who opened a product sent the contact form. A clearer button on the product page may help.`:`${r}% of visitors who opened a product went on to send the contact form. That's a good rate.`);}
+  if(c.bounce>=50)out.push(`${c.bounce}% of visits ended after one page. The home page may not be giving people a reason to go further.`);
+  const dev=data.device||{},dt=Object.values(dev).reduce((a,b)=>a+b,0);
+  if(dev.phone&&pct(dev.phone,dt)>=60)out.push(`${pct(dev.phone,dt)}% of visitors used a phone, so check the phone layout first.`);
+  const s=data.scroll||{};if(s.views){const e=pct(s['100'],s.views);out.push(e<40?`Only ${e}% of page views reached the bottom of the page. Put the important things near the top.`:`${e}% of page views reached the bottom of the page, so people read your pages to the end.`);}
+  return out;
+}
+
+/* ---------- Behaviour ---------- */
+function behaviourView(){
+  const pages=data.pages||[],btn=data.buttons||[];
+  const heat=Array.from({length:7},()=>Array(8).fill(0));let hm=0;
+  (data.heat||[]).forEach(x=>{heat[x.w][x.s]=x.n;hm=Math.max(hm,x.n);});
+  const order=[6,0,1,2,3,4,5],short=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],slots=['12a','3a','6a','9a','12p','3p','6p','9p'];
+  let busiest=null;order.forEach(w=>heat[w].forEach((n,s)=>{if(!busiest||n>busiest.n)busiest={w,s,n};}));
+  const grid=`<div class="hg"><span></span>${slots.map(s=>`<span class="hl">${s}</span>`).join('')}
+   ${order.map(w=>`<span class="hl">${short[w]}</span>${heat[w].map(n=>`<span class="hc" style="opacity:${hm?(0.08+n/hm*0.92).toFixed(2):0.08}"></span>`).join('')}`).join('')}</div>`;
+  const s=data.scroll||{},v=s.views||0;
+  const sc=[['Reached 25%','25'],['Reached 50%','50'],['Reached 75%','75'],['Reached the end','100']].map(([l,k])=>({l,n:pct(s[k],v)}));
+  return `<div class="card list"><h4>Top pages <span>views</span></h4>${bars(pages,pages[0]&&pages[0].n)}</div>
+   <div class="card list"><h4>Most-clicked buttons <span>clicks</span></h4>${bars(btn,btn[0]&&btn[0].n)}</div>
+   <div class="card"><h4>Busiest days &amp; hours <span>${busiest&&busiest.n?'busiest: '+short[busiest.w]+' '+slots[busiest.s]+'–'+slots[(busiest.s+1)%8]:'darker = busier'}</span></h4>${grid}</div>
+   <div class="card list"><h4>How far people scroll <span>% of page views</span></h4>${sc.map(x=>`<div class="it"><span>${x.l}</span><b>${x.n}%</b><div class="tr"><i style="width:${x.n}%"></i></div></div>`).join('')}</div>`;
+}
+
+/* ---------- Visitors ---------- */
+function visitorsView(){
+  const f=data.funnel||{},h=f.home||0,pr=f.product||0,fm=f.form||0,top=Math.max(h,1);
+  const nr=data.newret||{};
+  return `<div class="card funnel"><h4>Funnel <span>where people drop off</span></h4>
+    <div class="b" style="width:100%"><span>Home</span><span>${fmt(h)}</span></div>
+    <div class="drop">▼ ${100-pct(pr,h)}% left here</div>
+    <div class="b" style="width:${Math.max(8,pr/top*100)}%"><span>Product</span><span>${fmt(pr)}</span></div>
+    <div class="drop">▼ ${100-pct(fm,pr)}% left here</div>
+    <div class="b" style="width:${Math.max(8,fm/top*100)}%"><span>Form sent</span><span>${fmt(fm)}</span></div></div>
+   <div class="card"><h4>Device</h4>${split(data.device,['phone','desktop','tablet'],DEV)}</div>
+   <div class="card"><h4>Where they came from <span>visits</span></h4>${split(data.source,['search','direct','social','other'],SRC)}</div>
+   <div class="card"><h4>New vs returning</h4>${split({new:nr.new||0,returning:Math.max(0,(nr.all||0)-(nr.new||0))},['new','returning'],{new:'New',returning:'Returning'})}</div>
+   <div class="card"><h4>Browser</h4>${split(data.browser,['Chrome','Safari','Edge','Firefox','Samsung'],{})}</div>`;
+}
+
+/* ---------- Settings ---------- */
+let demoMonth=0;
+function settingsView(){
+  const ms=[0,-1,-2].map(d=>addMonth(thisMonth,d));
+  return `<div class="setrow"><div>Fill demo data<small>Adds a month of realistic fake visits</small></div><button class="dbtn" id="sFill">Fill</button></div>
+   <div class="setrow"><div>Which month<small>Demo data goes into this month</small></div><div class="seg" id="sMonth">${ms.map((m,i)=>`<button data-i="${i}" class="${i===demoMonth?'on':''}">${MONTHS[m.m].slice(0,3)}</button>`).join('')}</div></div>
+   <div class="setrow"><div>Clear demo data<small>Keeps real visits, removes fake ones</small></div><button class="dbtn red" id="sClear">Clear</button></div>
+   <div class="setrow"><div>Theme<small>Follows your phone by default</small></div><div class="seg" id="sTheme">${[['device','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-k="${k}" class="${theme===k?'on':''}">${l}</button>`).join('')}</div></div>
+   <div class="setrow"><div>Open dummy shop<small>Click around to create real visits</small></div><a class="dbtn ghost" href="${SITE}" target="_blank" rel="noopener">Open ↗</a></div>
+   <div class="setrow"><div>Change PIN</div><button class="dbtn ghost" id="sPin">Change</button></div>
+   <div class="setrow"><div>Lock now</div><button class="dbtn ghost" id="sLock">Lock</button></div>
+   <p style="font-size:12px;color:var(--mute);margin-top:14px">Data older than 12 months is deleted automatically. Visitors stay anonymous: no names, emails or IP addresses are kept.</p>`;
+}
+async function fillDemo(m,btn){
+  const ok=await dialog({title:'Fill demo data?',text:`This adds fake visits to ${MONTHS[m.m]} ${m.y}. Any demo data already in that month is replaced. Real visits are kept.`,ok:'Fill'});
+  if(!ok)return;
+  btn.disabled=true;btn.textContent='Filling…';
+  try{const r=await rpc('act_fill_demo',{p_pin:pin,p_month:monthKey(m)});
+    if(r!=='ok'){lock();return;}
+    toast('Demo data added to '+MONTHS[m.m]);month={...m};tab='overview';load();
+  }catch(e){toast('Could not fill demo data. Try again.');btn.disabled=false;btn.textContent='Fill';}
+}
+function bindSettings(){
+  $('#sMonth').onclick=e=>{const b=e.target.closest('[data-i]');if(b){demoMonth=+b.dataset.i;render();}};
+  $('#sFill').onclick=e=>fillDemo(addMonth(thisMonth,-demoMonth),e.currentTarget);
+  $('#sClear').onclick=async e=>{
+    const ok=await dialog({title:'Clear all demo data?',text:'Fake visits in every month are removed. Real visits are kept. This can’t be undone, but you can fill demo data again anytime.',ok:'Clear',danger:true});
+    if(!ok)return;const b=e.target;b.disabled=true;
+    try{const r=await rpc('act_clear_demo',{p_pin:pin});if(r!=='ok'){lock();return;}toast('Demo data cleared');data=null;load();}catch(x){toast('Could not clear. Try again.');}
+    b.disabled=false;
+  };
+  $('#sTheme').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;theme=b.dataset.k;ls.set('act_theme',theme==='device'?null:theme);applyTheme(theme);render();};
+  $('#sPin').onclick=async()=>{
+    const v=await dialog({title:'Change PIN',text:'Enter your current PIN, then a new 4-digit PIN.',input:['Current PIN','New PIN','New PIN again'],ok:'Save'});
+    if(!v)return;
+    if(!/^\d{4}$/.test(v[1])){toast('New PIN must be 4 digits');return;}
+    if(v[1]!==v[2]){toast("New PINs didn't match");return;}
+    try{const r=await rpc('act_change_pin',{p_pin:v[0],p_new:v[1]});
+      if(r==='ok'){pin=v[1];ss.set('act_pin',pin);toast('PIN changed');}
+      else if(r==='locked')lock('Too many wrong tries. Locked for 15 minutes.');
+      else toast('Current PIN is wrong');}catch(e){toast('Could not change PIN. Try again.');}
+  };
+  $('#sLock').onclick=()=>lock();
+}
+
+/* ---------- Start ---------- */
+if(pin)shell();else showPin();
+</script>
+</body>
+</html>
