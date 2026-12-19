@@ -86,6 +86,50 @@ function mimeOf(name: string, mime?: string) {
   return ({ mp4: "video/mp4", m4v: "video/mp4", webm: "video/webm", mov: "video/quicktime", mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", oga: "audio/ogg", wav: "audio/wav" } as Record<string, string>)[ext] ?? "application/octet-stream";
 }
 
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = []; let row: string[] = []; let cell = ""; let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+const toInt = (s: string) => parseInt(String(s ?? "").replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[^\d]/g, ""), 10);
+function ytId(link: string): string | null {
+  const s = String(link ?? "").trim();
+  const m = s.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live|v)\/)([\w-]{11})/);
+  if (m) return m[1];
+  return /^[\w-]{11}$/.test(s) ? s : null;
+}
+async function youtubeRows(sheetId: string) {
+  const r = await fetch(`https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/export?format=csv`);
+  if (!r.ok) throw new Error(`Sheet ${r.status}`);
+  const text = await r.text();
+  if (/^\s*<!doctype html|<html/i.test(text)) throw new Error("Sheet is not public");
+  const out: Record<string, unknown>[] = []; const seen = new Set<string>();
+  parseCsv(text).slice(1).forEach((c, i) => {
+    const month = toInt(c[0]), day = toInt(c[1]), id = ytId(c[4]);
+    if (!(month >= 1 && month <= 12 && day >= 1 && day <= 30 && id)) return;
+    const kind = /poem|قصيد|شعر/i.test(c[2] ?? "") ? "poem" : "lecture";
+    const key = `yt-${id}-${month}-${day}-${kind}`;
+    if (seen.has(key)) return; seen.add(key);
+    out.push({ id: key, month, day, kind, title: (c[3] ?? "").trim(), file_name: c[4].trim(), mime: "video/youtube", size_bytes: null,
+      sort_key: "~" + String(i).padStart(4, "0"), source: "youtube", yt_id: id, updated_at: new Date().toISOString() });
+  });
+  await pool(out.filter((o) => !o.title), 4, async (o) => {
+    try {
+      const j = await (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent("https://www.youtube.com/watch?v=" + o.yt_id)}`)).json();
+      o.title = j.title || "YouTube";
+    } catch { o.title = "YouTube"; }
+  });
+  return out;
+}
+
 async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Promise<R[]> {
   const res: R[] = new Array(items.length);
   let i = 0;
@@ -144,15 +188,24 @@ Deno.serve(async (req) => {
       for (const s of sub) for (const f of await list(s.e.id)) add(f, dj.month, dj.day, s.kind);
     });
 
-    if (rows.length) {
-      const { error } = await db.from("hlp_media").upsert(rows);
+    for (const r of rows) r.source = "drive";
+    let yt: Record<string, unknown>[] | null = null, ytError: string | null = null;
+    if (conf.youtube_sheet_id) { try { yt = await youtubeRows(conf.youtube_sheet_id); } catch (e) { ytError = String((e as Error).message ?? e); } }
+    const all = rows.concat(yt ?? []);
+    if (all.length) {
+      const { error } = await db.from("hlp_media").upsert(all);
       if (error) throw error;
     }
-    const keep = rows.map((r) => r.id as string);
-    const del = db.from("hlp_media").delete();
-    const { error: delErr } = keep.length ? await del.not("id", "in", `(${keep.map((k) => `"${k}"`).join(",")})`) : await del.neq("id", "");
-    if (delErr) throw delErr;
-    return json({ ok: true, files: rows.length, day_folders: dayJobs.length, mode: key ? "api" : "public-view" });
+    // remove rows that are gone, only for sources read successfully this time
+    const prune = async (source: string, list: Record<string, unknown>[]) => {
+      const keep = list.map((r) => r.id as string);
+      let q = db.from("hlp_media").delete().eq("source", source);
+      if (keep.length) q = q.not("id", "in", `(${keep.map((k) => `"${k}"`).join(",")})`);
+      const { error } = await q; if (error) throw error;
+    };
+    await prune("drive", rows);
+    if (yt) await prune("youtube", yt);
+    return json({ ok: true, files: rows.length, youtube: yt ? yt.length : null, youtube_error: ytError, day_folders: dayJobs.length, mode: key ? "api" : "public-view" });
   } catch (e) {
     return json({ error: String((e as Error).message ?? e) }, 500);
   }
