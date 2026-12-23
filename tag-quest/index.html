@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f8fb" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f2d4a" media="(prefers-color-scheme:dark)">
+<title>Tag Quest</title>
+<style>
+:root{color-scheme:light dark;--desk:#d5e0e8;--sheet:#f4f8fb;--ink:#14304a;--mut:#4d677c;--line:#a9bfcf;--soft:#dfe9f0;--flow:#0b7f86;--flow-on:#fff;--star:#d99a06;--ok:#17734a;--ok-bg:#dcefe4;--no:#b02a3f;--no-bg:#f9e1e5;--p1:#2f62b5;--p2:#8a4fb0;--p3:#a85a08;--code:#e6eef4;
+--head:"DIN Alternate",Bahnschrift,"Roboto Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,"Roboto Mono",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--desk:#071a2d;--sheet:#0f2d4a;--ink:#e3eff8;--mut:#a3bed3;--line:#4a708f;--soft:#1b4063;--flow:#4fd0d0;--flow-on:#062433;--star:#f3c04b;--ok:#86ddb0;--ok-bg:#14463f;--no:#ffa3b0;--no-bg:#4d2540;--p1:#9cc4ff;--p2:#dcb0f5;--p3:#ffc488;--code:#0a223a}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--desk:#071a2d;--sheet:#0f2d4a;--ink:#e3eff8;--mut:#a3bed3;--line:#4a708f;--soft:#1b4063;--flow:#4fd0d0;--flow-on:#062433;--star:#f3c04b;--ok:#86ddb0;--ok-bg:#14463f;--no:#ffa3b0;--no-bg:#4d2540;--p1:#9cc4ff;--p2:#dcb0f5;--p3:#ffc488;--code:#0a223a}
+*,*::before,*::after{box-sizing:border-box;touch-action:manipulation}
+html,body{margin:0;-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
+body{background:var(--desk);color:var(--ink);font:16px/1.5 var(--body);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+main{max-width:430px;margin:0 auto}
+section{display:block;background:var(--sheet);min-height:100dvh;padding:calc(14px + env(safe-area-inset-top)) 18px calc(108px + env(safe-area-inset-bottom));position:relative}
+h1,h2,h3,p{margin:0}h1{font:700 30px/1.05 var(--head)}h2{font:700 25px/1.2 var(--head);margin:16px 0 8px}h3{font:700 18px/1.3 var(--head);margin:20px 0 8px}
+p+p{margin-top:8px}.mut{color:var(--mut)}code{font-family:var(--mono);font-size:.92em}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--flow);outline-offset:2px}
+.home{display:flex;justify-content:space-between;align-items:start}.gear{border:0;background:none;min-height:44px;text-decoration:underline;text-underline-offset:3px;color:var(--flow)}
+.regs{display:flex;gap:0;overflow-x:auto;margin:10px -18px 0;padding:0 18px;border-bottom:2px solid var(--ink)}
+.regs button{flex:none;border:0;background:none;min-height:46px;padding:0 14px 0 0;display:flex;gap:8px;align-items:center;font-family:var(--head);font-size:17px}
+.regs span{width:26px;height:26px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:15px}.regs .no{color:var(--mut)}.regs .on{color:var(--flow);font-weight:700}.regs .on span{background:var(--flow);border-color:var(--flow);color:var(--flow-on)}
+.map{display:block;width:100%;margin-top:6px}
+.pipe,.flow{fill:none;stroke-linejoin:round;stroke-width:14;stroke:var(--line)}.flow{stroke:var(--flow)}.pipe.thin{stroke-dasharray:4 6;stroke-width:4}
+.b circle{fill:var(--sheet);stroke:var(--mut);stroke-width:3}.b>path:not(.star){stroke:var(--mut);stroke-width:2}
+.map text{fill:var(--ink);font-family:var(--head)}.b .t,.b .n{font-size:14px;font-weight:700}.name{font-size:17px;font-weight:700}.map .sub{font-size:14px;fill:var(--mut);font-family:var(--body)}
+.b.done circle,.b.now circle{stroke:var(--flow)}.b.done>path:not(.star){stroke:var(--flow)}.b.now circle{fill:var(--flow);stroke-width:4}.b.now>path{stroke:var(--flow-on)}.b.now .t,.b.now .n{fill:var(--flow-on)}.b.lock text{fill:var(--mut)}
+.star{stroke:none;fill:var(--star)}.star.off{fill:var(--line)}
+.boss rect{fill:var(--sheet);stroke:var(--mut);stroke-width:4}
+.tb{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--ink);border:3px solid var(--ink)}.tb div{background:var(--sheet);padding:7px 10px}.tb .w{grid-column:1/-1}.tb span,.tb small{display:block;font-size:13px;color:var(--mut)}.tb b{font:700 19px/1.2 var(--head)}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--sheet);border-top:1px solid var(--line);display:flex;gap:10px;z-index:4}
+.go,.ghost{min-height:52px;border-radius:4px;border:2px solid var(--flow);flex:1;font:700 18px/1.15 var(--head);padding:0 12px}.go{background:var(--flow);color:var(--flow-on)}.go:disabled{opacity:.4}.ghost{background:none;color:var(--flow)}.two .ghost{flex:.8}.wide{width:100%;margin-top:10px}
+.top{display:flex;gap:12px;align-items:center;min-height:44px}.top h2{margin:0}.x{width:44px;height:44px;margin-left:-12px;border:0;background:none;font-size:18px}.track{flex:1;height:12px;background:var(--soft);border:2px solid var(--line);overflow:hidden}.track i{display:block;height:100%;background:var(--flow)}.top .mut{font-size:14px;white-space:nowrap}
+.code{margin:14px 0;background:var(--code);border-left:4px solid var(--line);padding:12px 0;overflow-x:auto;font:14.5px/1.65 var(--mono)}.code .ln{display:block;padding:0 12px;white-space:pre;min-width:max-content}.code.big{font-size:17px}.k{color:var(--p2);font-weight:600}.q{color:var(--ok);font-weight:400}
+.here{background:var(--flow);color:var(--flow-on)}.code mark{display:inline-block;min-width:46px;text-align:center;background:var(--sheet);color:inherit;border:2px dashed var(--mut);line-height:1.4}.code mark.full{border:2px solid var(--flow)}.err{color:var(--no)}.log{font-size:13px}
+.out{display:flex;gap:12px;align-items:center;margin:-4px 0 14px}.out span{color:var(--mut);font-size:14px}.out code{font-size:18px;font-weight:700}
+.tag{display:flex;justify-content:center;align-items:start;gap:5px;margin:18px 0;font:700 26px/1.2 var(--mono)}.tag span{text-align:center;border-bottom:4px solid;padding:0 2px}.tag i{font-style:normal;color:var(--mut)}.tag small{display:block;font:14px/1.5 var(--body)}.tag.big{font-size:32px}
+.p1{color:var(--p1)}.p2{color:var(--p2)}.p3{color:var(--p3)}.bad{color:var(--no)}.tag .bad{border-bottom-style:dashed}
+.opts,.lines,.pool{display:grid;gap:9px;margin-top:12px}.opts button,.lines button,.pool button{min-height:52px;text-align:left;padding:10px 14px;border:2px solid var(--line);border-radius:4px;background:var(--sheet);display:flex;justify-content:space-between;align-items:center;gap:10px}.opts .pick{border-color:var(--flow);box-shadow:inset 6px 0 var(--flow)}.right{border-color:var(--ok)!important;background:var(--ok-bg)!important}.wrong{border-color:var(--no)!important;background:var(--no-bg)!important}em{font-style:normal;font-size:14px}.right em{color:var(--ok)}.wrong em{color:var(--no)}.lines code{font-size:13px}
+.fb{margin:16px 0 0;padding:12px 14px;border-left:6px solid}.fb h3{margin:0 0 4px}.fb.ok{background:var(--ok-bg);border-color:var(--ok)}.fb.no{background:var(--no-bg);border-color:var(--no)}.fb.ok h3{color:var(--ok)}.fb.no h3{color:var(--no)}
+.slots{margin:14px 0;padding:0;list-style:none;counter-reset:n;display:grid;gap:6px}.slots li{counter-increment:n;min-height:46px;display:flex;gap:12px;align-items:center;border:2px solid var(--flow);border-radius:4px;padding:0 12px;font-size:14.5px}.slots li::before{content:counter(n);color:var(--mut);font-family:var(--head)}.slots .empty{border:2px dashed var(--line);color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:46px;padding:0 15px;border:2px solid var(--line);border-radius:4px;background:var(--sheet);font-family:var(--mono);font-size:15px}.chips .used{opacity:.35}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:400;font-size:14px;color:var(--mut)}td,th{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}.new{background:var(--ok-bg)}.vote{display:flex;gap:10px;align-items:center;font-family:var(--mono)}.vote i{height:12px;background:var(--flow)}
+input{width:100%;min-height:54px;margin-top:14px;border:2px solid var(--ink);border-radius:4px;background:var(--sheet);color:var(--ink);font:20px var(--mono);padding:0 14px;-webkit-user-select:text;user-select:text}
+.partrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.partrow div{border:2px solid;border-radius:4px;padding:7px 10px}.partrow b{display:block;font-family:var(--head)}.partrow code{color:var(--ink)}.wait{color:var(--mut)}
+.fin{text-align:center;padding-top:14px}.stampb{width:112px}.stampb circle{fill:var(--flow)}.stampb path{stroke:var(--flow-on);stroke-width:3}.stampb text{fill:var(--flow-on);font:700 24px var(--head)}
+.where{border:2px solid var(--ink);padding:14px;margin-top:18px}.where h3{margin-top:0}dl{margin:0}dt{color:var(--mut);font-size:14px}dd{margin:0 0 8px}
+.gaugebox{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:center;margin-top:8px;font-size:15px}.gaugebox path{fill:none;stroke-width:16}.ga{stroke:var(--ok)}.gb{stroke:var(--star)}.gc{stroke:var(--no)}.gaugebox .nd{stroke:var(--ink);stroke-width:5;stroke-linecap:round}.gaugebox circle{fill:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--flow);border-radius:4px}.seg button{min-height:46px;border:0;background:none}.seg .on{background:var(--flow);color:var(--flow-on);font-weight:700}
+
+input{-webkit-touch-callout:default}label.f{display:block;margin-top:16px}label.f span{display:block;color:var(--mut);font-size:15px}label.f input{margin-top:4px;font-family:var(--body);font-size:18px}
+.map [data-go]{cursor:pointer}.map [data-go]:focus-visible{outline:3px solid var(--flow);outline-offset:4px;border-radius:6px}.map [data-go]:focus:not(:focus-visible){outline:none}
+.boss.open rect{stroke:var(--flow)}.boss.won rect{fill:var(--flow);stroke:var(--flow)}.boss.won text{fill:var(--flow-on)}.boss.lock text{fill:var(--mut)}.pipe.thin.on{stroke:var(--flow)}
+.regs{scrollbar-width:none}.regs::-webkit-scrollbar{display:none}.regs .done span{background:var(--flow);border-color:var(--flow);color:var(--flow-on)}
+.list{margin:12px 0;padding:0;list-style:none;counter-reset:n}.list li{counter-increment:n;display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.list li::before{content:counter(n);flex:none;width:28px;height:28px;border:2px solid var(--flow);border-radius:50%;display:grid;place-items:center;font:700 15px var(--head);color:var(--flow)}
+.kv td:first-child{white-space:nowrap;font-family:var(--mono);font-size:14.5px;color:var(--p2);font-weight:600}.kv{margin:12px 0}
+.after{margin-top:4px}p code,li code,td code,.fb code,h2 code,h3 code,dd code,.opts code{background:var(--code);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+.out{align-items:start;margin:-14px 0 14px;padding:9px 12px;border-left:4px solid var(--flow);background:var(--soft)}.out span{line-height:24px}.out code{font-size:15px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600;min-width:0}
+.code .c{color:var(--mut);font-weight:400}.code .n{color:var(--p3)}.here .k,.here .q,.here .n,.here .c{color:inherit}
+.opts button{background:var(--sheet)}.opts button>span{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}.opts .mono>span{font-family:var(--mono);font-size:15px}.opts button:disabled,.lines button:disabled{color:inherit;cursor:default}.opts .gone{opacity:.3;text-decoration:line-through}
+.slots li{padding:0;overflow:hidden}.slots li::before{padding-left:12px}.slots button{flex:1;min-height:44px;border:0;background:none;text-align:left;padding:0 10px 0 0}.slots code,.pool code,.lines code{white-space:pre;overflow-x:auto;display:block}.slots .empty{padding-right:12px}.slots .ok{border-color:var(--ok);background:var(--ok-bg)}.slots .bad{border-color:var(--no);background:var(--no-bg);color:inherit}
+.code mark{cursor:pointer;padding:0 6px}.code mark.ok{border:2px solid var(--ok);background:var(--ok-bg)}.code mark.bad{border:2px solid var(--no);background:var(--no-bg)}
+.lines button{gap:8px;overflow:hidden}.lines code{flex:1;min-width:0}.lines em{flex:none}
+.note{min-height:24px;color:var(--flow);font-weight:600}.badline{color:var(--no)}
+.samples{list-style:none;margin:14px 0;padding:0}.samples li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:14px}.samples b{background:var(--flow);color:var(--flow-on);font-weight:600}.samples em{font-family:var(--body);color:var(--mut);white-space:nowrap}.samples .fit em{color:var(--ok);font-weight:600}.samples .ref em{color:var(--no);font-weight:600}
+.needle{transform-origin:100px 100px;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}.track i{transition:width .3s}
+.lives{font-weight:600;margin-top:4px}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:10px}.badges div{border:2px solid var(--line);padding:10px 12px;color:var(--mut)}.badges .got{border-color:var(--flow);color:var(--ink);box-shadow:inset 0 5px var(--flow)}.badges b{display:block;font:700 17px/1.2 var(--head)}.badges small{font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line)}.sw{width:56px;height:32px;border:2px solid var(--mut);border-radius:16px;background:var(--sheet);position:relative;flex:none;padding:0}.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:left .15s}.sw[aria-checked=true]{background:var(--flow);border-color:var(--flow)}.sw[aria-checked=true]::after{left:27px;background:var(--flow-on)}
+.dlg{position:fixed;inset:0;z-index:20;background:#0008;display:grid;place-items:center;padding:24px}.dlg>div{background:var(--sheet);border:3px solid var(--ink);padding:18px;max-width:360px;width:100%}.dlg h2{margin-top:0}.dlg .two{display:flex;gap:10px;margin-top:18px}
+.say{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}.big3{display:flex;justify-content:center;gap:8px;margin:8px 0}.err{color:var(--no)}.errm{color:var(--no);min-height:24px;margin-top:10px}.partrow code{white-space:nowrap;font-size:14px}.partrow small{display:block;font-size:13px}.labt{font-size:clamp(20px,7vw,30px);flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.slots code,.pool code{background:none;padding:0}.two .ghost,.two .go{flex:1;padding:0 8px}
+.slots+.out{margin-top:0}
+</style></head><body><main id="app"><section><p class="mut" style="padding-top:40vh;text-align:center">Opening your drawings</p></section></main>
+<script>
+"use strict";
+/* Tag Quest – the game engine. The lessons are not in this file: they are in lessons.json, encrypted. */
+const SB_URL='https://bhfgwlkzkbwcwyoypwhy.supabase.co', SB_KEY='sb_publishable_9YylflVQca-62NHsBKSTeA_GY896nj3';
+const LS='tag-quest', KEYLS='tag-quest-key', app=document.getElementById('app'), root=document.documentElement;
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const fresh=()=>({stops:{},wrong:{},reset:{},pos:null,lab:0,updated:0,owner:null});
+let S=fresh(); try{ const r=JSON.parse(store.get(LS)||'null'); if(r&&r.stops) S=Object.assign(fresh(),r); }catch(e){}
+let D=null, Q={}, ME=null, sb=null, view={n:'load'}, reg=0, pushT=0, sync='', leave=null;
+
+/* ---------- text and code ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const KW=/^(def|return|if|else|elif|for|while|in|is|not|and|or|try|except|finally|raise|as|import|from|class|pass|None|True|False|with|lambda|yield|break|continue)$/;
+function hl(src){
+  const re=/(#[^\n]*)|([rfbu]{0,2}(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;
+  let o='',i=0,m;
+  while((m=re.exec(src))){ o+=esc(src.slice(i,m.index)); const t=esc(m[0]);
+    o+=m[1]?`<span class="c">${t}</span>`:m[2]?`<b class="q">${t}</b>`:m[3]?`<span class="n">${t}</span>`:KW.test(m[0])?`<b class="k">${t}</b>`:t; i=re.lastIndex; }
+  return o+esc(src.slice(i));
+}
+const lineHtml=src=>src.split('\n').map(hl);
+function fit(src){ const w=Math.min(innerWidth,430)-36-4-26, n=Math.max(...src.split('\n').map(l=>l.length)); return Math.max(12.2,Math.min(15,w/(n*.603))).toFixed(1); }
+const codeBox=(src,here=-1,cls='')=>`<pre class="code ${cls}" style="font-size:${fit(src)}px">${lineHtml(src).map((l,i)=>`<span class="ln${i===here?' here':''}">${l||' '}</span>`).join('')}</pre>`;
+const logBox=src=>{ src=src.replace(/^\n|\n$/g,''); return `<pre class="code" style="font-size:${fit(src)}px">${src.split('\n').map(l=>`<span class="ln${/^(Traceback|\w*Error\b)/.test(l)?' err':''}">${esc(l)}</span>`).join('')}</pre>`; };
+const isLog=s=>/^\s+File "|^Traceback|^\w+Error:/m.test(s);
+const outBox=(o,t='Prints')=>`<div class="out"><span>${t}</span><code>${esc(o===''?'(nothing)':o)}</code></div>`;
+const STAR='M0-8L2.4-2.6L8-2.2L3.7 1.6L5 7.2L0 4.2L-5 7.2L-3.7 1.6L-8-2.2L-2.4-2.6Z';
+const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+/* ---------- progress ---------- */
+const regionIds=r=>[...r.stops.map(s=>s.id),r.boss.id];
+const stars=id=>(S.stops[id]&&S.stops[id].stars)||0;
+const regStars=r=>regionIds(r).reduce((n,id)=>n+stars(id),0);
+const regOpen=i=>i===0||(D.regions[i-1]&&stars(D.regions[i-1].boss.id)>0);
+const wrongIds=()=>Object.keys(S.wrong).filter(id=>Q[id]);
+function nextOf(r){ const i=r.stops.findIndex(s=>!stars(s.id)); return i<0?6:i; }
+function save(){ S.updated=Date.now(); store.set(LS,JSON.stringify(S)); if(ME&&sb){ clearTimeout(pushT); pushT=setTimeout(push,1200); } }
+function merge(r){
+  if(!r||!r.stops) return;
+  const regOf={}; D.regions.forEach(g=>regionIds(g).forEach(id=>regOf[id]=g.id));
+  const ids=new Set([...Object.keys(S.stops),...Object.keys(r.stops)]), out={}, rr=r.reset||{};
+  ids.forEach(id=>{ const g=regOf[id]||'', a=S.reset[g]||0, b=rr[g]||0, x=a>=b?S.stops[id]:null, y=b>=a?r.stops[id]:null;
+    if(x||y) out[id]={stars:Math.max((x&&x.stars)||0,(y&&y.stars)||0),jump:!!((!x||x.jump)&&(!y||y.jump))}; });
+  S.stops=out; for(const g in rr) S.reset[g]=Math.max(S.reset[g]||0,rr[g]);
+  S.lab=Math.max(S.lab||0,r.lab||0);
+  if((r.updated||0)>S.updated){ S.wrong=r.wrong||{}; S.pos=r.pos||null; S.updated=r.updated; }
+}
+async function push(){
+  if(!ME||!sb) return; clearTimeout(pushT); pushT=0;
+  const {stops,wrong,reset,pos,lab,updated}=S;
+  try{ const {error}=await sb.from('tq_progress').upsert({user_id:ME.id,data:{stops,wrong,reset,pos,lab,updated},updated_at:new Date().toISOString()}); sync=error?'fail':'ok'; }catch(e){ sync='fail'; }
+  const el=document.getElementById('sync'); if(el) el.textContent=syncText();
+}
+const syncText=()=>sync==='fail'?'Not saved online yet. Your progress is safe on this phone, and I try again after your next answer.':'Saved to your JS Journey account.';
+addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&pushT) push(); });
+const BADGES=[
+  ['First drawing','Finish your first stop',()=>D.regions.some(r=>r.stops.some(s=>stars(s.id)))],
+  ['Clean run','Three stars on a stop',()=>D.regions.some(r=>r.stops.some(s=>stars(s.id)===3))],
+  ['Pressure down','Beat the first boss',()=>stars('boss1')>0],
+  ['Pattern smith','Build the pipe line pattern',()=>stars('boss2')>0],
+  ['Lab worker','Test 10 tags in the lab',()=>(S.lab||0)>=10],
+  ['Full sheet','All 21 stars in a region',()=>D.regions.some(r=>regStars(r)===21)]];
+
+/* ---------- lessons: download, unlock ---------- */
+const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(key){
+  const L=await (await fetch('lessons.json',{cache:'no-cache'})).json();
+  const k=await crypto.subtle.importKey('raw',unb(key),'AES-GCM',false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(L.iv)},k,unb(L.ct))));
+}
+function setLessons(d){
+  D=d; Q={}; D.regions.forEach(r=>{ r.stops.forEach(s=>{ [...s.warm,...s.qs].forEach(q=>Q[q.id]=q); }); r.boss.qs.forEach(q=>{ Q[q.id]=q; if(q.t==='build') q.b=r.boss; }); });
+  const last=D.regions.map((r,i)=>regOpen(i)?i:-1).filter(i=>i>=0).pop(); reg=last||0;
+}
+const sbReady=new Promise(res=>{
+  if(window.__sb) return res(sb=window.__sb);
+  const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
+  s.onload=()=>{ try{ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'jsj-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}); }catch(e){ sb=null; } res(sb); };
+  s.onerror=()=>res(null); document.head.append(s);
+});
+async function openGame(user){
+  if(S.owner&&S.owner!==user.id){ S=fresh(); store.del(KEYLS); }
+  ME={id:user.id,name:(user.user_metadata&&user.user_metadata.username)||''}; S.owner=user.id;
+  const {data,error}=await sb.from('tq_key').select('k').maybeSingle();
+  if(error) throw error;
+  if(!data){ store.del(KEYLS); D=null; go({n:'noaccess'}); return; }
+  store.set(KEYLS,data.k); if(!D) setLessons(await unlock(data.k));
+  const p=await sb.from('tq_progress').select('data').maybeSingle();
+  if(!p.error){ merge(p.data&&p.data.data); store.set(LS,JSON.stringify(S)); push(); }
+  if(view.n==='load'||view.n==='signin'||view.n==='map') { setLessons(D); go({n:'map'}); }
+}
+async function boot(){
+  const k=store.get(KEYLS);
+  if(k&&S.owner){ try{ setLessons(await unlock(k)); go({n:'map'}); }catch(e){} }
+  const c=await sbReady;
+  if(!c){ if(!D) go({n:'offline'}); return; }
+  try{ const {data}=await c.auth.getSession(); if(data.session) await openGame(data.session.user); else if(!D||!ME){ D=null; go({n:'signin'}); } }
+  catch(e){ if(!D) go({n:'offline'}); }
+}
+
+/* ---------- small screen parts ---------- */
+const dock=h=>`<div class="dock${/ghost/.test(h)?' two':''}">${h}</div>`;
+const topBar=(p,label)=>`<div class="top"><button class="x" data-a="close" aria-label="Close">&#10005;</button><div class="track" role="img" aria-label="${esc(label)}"><i style="width:${p}%"></i></div><span class="mut">${esc(label)}</span></div>`;
+const head=t=>`<div class="top"><button class="x" data-a="close" aria-label="Close">&#10005;</button><h2>${t}</h2></div>`;
+function dialog(title,text,yes,fn,no='Stay'){
+  const d=document.createElement('div'); d.className='dlg'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true');
+  d.innerHTML=`<div><h2>${title}</h2><p>${text}</p><div class="two"><button class="ghost" data-no>${no}</button><button class="go" data-yes>${yes}</button></div></div>`;
+  document.body.append(d); const end=()=>d.remove();
+  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-no]')) end(); else if(e.target.closest('[data-yes]')){ end(); fn(); } };
+  d.querySelector('[data-no]').focus();
+}
+function go(v){ view=v; render(); scrollTo(0,0); }
+let ACT={};
+app.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b&&!b.disabled&&ACT[b.dataset.a]) ACT[b.dataset.a](b.dataset.v,b); });
+app.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
+
+/* ---------- map ---------- */
+const PT=[[70,128],[290,224],[70,320],[290,416],[70,512],[290,608]];
+const LEG=[[[20,40],[70,40],[70,128]],[[290,128],[290,224]],[[70,224],[70,320]],[[290,320],[290,416]],[[70,416],[70,512]],[[290,512],[290,608]],[[180,608],[180,690]]];
+const path=n=>'M'+LEG.slice(0,n).flat().map(p=>p.join(' ')).join('L');
+function mapSvg(r){
+  const now=nextOf(r), bw=stars(r.boss.id)>0;
+  const bub=r.stops.map((s,i)=>{
+    const [x,y]=PT[i], left=i%2, tx=left?x-40:x+40, an=left?'end':'start', st=stars(s.id), cls=st?'done':i===now?'now':'lock', open=st||i===now;
+    const sub=st?[0,1,2].map(k=>`<path class="star${k<st?'':' off'}" transform="translate(${tx+(left?-(2-k)*17-7:k*17+7)},${y+21})" d="${STAR}"/>`).join('')+(S.stops[s.id].jump?`<text class="sub" x="${left?tx-58:tx+58}" y="${y+26}" text-anchor="${an}">Jumped</text>`:''):`<text class="sub" x="${tx}" y="${y+26}" text-anchor="${an}">${i===now?'You are here':'Locked'}</text>`;
+    return `<g class="b ${cls}" ${open?`data-a="stop" data-v="${i}" data-go role="button" tabindex="0"`:'role="img"'} aria-label="Stop ${i+1}, ${esc(s.name)}, ${st?plural(st,'star'):i===now?'next':'locked'}"><rect x="${left?60:x-30}" y="${y-34}" width="260" height="70" fill="transparent"/><circle cx="${x}" cy="${y}" r="28"/><path d="M${x-28} ${y}h56"/><text class="t" x="${x}" y="${y-6}" text-anchor="middle">${s.tag}</text><text class="n" x="${x}" y="${y+16}" text-anchor="middle">000${i+1}</text><text class="name" x="${tx}" y="${y-15}" text-anchor="${an}">${esc(s.name)}</text>${sub}</g>`; }).join('');
+  const bo=now===6, bs=stars(r.boss.id);
+  return `<svg class="map" viewBox="0 0 360 804"><path class="pipe" d="${path(7)}"/><path class="flow" d="${path(now+1)}"/><text class="sub" x="22" y="24">Drawing in</text>${bub}
+  <g class="boss ${bw?'won':bo?'open':'lock'}" ${bo?'data-a="boss" data-go role="button" tabindex="0"':'role="img"'} aria-label="Boss, ${esc(r.boss.name)}"><rect x="90" y="690" width="180" height="78" rx="39"/><text class="name" x="180" y="724" text-anchor="middle">${bw?`Boss beaten, ${plural(bs,'star')}`:'Boss'}</text><text class="sub" x="180" y="747" text-anchor="middle">${esc(r.boss.name)}</text></g><path class="pipe thin${bw?' on':''}" d="M180 768V800"/></svg>`;
+}
+function vMap(){
+  const all=D.regions.reduce((n,r)=>n+regStars(r),0), r=D.regions[reg], names=[...D.regions.map(x=>x.short),...D.later.map(x=>x[0])];
+  const tabs=names.map((n,i)=>`<button data-a="reg" data-v="${i}" class="${i===reg?'on ':''}${D.regions[i]&&regOpen(i)?'':'no '}${D.regions[i]&&stars(D.regions[i].boss.id)?'done':''}" ${i===reg?'aria-current="true"':''}><span>${i+1}</span>${esc(n)}</button>`).join('');
+  let body, d='';
+  if(!r){ const L=D.later[reg-D.regions.length]; body=`<h2>${esc(L[0])}</h2><p>${esc(L[1])}.</p><p class="mut">This region is not built yet. The first two come first.</p>`; }
+  else if(!regOpen(reg)){ body=`<h2>${esc(r.name)}</h2><p>${esc(r.sub)}.</p><p class="mut">This region opens when you beat the boss of ${esc(D.regions[reg-1].name)}.</p>`; }
+  else{
+    const nx=nextOf(r), w=wrongIds().length, P=S.pos&&Q&&posOk(S.pos)&&S.pos.reg===reg?S.pos:null;
+    body=mapSvg(r)+(r.lab?`<button class="ghost wide" data-a="lab" style="margin:0 0 16px">Open the pattern lab</button>`:'')+`<div class="tb"><div class="w"><span>Title</span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></div><div><span>Sheet</span><b>${reg+1} of ${names.length}</b></div><div><span>Stars</span><b>${regStars(r)} of 21</b></div><div><span>To review</span><b>${w}</b></div><div><span>Next stop</span><b>${nx<6?nx+1:stars(r.boss.id)?'done':'boss'}</b></div></div>`;
+    const main=P?`<button class="go" data-a="resume">Continue ${P.kind==='boss'?'the boss':P.kind==='review'?'the review':'stop '+(r.stops.findIndex(s=>s.id===P.id)+1)}</button>`:nx<6?`<button class="go" data-a="stop" data-v="${nx}">Start stop ${nx+1}</button>`:!stars(r.boss.id)?`<button class="go" data-a="boss">Face the boss</button>`:D.regions[reg+1]?`<button class="go" data-a="reg" data-v="${reg+1}">Go to region ${reg+2}</button>`:'';
+    d=(w>=3||(!main&&w)?`<button class="${main?'ghost':'go'}" data-a="review">Review ${w}</button>`:'')+main;
+  }
+  app.innerHTML=`<section><header class="home"><div><h1>Tag Quest</h1><p class="mut">${all} of ${D.regions.length*21} stars</p></div><button class="gear" data-a="set">Settings</button></header><nav class="regs">${tabs}</nav>${body}${d?dock(d):''}</section>`;
+  const on=app.querySelector('.regs .on'); if(on) on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-18;
+  ACT={set:()=>go({n:'set'}),lab:()=>go({n:'lab',t:0,x:'A12-GM-005',c:true}),reg:v=>{ reg=+v; go({n:'map'}); },review:startReview,resume:()=>{ R=S.pos; T=null; if(R.ans) next(); else go({n:'run'}); },
+    stop:v=>{ const i=+v, start=()=>{ startStop(reg,i); }; if(S.pos&&posOk(S.pos)&&S.pos.id!==r.stops[i].id&&S.pos.ph!=='warm') dialog('Start another stop?','You are in the middle of something. Its answers so far will be lost.','Start',start); else if(S.pos&&posOk(S.pos)&&S.pos.id===r.stops[i].id) ACT.resume(); else start(); },
+    boss:()=>{ if(S.pos&&posOk(S.pos)&&S.pos.id===r.boss.id) ACT.resume(); else startBoss(reg); }};
+}
+const posOk=p=>p&&p.q&&p.q.every(id=>Q[id])&&(p.kind==='review'||D.regions[p.reg]);
+
+/* ---------- a run: stop, boss or review ---------- */
+let R=null, T=null; // R is saved, T is only the question on the screen
+function startStop(g,i){ const s=D.regions[g].stops[i]; R={kind:'stop',reg:g,id:s.id,ph:'warm',i:0,q:s.warm.map(q=>q.id),miss:0,hint:0,ok:0,bad:0}; begin(); }
+function startBoss(g){ const b=D.regions[g].boss; R={kind:'boss',reg:g,id:b.id,ph:'intro',i:0,q:b.qs.map(q=>q.id),miss:0,hint:0,ok:0}; begin(); }
+function startReview(){ R={kind:'review',reg,id:'review',ph:'qs',i:0,q:shuffle(wrongIds()).slice(0,10),miss:0,hint:0,ok:0}; R.n=R.q.length; begin(); }
+function begin(){ T=null; keep(); go({n:'run'}); }
+const keep=()=>{ S.pos=R; save(); };
+const stopOf=()=>D.regions[R.reg].stops.find(s=>s.id===R.id);
+function vRun(){
+  if(R.kind==='stop'&&R.ph==='cards') return vCard();
+  if(R.kind==='stop'&&R.ph==='jump') return vJump();
+  if(R.kind==='boss'&&R.ph==='intro') return vBossIntro();
+  vQuestion();
+}
+const closeRun=()=>{ T=null; go({n:'map'}); };
+function toCards(){ R.ph='cards'; R.i=0; R.bad=0; T=null; keep(); go({n:'run'}); }
+function vJump(){
+  const s=stopOf(); app.innerHTML=`<section>${head('You know this')}<p>All three were right. You can jump over “${esc(s.name)}” and take one star for it, or do the lesson and earn up to three.</p><p class="mut">You can always come back to a stop you jumped over.</p>${dock('<button class="ghost" data-a="les">Take the lesson</button><button class="go" data-a="jump">Jump over it</button>')}</section>`;
+  ACT={close:closeRun,les:toCards,jump:()=>{ if(!stars(s.id)) S.stops[s.id]={stars:1,jump:true}; R=null; S.pos=null; save(); go({n:'map'}); }};
+}
+function valueTable(st,prev){
+  const ks=Object.keys(st.v); if(!ks.length) return '<p class="mut">No values yet.</p>';
+  return `<table><thead><tr><th>Name</th><th>Value now</th></tr></thead><tbody>${ks.map(k=>`<tr class="${!prev||prev.v[k]!==st.v[k]||prev.f!==st.f?'new':''}"><td>${esc(k)}</td><td><code style="overflow-wrap:anywhere">${esc(st.v[k])}</code></td></tr>`).join('')}</tbody></table>`;
+}
+function vCard(){
+  const s=stopOf(), c=s.cards[R.i], n=s.cards.length, last=R.i===n-1; let h='', d;
+  const back=()=>{ if(R.i>0){ R.i--; T=null; keep(); go({n:'run'}); } }, next=()=>{ if(last){ R.ph='qs'; R.i=0; R.q=s.qs.map(q=>q.id); R.n=s.qs.length; R.ok=0; } else R.i++; T=null; keep(); go({n:'run'}); };
+  if(c.trace){
+    if(!T) T={k:0}; const st=c.steps[T.k], pv=T.k?c.steps[T.k-1]:null, end=T.k===c.steps.length-1;
+    h=codeBox(c.code,st.l)+`<p class="note">${st.n?esc(st.n):st.f?'Inside '+esc(st.f):''}</p>`+valueTable(st,pv)+(end&&c.out?`<div style="height:26px"></div>${outBox(c.out)}`:'');
+    d=`<button class="ghost" data-a="sb">Back</button><button class="go" data-a="sn">${end?'To the questions':'Next step'}</button>`;
+  }else{
+    if(c.tag) h+=`<div class="tag">${c.tag.map((t,i)=>`<span class="p${i%3+1}">${esc(t[0])}<small>${esc(t[1])}</small></span>`).join('<i>-</i>')}</div>`;
+    if(c.list) h+=`<ol class="list">${c.list.map(x=>`<li><span>${md(x)}</span></li>`).join('')}</ol>`;
+    if(c.table) h+=`<table class="kv"><tbody>${c.table.map(x=>`<tr><td>${esc(x[0])}</td><td>${md(x[1])}</td></tr>`).join('')}</tbody></table>`;
+    if(c.code) h+=codeBox(c.code)+outBox(c.out);
+    if(c.log) h+=logBox(c.log);
+    if(c.after) h+=`<p class="after">${md(c.after)}</p>`;
+    d=(R.i?'<button class="ghost" data-a="back">Back</button>':'')+`<button class="go" data-a="next">${last?'To the questions':'Next'}</button>`;
+  }
+  const lab=c.trace?`Step ${T.k+1} of ${c.steps.length}`:`Card ${R.i+1} of ${n}`;
+  app.innerHTML=`<section>${topBar(c.trace?(T.k+1)/c.steps.length*100:(R.i+1)/n*100,lab)}<h2>${md(c.h)}</h2><p>${md(c.x)}</p>${h}${dock(d)}</section>`;
+  const step=k=>{ T.k=k; const y=scrollY; vCard(); scrollTo(0,y); };
+  ACT={close:closeRun,back,next,sb:()=>T.k?step(T.k-1):back(),sn:()=>T.k<c.steps.length-1?step(T.k+1):next()};
+}
+const gauge=p=>`<svg viewBox="0 0 200 112" role="img" aria-label="Pressure ${Math.round(p*100)} percent"><path class="ga" d="M20 100A80 80 0 0 1 60 30.7"/><path class="gb" d="M60 30.7A80 80 0 0 1 140 30.7"/><path class="gc" d="M140 30.7A80 80 0 0 1 180 100"/><g class="needle" style="transform:rotate(${(-80+p*160).toFixed(0)}deg)"><path class="nd" d="M100 100V34"/></g><circle cx="100" cy="100" r="7"/></svg>`;
+function vBossIntro(){
+  const b=D.regions[R.reg].boss; app.innerHTML=`<section>${head('Boss: '+esc(b.name))}<div class="gaugebox" style="grid-template-columns:1fr;justify-items:center">${gauge(1).replace('<svg','<svg style="width:220px"')}</div><p>${esc(b.intro)}</p><p class="mut">There are no hints here.</p>${dock('<button class="go" data-a="go">Start</button>')}</section>`;
+  ACT={close:()=>{ S.pos=null; save(); closeRun(); },go:()=>{ R.ph='qs'; keep(); go({n:'run'}); }};
+}
+
+/* ---------- questions ---------- */
+function newT(q){
+  const t={id:q.id,done:false,right:false,pick:-1,tries:0,gone:[]};
+  if(q.o) t.ord=shuffle(q.o.map((_,i)=>i));
+  if(q.t==='order'){ let o; do o=shuffle(q.lines.map((_,i)=>i)); while(o.every((x,i)=>x===i)); t.pool=o; t.slots=[]; }
+  if(q.t==='blank'){ t.words=shuffle(q.words.map((_,i)=>i)); t.gaps=q.ans.map(()=>-1); }
+  return t;
+}
+function vQuestion(){
+  const q=Q[R.q[R.i]]; if(!T||T.id!==q.id) T=newT(q);
+  const boss=R.kind==='boss', warm=R.ph==='warm', rev=R.kind==='review';
+  let h='', body='';
+  if(q.t==='build') body=buildBody(q);
+  else if(q.t==='order') body=orderBody(q);
+  else if(q.t==='blank') body=blankBody(q);
+  else if(q.t==='bug') body=bugBody(q);
+  else body=(q.code?(isLog(q.code)?logBox(q.code):codeBox(q.code)):'')+optBody(q);
+  const title=q.t==='order'?'Put the lines in order':q.t==='blank'?'Fill the blanks':q.t==='bug'?'Find the bug':q.q;
+  const sub=['order','blank','bug'].includes(q.t)?`<p>${md(q.q)}${q.t==='bug'?' Tap the line that is wrong.':''}</p>`:'';
+  if(boss){ const n=R.q.length, p=1-R.ok/n; h=`${topBar(R.i/n*100,`${R.i+1} of ${n}`)}<div class="gaugebox">${gauge(p)}<div><p>${p>.66?'The pressure is high.':p>.33?'It is coming down.':'Almost safe.'}</p><p class="lives">${plural(3-R.miss,'mistake')} left</p></div></div>`; }
+  else if(warm) h=topBar(R.i/3*100,`Warm-up ${R.i+1} of 3`)+(R.i===0&&!T.done?`<p class="mut" style="margin-top:10px">Do you know “${esc(stopOf().name)}” already? Get three right and you can jump over this stop.</p>`:'');
+  else h=topBar(R.ok/R.n*100,`${R.ok} of ${R.n} done`);
+  let d;
+  if(T.done) d=`<button class="go" data-a="next">${boss&&R.miss>=3?'See what happened':'Next'}</button>`;
+  else if(q.t==='bug') d=T.hintOn?'':(boss||warm?'':'<button class="ghost" data-a="hint">Use a hint</button>');
+  else d=(warm?'<button class="ghost" data-a="les">Take the lesson</button>':boss||T.noHint?'':'<button class="ghost" data-a="hint">Use a hint</button>')+`<button class="go" data-a="check" ${ready(q)?'':'disabled'}>Check</button>`;
+  app.innerHTML=`<section>${h}<h2>${md(title)}</h2>${sub}${body}<div aria-live="polite" id="fb">${feedback(q)}</div>${d?dock(d):''}</section>`;
+  ACT={close:closeRun,les:toCards,next,hint:()=>hint(q),check:()=>check(q),
+    opt:v=>{ T.pick=+v; again(); },line:v=>bugTap(q,+v),
+    add:v=>{ T.slots.push(+v); again(); },rem:v=>{ T.slots.splice(+v,1); again(); },
+    word:v=>{ const g=T.gaps.indexOf(-1); if(g>=0){ T.gaps[g]=+v; again(); } },gap:v=>{ T.gaps[+v]=-1; again(); }};
+}
+function again(){ const y=scrollY; vQuestion(); scrollTo(0,y); }
+const ready=q=>q.t==='order'?T.slots.length===q.lines.length:q.t==='blank'?!T.gaps.includes(-1):T.pick>=0;
+function optBody(q){
+  const mono=q.t==='print'||q.t==='build';
+  return `<div class="opts">${T.ord.map(i=>{ const right=T.done&&i===0, wrong=T.done&&i===T.pick&&i!==0; return `<button data-a="opt" data-v="${i}" class="${mono&&!/^An error/.test(q.o[i])?'mono ':''}${right?'right':wrong?'wrong':!T.done&&T.pick===i?'pick':''} ${T.gone.includes(i)?'gone':''}" aria-pressed="${T.pick===i}" ${T.done||T.gone.includes(i)?'disabled':''}><span>${mono?esc(q.o[i]):md(q.o[i])}</span>${right?'<em>Right</em>':wrong?'<em>Your answer</em>':''}</button>`; }).join('')}</div>`;
+}
+function orderBody(q){
+  const good=T.done&&T.right, show=T.slots.map((x,i)=>{ const ok=T.done?(T.right?'ok':T.mark[i]?'ok':'bad'):''; return `<li class="${ok}"><button data-a="rem" data-v="${i}" ${T.done?'disabled':''} aria-label="Line ${i+1}: ${esc(q.lines[x])}. Tap to take it out"><code>${hl(q.lines[x])}</code></button></li>`; }).join('');
+  const empty=q.lines.slice(T.slots.length).map((_,i)=>`<li class="empty">${i?'':'Tap a line below'}</li>`).join('');
+  const pool=T.pool.filter(x=>!T.slots.includes(x));
+  return `<ol class="slots">${show}${empty}</ol>${T.done?(good?outBox(q.out):`<h3>The right order</h3>${codeBox(q.lines.join('\n'))}${outBox(q.out)}`):`<div class="pool">${pool.map(x=>`<button data-a="add" data-v="${x}"><code>${hl(q.lines[x])}</code></button>`).join('')}</div>`}`;
+}
+function blankBody(q){
+  let g=0; const html=lineHtml(q.code.replace(/__/g,'\uE000')).map(l=>`<span class="ln">${l.replace(/\uE000/g,()=>{ const i=g++, w=T.gaps[i], cls=w<0?'':T.done?(T.right||q.words[w]===q.ans[i]?'ok':'bad'):'full'; return `<mark class="${cls}" ${w>=0&&!T.done?`data-a="gap" data-v="${i}" role="button" tabindex="0"`:''}>${w<0?'&nbsp;&nbsp;&nbsp;':esc(q.words[w])}</mark>`; })||' '}</span>`).join('');
+  let full=q.code; q.ans.forEach(a=>full=full.replace('__',()=>a));
+  return `<pre class="code" style="font-size:${fit(q.code+'   ')}px;line-height:2">${html}</pre>${T.done?(T.right?'':`<h3>The right answer</h3>${codeBox(full)}`)+outBox(q.out):`<div class="chips">${T.words.map(i=>`<button data-a="word" data-v="${i}" ${T.gaps.includes(i)?'class="used" disabled':''}>${esc(q.words[i])}</button>`).join('')}</div>`}`;
+}
+function bugBody(q){
+  const f=fit(q.lines.join('\n')+'        ');
+  return `<div class="lines">${q.lines.map((l,i)=>{ const ok=T.done&&i===q.bad, no=(T.bad||[]).includes(i); return `<button data-a="line" data-v="${i}" class="${ok?'right':no?'wrong':''}" ${T.done||no?'disabled':''}><code style="font-size:${f}px">${hl(l)}</code>${ok?'<em>The bug</em>':no?'<em>Not this one</em>':''}</button>`; }).join('')}</div>${T.done?`<h3>The repaired line</h3>${codeBox(q.fix.trim())}${outBox(q.then,'Now prints')}`:''}`;
+}
+function buildBody(q){
+  const b=q.b, all=[...b.good,...b.bad], r=T.done?q.r1:q.r0, lastStep=q.o[0].startsWith('(?!'), started=!!q.before||T.done;
+  const li=all.map((s,i)=>{ const n=r[i], ref=started&&n===0, fitn=T.done&&lastStep&&n===s.length; return `<li class="${ref?'ref':fitn?'fit':''}"><span><b>${esc(s.slice(0,n))}</b>${esc(s.slice(n))}</span><em>${ref?'Refused':fitn?'Fits':i>=b.good.length?'Should be refused':'Should fit'}</em></li>`; }).join('');
+  const bs=b.qs.filter(x=>x.t==='build'), pat=bs.slice(0,bs.indexOf(q)+(T.done?1:0)).map(x=>x.o[0]).join('\n');
+  return `<div class="mut" style="font-size:14px;margin-top:10px">Your pattern so far</div><pre class="code" style="white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;margin:4px 0;font-size:13.5px">${esc(pat||'(empty)')}</pre><ul class="samples">${li}</ul>${optBody(q)}`;
+}
+function feedback(q){
+  if(!T.done){ if(T.msg) return `<div class="fb no"><h3>${T.hintOn&&!T.tries?'Hint':'Not that line'}</h3><p>${md(T.msg)}</p></div>`; return ''; }
+  const back=!T.right||T.tries, tail=R.kind==='stop'&&R.ph==='qs'&&back?'<p>This question comes back later in this stop.</p>':'';
+  return `<div class="fb ${T.right?'ok':'no'}"><h3>${T.right?'Right':'Not quite'}</h3><p>${md(q.why)}</p>${tail}</div>`;
+}
+function finish(q,right){
+  T.done=true; T.right=right; const clean=right&&!T.tries;
+  if(R.ph==='warm'){ if(!right) R.bad=1; }
+  else{
+    if(clean){ R.ok++; if(R.kind==='review'||(!T.used&&!(R.m||[]).includes(q.id))) delete S.wrong[q.id]; }
+    else{ R.miss++; (R.m=R.m||[]).push(q.id); S.wrong[q.id]=Date.now(); if(R.kind!=='boss') R.q.push(q.id); }
+  }
+  R.ans=1; // answered: if the page closes now, go on with the next question
+  keep(); again(); const fb=document.getElementById('fb'); if(fb&&fb.getBoundingClientRect().bottom>innerHeight-90) fb.scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function check(q){
+  if(!ready(q)) return;
+  if(q.t==='order'){ const s=JSON.stringify(T.slots), txt=a=>a.map(i=>q.lines[i]).join('\n'); const ok=q.ok.some(o=>JSON.stringify(o)===s||txt(o)===txt(T.slots)); T.mark=T.slots.map((x,i)=>q.lines[x]===q.lines[i]); return finish(q,ok); }
+  if(q.t==='blank'){ const a=T.gaps.map(i=>q.words[i]); return finish(q,q.ok.some(o=>o.every((w,i)=>w===a[i]))); }
+  finish(q,T.pick===0);
+}
+function bugTap(q,i){
+  if(i===q.bad) return finish(q,true);
+  T.bad=[...(T.bad||[]),i]; T.tries++;
+  if(R.kind==='boss'||R.ph==='warm'||T.tries>1) return finish(q,false);
+  T.msg=q.hint; again();
+}
+function hint(q){
+  if(!T.used){ R.hint++; T.used=true; keep(); }
+  if(q.t==='bug'){ T.msg=q.hint; T.hintOn=true; }
+  else if(q.t==='order'){ let k=0; while(T.slots[k]===k) k++; T.slots=T.slots.slice(0,k); T.slots.push(k); if(T.slots.length>=q.lines.length-1) T.noHint=true; }
+  else if(q.t==='blank'){ let k=q.ans.findIndex((a,i)=>T.gaps[i]<0||q.words[T.gaps[i]]!==a); if(k>=0){ const w=q.words.findIndex((x,i)=>x===q.ans[k]&&!T.gaps.some((g,j)=>g===i&&j!==k&&q.words[g]===q.ans[j])); T.gaps=T.gaps.map((g,j)=>g===w?-1:g); T.gaps[k]=w; } T.noHint=true; }
+  else{ const bad=shuffle(q.o.map((_,i)=>i).filter(i=>i)); T.gone=bad.slice(0,Math.max(1,bad.length-1)); if(T.gone.includes(T.pick)) T.pick=-1; T.noHint=true; }
+  again();
+}
+function next(){
+  delete R.ans; T=null; R.i++;
+  if(R.ph==='warm'){ if(R.bad) return toCards(); if(R.i>=3) R.ph='jump'; keep(); return go({n:'run'}); }
+  if(R.kind==='boss'&&R.miss>=3){ const g=R.reg; S.pos=null; R=null; save(); return go({n:'lost',g}); }
+  if(R.i<R.q.length){ keep(); return go({n:'run'}); }
+  const r=R; R=null; S.pos=null;
+  if(r.kind==='review'){ save(); return go({n:'revdone',r}); }
+  const n=r.kind==='boss'?3-r.miss:(r.miss+r.hint===0?3:r.miss+r.hint<=2?2:1), had=stars(r.id);
+  S.stops[r.id]={stars:Math.max(had,n)}; save(); go({n:'done',r,s:n});
+}
+
+/* ---------- end screens ---------- */
+const big=n=>`<svg class="big3" viewBox="-34 -12 68 22" style="width:170px;margin:12px auto" role="img" aria-label="${plural(n,'star')} of 3">${[0,1,2].map(k=>`<path class="star${k<n?'':' off'}" transform="translate(${(k-1)*22})" d="${STAR}"/>`).join('')}</svg>`;
+function vDone(){
+  const {r,s}=view, g=D.regions[r.reg], back=()=>{ go({n:'map'}); };
+  if(r.kind==='boss'){
+    const nx=D.regions[r.reg+1]; app.innerHTML=`<section><div class="fin"><div style="width:220px;margin:0 auto" class="gaugebox"><div style="grid-column:1/-1">${gauge(0)}</div></div><h2>The pressure is gone</h2>${big(s)}<p>${r.miss?`You made ${plural(r.miss,'mistake')}.`:'No mistakes at all.'} You finished ${esc(g.name)}.</p></div>${g.boss.pattern?`<div class="where"><h3>The pattern you built</h3><pre class="code" style="white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;font-size:13.5px">${esc(g.boss.qs.filter(x=>x.t==='build').map(x=>x.o[0]).join('\n'))}</pre></div>`:''}${nx?`<p style="margin-top:18px;text-align:center">${esc(nx.name)} is open now.</p>`:''}${dock(`<button class="go" data-a="map">${nx?'Go to '+esc(nx.name):'Back to the map'}</button>`)}</section>`;
+    ACT={map:()=>{ if(nx) reg=r.reg+1; back(); }}; return;
+  }
+  const st=g.stops.find(x=>x.id===r.id), i=g.stops.indexOf(st), bits=[r.hint?plural(r.hint,'hint'):'',r.miss?plural(r.miss,'mistake'):''].filter(Boolean).join(' and ');
+  app.innerHTML=`<section><div class="fin"><svg viewBox="0 0 120 120" class="stampb" aria-hidden="true"><circle cx="60" cy="60" r="50"/><path d="M10 60h100"/><text x="60" y="50" text-anchor="middle">${st.tag}</text><text x="60" y="84" text-anchor="middle">000${i+1}</text></svg><h2>Stop ${i+1} finished</h2>${big(s)}<p>${bits?`With ${bits}. No hints and no mistakes gives three stars.`:'No hints and no mistakes.'}</p></div>
+  <div class="where"><h3>Where is this in my app?</h3><p><code>${esc(st.where.fn)}</code></p><p>${md(st.where.does)}</p></div><div class="where"><h3>You can now tell AI</h3><p class="say">“${esc(st.say)}”</p></div>${dock('<button class="ghost" data-a="again">Play again</button><button class="go" data-a="map">Back to the map</button>')}</section>`;
+  ACT={map:back,again:()=>startStop(r.reg,i)};
+}
+function vLost(){ const g=view.g; app.innerHTML=`<section><div class="fin"><div style="width:220px;margin:0 auto" class="gaugebox"><div style="grid-column:1/-1">${gauge(1)}</div></div><h2>The pressure got too high</h2><p>That was the third mistake. The questions you missed are in your review list. Go through them once, then try the boss again.</p></div>${dock(`${wrongIds().length?'<button class="ghost" data-a="rev">Review first</button>':''}<button class="go" data-a="boss">Try again</button>`)}</section>`; ACT={rev:startReview,boss:()=>startBoss(g)}; }
+function vRevDone(){ const w=wrongIds().length; app.innerHTML=`<section><div class="fin"><h2>Review finished</h2><p>${w?`${plural(w,'question')} still on your list.`:'Your list is empty. Nothing left to repeat.'}</p></div>${dock((w?'<button class="ghost" data-a="rev">Review more</button>':'')+'<button class="go" data-a="map">Back to the map</button>')}</section>`; ACT={map:()=>go({n:'map'}),rev:startReview}; }
+
+/* ---------- pattern lab ---------- */
+const LAB=[{n:'Equipment tag',ex:['A12-GM-0005A','A12 – GM – 0005','A12-GMX-0005','A12-GM-0O05'],p:[['plant','[A-Z]\\d{2}','one letter and two digits'],['-'],['marking','[A-Z]{1,2}','one or two letters'],['-'],['sequence','\\d{4}','4 digits'],['suffix','[A-Z]?','one letter, or nothing']]},
+ {n:'Pipe line',ex:['6"-P-00117-1CS2P','12"-CW-00040-1CS2P-H','6"-P-0117-1CS2P','6"-P-00117-1CS2P4'],p:[['size','\\d{1,2}"','one or two digits and an inch mark'],['-'],['service','(?:CW|ST|P)','CW, ST or P'],['-'],['sequence','\\d{5}','5 digits'],['-'],['class','\\d[A-Z]{2}\\d[A-Z]','a digit, two letters, a digit, a letter'],['insulation','(?:-H)?','-H, or nothing']]}];
+const DASH=/[\u2010-\u2015\u2212\uFE63\uFF0D]/g;
+const labClean=t=>t.toUpperCase().replace(DASH,'-').replace(/[\u201C\u201D\u2033]/g,'"').replace(/\s*-\s*/g,'-').trim();
+function labRun(L,raw,clean){
+  const t=clean?labClean(raw):raw, P=L.p; let k=P.length, m=null;
+  for(;k>0;k--){ m=new RegExp('^'+P.slice(0,k).map(p=>`(${p[1]||'-'})`).join('')).exec(t); if(m) break; }
+  // take the longest reading that lets the next part start
+  const got=m?m.slice(1):[], used=got.join('').length, rest=t.slice(used); let msg='', fail=k<P.length?k:-1;
+  if(!t) return {t,got:[],fail:0,rest:'',msg:'Type a tag to test it.',empty:true};
+  if(fail<0&&rest){ msg=/^\s/.test(rest)?'The tag is complete, but a space follows. In the middle of a sentence that is fine.':`The tag is complete, but “${rest}” is glued to it. The guard at the end refuses that.`; fail=P.length; if(/^\s/.test(rest)) fail=-1; }
+  else if(fail>=0){
+    const p=P[fail], ch=rest[0], piece=rest.split('-')[0]; DASH.lastIndex=0;
+    const odd=ch&&DASH.test(ch), prev=fail>0?P[fail-1]:null; DASH.lastIndex=0;
+    if(!p[1]) msg=!ch?`A dash should come after the ${prev[0]}, but the text ends here.`:odd?`This looks like a dash, but it is a different sign (number ${ch.charCodeAt(0)}). Cleaning would repair it.`:/\s/.test(ch)?'There is a space before the dash. Cleaning would remove it.':`The ${prev[0]} must be ${prev[2]}. Here “${ch}” follows, where a dash should be.`;
+    else msg=!ch?`The ${p[0]} is missing. It should be ${p[2]}.`:/\s/.test(ch)?'There is a space after the dash. Cleaning would remove it.':/\\d/.test(p[1])&&/O/i.test(piece)?`The ${p[0]} should be ${p[2]}. “${piece}” has the letter O in it, not a zero.`:/[a-z]/.test(piece)&&!clean?`The ${p[0]} should be ${p[2]}, with capital letters. Cleaning would repair it.`:/^\d+$/.test(piece)&&/^\\d\{\d\}$/.test(p[1])?`The pattern wants ${p[2]} and found ${piece.length}.`:`The ${p[0]} should be ${p[2]}, and “${piece||ch}” is not.`;
+  }
+  return {t,got,fail,rest,msg,ok:fail<0};
+}
+function vLab(){
+  const L=LAB[view.t]; app.innerHTML=`<section>${head('Pattern lab')}<div class="seg" style="margin-top:12px;grid-template-columns:1fr 1fr">${LAB.map((l,i)=>`<button data-a="type" data-v="${i}" class="${i===view.t?'on':''}">${l.n}</button>`).join('')}</div><p style="margin-top:12px">Type any made-up tag. Each part lights up when it fits.</p><input id="li" value="${esc(view.x)}" aria-label="Tag to test" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40"><div class="row"><span>Clean the text first</span><button class="sw" role="switch" aria-checked="${view.c}" aria-label="Clean the text first" data-a="clean"></button></div><div id="lo" aria-live="polite"></div><h3>Try one of these</h3><div class="chips">${L.ex.map((x,i)=>`<button data-a="ex" data-v="${i}">${esc(x)}</button>`).join('')}</div></section>`;
+  const inp=document.getElementById('li'); let lt=0;
+  const draw=count=>{ const o=labRun(L,view.x,view.c), P=L.p; let c=0;
+    const parts=o.got.map((g,i)=>{ if(!P[i][1]) return '<i>-</i>'; c++; return g?`<span class="p${(c-1)%3+1}">${esc(g)}<small>${P[i][0]}</small></span>`:''; }).join('')+(o.rest&&!o.ok?`<span class="bad">${esc(o.rest)}<small>stops here</small></span>`:'');
+    document.getElementById('lo').innerHTML=`<div class="tag labt">${parts||'&nbsp;'}</div>${o.empty?`<p class="mut">${o.msg}</p>`:o.ok?`<div class="fb ok"><h3>This is a tag</h3><p>${o.msg?esc(o.msg):'Every part fits, from the first sign to the last.'}</p></div>`:`<div class="fb no"><h3>Not a tag</h3><p>${esc(o.msg)}</p></div>`}<div class="partrow">${P.map((p,i)=>p[1]?`<div class="${o.empty?'wait':i<o.fail||o.fail<0?'p'+(P.slice(0,i+1).filter(x=>x[1]).length-1)%3*1+'x':i===o.fail?'bad':'wait'}"><b>${p[0]}</b><code>${esc(p[1])}</code></div>`:'').join('')}</div>`.replace(/class="p(\d)x"/g,(_,n)=>`class="p${+n+1}"`);
+    if(count){ clearTimeout(lt); lt=setTimeout(()=>{ S.lab=(S.lab||0)+1; save(); },900); } };
+  inp.oninput=()=>{ view.x=inp.value; draw(1); }; draw();
+  ACT={close:()=>go({n:'map'}),type:v=>{ view.t=+v; view.x=LAB[view.t].ex[0]; render(); },clean:(_,b)=>{ view.c=!view.c; b.setAttribute('aria-checked',view.c); draw(1); },ex:v=>{ view.x=inp.value=L.ex[+v]; draw(1); }};
+}
+
+/* ---------- settings, sign in ---------- */
+function vSet(){
+  const th=store.get('tag-quest-theme')||'device', w=wrongIds().length, cur=D.regions.map((r,i)=>[r,i]).filter(([r])=>regStars(r)>0);
+  app.innerHTML=`<section>${head('Settings')}<h3>Badges</h3><div class="badges">${BADGES.map(b=>`<div class="${b[2]()?'got':''}"><b>${b[0]}</b><small>${b[1]}</small></div>`).join('')}</div>
+  <h3>Review</h3><p>${w?`${plural(w,'question')} you got wrong ${w===1?'is':'are'} waiting.`:'No questions to repeat. A question you get wrong is kept here.'}</p>${w?`<button class="ghost wide" data-a="rev">Review ${plural(Math.min(w,10),'question')}</button>`:''}
+  <h3>Theme</h3><div class="seg">${['device','light','dark'].map(t=>`<button data-a="theme" data-v="${t}" class="${t===th?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
+  <h3>Progress</h3><p id="sync">${syncText()}</p>${ME&&ME.name?`<p class="mut">Signed in as ${esc(ME.name)}</p>`:''}${cur.map(([r,i])=>`<button class="ghost wide" data-a="reset" data-v="${i}">Start ${esc(r.name)} again</button>`).join('')}<button class="ghost wide" data-a="out">Sign out</button></section>`;
+  ACT={close:()=>go({n:'map'}),rev:startReview,theme:v=>{ store.set('tag-quest-theme',v); setTheme(); render(); },
+    reset:v=>{ const r=D.regions[+v]; dialog(`Start ${esc(r.name)} again?`,'Its stars are removed. This cannot be undone. The other regions stay as they are.','Remove stars',()=>{ regionIds(r).forEach(id=>delete S.stops[id]); r.stops.forEach(s=>s.qs.forEach(q=>delete S.wrong[q.id])); r.boss.qs.forEach(q=>delete S.wrong[q.id]); S.reset[r.id]=Date.now(); if(S.pos&&S.pos.reg===+v) S.pos=null; save(); reg=+v; go({n:'map'}); },'Keep them'); },
+    out:()=>dialog('Sign out?','This also signs you out of JS Journey on this device. Your progress stays in your account.','Sign out',async()=>{ await push(); try{ if(sb) await sb.auth.signOut(); }catch(e){} S=fresh(); ME=null; D=null; store.del(LS); store.del(KEYLS); go({n:'signin'}); })};
+}
+function setTheme(){ const t=store.get('tag-quest-theme'); if(t==='light'||t==='dark') root.dataset.theme=t; else delete root.dataset.theme; }
+const unorm=u=>String(u).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+async function emailFor(u){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(unorm(u))); return 'u'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)+'@students.qudurat.local'; }
+function vSign(){
+  app.innerHTML=`<section><h1 style="margin-top:30px">Tag Quest</h1><p style="margin-top:8px">Sign in with your JS Journey account. Your stars are saved there.</p><form id="f" novalidate><label class="f"><span>Username</span><input id="u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30"></label><label class="f"><span>Password</span><input id="p" type="password" autocomplete="current-password" maxlength="72"></label><p class="errm" id="e" role="alert"></p><button class="go wide" id="b" type="submit">Sign in</button></form></section>`;
+  ACT={}; const $=i=>document.getElementById(i), bad=t=>{ $('e').textContent=t; $('b').disabled=false; $('b').textContent='Sign in'; };
+  $('f').onsubmit=async ev=>{ ev.preventDefault(); $('e').textContent=''; if(!unorm($('u').value)||!$('p').value) return bad('Fill in your username and your password.');
+    $('b').disabled=true; $('b').textContent='One moment'; const c=await sbReady; if(!c) return bad('No connection. Check your internet and try again.');
+    try{ const {data,error}=await c.auth.signInWithPassword({email:await emailFor($('u').value),password:$('p').value});
+      if(error||!data.user) return bad(error&&/invalid/i.test(error.message)?'Wrong username or password.':'Signing in did not work. Try again in a minute.');
+      await openGame(data.user); }catch(e){ bad('No connection. Check your internet and try again.'); } };
+}
+function vNo(){ app.innerHTML=`<section><h1 style="margin-top:30px">Tag Quest</h1><h2>This account cannot open the lessons</h2><p>${ME&&ME.name?`You are signed in as ${esc(ME.name)}. `:''}The lessons are private and open for one account only. Sign in with the account that has your JS Journey progress.</p>${dock('<button class="go" data-a="out">Use another account</button>')}</section>`; ACT={out:async()=>{ try{ await sb.auth.signOut(); }catch(e){} ME=null; S=fresh(); store.del(LS); go({n:'signin'}); }}; }
+function vOff(){ app.innerHTML=`<section><h1 style="margin-top:30px">Tag Quest</h1><h2>No connection</h2><p>The first start needs the internet to open your lessons. Check your connection and try again.</p>${dock('<button class="go" data-a="re">Try again</button>')}</section>`; ACT={re:()=>location.reload()}; }
+function render(){ ({load:()=>{},map:vMap,run:vRun,done:vDone,lost:vLost,revdone:vRevDone,lab:vLab,set:vSet,signin:vSign,noaccess:vNo,offline:vOff})[view.n](); }
+
+/* ---------- behaves like an app ---------- */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault(); },{passive:false});
+setTheme(); boot();
+</script></body></html>
