@@ -74,6 +74,8 @@ input{-webkit-touch-callout:default}label.f{display:block;margin-top:16px}label.
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .slots code,.pool code{background:none;padding:0}.two .ghost,.two .go{flex:1;padding:0 8px}
 .slots+.out{margin-top:0}
+.snd{flex:none;width:44px;height:44px;margin-right:-10px;border:0;background:none;padding:10px;color:var(--flow)}.snd[aria-pressed=false]{color:var(--mut)}.snd svg{width:24px;height:24px;display:block}.snd path:not([fill]){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.hr{display:flex;align-items:center;gap:14px}.top h2{flex:1}
+.tunes{display:grid;gap:8px;margin-top:12px}.tunes button{min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;border:2px solid var(--line);border-radius:4px;background:var(--sheet);text-align:left}.tunes b{font:700 17px/1.2 var(--head)}.tunes span{color:var(--mut);font:700 14px var(--head)}.tunes .on{background:var(--flow);border-color:var(--flow);color:var(--flow-on)}.tunes .on span{color:inherit}.lvl{height:14px;border:2px solid var(--line);background:var(--soft);margin:14px 0 6px}.lvl i{display:block;height:100%;width:0;background:var(--flow);transition:width .12s}
 </style></head><body><main id="app"><section><p class="mut" style="padding-top:40vh;text-align:center">Opening your drawings</p></section></main>
 <script>
 "use strict";
@@ -169,6 +171,7 @@ async function openGame(user){
   if(view.n==='load'||view.n==='signin'||view.n==='map') { setLessons(D); go({n:'map'}); }
 }
 async function boot(){
+  if(location.hash==='#music'){ go({n:'box',t:null}); return; }
   const k=store.get(KEYLS);
   if(k&&S.owner){ try{ setLessons(await unlock(k)); go({n:'map'}); }catch(e){} }
   const c=await sbReady;
@@ -179,8 +182,8 @@ async function boot(){
 
 /* ---------- small screen parts ---------- */
 const dock=h=>`<div class="dock${/ghost/.test(h)?' two':''}">${h}</div>`;
-const topBar=(p,label)=>`<div class="top"><button class="x" data-a="close" aria-label="Close">&#10005;</button><div class="track" role="img" aria-label="${esc(label)}"><i style="width:${p}%"></i></div><span class="mut">${esc(label)}</span></div>`;
-const head=t=>`<div class="top"><button class="x" data-a="close" aria-label="Close">&#10005;</button><h2>${t}</h2></div>`;
+const topBar=(p,label)=>`<div class="top"><button class="x" data-a="close" aria-label="Close">&#10005;</button><div class="track" role="img" aria-label="${esc(label)}"><i style="width:${p}%"></i></div><span class="mut">${esc(label)}</span>${sndBtn()}</div>`;
+const head=t=>`<div class="top"><button class="x" data-a="close" aria-label="Close">&#10005;</button><h2>${t}</h2>${sndBtn()}</div>`;
 function dialog(title,text,yes,fn,no='Stay'){
   const d=document.createElement('div'); d.className='dlg'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true');
   d.innerHTML=`<div><h2>${title}</h2><p>${text}</p><div class="two"><button class="ghost" data-no>${no}</button><button class="go" data-yes>${yes}</button></div></div>`;
@@ -190,7 +193,7 @@ function dialog(title,text,yes,fn,no='Stay'){
 }
 function go(v){ view=v; render(); scrollTo(0,0); }
 let ACT={};
-app.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b&&!b.disabled&&ACT[b.dataset.a]) ACT[b.dataset.a](b.dataset.v,b); });
+app.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b&&b.dataset.a==='snd') return toggleSnd(); if(b&&!b.disabled&&ACT[b.dataset.a]) ACT[b.dataset.a](b.dataset.v,b); });
 app.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
 
 /* ---------- map ---------- */
@@ -219,9 +222,9 @@ function vMap(){
     const main=P?`<button class="go" data-a="resume">Continue ${P.kind==='boss'?'the boss':P.kind==='review'?'the review':'stop '+(r.stops.findIndex(s=>s.id===P.id)+1)}</button>`:nx<6?`<button class="go" data-a="stop" data-v="${nx}">Start stop ${nx+1}</button>`:!stars(r.boss.id)?`<button class="go" data-a="boss">Face the boss</button>`:D.regions[reg+1]?`<button class="go" data-a="reg" data-v="${reg+1}">Go to region ${reg+2}</button>`:'';
     d=(w>=3||(!main&&w)?`<button class="${main?'ghost':'go'}" data-a="review">Review ${w}</button>`:'')+main;
   }
-  app.innerHTML=`<section><header class="home"><div><h1>Tag Quest</h1><p class="mut">${all} of ${D.regions.length*21} stars</p></div><button class="gear" data-a="set">Settings</button></header><nav class="regs">${tabs}</nav>${body}${d?dock(d):''}</section>`;
+  app.innerHTML=`<section><header class="home"><div><h1>Tag Quest</h1><p class="mut">${all} of ${D.regions.length*21} stars</p></div><div class="hr">${sndBtn()}<button class="gear" data-a="set">Settings</button></div></header><nav class="regs">${tabs}</nav>${body}${d?dock(d):''}</section>`;
   const on=app.querySelector('.regs .on'); if(on) on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-18;
-  ACT={set:()=>go({n:'set'}),lab:()=>go({n:'lab',t:0,x:'A12-GM-005',c:true}),reg:v=>{ reg=+v; go({n:'map'}); },review:startReview,resume:()=>{ R=S.pos; T=null; if(R.ans) next(); else go({n:'run'}); },
+  ACT={set:()=>go({n:'set'}),lab:()=>go({n:'lab',t:0,x:'A12-GM-005',c:true}),reg:v=>{ sfx('next'); reg=+v; go({n:'map'}); },review:startReview,resume:()=>{ R=S.pos; T=null; if(R.ans) next(); else go({n:'run'}); },
     stop:v=>{ const i=+v, start=()=>{ startStop(reg,i); }; if(S.pos&&posOk(S.pos)&&S.pos.id!==r.stops[i].id&&S.pos.ph!=='warm') dialog('Start another stop?','You are in the middle of something. Its answers so far will be lost.','Start',start); else if(S.pos&&posOk(S.pos)&&S.pos.id===r.stops[i].id) ACT.resume(); else start(); },
     boss:()=>{ if(S.pos&&posOk(S.pos)&&S.pos.id===r.boss.id) ACT.resume(); else startBoss(reg); }};
 }
@@ -230,10 +233,11 @@ const posOk=p=>p&&p.q&&p.q.every(id=>Q[id])&&(p.kind==='review'||D.regions[p.reg
 /* ---------- a run: stop, boss or review ---------- */
 let R=null, T=null; // R is saved, T is only the question on the screen
 function startStop(g,i){ const s=D.regions[g].stops[i]; R={kind:'stop',reg:g,id:s.id,ph:'warm',i:0,q:s.warm.map(q=>q.id),miss:0,hint:0,ok:0,bad:0}; begin(); }
-function startBoss(g){ const b=D.regions[g].boss; R={kind:'boss',reg:g,id:b.id,ph:'intro',i:0,q:b.qs.map(q=>q.id),miss:0,hint:0,ok:0}; begin(); }
+function startBoss(g){ sfx('alarm'); const b=D.regions[g].boss; R={kind:'boss',reg:g,id:b.id,ph:'intro',i:0,q:b.qs.map(q=>q.id),miss:0,hint:0,ok:0}; begin(); }
 function startReview(){ R={kind:'review',reg,id:'review',ph:'qs',i:0,q:shuffle(wrongIds()).slice(0,10),miss:0,hint:0,ok:0}; R.n=R.q.length; begin(); }
 function begin(){ T=null; keep(); go({n:'run'}); }
 const keep=()=>{ S.pos=R; save(); };
+const press=p=>{ pressure=p; }; // the boss tune is faster while the pressure is high
 const stopOf=()=>D.regions[R.reg].stops.find(s=>s.id===R.id);
 function vRun(){
   if(R.kind==='stop'&&R.ph==='cards') return vCard();
@@ -245,7 +249,7 @@ const closeRun=()=>{ T=null; go({n:'map'}); };
 function toCards(){ R.ph='cards'; R.i=0; R.bad=0; T=null; keep(); go({n:'run'}); }
 function vJump(){
   const s=stopOf(); app.innerHTML=`<section>${head('You know this')}<p>All three were right. You can jump over “${esc(s.name)}” and take one star for it, or do the lesson and earn up to three.</p><p class="mut">You can always come back to a stop you jumped over.</p>${dock('<button class="ghost" data-a="les">Take the lesson</button><button class="go" data-a="jump">Jump over it</button>')}</section>`;
-  ACT={close:closeRun,les:toCards,jump:()=>{ if(!stars(s.id)) S.stops[s.id]={stars:1,jump:true}; R=null; S.pos=null; save(); go({n:'map'}); }};
+  ACT={close:closeRun,les:toCards,jump:()=>{ sfx('jump'); if(!stars(s.id)) S.stops[s.id]={stars:1,jump:true}; R=null; S.pos=null; save(); go({n:'map'}); }};
 }
 function valueTable(st,prev){
   const ks=Object.keys(st.v); if(!ks.length) return '<p class="mut">No values yet.</p>';
@@ -253,7 +257,7 @@ function valueTable(st,prev){
 }
 function vCard(){
   const s=stopOf(), c=s.cards[R.i], n=s.cards.length, last=R.i===n-1; let h='', d;
-  const back=()=>{ if(R.i>0){ R.i--; T=null; keep(); go({n:'run'}); } }, next=()=>{ if(last){ R.ph='qs'; R.i=0; R.q=s.qs.map(q=>q.id); R.n=s.qs.length; R.ok=0; } else R.i++; T=null; keep(); go({n:'run'}); };
+  const back=()=>{ if(R.i>0){ sfx('next'); R.i--; T=null; keep(); go({n:'run'}); } }, next=()=>{ sfx('next'); if(last){ R.ph='qs'; R.i=0; R.q=s.qs.map(q=>q.id); R.n=s.qs.length; R.ok=0; } else R.i++; T=null; keep(); go({n:'run'}); };
   if(c.trace){
     if(!T) T={k:0}; const st=c.steps[T.k], pv=T.k?c.steps[T.k-1]:null, end=T.k===c.steps.length-1;
     h=codeBox(c.code,st.l)+`<p class="note">${st.n?esc(st.n):st.f?'Inside '+esc(st.f):''}</p>`+valueTable(st,pv)+(end&&c.out?`<div style="height:26px"></div>${outBox(c.out)}`:'');
@@ -269,11 +273,12 @@ function vCard(){
   }
   const lab=c.trace?`Step ${T.k+1} of ${c.steps.length}`:`Card ${R.i+1} of ${n}`;
   app.innerHTML=`<section>${topBar(c.trace?(T.k+1)/c.steps.length*100:(R.i+1)/n*100,lab)}<h2>${md(c.h)}</h2><p>${md(c.x)}</p>${h}${dock(d)}</section>`;
-  const step=k=>{ T.k=k; const y=scrollY; vCard(); scrollTo(0,y); };
+  const step=k=>{ sfx('step',[0,2,4,7,9,12,14,16,19,21,24][k%11]-12); T.k=k; const y=scrollY; vCard(); scrollTo(0,y); };
   ACT={close:closeRun,back,next,sb:()=>T.k?step(T.k-1):back(),sn:()=>T.k<c.steps.length-1?step(T.k+1):next()};
 }
 const gauge=p=>`<svg viewBox="0 0 200 112" role="img" aria-label="Pressure ${Math.round(p*100)} percent"><path class="ga" d="M20 100A80 80 0 0 1 60 30.7"/><path class="gb" d="M60 30.7A80 80 0 0 1 140 30.7"/><path class="gc" d="M140 30.7A80 80 0 0 1 180 100"/><g class="needle" style="transform:rotate(${(-80+p*160).toFixed(0)}deg)"><path class="nd" d="M100 100V34"/></g><circle cx="100" cy="100" r="7"/></svg>`;
 function vBossIntro(){
+  press(1);
   const b=D.regions[R.reg].boss; app.innerHTML=`<section>${head('Boss: '+esc(b.name))}<div class="gaugebox" style="grid-template-columns:1fr;justify-items:center">${gauge(1).replace('<svg','<svg style="width:220px"')}</div><p>${esc(b.intro)}</p><p class="mut">There are no hints here.</p>${dock('<button class="go" data-a="go">Start</button>')}</section>`;
   ACT={close:()=>{ S.pos=null; save(); closeRun(); },go:()=>{ R.ph='qs'; keep(); go({n:'run'}); }};
 }
@@ -297,7 +302,8 @@ function vQuestion(){
   else body=(q.code?(isLog(q.code)?logBox(q.code):codeBox(q.code)):'')+optBody(q);
   const title=q.t==='order'?'Put the lines in order':q.t==='blank'?'Fill the blanks':q.t==='bug'?'Find the bug':q.q;
   const sub=['order','blank','bug'].includes(q.t)?`<p>${md(q.q)}${q.t==='bug'?' Tap the line that is wrong.':''}</p>`:'';
-  if(boss){ const n=R.q.length, p=1-R.ok/n; h=`${topBar(R.i/n*100,`${R.i+1} of ${n}`)}<div class="gaugebox">${gauge(p)}<div><p>${p>.66?'The pressure is high.':p>.33?'It is coming down.':'Almost safe.'}</p><p class="lives">${plural(3-R.miss,'mistake')} left</p></div></div>`; }
+  if(!boss) press(0);
+  if(boss){ const n=R.q.length, p=1-R.ok/n; press(p); h=`${topBar(R.i/n*100,`${R.i+1} of ${n}`)}<div class="gaugebox">${gauge(p)}<div><p>${p>.66?'The pressure is high.':p>.33?'It is coming down.':'Almost safe.'}</p><p class="lives">${plural(3-R.miss,'mistake')} left</p></div></div>`; }
   else if(warm) h=topBar(R.i/3*100,`Warm-up ${R.i+1} of 3`)+(R.i===0&&!T.done?`<p class="mut" style="margin-top:10px">Do you know “${esc(stopOf().name)}” already? Get three right and you can jump over this stop.</p>`:'');
   else h=topBar(R.ok/R.n*100,`${R.ok} of ${R.n} done`);
   let d;
@@ -306,9 +312,9 @@ function vQuestion(){
   else d=(warm?'<button class="ghost" data-a="les">Take the lesson</button>':boss||T.noHint?'':'<button class="ghost" data-a="hint">Use a hint</button>')+`<button class="go" data-a="check" ${ready(q)?'':'disabled'}>Check</button>`;
   app.innerHTML=`<section>${h}<h2>${md(title)}</h2>${sub}${body}<div aria-live="polite" id="fb">${feedback(q)}</div>${d?dock(d):''}</section>`;
   ACT={close:closeRun,les:toCards,next,hint:()=>hint(q),check:()=>check(q),
-    opt:v=>{ T.pick=+v; again(); },line:v=>bugTap(q,+v),
-    add:v=>{ T.slots.push(+v); again(); },rem:v=>{ T.slots.splice(+v,1); again(); },
-    word:v=>{ const g=T.gaps.indexOf(-1); if(g>=0){ T.gaps[g]=+v; again(); } },gap:v=>{ T.gaps[+v]=-1; again(); }};
+    opt:v=>{ sfx('tap'); T.pick=+v; again(); },line:v=>bugTap(q,+v),
+    add:v=>{ sfx('place'); T.slots.push(+v); again(); },rem:v=>{ sfx('remove'); T.slots.splice(+v,1); again(); },
+    word:v=>{ const g=T.gaps.indexOf(-1); if(g>=0){ sfx('place'); T.gaps[g]=+v; again(); } },gap:v=>{ sfx('remove'); T.gaps[+v]=-1; again(); }};
 }
 function again(){ const y=scrollY; vQuestion(); scrollTo(0,y); }
 const ready=q=>q.t==='order'?T.slots.length===q.lines.length:q.t==='blank'?!T.gaps.includes(-1):T.pick>=0;
@@ -343,6 +349,7 @@ function feedback(q){
   return `<div class="fb ${T.right?'ok':'no'}"><h3>${T.right?'Right':'Not quite'}</h3><p>${md(q.why)}</p>${tail}</div>`;
 }
 function finish(q,right){
+  sfx(right?'right':'wrong'); if(right&&R.kind==='boss') vent();
   T.done=true; T.right=right; const clean=right&&!T.tries;
   if(R.ph==='warm'){ if(!right) R.bad=1; }
   else{
@@ -362,9 +369,10 @@ function bugTap(q,i){
   if(i===q.bad) return finish(q,true);
   T.bad=[...(T.bad||[]),i]; T.tries++;
   if(R.kind==='boss'||R.ph==='warm'||T.tries>1) return finish(q,false);
-  T.msg=q.hint; again();
+  sfx('wrong'); T.msg=q.hint; again();
 }
 function hint(q){
+  sfx('hint');
   if(!T.used){ R.hint++; T.used=true; keep(); }
   if(q.t==='bug'){ T.msg=q.hint; T.hintOn=true; }
   else if(q.t==='order'){ let k=0; while(T.slots[k]===k) k++; T.slots=T.slots.slice(0,k); T.slots.push(k); if(T.slots.length>=q.lines.length-1) T.noHint=true; }
@@ -374,13 +382,13 @@ function hint(q){
 }
 function next(){
   delete R.ans; T=null; R.i++;
-  if(R.ph==='warm'){ if(R.bad) return toCards(); if(R.i>=3) R.ph='jump'; keep(); return go({n:'run'}); }
-  if(R.kind==='boss'&&R.miss>=3){ const g=R.reg; S.pos=null; R=null; save(); return go({n:'lost',g}); }
-  if(R.i<R.q.length){ keep(); return go({n:'run'}); }
+  if(R.ph==='warm'){ if(R.bad) return toCards(); if(R.i>=3) R.ph='jump'; keep(); sfx('next'); return go({n:'run'}); }
+  if(R.kind==='boss'&&R.miss>=3){ const g=R.reg; S.pos=null; R=null; save(); press(0); go({n:'lost',g}); return sfx('lost'); }
+  if(R.i<R.q.length){ sfx('next'); keep(); return go({n:'run'}); }
   const r=R; R=null; S.pos=null;
-  if(r.kind==='review'){ save(); return go({n:'revdone',r}); }
+  if(r.kind==='review'){ save(); go({n:'revdone',r}); return sfx('done'); }
   const n=r.kind==='boss'?3-r.miss:(r.miss+r.hint===0?3:r.miss+r.hint<=2?2:1), had=stars(r.id);
-  S.stops[r.id]={stars:Math.max(had,n)}; save(); go({n:'done',r,s:n});
+  S.stops[r.id]={stars:Math.max(had,n)}; press(0); save(); go({n:'done',r,s:n}); sfx(r.kind==='boss'?'won':'done'); for(let k=0;k<n;k++) setTimeout(()=>sfx('star',k*2),1500+k*260);
 }
 
 /* ---------- end screens ---------- */
@@ -421,23 +429,26 @@ function labRun(L,raw,clean){
 }
 function vLab(){
   const L=LAB[view.t]; app.innerHTML=`<section>${head('Pattern lab')}<div class="seg" style="margin-top:12px;grid-template-columns:1fr 1fr">${LAB.map((l,i)=>`<button data-a="type" data-v="${i}" class="${i===view.t?'on':''}">${l.n}</button>`).join('')}</div><p style="margin-top:12px">Type any made-up tag. Each part lights up when it fits.</p><input id="li" value="${esc(view.x)}" aria-label="Tag to test" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40"><div class="row"><span>Clean the text first</span><button class="sw" role="switch" aria-checked="${view.c}" aria-label="Clean the text first" data-a="clean"></button></div><div id="lo" aria-live="polite"></div><h3>Try one of these</h3><div class="chips">${L.ex.map((x,i)=>`<button data-a="ex" data-v="${i}">${esc(x)}</button>`).join('')}</div></section>`;
-  const inp=document.getElementById('li'); let lt=0;
-  const draw=count=>{ const o=labRun(L,view.x,view.c), P=L.p; let c=0;
+  const inp=document.getElementById('li'); let lt=0, was=null;
+  const draw=count=>{ const o=labRun(L,view.x,view.c), P=L.p; let c=0; if(count&&o.ok&&!was) sfx('right'); was=o.ok;
     const parts=o.got.map((g,i)=>{ if(!P[i][1]) return '<i>-</i>'; c++; return g?`<span class="p${(c-1)%3+1}">${esc(g)}<small>${P[i][0]}</small></span>`:''; }).join('')+(o.rest&&!o.ok?`<span class="bad">${esc(o.rest)}<small>stops here</small></span>`:'');
     document.getElementById('lo').innerHTML=`<div class="tag labt">${parts||'&nbsp;'}</div>${o.empty?`<p class="mut">${o.msg}</p>`:o.ok?`<div class="fb ok"><h3>This is a tag</h3><p>${o.msg?esc(o.msg):'Every part fits, from the first sign to the last.'}</p></div>`:`<div class="fb no"><h3>Not a tag</h3><p>${esc(o.msg)}</p></div>`}<div class="partrow">${P.map((p,i)=>p[1]?`<div class="${o.empty?'wait':i<o.fail||o.fail<0?'p'+(P.slice(0,i+1).filter(x=>x[1]).length-1)%3*1+'x':i===o.fail?'bad':'wait'}"><b>${p[0]}</b><code>${esc(p[1])}</code></div>`:'').join('')}</div>`.replace(/class="p(\d)x"/g,(_,n)=>`class="p${+n+1}"`);
     if(count){ clearTimeout(lt); lt=setTimeout(()=>{ S.lab=(S.lab||0)+1; save(); },900); } };
   inp.oninput=()=>{ view.x=inp.value; draw(1); }; draw();
-  ACT={close:()=>go({n:'map'}),type:v=>{ view.t=+v; view.x=LAB[view.t].ex[0]; render(); },clean:(_,b)=>{ view.c=!view.c; b.setAttribute('aria-checked',view.c); draw(1); },ex:v=>{ view.x=inp.value=L.ex[+v]; draw(1); }};
+  ACT={close:()=>go({n:'map'}),type:v=>{ view.t=+v; view.x=LAB[view.t].ex[0]; render(); },clean:(_,b)=>{ view.c=!view.c; b.setAttribute('aria-checked',view.c); draw(1); },ex:v=>{ view.x=inp.value=L.ex[+v]; draw(1); if(!was) sfx('wrong'); }};
 }
 
 /* ---------- settings, sign in ---------- */
+const stay=()=>{ const y=scrollY; render(); scrollTo(0,y); };
 function vSet(){
   const th=store.get('tag-quest-theme')||'device', w=wrongIds().length, cur=D.regions.map((r,i)=>[r,i]).filter(([r])=>regStars(r)>0);
   app.innerHTML=`<section>${head('Settings')}<h3>Badges</h3><div class="badges">${BADGES.map(b=>`<div class="${b[2]()?'got':''}"><b>${b[0]}</b><small>${b[1]}</small></div>`).join('')}</div>
   <h3>Review</h3><p>${w?`${plural(w,'question')} you got wrong ${w===1?'is':'are'} waiting.`:'No questions to repeat. A question you get wrong is kept here.'}</p>${w?`<button class="ghost wide" data-a="rev">Review ${plural(Math.min(w,10),'question')}</button>`:''}
+  <h3>Sound</h3><div class="row"><span>Music</span><button class="sw" role="switch" aria-checked="${SND.on&&SND.music}" aria-label="Music" data-a="mus"></button></div><div class="row"><span>Sound effects</span><button class="sw" role="switch" aria-checked="${SND.on&&SND.fx}" aria-label="Sound effects" data-a="fxs"></button></div><p style="margin:12px 0 8px">Music loudness</p><div class="seg">${['Quiet','Medium','Loud'].map((n,i)=>`<button data-a="vol" data-v="${i}" class="${i===SND.vol?'on':''}">${n}</button>`).join('')}</div><button class="ghost wide" data-a="box">Open the music box</button><p class="mut" style="margin-top:8px">No sound on an iPhone? Check that silent mode is off.</p>
   <h3>Theme</h3><div class="seg">${['device','light','dark'].map(t=>`<button data-a="theme" data-v="${t}" class="${t===th?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
   <h3>Progress</h3><p id="sync">${syncText()}</p>${ME&&ME.name?`<p class="mut">Signed in as ${esc(ME.name)}</p>`:''}${cur.map(([r,i])=>`<button class="ghost wide" data-a="reset" data-v="${i}">Start ${esc(r.name)} again</button>`).join('')}<button class="ghost wide" data-a="out">Sign out</button></section>`;
-  ACT={close:()=>go({n:'map'}),rev:startReview,theme:v=>{ store.set('tag-quest-theme',v); setTheme(); render(); },
+  ACT={close:()=>go({n:'map'}),rev:startReview,box:()=>go({n:'box',t:null}),vol:v=>{ SND.vol=+v; saveSnd(); stay(); },
+    mus:()=>{ const was=SND.on&&SND.music; if(!SND.on){ SND.on=true; SND.fx=false; } SND.music=!was; saveSnd(); stay(); },fxs:()=>{ const was=SND.on&&SND.fx; if(!SND.on){ SND.on=true; SND.music=false; } SND.fx=!was; saveSnd(); sfx('place'); stay(); },theme:v=>{ store.set('tag-quest-theme',v); setTheme(); render(); },
     reset:v=>{ const r=D.regions[+v]; dialog(`Start ${esc(r.name)} again?`,'Its stars are removed. This cannot be undone. The other regions stay as they are.','Remove stars',()=>{ regionIds(r).forEach(id=>delete S.stops[id]); r.stops.forEach(s=>s.qs.forEach(q=>delete S.wrong[q.id])); r.boss.qs.forEach(q=>delete S.wrong[q.id]); S.reset[r.id]=Date.now(); if(S.pos&&S.pos.reg===+v) S.pos=null; save(); reg=+v; go({n:'map'}); },'Keep them'); },
     out:()=>dialog('Sign out?','This also signs you out of JS Journey on this device. Your progress stays in your account.','Sign out',async()=>{ await push(); try{ if(sb) await sb.auth.signOut(); }catch(e){} S=fresh(); ME=null; D=null; store.del(LS); store.del(KEYLS); go({n:'signin'}); })};
 }
@@ -455,10 +466,193 @@ function vSign(){
 }
 function vNo(){ app.innerHTML=`<section><h1 style="margin-top:30px">Tag Quest</h1><h2>This account cannot open the lessons</h2><p>${ME&&ME.name?`You are signed in as ${esc(ME.name)}. `:''}The lessons are private and open for one account only. Sign in with the account that has your JS Journey progress.</p>${dock('<button class="go" data-a="out">Use another account</button>')}</section>`; ACT={out:async()=>{ try{ await sb.auth.signOut(); }catch(e){} ME=null; S=fresh(); store.del(LS); go({n:'signin'}); }}; }
 function vOff(){ app.innerHTML=`<section><h1 style="margin-top:30px">Tag Quest</h1><h2>No connection</h2><p>The first start needs the internet to open your lessons. Check your connection and try again.</p>${dock('<button class="go" data-a="re">Try again</button>')}</section>`; ACT={re:()=>location.reload()}; }
-function render(){ ({load:()=>{},map:vMap,run:vRun,done:vDone,lost:vLost,revdone:vRevDone,lab:vLab,set:vSet,signin:vSign,noaccess:vNo,offline:vOff})[view.n](); }
+function render(){ ({load:()=>{},map:vMap,run:vRun,done:vDone,lost:vLost,revdone:vRevDone,lab:vLab,set:vSet,signin:vSign,noaccess:vNo,offline:vOff,box:vBox})[view.n](); music(trackFor()); }
+
+/* Tag Quest – the music. All tunes are original, written for this game.
+   Time runs in 16th notes; "bar" is the number of 16ths in a bar.
+   Melody: note/length, "-" is a rest, "=" repeats bar n of the same part. Two chords in a bar are joined with "+".
+   Bass:  r root, o octave above, 5 fifth, 7 flat seventh, . rest.  Drums: K kick, S snare, h hat, o open hat.
+   Arp:   which chord note plays on each 16th (0-5), "." rest. */
+const TRACKS={
+map:{name:'Drawing room',vol:1.5,bpm:92,key:'D',scale:'dorian',bar:16,lead:'soft',
+ arp:'0.2.3.2.4.3.2.1.',bass:'r.....r.5...r...',drum:'K...h...S...h.h.',
+ a:'Dm C G Dm Dm F G Am',b:'Bb C Dm Dm Bb C Am Am',
+ A:'a4/6 f4/2 g4/4 a4/4|g4/6 e4/2 c4/8|d4/4 g4/4 b4/6 a4/2|a4/12 -/4|=1|c5/6 a4/2 f4/4 a4/4|b4/4 a4/4 g4/4 d4/4|e4/12 -/4',
+ B:'d5/6 c5/2 a#4/4 f4/4|e4/4 g4/4 c5/8|a4/6 f4/2 d4/8|-/4 d4/4 f4/4 a4/4|=1|e5/6 d5/2 c5/4 g4/4|a4/8 c5/4 b4/4|a4/12 -/4'},
+map1:{name:'Cold start',vol:-1.0,id:'map',bpm:118,key:'C',scale:'mixolydian',bar:16,lead:'pulse',
+ arp:'0123210301232103',bass:'r.r.o.r.r.r.o.5.',drum:'K.h.S.h.K.K.S.hh',
+ a:'C Bb F C C Bb F G',b:'Am F C G Am F Bb G',
+ A:'c5/3 g4/3 c5/2 e5/4 d5/4|d5/3 a#4/3 f4/2 g4/8|a4/3 c5/3 a4/2 f4/4 a4/4|g4/12 e4/2 g4/2|=1|d5/3 a#4/3 d5/2 f5/8|e5/3 f5/3 e5/2 c5/4 a4/4|b4/6 d5/2 g4/8',
+ B:'e5/4 c5/2 a4/2 c5/4 e5/4|f5/6 e5/2 c5/8|e5/4 c5/2 g4/2 c5/4 e5/4|d5/12 -/4|=1|f5/4 g5/4 a5/4 f5/4|f5/6 d5/2 a#4/4 d5/4|d5/4 b4/4 g4/8'},
+imp:{name:'Toolbox',vol:1.5,bpm:104,key:'G',scale:'dorian',bar:16,lead:'reed',swing:.28,
+ arp:'0..2.3..2..3.2..',bass:'r..r..o.r..75.7.',drum:'K..hS.h.K.KhS.h.',
+ a:'Gm C Gm F Gm C Eb D',b:'Eb F Gm Gm Eb F D D',
+ A:'g4/2 -/1 a#4/1 c5/2 d5/4 c5/2 a#4/2 -/2|c5/2 -/1 g4/1 e4/2 g4/6 -/4|g4/2 -/1 a#4/1 c5/2 d5/4 f5/2 d5/2 -/2|c5/4 a4/2 f4/6 -/4|=1|e5/2 -/1 d5/1 c5/2 g4/6 -/4|a#4/2 g4/2 d#4/2 g4/2 a#4/4 c5/4|a4/6 f#4/2 d4/4 -/4',
+ B:'d#5/4 d5/2 a#4/2 g4/4 a#4/4|c5/4 a4/2 f4/2 a4/8|d5/6 a#4/2 g4/4 d5/4|-/4 g4/2 a#4/2 d5/2 g5/6|=1|f5/4 c5/2 a4/2 c5/4 f5/4|f#5/6 d5/2 a4/4 f#4/4|a4/8 d5/4 -/4'},
+fun:{name:'Call and return',vol:0.5,bpm:126,key:'A',scale:'minor',bar:16,lead:'pulse',echo:1,
+ arp:'0212021202120212',bass:'r.rr..r.r.rr..o.',drum:'K.h.S.h.K.h.S.h.',
+ a:'Am Am F G Am Am Dm E',b:'F G Am C F G E E',
+ A:'a4/2 c5/2 e5/4 -/8|e5/2 d5/2 c5/4 -/8|a4/2 c5/2 f5/4 -/8|d5/2 b4/2 g4/4 -/8|=1|a5/2 g5/2 e5/4 -/8|d5/2 f5/2 a5/4 -/4 f5/4|e5/6 d5/2 b4/4 g#4/4',
+ B:'c5/6 a4/2 f4/4 c5/4|d5/6 b4/2 g4/4 d5/4|e5/6 c5/2 a4/4 e5/4|g5/8 e5/4 c5/4|=1|b5/6 a5/2 g5/4 d5/4|e5/4 g#5/4 b5/4 g#5/4|e5/12 -/4'},
+dct:{name:'Key and value',vol:1.5,bpm:138,key:'F',scale:'lydian',bar:12,lead:'soft',
+ arp:'0.2.3.4.3.2.',bass:'r...5...5...',drum:'K...h...h...',
+ a:'F G F Am F G Dm C',b:'Dm G C Am Dm G F C',
+ A:'c5/4 a4/4 f4/4|b4/6 a4/2 g4/4|a4/4 c5/4 f5/4|e5/12|=1|d5/6 b4/2 g4/4|f4/4 a4/4 d5/4|c5/8 -/4',
+ B:'f5/6 e5/2 d5/4|d5/4 b4/4 g4/4|e5/6 d5/2 c5/4|c5/4 a4/4 e4/4|=1|g5/4 d5/4 b4/4|a4/4 c5/4 f5/4|e5/8 -/4'},
+cmp:{name:'Round and round',vol:-1.5,bpm:142,key:'E',scale:'minor',bar:16,lead:'pulse',
+ arp:'0123432101234321',bass:'r.o.r.o.r.o.r.o.',drum:'K.hhS.hhK.hhS.hh',
+ a:'Em C G D Em C Am B',b:'C D Em Em C D B B',
+ A:'e5/2 b4/2 g4/2 b4/2 e5/2 b4/2 g4/2 b4/2|e5/2 c5/2 g4/2 c5/2 e5/2 c5/2 g4/2 c5/2|d5/2 b4/2 g4/2 b4/2 d5/2 b4/2 g4/2 b4/2|f#5/4 d5/4 a4/8|=1|=2|e5/2 c5/2 a4/2 c5/2 e5/4 a5/4|b5/4 f#5/4 d#5/8',
+ B:'g5/6 e5/2 c5/8|f#5/6 d5/2 a4/8|g5/4 f#5/2 e5/2 b4/8|-/4 b4/4 e5/4 g5/4|=1|a5/6 f#5/2 d5/8|b5/8 a5/4 f#5/4|d#5/12 -/4'},
+err:{name:'Red text',vol:1.5,bpm:132,key:'C#',scale:'harmonic',bar:16,lead:'reed',
+ arp:'0.10.10.0.10.12.',bass:'r.rr.rr.r.rr.r5.',drum:'K..KS..hK.K.S.oh',
+ a:'C#m A C#m G# C#m A F#m G#',b:'A B C#m C#m F#m C#m G# G#',
+ A:'g#4/2 c#5/2 e5/2 d#5/2 c#5/4 -/4|c#5/2 a4/2 e4/2 a4/2 c#5/4 -/4|g#4/2 c#5/2 e5/2 g#5/2 e5/4 -/4|d#5/4 c5/2 g#4/2 c5/4 -/4|=1|e5/2 c#5/2 a4/2 c#5/2 e5/4 -/4|f#5/2 c#5/2 a4/2 c#5/2 f#5/4 a5/4|g#5/8 d#5/4 c5/4',
+ B:'e5/6 c#5/2 a4/8|f#5/6 d#5/2 b4/8|g#5/6 e5/2 c#5/8|-/4 c#5/4 e5/4 g#5/4|a5/6 f#5/2 c#5/8|g#5/6 e5/2 c#5/8|g#4/4 c5/4 d#5/4 g#5/4|c5/12 -/4'},
+boss1:{name:'High pressure',vol:1.0,bpm:148,key:'D',scale:'harmonic',bar:16,lead:'saw',
+ arp:'0303030301010101',bass:'rrorrrorrrorrror',drum:'K.hKS.h.K.hKS.SS',
+ a:'Dm Dm Bb A Dm Dm Gm A',b:'Gm Dm A Dm Gm Dm A A',
+ A:'d5/3 d5/3 f5/2 e5/4 d5/4|a4/3 a4/3 d5/2 f5/8|a#4/3 a#4/3 d5/2 f5/4 d5/4|e5/6 c#5/2 a4/8|=1|a5/3 f5/3 d5/2 a5/8|a#5/3 g5/3 d5/2 g5/4 a#5/4|a5/8 e5/4 c#5/4',
+ B:'g5/4 a#5/4 g5/4 d5/4|f5/4 a5/4 f5/4 d5/4|e5/4 g5/4 e5/4 c#5/4|d5/8 a4/4 d5/4|=1|=2|c#5/2 e5/2 g5/2 e5/2 a5/2 g5/2 e5/2 c#5/2|a5/12 -/4'},
+rgx:{name:'First match',vol:-0.5,bpm:112,key:'B',scale:'minor',bar:16,lead:'pulse',echo:1,
+ arp:'0.23.23.0.23.24.',bass:'r.r.r.r.r.r.r.o.',drum:'K...S..KK...S.h.',
+ a:'Bm G D A Bm G Em F#m',b:'G A Bm D G A F# F#',
+ A:'f#4/4 b4/4 d5/6 c#5/2|b4/8 g4/4 b4/4|a4/4 d5/4 f#5/6 e5/2|c#5/12 -/4|=1|d5/8 b4/4 g4/4|g4/4 b4/4 e5/6 d5/2|c#5/8 a4/8',
+ B:'d5/3 b4/3 d5/2 g5/8|c#5/3 a4/3 c#5/2 e5/8|f#5/6 e5/2 d5/4 b4/4|a4/4 d5/4 f#5/8|=1|e5/3 c#5/3 e5/2 a5/8|a#5/6 g#5/2 f#5/4 c#5/4|f#5/12 -/4'},
+len:{name:'Exactly four',vol:1.5,bpm:122,key:'E',scale:'dorian',bar:16,lead:'square',
+ arp:'.0.2.0.3.0.2.0.3',bass:'r...o...r...o.7.',drum:'K.h.K.h.K.h.K.hh',
+ a:'Em A Em D Em A G A',b:'G D A Em G D B B',
+ A:'e4/2 g4/2 b4/2 e5/2 -/8|e4/2 a4/2 c#5/2 e5/2 -/8|g4/2 b4/2 e5/2 g5/2 -/8|f#5/2 d5/2 a4/2 f#4/2 -/8|=1|a4/2 c#5/2 e5/2 a5/2 -/8|b5/2 g5/2 d5/2 b4/2 g4/2 b4/2 d5/2 g5/2|e5/4 c#5/4 a4/8',
+ B:'d5/4 b4/4 g4/4 b4/4|a4/4 d5/4 f#5/4 d5/4|c#5/4 e5/4 a5/4 e5/4|g5/4 e5/4 b4/4 -/4|=1|f#5/4 a5/4 f#5/4 d5/4|d#5/4 f#5/4 b5/4 f#5/4|b4/12 -/4'},
+lst:{name:'This or that',vol:1.5,bpm:130,key:'A#',scale:'major',bar:16,lead:'square',swing:.18,
+ arp:'0.2.4.2.0.2.4.2.',bass:'r...5...r...5.r.',drum:'K.h.S.h.K.hKS.h.',
+ a:'Bb Gm Eb F Bb Gm Cm F',b:'Gm Dm Eb Bb Gm Dm Cm F',
+ A:'f4/2 a#4/2 d5/4 c5/2 a#4/2 f4/4|g4/2 a#4/2 d5/4 a#4/8|g4/2 a#4/2 d#5/4 d5/2 c5/2 a#4/4|c5/6 a4/2 f4/8|=1|d5/2 g5/2 f5/4 d5/8|d#5/2 d5/2 c5/4 g4/4 c5/4|a4/4 c5/4 f5/8',
+ B:'a#5/4 g5/4 d5/8|a5/4 f5/4 d5/8|g5/4 d#5/4 a#4/4 d#5/4|f5/12 d5/4|=1|=2|d#5/4 g5/4 c5/4 d#5/4|f5/8 a4/4 c5/4'},
+grp:{name:'Name tags',vol:1.0,bpm:98,key:'F#',scale:'minor',bar:16,lead:'reed',echo:1,
+ arp:'0..1..2..3..2.1.',bass:'r..r....5..r..o.',drum:'K...h.S.h.K.h.S.',
+ a:'F#m D A E F#m D Bm C#m',b:'D E F#m A D E C# C#',
+ A:'c#5/4 a4/2 f#4/2 a4/8|d5/4 a4/2 f#4/2 a4/8|c#5/4 e5/2 c#5/2 a4/8|b4/6 g#4/2 e4/8|=1|f#5/4 d5/2 a4/2 d5/8|b4/4 d5/2 f#5/2 d5/8|c#5/6 e5/2 g#4/8',
+ B:'f#5/6 e5/2 d5/4 a4/4|g#5/6 f#5/2 e5/4 b4/4|a5/8 f#5/4 c#5/4|e5/12 -/4|=1|=2|f5/6 g#5/2 c#5/8|g#4/4 c#5/4 f5/8'},
+opt:{name:'The missing step',vol:-0.5,bpm:120,key:'D',scale:'mixolydian',bar:14,lead:'pulse',
+ arp:'0.2.3.0.2.3.2.',bass:'r...r...r..o..',drum:'K...S...K..S.h',
+ a:'D C G D D C G A',b:'Bm G D C Bm G A A',
+ A:'d5/4 a4/4 d5/3 f#5/3|e5/4 c5/4 g4/6|b4/4 d5/4 g5/3 d5/3|f#5/8 d5/3 -/3|=1|g5/4 e5/4 c5/6|b4/4 g4/4 b4/3 d5/3|c#5/8 a4/3 -/3',
+ B:'f#5/4 d5/4 b4/6|g5/4 d5/4 b4/6|a5/4 f#5/4 d5/6|g5/4 e5/4 c5/3 e5/3|=1|b5/4 g5/4 d5/6|e5/4 c#5/4 a4/3 c#5/3|e5/8 a4/3 -/3'},
+cln:{name:'Clean signal',vol:2.5,bpm:86,key:'E',scale:'lydian',bar:16,lead:'soft',echo:1,
+ arp:'0123432101234321',bass:'r.......r.....5.',drum:'K.......S.....h.',
+ a:'E F# E C#m E F# B B',b:'C#m B F# E C#m B F# F#',
+ A:'b4/8 g#4/4 e4/4|a#4/8 c#5/4 f#5/4|e5/12 b4/4|c#5/8 g#4/8|=1|f#5/8 c#5/4 a#4/4|b4/4 d#5/4 f#5/8|d#5/12 -/4',
+ B:'e5/6 d#5/2 c#5/8|f#5/6 d#5/2 b4/8|a#4/4 c#5/4 f#5/8|g#5/6 e5/2 b4/8|=1|b5/6 f#5/2 d#5/8|c#5/4 a#4/4 f#4/8|c#5/12 -/4'},
+boss2:{name:'The long pipe',vol:1.5,bpm:154,key:'G',scale:'harmonic',bar:16,lead:'saw',
+ arp:'0231023102310231',bass:'r.rrr.rrr.rro.r5',drum:'K.K.S.h.K.K.S.hS',
+ a:'Gm Eb Cm D Gm Eb Cm D',b:'Eb F Gm Gm Eb F D D',
+ A:'g4/2 a#4/2 d5/2 g5/2 f#5/4 d5/4|d#5/2 a#4/2 g4/2 a#4/2 d#5/4 g5/4|c5/2 d#5/2 g5/2 d#5/2 c5/4 d#5/4|d5/4 f#5/4 a5/8|=1|=2|g5/2 d#5/2 c5/2 g4/2 c5/4 d#5/4|f#5/8 a5/4 d5/4',
+ B:'a#5/6 g5/2 d#5/8|a5/6 f5/2 c5/8|d5/4 g5/4 a#5/8|-/4 d5/4 g5/4 a#5/4|=1|c6/6 a5/2 f5/8|a5/4 f#5/4 d5/4 f#5/4|d5/12 -/4'}
+};
+/* ---------- sound: Tone.js plays the scores in TRACKS ---------- */
+const NOTE={C:0,'C#':1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11}, SCALE={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],dorian:[0,2,3,5,7,9,10],mixolydian:[0,2,4,5,7,9,10],lydian:[0,2,4,6,7,9,11],harmonic:[0,2,3,5,7,8,11]};
+const midi=n=>{ const m=/^([a-gA-G]#?)(\d)$/.exec(n); return NOTE[m[1].toUpperCase()]+12*(+m[2]+1); }, hz=m=>440*2**((m-69)/12);
+const chord=c=>{ const m=/^([A-G](?:#|b)?)(m?)$/.exec(c), r=NOTE[m[1]]; return {r,t:[0,m[2]?3:4,7]}; };
+function melody(T,txt){ // -> [{at,len,m}] for 8 bars
+  const bars=txt.split('|'), out=[]; bars.forEach((b,i)=>{ let src=b, k; while((k=/^=(\d)$/.exec(src))) src=bars[k[1]-1]; let p=0; src.split(' ').forEach(x=>{ const [n,l]=x.split('/'); if(n!=='-') out.push({at:i*T.bar+p,len:+l,m:midi(n)}); p+=+l; }); if(p!==T.bar) throw new Error(T.name+' bar '+(i+1)+' has '+p); });
+  return out;
+}
+function under(T,m){ // a third below, inside the scale
+  const s=SCALE[T.scale], k=NOTE[T.key]; let d=m-1, n=0; for(;;d--){ if(s.includes(((d-k)%12+12)%12)&&++n===2) return d; }
+}
+function score(T){ // one list of events for each 16th note
+  if(T.ev) return T.ev; const S=[], ev=[], add=(i,k,v)=>{ (ev[i]=ev[i]||{})[k]=v; };
+  [['i','a'],['A','a'],['H','a'],['B','b'],['H','a'],['c','b']].forEach(([kind,ch])=>{ const base=S.length, cs=T[ch].split(' '), n=kind==='i'?2:8; for(let b=0;b<n;b++) S.push([kind,cs[b],base,b]); });
+  S.forEach(([kind,cn,base,b],i)=>{ const c=chord(cn), at=i*T.bar, low=40+(c.r+8)%12;
+    const last=b===7; for(let s=0;s<T.bar;s++){
+      const a=T.arp[s%T.arp.length], bs=T.bass[s%T.bass.length], d=T.drum[s%T.drum.length], up=60+c.r-(c.r>6?12:0);
+      if(a!=='.') add(at+s,'arp',[up+c.t[a%3]+12*(a/3|0)+(kind==='c'?12:0),kind==='i'||kind==='c'?.85:.36]);
+      if(bs!=='.'&&!(kind==='i'&&b<1)){ let l=1; while(s+l<T.bar&&T.bass[s+l]==='.'&&l<4) l++; add(at+s,'bass',[low+({r:0,o:12,5:7,7:10})[bs],l]); }
+      if(d!=='.'){ if(kind==='i'?(d==='h'||(b===1&&s>=T.bar-4)):kind==='c'?(d!=='S'||last):true) add(at+s,'dr',d); }
+    }
+    if(kind!=='i'&&b===0) add(at,'dr',ev[at]&&ev[at].dr==='K'?'C':'c'); });
+  const put=(k0,txt)=>S.forEach(([kind,,base,b])=>{ if(b||kind!==k0) return; melody(T,txt).forEach(n=>{ add(base*T.bar+n.at,'lead',[n.m,n.len]); if(k0==='H') add(base*T.bar+n.at,'harm',[under(T,n.m),n.len]); }); });
+  put('A',T.A); put('H',T.A); put('B',T.B); ev.length=S.length*T.bar; ev.loop=2*T.bar; return T.ev=ev;
+}
+const LEADS={pulse:{type:'pulse',width:.35},square:{type:'square'},saw:{type:'sawtooth12'},reed:{type:'fmsquare',modulationType:'square',harmonicity:1,modulationIndex:1.6},soft:{type:'fmtriangle',modulationType:'sine',harmonicity:2,modulationIndex:1.8}};
+const LVOL={pulse:-13,square:-15,saw:-13,reed:-13,soft:-8};
+function band(T,dest){ // the players of one track
+  const all=[], mk=x=>{ all.push(x); return x; }, out=mk(new Tone.Gain(Tone.dbToGain(T.vol||0)).connect(dest)), syn=(o,env,vol,to=out)=>mk(new Tone.Synth({oscillator:o,envelope:env,volume:vol}).connect(to));
+  const echo=mk(new Tone.FeedbackDelay({delayTime:60/T.bpm*.75,feedback:T.echo?.35:.22,wet:T.echo?.32:.18}).connect(out)), soft=mk(new Tone.Filter(1100,'lowpass').connect(out)), hp=mk(new Tone.Filter(6500,'highpass').connect(out)), bp=mk(new Tone.Filter(1700,'bandpass').connect(out));
+  const v={lead:syn(LEADS[T.lead],{attack:.008,decay:.12,sustain:.55,release:.08},LVOL[T.lead],echo), harm:syn({type:'square'},{attack:.01,decay:.1,sustain:.4,release:.06},-25,echo),
+    arp:syn({type:'pulse',width:.2},{attack:.003,decay:.09,sustain:.12,release:.04},-16), bass:syn({type:'square'},{attack:.004,decay:.16,sustain:.5,release:.05},-11,soft),
+    kick:mk(new Tone.MembraneSynth({pitchDecay:.035,octaves:4.5,envelope:{attack:.001,decay:.16,sustain:0,release:.02},volume:-8}).connect(out)),
+    snare:mk(new Tone.NoiseSynth({noise:{type:'white'},envelope:{attack:.001,decay:.11,sustain:0,release:.02},volume:-10}).connect(bp)), hat:mk(new Tone.NoiseSynth({noise:{type:'white'},envelope:{attack:.001,decay:.03,sustain:0,release:.01},volume:-24}).connect(hp))};
+  const vib=mk(new Tone.LFO(5.4,-9,9)); vib.connect(v.lead.detune); vib.start();
+  v.free=()=>all.reverse().forEach(x=>{ try{ x.dispose(); }catch(e){} }); return v;
+}
+function playStep(T,v,i,t,sec){ // sec = length of a 16th
+  const e=score(T)[i]; if(!e) return; if(T.swing&&i%2) t+=sec*T.swing; const g=(l,k=.92)=>Math.max(.03,l*sec*k);
+  if(e.lead) v.lead.triggerAttackRelease(hz(e.lead[0]),g(e.lead[1]),t,.9);
+  if(e.harm) v.harm.triggerAttackRelease(hz(e.harm[0]),g(e.harm[1]),t,.9);
+  if(e.arp) v.arp.triggerAttackRelease(hz(e.arp[0]),g(1,.7),t,e.arp[1]*(i%4?.72:1));
+  if(e.bass) v.bass.triggerAttackRelease(hz(e.bass[0]),g(e.bass[1],.8),t,.9);
+  const d=e.dr; if(d==='K'||d==='C') v.kick.triggerAttackRelease(52,.12,t,.9);
+  if(d==='S') v.snare.triggerAttackRelease(.1,t,.8);
+  if(d==='h') v.hat.triggerAttackRelease(.03,t,.7); if(d==='o') v.hat.triggerAttackRelease(.12,t,.9); if(d==='C'||d==='c') v.hat.triggerAttackRelease(.25,t+.001,1);
+}
+/* effects: [half steps above the key note, start, length, loudness]; T3 = the third of the current key */
+const T3='3rd', FX={tap:[[12,0,.03,.35]],place:[[7,0,.04,.45],[12,.045,.05,.45]],remove:[[12,0,.04,.4],[7,.045,.05,.4]],next:[[0,0,.04,.35],[7,.05,.05,.35]],step:[[12,0,.035,.4]],
+  right:[[0,0,.07,.7],[T3,.07,.07,.7],[7,.14,.07,.7],[12,.21,.2,.8]],wrong:[[-12,0,.12,.8],[-13,.13,.26,.8]],hint:[[12,0,.05,.45],[19,.06,.05,.45],[24,.12,.05,.45],[31,.18,.12,.4]],
+  jump:[[0,0,.05,.6],[4,.04,.05,.6],[7,.08,.05,.6],[12,.12,.05,.6],[16,.16,.05,.6],[19,.2,.2,.7]],done:[[0,0,.11,.8],[0,.13,.05,.7],[0,.2,.05,.7],[T3,.27,.14,.8],[7,.43,.14,.8],[12,.6,.5,.9],[7,.6,.5,.5],[T3,.6,.5,.5]],
+  star:[[24,0,.12,.6],[31,.05,.16,.5]],alarm:[[7,0,.16,.7],[1,.18,.16,.7],[7,.36,.16,.7],[1,.54,.26,.7]],lost:[[7,0,.14,.8],[6,.16,.14,.8],[5,.32,.14,.8],[0,.48,.16,.8],[-12,.66,.6,.9]],
+  won:[[0,0,.1,.8],[4,.11,.1,.8],[7,.22,.1,.8],[12,.33,.2,.85],[7,.56,.1,.8],[12,.67,.7,.9],[16,.67,.7,.6],[19,.67,.7,.6]]};
+const oops=e=>{ (window.sndErrors=window.sndErrors||[]).push(String(e)); }; // sound must never stop the game
+const SND={on:true,music:true,fx:true,vol:1,...(()=>{ try{ return JSON.parse(store.get('tag-quest-sound'))||{}; }catch(e){ return {}; } })()};
+let A=null, want=null, pressure=0; // A = everything that lives once Tone.js is ready
+const mdb=()=>[-15,-9,-4][SND.vol];
+function loadTone(){ if(window.Tone||loadTone.p||!SND.on) return; loadTone.p=1; const s=document.createElement('script'); s.src='tone.js'; s.onload=()=>{ try{ wire(); }catch(e){ oops(e); A=null; } }; s.onerror=()=>{ loadTone.p=0; s.remove(); }; document.head.append(s); }
+function wire(){
+  const lim=new Tone.Limiter(-2).toDestination(), meter=new Tone.Meter({smoothing:.7}); lim.connect(meter);
+  const mus=new Tone.Gain(0).connect(lim), fx=new Tone.Gain(Tone.dbToGain(-9)).connect(lim), bp=new Tone.Filter(2600,'lowpass').connect(fx);
+  A={mus,fx,meter,poly:new Tone.PolySynth(Tone.Synth,{maxPolyphony:12,volume:-6,oscillator:{type:'square'},envelope:{attack:.002,decay:.08,sustain:.45,release:.06}}).connect(fx),
+    air:new Tone.NoiseSynth({noise:{type:'white'},envelope:{attack:.02,decay:.7,sustain:0,release:.05},volume:-8}).connect(bp),bp,id:null,T:null,v:null,i:0,last:0,next:0,p:0};
+  Tone.context.on('tick',beat);
+  music(want);
+}
+// my own clock: writes the notes of the next fraction of a second. The tempo may change at any note (Tone's own clock can fail on that).
+function beat(){
+  const {T,v}=A; if(!T||!live()) return; const now=Tone.immediate(); if(A.next<now) A.next=now+.03;
+  while(A.next<now+.2){ A.p+=(pressure-A.p)*.06; const sec=15/(T.bpm*(1+A.p*.08)); try{ playStep(T,v,A.i,A.next,sec); }catch(e){ oops(e); } A.next+=sec; if(++A.i>=T.ev.length) A.i=T.ev.loop; }
+}
+const live=()=>A&&Tone.context.state==='running';
+let swapT=0;
+function music(id){
+  want=id; if(!A) return; const go=SND.on&&SND.music&&id;
+  if(A.id===(go||null)) return;
+  A.id=go||null; clearTimeout(swapT); A.mus.gain.cancelScheduledValues(Tone.immediate()); A.mus.gain.rampTo(0,.25);
+  swapT=setTimeout(()=>{ if(A.v){ const o=A.v; A.v=A.T=null; setTimeout(o.free,300); }
+    if(!A.id) return; const T=TRACKS[A.id]; score(T); A.v=band(T,A.mus); A.i=0; A.p=pressure; A.next=0; A.T=T; A.mus.gain.rampTo(Tone.dbToGain(mdb()),.3); },live()?280:0);
+}
+function sfx(name,shift=0){
+  if(!SND.on||!SND.fx||!live()) return; const T=TRACKS[want||'map'], k=60+NOTE[T.key]-(NOTE[T.key]>6?12:0)+shift, th=chord(T.a.split(' ')[0]).t[1], t0=Tone.immediate()+.01;
+  try{ FX[name].forEach(([n,at,len,vel])=>A.poly.triggerAttackRelease(hz(k+(n===T3?th:n)),len,t0+at,vel));
+    const end=Math.max(...FX[name].map(x=>x[1]+x[2])); if(end>.7&&A.id){ const g=A.mus.gain; g.cancelScheduledValues(t0); g.rampTo(Tone.dbToGain(mdb()-9),.08,t0); g.rampTo(Tone.dbToGain(mdb()),.5,t0+end+.1); } }catch(e){ oops(e); }
+}
+function vent(){ if(!SND.on||!SND.fx||!live()) return; try{ const t=Math.max(Tone.immediate()+.02,A.last+.05); A.last=t; A.bp.frequency.cancelScheduledValues(t); A.bp.frequency.setValueAtTime(5200,t); A.bp.frequency.exponentialRampToValueAtTime(500,t+.7); A.air.triggerAttackRelease(.6,t); }catch(e){ oops(e); } }
+function saveSnd(){ store.set('tag-quest-sound',JSON.stringify({on:SND.on,music:SND.music,fx:SND.fx,vol:SND.vol})); if(SND.on) loadTone(); music(want); if(A&&A.id){ A.mus.gain.cancelScheduledValues(Tone.immediate()); A.mus.gain.rampTo(Tone.dbToGain(mdb()),.3,'+.3'); } wake(); }
+// a phone only allows sound after a touch, and can take it away after a call: every touch checks again
+function wake(){ if(window.Tone&&SND.on&&Tone.context.state!=='running') Tone.start().catch(()=>{}); }
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,wake,true));
+document.addEventListener('visibilitychange',()=>{ if(!A) return; const c=Tone.context.rawContext; try{ if(document.hidden) c.suspend(); else if(SND.on) c.resume(); }catch(e){} });
+const sndBtn=()=>`<button class="snd" data-a="snd" aria-label="Sound" aria-pressed="${SND.on}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>${SND.on?'<path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg></button>`;
+function toggleSnd(){ SND.on=!SND.on; saveSnd(); if(!SND.on&&A) A.mus.gain.rampTo(0,.1); document.querySelectorAll('.snd').forEach(b=>b.outerHTML=sndBtn()); }
+const trackFor=()=>{ if(view.n==='box') return view.t||null; if(view.n==='signin'||view.n==='noaccess'||view.n==='offline'||view.n==='load') return null; const r=view.n==='done'?view.r:view.n==='run'?R:view.n==='lost'?{id:D.regions[view.g].boss.id}:null; if(!r) return 'map'; return r.id==='map'?'map1':TRACKS[r.id]?r.id:'map'; };
+/* the music box: every tune and effect, to try them */
+function vBox(){
+  app.innerHTML=`<section>${head('Music box')}<p>Every stop has its own tune. Tap one to hear it.</p><div class="lvl" aria-hidden="true"><i id="lv"></i></div><p class="mut" id="ls" aria-live="polite">${view.t?'':'Nothing is playing.'}</p><div class="tunes">${Object.entries(TRACKS).map(([k,T])=>`<button data-a="tune" data-v="${k}" class="${view.t===k?'on':''}" aria-pressed="${view.t===k}"><b>${T.name}</b><span>${k==='map'?'Map':k==='boss1'||k==='boss2'?'Boss':(T.id||k).toUpperCase()}</span></button>`).join('')}</div><h3>Effects</h3><div class="chips">${[...Object.keys(FX),'steam'].map(n=>`<button data-a="fx" data-v="${n}">${n}</button>`).join('')}</div></section>`;
+  ACT={close:()=>D?go({n:'set'}):(location.hash='',boot()),tune:v=>{ view.t=view.t===v?null:v; if(!SND.on||!SND.music){ SND.on=SND.music=true; saveSnd(); } const y=scrollY; render(); scrollTo(0,y); },fx:v=>v==='steam'?vent():sfx(v)};
+  const tick=()=>{ if(view.n!=='box') return; const l=document.getElementById('lv'), s=document.getElementById('ls'); if(l&&A){ const db=A.meter.getValue(), x=Math.max(0,Math.min(100,(db+50)*2)); l.style.width=x+'%'; const t=!view.t?'Nothing is playing.':!live()?'Waiting for the sound to start.':`Playing ${TRACKS[view.t].name}`; if(s.textContent!==t) s.textContent=t; } setTimeout(tick,120); }; tick();
+}
 
 /* ---------- behaves like an app ---------- */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{ if(e.touches.length>1) e.preventDefault(); },{passive:false});
-setTheme(); boot();
+setTheme(); boot(); setTimeout(loadTone,500);
 </script></body></html>
