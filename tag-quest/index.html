@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light dark"><meta name="robots" content="noindex">
-<meta name="theme-color" content="#f4f8fb" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f2d4a" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#f4f8fb" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#21162f" media="(prefers-color-scheme:dark)">
 <title>Tag Quest</title>
 <style>
-:root{color-scheme:light dark;--desk:#d5e0e8;--sheet:#f4f8fb;--ink:#14304a;--mut:#4d677c;--line:#a9bfcf;--soft:#dfe9f0;--flow:#0b7f86;--flow-on:#fff;--star:#d99a06;--ok:#17734a;--ok-bg:#dcefe4;--no:#b02a3f;--no-bg:#f9e1e5;--p1:#2f62b5;--p2:#8a4fb0;--p3:#a85a08;--code:#e6eef4;
+:root{color-scheme:light dark;--desk:#d5e0e8;--sheet:#f4f8fb;--ink:#14304a;--mut:#4d677c;--line:#a9bfcf;--soft:#dfe9f0;--flow:#0b7f86;--flow-on:#fff;--star:#d99a06;--ok:#17734a;--ok-bg:#dcefe4;--no:#b02a3f;--no-bg:#f9e1e5;--p1:#2f62b5;--p2:#8a4fb0;--p3:#a85a08;--code:#e6eef4;--r1:#a9c6f2;--r2:#8fd6d3;--r3:#d9b8ee;--r4:#f3bd85;--r5:#f2d678;--r6:#a6dcb3;--r7:#f0a7a7;--box:#e9d3ad;--box-ink:#4a3512;--glow:none;
 --head:"DIN Alternate",Bahnschrift,"Roboto Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,"Roboto Mono",monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--desk:#071a2d;--sheet:#0f2d4a;--ink:#e3eff8;--mut:#a3bed3;--line:#4a708f;--soft:#1b4063;--flow:#4fd0d0;--flow-on:#062433;--star:#f3c04b;--ok:#86ddb0;--ok-bg:#14463f;--no:#ffa3b0;--no-bg:#4d2540;--p1:#9cc4ff;--p2:#dcb0f5;--p3:#ffc488;--code:#0a223a}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--desk:#120b1d;--sheet:#21162f;--ink:#fcf4ff;--mut:#c9b6de;--line:#6d5590;--soft:#35254d;--flow:#ff9d42;--flow-on:#2b1300;--star:#ffe04a;--ok:#74eba6;--ok-bg:#17452f;--no:#ff93a8;--no-bg:#5a1a37;--p1:#84c8ff;--p2:#f3a3ff;--p3:#ffd670;--code:#160e22;--r1:#3f83e6;--r2:#12a899;--r3:#b05cf0;--r4:#ee7424;--r5:#c99a00;--r6:#2fa457;--r7:#ec4263;--box:#ffd59a;--box-ink:#3d2206;--glow:0 0 14px #ff9d4288}}
 :root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark;--desk:#071a2d;--sheet:#0f2d4a;--ink:#e3eff8;--mut:#a3bed3;--line:#4a708f;--soft:#1b4063;--flow:#4fd0d0;--flow-on:#062433;--star:#f3c04b;--ok:#86ddb0;--ok-bg:#14463f;--no:#ffa3b0;--no-bg:#4d2540;--p1:#9cc4ff;--p2:#dcb0f5;--p3:#ffc488;--code:#0a223a}
+:root[data-theme=dark]{color-scheme:dark;--desk:#120b1d;--sheet:#21162f;--ink:#fcf4ff;--mut:#c9b6de;--line:#6d5590;--soft:#35254d;--flow:#ff9d42;--flow-on:#2b1300;--star:#ffe04a;--ok:#74eba6;--ok-bg:#17452f;--no:#ff93a8;--no-bg:#5a1a37;--p1:#84c8ff;--p2:#f3a3ff;--p3:#ffd670;--code:#160e22;--r1:#3f83e6;--r2:#12a899;--r3:#b05cf0;--r4:#ee7424;--r5:#c99a00;--r6:#2fa457;--r7:#ec4263;--box:#ffd59a;--box-ink:#3d2206;--glow:0 0 14px #ff9d4288}
 *,*::before,*::after{box-sizing:border-box;touch-action:manipulation}
 html,body{margin:0;-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
 body{background:var(--desk);color:var(--ink);font:16px/1.5 var(--body);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -76,6 +76,35 @@ input{-webkit-touch-callout:default}label.f{display:block;margin-top:16px}label.
 .slots+.out{margin-top:0}
 .snd{flex:none;width:44px;height:44px;margin-right:-10px;border:0;background:none;padding:10px;color:var(--flow)}.snd[aria-pressed=false]{color:var(--mut)}.snd svg{width:24px;height:24px;display:block}.snd path:not([fill]){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.hr{display:flex;align-items:center;gap:14px}.top h2{flex:1}
 .tunes{display:grid;gap:8px;margin-top:12px}.tunes button{min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;border:2px solid var(--line);border-radius:4px;background:var(--sheet);text-align:left}.tunes b{font:700 17px/1.2 var(--head)}.tunes span{color:var(--mut);font:700 14px var(--head)}.tunes .on{background:var(--flow);border-color:var(--flow);color:var(--flow-on)}.tunes .on span{color:inherit}.lvl{height:14px;border:2px solid var(--line);background:var(--soft);margin:14px 0 6px}.lvl i{display:block;height:100%;width:0;background:var(--flow);transition:width .12s}
+.bot{width:72px;height:72px;display:block;overflow:visible;flex:none}.bot .l{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.bot .t{fill:none;stroke:var(--mut);stroke-width:2}.bot .s{fill:var(--sheet);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}.bot .a{fill:var(--acc);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}.bot .i{fill:var(--ink)}.bot .w,.bot .w2{fill:var(--sheet)}
+.reader{--acc:var(--r1)}.scrubber{--acc:var(--r2)}.spotter{--acc:var(--r3)}.cutter{--acc:var(--r4)}.clerk{--acc:var(--r5)}.catcher{--acc:var(--r6)}.chief{--acc:var(--r7)}
+.job{display:flex;gap:10px;align-items:start;border:2px solid var(--ink);padding:8px 12px;margin:8px 0 12px}.job b{font:700 17px/1.3 var(--head)}.job p{font-size:15px;line-height:1.4}
+/* the line: belt on the left, robots on the right */
+.line{display:grid;grid-template-columns:158px 1fr;position:relative}
+.belt{position:relative;border-inline:4px solid var(--ink);background:repeating-linear-gradient(180deg,var(--soft) 0 20px,var(--line) 20px 23px);display:grid;place-items:center;min-height:88px}
+.belt.top{min-height:62px;border-top:4px solid var(--ink)}.belt.end{min-height:22px}
+.who{display:flex;align-items:center;gap:6px;padding:4px 0 4px 2px;min-width:0;border-bottom:1px dashed var(--line);position:relative}.who::before{content:"";width:12px;height:4px;background:var(--ink);flex:none;margin-left:-2px}.who.no::before{display:none}
+.who>div{min-width:0;flex:1}.who b{font:700 16px/1.15 var(--head);display:block}.who .set{display:block;margin-top:4px;min-height:32px;padding:3px 8px;border:2px solid var(--flow);border-radius:4px;background:var(--sheet);color:var(--flow);font-size:13.5px;line-height:1.25;text-align:left}
+.crate{background:var(--box);color:var(--box-ink);border:3px solid var(--box-ink);border-radius:3px;font:600 13.5px/1.2 var(--mono);padding:8px 3px;min-width:132px;text-align:center;white-space:pre;position:relative;z-index:1}.crate::before,.crate::after{content:"";position:absolute;top:3px;bottom:3px;width:3px;background:currentColor;opacity:.25}.crate::before{left:4px}.crate::after{right:4px}
+.crate.bad{border-color:var(--no);box-shadow:0 0 0 4px var(--no-bg)}.crate.good{border-color:var(--ok)}.crate u{text-decoration:none;background:var(--no-bg);color:var(--no);border-radius:2px}
+.crate.more{box-shadow:6px -6px 0 -2px var(--box),6px -6px 0 0 var(--box-ink)}
+.gap{border:3px dashed var(--flow);border-radius:4px;color:var(--flow);background:none;min-height:70px;width:100%;font-weight:600;font-size:15px;line-height:1.25}.gap.soft{border-color:var(--line);color:var(--mut);font-weight:400}
+.ends{display:grid;grid-template-columns:158px 1fr;gap:0 12px;margin-bottom:14px}.bin{border:4px solid var(--ink);border-top:0;padding:8px 10px;min-height:66px}.bin h4{margin:0;font:700 15px/1.2 var(--head)}.bin code{display:block;font-size:13px;line-height:1.5}.bin.xl{border-color:var(--ok);background:var(--ok-bg)}.bin.xl h4{color:var(--ok)}.bin.rj{border-top:4px solid var(--ink)}
+.tray{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);background:var(--sheet);border-top:3px solid var(--ink);padding:8px 18px calc(12px + env(safe-area-inset-bottom));z-index:4}.tray .r{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 10px;padding:0 18px;scrollbar-width:none}.tray .r button{flex:none;width:84px;border:2px solid var(--line);border-radius:4px;background:none;padding:4px 0 5px;display:grid;justify-items:center;font:700 14px var(--head)}.tray .r .on{border-color:var(--flow);box-shadow:inset 0 5px var(--flow)}.tray .bot{width:54px;height:54px}.tray .d{display:flex;gap:10px}
+.pad{padding-bottom:230px}.say2{border:2px solid var(--no);background:var(--no-bg);padding:9px 11px;font-size:14.5px;line-height:1.4;position:relative;margin:8px 0}.say2::before{content:"";position:absolute;right:86px;top:-10px;width:16px;height:16px;border:2px solid var(--no);border-right:0;border-bottom:0;background:var(--no-bg);transform:rotate(45deg)}.say2 b{color:var(--no)}
+.meet{display:grid;gap:0}.meet div{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.meet b{font:700 19px/1.2 var(--head);display:block}.meet p{font-size:15px;line-height:1.4}.meet code{font-size:13.5px;color:var(--p2)}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);background:var(--sheet);border-top:4px solid var(--ink);padding:12px 18px 18px;z-index:6}.veil{position:fixed;inset:0;background:#0007;z-index:5}.sheet .hd{display:flex;gap:12px;align-items:center}.sheet .hd h2{margin:0}.sheet p{margin:4px 0}
+.cmp td:nth-child(2){font-size:14px}.cl{display:grid;grid-template-columns:44px 1fr;margin:14px 0}.cl .bot{width:36px;height:36px}.cl>div{display:contents}.cl span{display:grid;place-items:center;background:var(--soft);border-bottom:1px solid var(--line);min-height:44px}.cl pre{margin:0;background:var(--code);border-bottom:1px solid var(--line);padding:9px 10px;font:12.4px/1.65 var(--mono);overflow-x:auto}
+.party{display:flex;justify-content:center;gap:2px;margin:6px 0}.party .bot{width:84px;height:84px}
+.faults{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.faults div{border:2px solid var(--no);padding:7px 9px;font-size:14px;line-height:1.3}.faults b{display:block;font:700 15px var(--head);color:var(--no)}.faults .fx{border-color:var(--ok);background:var(--ok-bg)}.faults .fx b{color:var(--ok)}
+.net{grid-column:1/-1;display:flex;align-items:center;gap:8px;border:2px solid var(--ok);background:var(--ok-bg);padding:4px 10px;margin:4px 0}.net .bot{width:58px;height:58px}.net b{font:700 16px var(--head)}.net span{font-size:14px;line-height:1.35}
+.map .flow{filter:drop-shadow(var(--glow))}.go:not(:disabled){box-shadow:var(--glow)}.b.now circle{filter:drop-shadow(var(--glow))}
+.crate u{background:#f9d3da;color:#a3132f}.mv{position:absolute;left:9px;top:0;width:132px;z-index:3;transition:transform .42s cubic-bezier(.45,.05,.4,1),opacity .2s}.belt.on{animation:roll .8s linear infinite}@keyframes roll{to{background-position:0 23px}}
+.hop{animation:hop .42s ease}@keyframes hop{0%,100%{transform:none}35%{transform:translateY(-8px) rotate(-5deg)}70%{transform:rotate(5deg)}}.pop{animation:pop .3s ease}@keyframes pop{50%{transform:scale(1.07)}}
+.who.tap{cursor:pointer}.who button.b{border:0;background:none;padding:0;text-align:left;display:flex;align-items:center;gap:6px;flex:1;min-width:0;min-height:76px}.who button.b>span{min-width:0;flex:1}.bin code{white-space:pre;overflow:hidden;text-overflow:ellipsis}.bin.want{outline:3px solid var(--no);outline-offset:2px}
+.pick button{width:100%;min-height:54px;margin-top:8px;padding:8px 12px;border:2px solid var(--line);border-radius:4px;background:none;text-align:left}.pick button.on{border-color:var(--flow);box-shadow:inset 6px 0 var(--flow)}.pick code{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}.sheet .row{line-height:1.3;padding:5px 0}.sheet .row code{font-size:13px}.mv2{display:flex;gap:10px;margin-top:10px}.mv2 .ghost{min-height:46px;font-size:16px}.hintb{border:2px solid var(--flow);padding:10px 12px;margin:0 0 12px;font-size:15px}.hintb b{font-family:var(--head)}
+@media (max-height:700px){.fast .job{display:none}}
+.factb{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 8px;padding:8px 14px;border:2px solid var(--flow);border-radius:4px;background:none;text-align:left}.factb b{display:block;font:700 19px/1.2 var(--head);color:var(--flow)}.factb .bot{width:60px;height:60px}.say2.nob::before{right:auto;left:60px}
 </style></head><body><main id="app"><section><p class="mut" style="padding-top:40vh;text-align:center">Opening your drawings</p></section></main>
 <script>
 "use strict";
@@ -168,7 +197,7 @@ async function openGame(user){
   store.set(KEYLS,data.k); if(!D) setLessons(await unlock(data.k));
   const p=await sb.from('tq_progress').select('data').maybeSingle();
   if(!p.error){ merge(p.data&&p.data.data); store.set(LS,JSON.stringify(S)); push(); }
-  if(view.n==='load'||view.n==='signin'||view.n==='map') { setLessons(D); go({n:'map'}); }
+  if(view.n==='load'||view.n==='signin'||view.n==='map') { setLessons(D); if(location.hash==='#factory'&&D.factory){ history.replaceState(null,'',location.pathname); openFac('cln'); } else go({n:'map'}); }
 }
 async function boot(){
   if(location.hash==='#music'){ go({n:'box',t:null}); return; }
@@ -211,20 +240,20 @@ function mapSvg(r){
   <g class="boss ${bw?'won':bo?'open':'lock'}" ${bo?'data-a="boss" data-go role="button" tabindex="0"':'role="img"'} aria-label="Boss, ${esc(r.boss.name)}"><rect x="90" y="690" width="180" height="78" rx="39"/><text class="name" x="180" y="724" text-anchor="middle">${bw?`Boss beaten, ${plural(bs,'star')}`:'Boss'}</text><text class="sub" x="180" y="747" text-anchor="middle">${esc(r.boss.name)}</text></g><path class="pipe thin${bw?' on':''}" d="M180 768V800"/></svg>`;
 }
 function vMap(){
-  const all=D.regions.reduce((n,r)=>n+regStars(r),0), r=D.regions[reg], names=[...D.regions.map(x=>x.short),...D.later.map(x=>x[0])];
+  const fs=stars('f-cln'), all=D.regions.reduce((n,r)=>n+regStars(r),0), r=D.regions[reg], names=[...D.regions.map(x=>x.short),...D.later.map(x=>x[0])];
   const tabs=names.map((n,i)=>`<button data-a="reg" data-v="${i}" class="${i===reg?'on ':''}${D.regions[i]&&regOpen(i)?'':'no '}${D.regions[i]&&stars(D.regions[i].boss.id)?'done':''}" ${i===reg?'aria-current="true"':''}><span>${i+1}</span>${esc(n)}</button>`).join('');
   let body, d='';
   if(!r){ const L=D.later[reg-D.regions.length]; body=`<h2>${esc(L[0])}</h2><p>${esc(L[1])}.</p><p class="mut">This region is not built yet. The first two come first.</p>`; }
   else if(!regOpen(reg)){ body=`<h2>${esc(r.name)}</h2><p>${esc(r.sub)}.</p><p class="mut">This region opens when you beat the boss of ${esc(D.regions[reg-1].name)}.</p>`; }
   else{
     const nx=nextOf(r), w=wrongIds().length, P=S.pos&&Q&&posOk(S.pos)&&S.pos.reg===reg?S.pos:null;
-    body=mapSvg(r)+(r.lab?`<button class="ghost wide" data-a="lab" style="margin:0 0 16px">Open the pattern lab</button>`:'')+`<div class="tb"><div class="w"><span>Title</span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></div><div><span>Sheet</span><b>${reg+1} of ${names.length}</b></div><div><span>Stars</span><b>${regStars(r)} of 21</b></div><div><span>To review</span><b>${w}</b></div><div><span>Next stop</span><b>${nx<6?nx+1:stars(r.boss.id)?'done':'boss'}</b></div></div>`;
+    body=(D.factory?`<button class="factb" data-a="fac" data-v="cln">${bot('scrubber',fs?'happy':'calm')}<span><b>Robot factory</b>${fs?plural(fs,'star')+' of 3. Play it again':'New: try the first puzzle'}</span></button>`:'')+mapSvg(r)+(r.lab?`<button class="ghost wide" data-a="lab" style="margin:0 0 16px">Open the pattern lab</button>`:'')+`<div class="tb"><div class="w"><span>Title</span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></div><div><span>Sheet</span><b>${reg+1} of ${names.length}</b></div><div><span>Stars</span><b>${regStars(r)} of 21</b></div><div><span>To review</span><b>${w}</b></div><div><span>Next stop</span><b>${nx<6?nx+1:stars(r.boss.id)?'done':'boss'}</b></div></div>`;
     const main=P?`<button class="go" data-a="resume">Continue ${P.kind==='boss'?'the boss':P.kind==='review'?'the review':'stop '+(r.stops.findIndex(s=>s.id===P.id)+1)}</button>`:nx<6?`<button class="go" data-a="stop" data-v="${nx}">Start stop ${nx+1}</button>`:!stars(r.boss.id)?`<button class="go" data-a="boss">Face the boss</button>`:D.regions[reg+1]?`<button class="go" data-a="reg" data-v="${reg+1}">Go to region ${reg+2}</button>`:'';
     d=(w>=3||(!main&&w)?`<button class="${main?'ghost':'go'}" data-a="review">Review ${w}</button>`:'')+main;
   }
   app.innerHTML=`<section><header class="home"><div><h1>Tag Quest</h1><p class="mut">${all} of ${D.regions.length*21} stars</p></div><div class="hr">${sndBtn()}<button class="gear" data-a="set">Settings</button></div></header><nav class="regs">${tabs}</nav>${body}${d?dock(d):''}</section>`;
   const on=app.querySelector('.regs .on'); if(on) on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-18;
-  ACT={set:()=>go({n:'set'}),lab:()=>go({n:'lab',t:0,x:'A12-GM-005',c:true}),reg:v=>{ sfx('next'); reg=+v; go({n:'map'}); },review:startReview,resume:()=>{ R=S.pos; T=null; if(R.ans) next(); else go({n:'run'}); },
+  ACT={set:()=>go({n:'set'}),fac:v=>{ sfx('next'); openFac(v); },lab:()=>go({n:'lab',t:0,x:'A12-GM-005',c:true}),reg:v=>{ sfx('next'); reg=+v; go({n:'map'}); },review:startReview,resume:()=>{ R=S.pos; T=null; if(R.ans) next(); else go({n:'run'}); },
     stop:v=>{ const i=+v, start=()=>{ startStop(reg,i); }; if(S.pos&&posOk(S.pos)&&S.pos.id!==r.stops[i].id&&S.pos.ph!=='warm') dialog('Start another stop?','You are in the middle of something. Its answers so far will be lost.','Start',start); else if(S.pos&&posOk(S.pos)&&S.pos.id===r.stops[i].id) ACT.resume(); else start(); },
     boss:()=>{ if(S.pos&&posOk(S.pos)&&S.pos.id===r.boss.id) ACT.resume(); else startBoss(reg); }};
 }
@@ -466,7 +495,134 @@ function vSign(){
 }
 function vNo(){ app.innerHTML=`<section><h1 style="margin-top:30px">Tag Quest</h1><h2>This account cannot open the lessons</h2><p>${ME&&ME.name?`You are signed in as ${esc(ME.name)}. `:''}The lessons are private and open for one account only. Sign in with the account that has your JS Journey progress.</p>${dock('<button class="go" data-a="out">Use another account</button>')}</section>`; ACT={out:async()=>{ try{ await sb.auth.signOut(); }catch(e){} ME=null; S=fresh(); store.del(LS); go({n:'signin'}); }}; }
 function vOff(){ app.innerHTML=`<section><h1 style="margin-top:30px">Tag Quest</h1><h2>No connection</h2><p>The first start needs the internet to open your lessons. Check your connection and try again.</p>${dock('<button class="go" data-a="re">Try again</button>')}</section>`; ACT={re:()=>location.reload()}; }
-function render(){ ({load:()=>{},map:vMap,run:vRun,done:vDone,lost:vLost,revdone:vRevDone,lab:vLab,set:vSet,signin:vSign,noaccess:vNo,offline:vOff,box:vBox})[view.n](); music(trackFor()); }
+function render(){ ({load:()=>{},map:vMap,run:vRun,done:vDone,lost:vLost,revdone:vRevDone,lab:vLab,set:vSet,signin:vSign,noaccess:vNo,offline:vOff,box:vBox,fac:vFac})[view.n](); music(trackFor()); }
+
+/* the seven robots: original drawings. mood: calm, happy, puzzled, stuck */
+function face(cx,cy,m){ const a=cx-9,b=cx+9; return m==='happy'?`<path class="l" d="M${a-4} ${cy+2}q4-6 8 0M${b-4} ${cy+2}q4-6 8 0M${cx-6} ${cy+9}q6 6 12 0"/>`:m==='puzzled'?`<circle class="i" cx="${a}" cy="${cy}" r="3.4"/><circle class="i" cx="${b}" cy="${cy-1}" r="4.8"/><path class="l" d="M${b-5} ${cy-9}l9-3M${cx-5} ${cy+11}l9-2"/>`:m==='stuck'?`<path class="l" d="M${a-3} ${cy-3}l6 6m0-6l-6 6M${b-3} ${cy-3}l6 6m0-6l-6 6M${cx-7} ${cy+11}q3.5-5 7 0t7 0"/>`:`<circle class="i" cx="${a}" cy="${cy}" r="3.4"/><circle class="i" cx="${b}" cy="${cy}" r="3.4"/><path class="l" d="M${cx-5} ${cy+9}h10"/>`; }
+const BOTS={
+reader:m=>`<path class="l" d="M50 14V6"/><circle class="a" cx="50" cy="6" r="4"/><rect class="a" x="22" y="14" width="56" height="34" rx="12"/><circle class="s" cx="39" cy="30" r="10"/><circle class="s" cx="61" cy="30" r="10"/><path class="l" d="M49 30h2"/>
+${m==='happy'?'<path class="l" d="M34 31q5-6 10 0M56 31q5-6 10 0"/>':m==='stuck'?'<path class="l" d="M35 26l8 8m0-8l-8 8M57 26l8 8m0-8l-8 8"/>':'<circle class="i" cx="40" cy="32" r="3.4"/><circle class="i" cx="62" cy="32" r="3.4"/>'}
+<path class="l" d="M36 48v8M64 48v8"/><path class="s" d="M24 56h52v34q-6 5-12 0t-13 0-13 0-14 0z"/><path class="t" d="M32 65h36M32 73h28M32 81h33"/><circle class="a" cx="23" cy="68" r="6"/><circle class="a" cx="77" cy="68" r="6"/>`,
+spotter:m=>{ const z=m==='puzzled', x=z?54:50, y=z?44:41, lid={happy:'<path class="a" d="M26 34a26 26 0 0 1 48 0q-24-9-48 0z"/>',puzzled:'<path class="a" d="M25 36a26 26 0 0 1 40-17z"/>',stuck:'<path class="l" d="M36 28l28 24M64 28L36 52"/>'}[m]||'';
+ return `<path class="l" d="M50 66v8M50 74L28 96M50 74l22 22M50 74v22"/><circle class="s" cx="50" cy="40" r="27"/>${m==='stuck'?'':`<circle class="a" cx="${x}" cy="${y}" r="13"/><circle class="i" cx="${x}" cy="${y}" r="6"/><circle class="w" cx="${x+3}" cy="${y-4}" r="2.6"/>`}${lid}<rect class="a" x="38" y="64" width="24" height="10" rx="4"/><path class="l" d="M50 13V6M44 6h12"/>`; },
+scrubber:m=>`<circle class="s" cx="30" cy="12" r="5"/><circle class="s" cx="41" cy="7" r="4"/><circle class="s" cx="20" cy="20" r="3.5"/><path class="a" d="M26 40a22 24 0 0 1 44 0v30a22 20 0 0 1-44 0z"/><path class="l" d="M26 58h44"/>${face(48,38,m)}
+<path class="l" d="M70 50q14 0 14 14"/><path class="s" d="M74 64h20v9H74z"/><path class="l" d="M77 73v9M81 73v11M85 73v11M89 73v9"/><path class="l" d="M26 52q-12 2-12 14"/><circle class="s" cx="14" cy="70" r="6"/><path class="l" d="M38 90v6M58 90v6M32 96h12M52 96h12"/>`,
+cutter:m=>`<path class="a" d="M50 8l26 14v24L50 60 24 46V22z"/>${face(50,32,m)}<rect class="s" x="40" y="58" width="20" height="24" rx="4"/><path class="l" d="M40 66L24 74M60 66l16 8"/><path class="s" d="M24 74L6 62q-3 8 4 13zM24 74L8 90q-6-5-1-11z"/><path class="s" d="M76 74l18-12q3 8-4 13zM76 74l16 16q6-5 1-11z"/><circle class="i" cx="24" cy="74" r="3"/><circle class="i" cx="76" cy="74" r="3"/><path class="l" d="M45 82v14M55 82v14M38 96h9M53 96h9"/>`,
+clerk:m=>`<path class="a" d="M30 20a20 16 0 0 1 40 0z"/><path class="l" d="M24 20h52"/><rect class="s" x="30" y="20" width="40" height="24" rx="4"/>${face(50,30,m)}<rect class="a" x="20" y="44" width="60" height="50" rx="3"/><path class="l" d="M20 60h60M20 77h60"/><path class="s" d="M14 60h72v13H14z"/><path class="l" d="M44 66h12M44 52h12M44 86h12"/><path class="s" d="M26 60v-8h10v8M40 60v-5h10v5"/>`,
+catcher:m=>`<rect class="a" x="30" y="8" width="40" height="32" rx="14"/>${face(50,22,m)}<rect class="s" x="38" y="40" width="24" height="18" rx="4"/><path class="l" d="M38 46L12 58M62 46l26 12"/><path class="s" d="M10 60q40 52 80 0z"/><path class="t" d="M22 60q14 20 34 24M38 60q12 14 28 18M54 60q8 8 18 11M78 60q-14 20-34 24M62 60q-12 14-28 18M46 60q-8 8-18 11"/><path class="l" d="M8 60h84"/>`,
+chief:m=>`<path class="a" d="M28 18q22-18 44 0l-2 10H30z"/><path class="l" d="M24 28h52"/><circle class="w2" cx="50" cy="19" r="4"/><rect class="s" x="30" y="28" width="40" height="26" rx="6"/>${face(50,37,m)}<path class="a" d="M26 90V68q0-14 14-14h20q14 0 14 14v22z"/><path class="l" d="M50 56v34"/><circle class="s" cx="50" cy="66" r="0"/><path class="l" d="M74 66l8-8"/><path class="s" d="M80 50l14-9v26l-14-9z"/><path class="l" d="M26 66l-10 12"/><circle class="s" cx="15" cy="80" r="5"/>`,
+};
+const cap=s=>s[0].toUpperCase()+s.slice(1), bot=(k,m='calm')=>`<svg class="bot ${k}" viewBox="0 0 100 100" aria-hidden="true">${BOTS[k](m)}</svg>`;
+/* ---------- the robot factory ---------- */
+/* A line is a list of places: null or {k:robot, set}. Scrubber: set = switches. Spotter: set = number of the rule. */
+const CLEAN=[['dash','Long dashes','– becomes -',t=>t.replace(/[–−]/g,'-'),['text = re.sub("[–−]", "-", text)']],['space','Spaces around a dash','A12 - GM becomes A12-GM',t=>t.replace(/ *- */g,'-').replace(/^\s+|\s+$/g,''),['text = re.sub(" *- *", "-", text)','text = text.strip()']],['upper','Small letters','gm becomes GM',t=>t.toUpperCase(),['text = text.upper()']],['ozero','Letter O','every O becomes 0',t=>t.replace(/O/g,'0'),['text = text.replace("O", "0")']]];
+const lvl=()=>D.factory[view.id], used=L=>L.filter(Boolean);
+const work={ // what each robot does: text in, {t:text out} or {no:1} for the reject bin
+  scrubber:(t,r)=>({t:CLEAN.reduce((x,c)=>r.set.includes(c[0])?c[3](x):x,t)}),
+  spotter:(t,r,L)=>new RegExp('^(?:'+L.rules[r.set][1]+')$').test(t)?{t}:{no:1},
+  cutter:t=>({t:t.split('-').join(' | ')})};
+const label=(r,L)=>r.k==='scrubber'?(r.set.length?CLEAN.filter(c=>r.set.includes(c[0])).map(c=>({dash:'Dashes',space:'spaces',upper:'capitals',ozero:'O to 0'}[c[0]])).join(', '):'Set me up'):r.k==='spotter'?(r.set<0?'Give me a rule':L.rules[r.set][0]):'Cuts at each dash';
+function travel(L,line,[text,want]){ // the way of one crate, and what is wrong with it
+  const way=[]; let t=text, end='xl', at=-1;
+  for(let i=0;i<line.length;i++){ const o=work[line[i].k](t,line[i],L); way.push({i,a:t,t:o.no?t:o.t}); if(o.no){ end='rj'; at=i; break; } t=o.t; }
+  let bad=null;
+  if(end==='rj'&&want) bad={who:'spotter',i:at,say:whyNot(t,text,line,at)};
+  else if(end==='xl'&&!want){ const i=line.map(r=>r.k).lastIndexOf('spotter'); bad=i<0?{who:'box',say:`This is only a note, not a tag. Nobody on your line checks that.`}:{who:'spotter',i,say:`I let this note through. My rule says “${L.rules[line[i].set][0].toLowerCase()}”, and that fits. Maybe I need a stricter rule.`}; }
+  else if(end==='xl'&&t!==want) bad={who:'box',say:/\|/.test(t)?`I want the whole tag ${want}, but it was cut into parts.`:`I want ${want}, but I got ${t}. ${/[a-z]/.test(t)?'The letters are still small.':/O/.test(want)&&!/O/.test(t)?'Somebody changed the letter O into a zero.':'It is not clean yet.'}`};
+  return {text,want,way,t,end,bad};
+}
+function whyNot(t,first,line,at){
+  const w=[]; if(/\|/.test(t)) return 'Somebody cut this tag into parts before I saw it. I need the whole tag.';
+  if(/[–−]/.test(t)) w.push('This dash only looks like mine. It is a different sign'); if(/ /.test(t)) w.push('there are spaces in it'); if(/[a-z]/.test(t)) w.push('my rule wants capital letters');
+  if(!w.length&&/O/.test(first.toUpperCase())&&!/O/.test(t)) return `Before the line this was ${first}. Somebody changed the real letter O into a zero, and a zero is not a letter.`;
+  const s=(w.join(', and ')||'It does not fit my rule')+'.'; const before=line.slice(0,at).some(r=>r.k==='scrubber'), after=line.slice(at).some(r=>r.k==='scrubber');
+  return s[0].toUpperCase()+s.slice(1)+(before?' The Scrubber before me could do more.':after?' The Scrubber stands behind me. That is too late for me.':' Can a robot before me fix that?');
+}
+const markBad=(t,want)=>{ const odd=/[a-z–− |]/; let o=''; const hasOdd=odd.test(t); [...t].forEach((c,i)=>{ const b=hasOdd?odd.test(c):want&&c!==want[i]; o+=b?`<u>${c===' '?'&nbsp;':esc(c)}</u>`:esc(c); }); return want?o:esc(t); };
+const crateBox=(h,c='')=>`<div class="crate ${c}">${h}</div>`;
+function facCode(L,line){ // the same line as real Python, robot by robot
+  const rows=[['reader',['for text in crates:']]]; line.forEach(r=>{
+    if(r.k==='scrubber') rows.push([r.k,r.set.length?CLEAN.filter(c=>r.set.includes(c[0])).flatMap(c=>c[4]).map(x=>'    '+x):['    pass']]);
+    if(r.k==='spotter') rows.push([r.k,[`    rule = r"${L.rules[r.set][1]}"`,'    if not re.fullmatch(rule, text):','        rejects.append(text)','        continue']]);
+    if(r.k==='cutter') rows.push([r.k,['    text = " | ".join(text.split("-"))']]); });
+  rows.push(['',['    box.append(text)']]); return rows;
+}
+const facId=()=>'f-'+view.id;
+function openFac(id){ S.fac=S.fac||{}; const L=D.factory[id], old=S.fac[id]; go({n:'fac',id,p:'order',line:old&&old.length===L.places?old:Array(L.places).fill(null),sel:null,runs:0,hint:-1}); }
+let facRun=0, facStep=null, facPaused=false;
+const facJob=L=>`<div class="job"><div><b>Order: ${esc(L.head)}</b><p>${esc(L.text)}</p></div></div>`;
+const facEnds=(a,b,c='')=>`<div class="ends"><div class="bin xl ${c}" id="xl"><h4>Excel box</h4>${a.map(x=>`<code>${esc(x)}</code>`).join('')}</div><div class="bin rj" id="rj"><h4>Reject bin</h4>${b.map(x=>`<code>${esc(x)}</code>`).join('')}</div></div>`;
+const row=(k,sub,mood='calm',c='',i='')=>`<div class="belt">${c}</div><div class="who" data-i="${i}">${bot(k,mood)}<div><b>${cap(k)}</b>${sub?`<span class="set">${esc(sub)}</span>`:''}</div></div>`;
+const facTop=(c,t)=>`<div class="belt top">${c}</div><div class="who no"><span class="mut" id="cn" style="font-size:14px;padding-left:10px">${t}</span></div>`;
+function vFac(){
+  const L=lvl(), save2=()=>{ S.fac=S.fac||{}; S.fac[view.id]=view.line; store.set(LS,JSON.stringify(S)); }, out=()=>{ facRun++; go({n:'map'}); }, show=(p,x={})=>{ facRun++; Object.assign(view,{p,sel:null,sheet:null},x); render(); scrollTo(0,0); };
+  ({order:()=>{
+    app.innerHTML=`<section>${head('Factory: '+esc(L.title.toLowerCase()))}<div class="party">${bot('reader')}${bot('scrubber','happy')}${bot('spotter')}</div>${facJob(L)}<h3>These crates are waiting</h3><div style="display:grid;gap:9px;justify-items:start">${L.crates.map(c=>crateBox(esc(c[0]))).join('')}</div><h3>Stars</h3><p>One when the order is filled. Two when the surprise crates pass too. Three when there is also no spare robot.</p><p class="mut">No timer, no lives. Run it as often as you like.</p>${dock('<button class="ghost" data-a="meet">Meet the robots</button><button class="go" data-a="b">Build the line</button>')}</section>`;
+    ACT={close:out,meet:()=>{ sfx('next'); show('meet'); },b:()=>{ sfx('next'); show('build'); }};
+  },meet:()=>{
+    const M=[['reader','Brings the text of a drawing.','read_text(name)'],['scrubber','Cleans spaces, small letters and strange dashes.','clean(text)'],['spotter','Checks a text with the rule you give it.','re.fullmatch(rule, text)'],['cutter','Cuts a tag into parts.','text.split("-")'],['clerk','Looks things up. An empty drawer gives the default.','settings.get(name, default)'],['catcher','Holds a net under a robot and catches its errors.','except KeyError:'],['chief','Does no work alone. Calls the others in the right order.','run()']];
+    app.innerHTML=`<section>${head('Your robots')}<p>Each robot is a function. Something goes in, it does one job, and it hands the result out. In this puzzle you meet the first four.</p><div class="meet">${M.map(([k,t,c],i)=>`<div><button data-a="hi" data-v="${k}" aria-label="${cap(k)}" style="border:0;background:none;padding:0">${bot(k)}</button><span><b>${cap(k)}</b><p>${t}</p><code>${esc(c)}</code></span></div>`).join('')}</div>${dock('<button class="go" data-a="b">Build the line</button>')}</section>`;
+    ACT={close:()=>show('order'),b:()=>{ sfx('next'); show('build'); },hi:(k,b)=>{ sfx('place'); b.innerHTML=bot(k,'happy'); b.firstChild.classList.add('hop'); }};
+  },build:()=>{
+    const full=used(view.line).length===L.places, unset=used(view.line).some(r=>(r.k==='spotter'&&r.set<0)), can=used(view.line).length>0&&!unset;
+    const rows=view.line.map((r,i)=>r?`<div class="belt"></div><div class="who"><button class="b" data-a="open" data-v="${i}" aria-label="${cap(r.k)}, ${esc(label(r,L))}. Tap to change">${bot(r.k,(r.k==='scrubber'&&!r.set.length)||r.set<0?'puzzled':'calm')}<span><b>${cap(r.k)}</b><span class="set">${esc(label(r,L))}</span></span></button></div>`:`<div class="belt"></div><div class="who no" style="padding-left:10px"><button class="gap ${view.sel?'':'soft'}" data-a="put" data-v="${i}">${view.sel?`Put the ${cap(view.sel)} here`:'Free place'}</button></div>`).join('');
+    const h=view.hint>=0?`<div class="hintb" role="status"><b>Hint</b><p>${esc(L.hints[view.hint])}</p></div>`:'';
+    let sheet=''; if(view.sheet!=null){ const i=view.sheet, r=view.line[i];
+      const body=r.k==='scrubber'?`<p class="mut">What should it clean?</p></div></div>${CLEAN.map(c=>`<div class="row"><span>${c[1]}<br><code class="mut">${c[2]}</code></span><button class="sw" role="switch" aria-checked="${r.set.includes(c[0])}" aria-label="${c[1]}" data-a="sw" data-v="${c[0]}"></button></div>`).join('')}`:r.k==='spotter'?`<p class="mut">Which rule should it use?</p></div></div><div class="pick">${L.rules.map((x,n)=>`<button data-a="rule" data-v="${n}" class="${r.set===n?'on':''}" aria-pressed="${r.set===n}">${esc(x[0])}<code>${esc(x[1])}</code></button>`).join('')}</div>`:`<p class="mut">It cuts the text at every dash. Nothing to set.</p></div></div>`;
+      sheet=`<div class="veil" data-a="ok"></div><div class="sheet" role="dialog" aria-label="${cap(r.k)}"><div class="hd">${bot(r.k)}<div><h2>${cap(r.k)}</h2>${body}<div class="mv2"><button class="ghost" data-a="mv" data-v="-1" ${i?'':'disabled'}>Move up</button><button class="ghost" data-a="mv" data-v="1" ${i<L.places-1?'':'disabled'}>Move down</button></div><div class="mv2"><button class="ghost" data-a="del">Take it away</button><button class="go" data-a="ok">Done</button></div></div>`; }
+    app.innerHTML=`<section class="pad" style="padding-bottom:calc(200px + env(safe-area-inset-bottom))">${head('Build the line')}${h||facJob(L)}<div class="line">${facTop(crateBox(esc(L.crates[0][0]),'more'),L.crates.length+' crates waiting')}${row('reader','')}${rows}</div>${facEnds([],[])}<div class="tray"><div class="r">${L.robots.map(k=>`<button data-a="sel" data-v="${k}" class="${view.sel===k?'on':''}" aria-pressed="${view.sel===k}" ${full?'disabled style="opacity:.45"':''}>${bot(k)}${cap(k)}</button>`).join('')}</div><div class="d"><button class="ghost" data-a="hint">${view.hint>=L.hints.length-1?'Show a solution':'Hint'}</button><button class="go" data-a="run" ${can?'':'disabled'}>Run</button></div></div></section>${sheet}`;
+    const re=()=>{ const y=scrollY; save2(); render(); scrollTo(0,y); };
+    ACT={close:()=>view.sheet!=null?ACT.ok():out(),sel:v=>{ sfx('tap'); view.sel=view.sel===v?null:v; re(); },
+      put:v=>{ if(!view.sel){ sfx('tap'); const b=app.querySelector('.tray .r'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); return; } sfx('place'); view.line[v]={k:view.sel,set:view.sel==='scrubber'?[]:view.sel==='spotter'?-1:0}; view.sheet=view.sel==='cutter'?null:+v; view.sel=null; re(); },
+      open:v=>{ sfx('tap'); view.sheet=+v; re(); },ok:()=>{ sfx('next'); view.sheet=null; re(); },
+      sw:v=>{ const r=view.line[view.sheet], on=r.set.includes(v); sfx(on?'remove':'place'); r.set=on?r.set.filter(x=>x!==v):[...r.set,v]; re(); },rule:v=>{ sfx('place'); view.line[view.sheet].set=+v; re(); },
+      mv:v=>{ const i=view.sheet, j=i+ +v, l=view.line; [l[i],l[j]]=[l[j],l[i]]; view.sheet=j; sfx('step',+v>0?-3:3); re(); },del:()=>{ sfx('remove'); view.line[view.sheet]=null; view.sheet=null; re(); },
+      hint:()=>{ sfx('hint'); if(view.hint<L.hints.length-1){ view.hint++; re(); scrollTo(0,0); } else dialog('Show a solution?','I put one working line in place. You can still change it and look for another one.','Show it',()=>{ view.line=Array(L.places).fill(null).map((_,i)=>L.solution[i]?{k:L.solution[i][0],set:Array.isArray(L.solution[i][1])?[...L.solution[i][1]]:L.solution[i][1]}:null); re(); },'Not yet'); },
+      run:()=>{ view.runs++; sfx('done'); show('run'); }};
+  },run:()=>{
+    const line=used(view.line), all=[...L.crates,...L.extra]; facPaused=false;
+    app.innerHTML=`<section class="fast">${head('Running')}${facJob(L)}<div class="line" id="ln">${facTop('','')}${row('reader','','calm','','r')}${line.map((r,i)=>row(r.k,label(r,L),'calm','',i)).join('')}<div class="belt" style="min-height:22px"></div><div></div></div>${facEnds([],[])}<div id="say" aria-live="polite"></div><div class="dock two" id="dk"><button class="ghost" data-a="step">Step by step</button><button class="go" data-a="stop">Stop</button></div></section>`;
+    ACT={close:()=>show('build'),stop:()=>{ sfx('remove'); show('build'); },step:(_,b)=>{ if(!facPaused){ facPaused=true; b.textContent='Next step'; app.querySelectorAll('.belt').forEach(x=>x.classList.remove('on')); } else if(facStep) facStep(); },again:()=>{ sfx('next'); show('build'); },fin:()=>{ facEnd(1); }};
+    facGo(L,line,all,++facRun);
+  },win:()=>{
+    const s=view.stars, n=used(view.line).length; app.innerHTML=`<section>${head('The order is filled')}<div class="party">${bot('reader','happy')}${[...new Set(used(view.line).map(r=>r.k))].map(k=>bot(k,'happy')).join('')}</div>${big(s)}<p style="text-align:center">${s===3?'All crates are in the right place, the surprise crates too, and there is no spare robot.':s===2?`All crates are right, the surprise crates too. You used ${n} robots, and it can be done with ${L.par}.`:'The order is right. One of the surprise crates got stuck, so your line is not ready for everything yet.'}</p><div style="height:14px"></div>${facEnds(view.xl,view.rj)}${s>1?`<div class="where"><h3>${s===3?'Another way':'One more thing'}</h3><p>${md(L.other[s===3?1:0])}</p></div>`:''}${dock('<button class="ghost" data-a="chg">Change the line</button><button class="go" data-a="code">See it as code</button>')}</section>`;
+    ACT={close:out,chg:()=>{ sfx('next'); show('build'); },code:()=>{ sfx('next'); show('code'); }};
+  },code:()=>{
+    const rows=facCode(L,used(view.line)); app.innerHTML=`<section>${head('Your line in Python')}<p>The same line of robots, as code. Each robot stands next to its lines.</p><div class="cl">${rows.map(([k,c])=>`<div><span>${k?bot(k):''}</span><pre style="font-size:${Math.min(13.5,Math.max(11.5,(Math.min(innerWidth,430)-36-44-22)/(Math.max(...rows.flatMap(x=>x[1]).map(x=>x.length))*.603))).toFixed(1)}px">${c.map(hl).join('\n')}</pre></div>`).join('')}</div>${rows.some(r=>r[0]==='spotter')?'<p><code>continue</code> means: leave this crate and take the next one.</p>':''}<div class="where"><h3>Where is this in my app?</h3><p>${md(L.does)}</p></div>${dock('<button class="ghost" data-a="chg">Try another line</button><button class="go" data-a="map">Finish</button>')}</section>`;
+    ACT={close:out,map:()=>{ sfx('next'); out(); },chg:()=>{ sfx('next'); show('build'); }};
+  }})[view.p]();
+}
+function facEnd(n){ const L=lvl(), s=n<2?1:used(view.line).length<=L.par?3:2; S.stops[facId()]={stars:Math.max(stars(facId()),s)}; save(); facRun++; Object.assign(view,{p:'win',stars:s}); render(); scrollTo(0,0); sfx('won'); for(let k=0;k<s;k++) setTimeout(()=>sfx('star',k*2),1500+k*260); }
+async function facGo(L,line,all,tok){ // moves the crates; tok changes when the player leaves
+  const $=i=>document.getElementById(i), ln=$('ln'), wait=ms=>new Promise(r=>{ if(facPaused) facStep=()=>{ facStep=null; r(); }; else { const t=setTimeout(end,ms); facStep=null; function end(){ clearTimeout(t); r(); } } }), dead=()=>tok!==facRun||view.n!=='fac'||view.p!=='run';
+  const rowOf=i=>ln.querySelector(`.who[data-i="${i}"]`), y=el=>el.offsetTop+el.offsetHeight/2-19, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  view.xl=[]; view.rj=[]; const roll=on=>ln.querySelectorAll('.belt').forEach(b=>b.classList.toggle('on',on&&!facPaused&&!calm));
+  for(let n=0;n<all.length;n++){
+    const x=travel(L,line,all[n]), more=n>=L.crates.length, ms=(more?.62:n?.85:1)*560;
+    $('cn').textContent=more?`Surprise ${n-L.crates.length+1} of ${L.extra.length}`:`Crate ${n+1} of ${L.crates.length}`;
+    const c=document.createElement('div'); c.className='crate mv'; c.textContent=x.text; c.style.transform='translateY(12px)'; if(x.text.length>13) c.style.fontSize='12.2px'; ln.append(c); roll(true); sfx('tap',-5);
+    await wait(ms*.8); if(dead()) return;
+    const visit=async(i,k)=>{ const w=rowOf(i); c.style.transform=`translateY(${y(w)}px)`; await wait(ms); if(dead()) return false; const b=w.querySelector('.bot'); b.classList.remove('hop'); void b.getBoundingClientRect(); b.classList.add('hop'); sfx('step',[-5,0,4,7,12][k]||0); return true; };
+    if(!await visit('r',0)) return;
+    for(const s of x.way){ if(!await visit(s.i,s.i+1)) return;
+      if(s.t!==s.a){ c.textContent=s.t; c.classList.remove('pop'); void c.offsetWidth; }
+      if(x.bad&&x.bad.i===s.i){ await wait(ms*.4); if(dead()) return; return facStuck(L,x,c,more); }
+      await wait(ms*.45); if(dead()) return; }
+    const bin=$(x.end), to=ln.offsetHeight-6; roll(false); c.style.transform=x.end==='xl'?`translateY(${to}px)`:`translate(${$('rj').offsetLeft-$('xl').offsetLeft+6}px,${to}px)`; await wait(ms*.8); if(dead()) return;
+    if(x.bad) return facStuck(L,x,c,more);
+    c.style.opacity=0; sfx(x.end==='xl'?'box':'bin'); view[x.end].push(x.t); const e=document.createElement('code'); e.textContent=x.t; bin.append(e); bin.classList.remove('pop'); void bin.offsetWidth; bin.classList.add('pop'); setTimeout(()=>c.remove(),250);
+    if(n===L.crates.length-1){ sfx('right'); $('say').innerHTML='<p class="note" style="margin-top:4px">The order is filled. Now the surprise crates.</p>'; await wait(700); if(dead()) return; }
+  }
+  await wait(400); if(!dead()) facEnd(2);
+}
+function facStuck(L,x,c,more){
+  sfx('wrong'); app.querySelectorAll('.belt').forEach(b=>b.classList.remove('on')); c.classList.add('bad'); c.innerHTML=markBad(x.t,x.want);
+  const box=x.bad.who==='box', w=box?null:document.querySelector(`.who[data-i="${x.bad.i}"]`); if(w) w.querySelector('.bot').outerHTML=bot('spotter','puzzled'); else document.getElementById('xl').classList.add('want');
+  app.querySelector('.top h2').textContent=more?'Surprise crate stuck':'A crate is stuck';
+  document.getElementById('say').innerHTML=`<div class="say2 ${box?'nob':''}"><b>${box?'Excel box':'Spotter'}:</b> ${esc(x.bad.say)}</div>${more?'<p class="mut" style="font-size:15px">Your order is filled already. This is only for the second star.</p>':''}`;
+  document.getElementById('dk').innerHTML=`${more?'<button class="ghost" data-a="fin">Good enough</button>':''}<button class="go" data-a="again">Change the line</button>`;
+  const sb=document.getElementById('say').getBoundingClientRect(); if(sb.bottom>innerHeight-90) scrollTo({top:scrollY+sb.bottom-innerHeight+100});
+}
 
 /* Tag Quest – the music. All tunes are original, written for this game.
    Time runs in 16th notes; "bar" is the number of 16ths in a bar.
@@ -601,7 +757,7 @@ function playStep(T,v,i,t,sec){ // sec = length of a 16th
 const T3='3rd', FX={tap:[[12,0,.03,.35]],place:[[7,0,.04,.45],[12,.045,.05,.45]],remove:[[12,0,.04,.4],[7,.045,.05,.4]],next:[[0,0,.04,.35],[7,.05,.05,.35]],step:[[12,0,.035,.4]],
   right:[[0,0,.07,.7],[T3,.07,.07,.7],[7,.14,.07,.7],[12,.21,.2,.8]],wrong:[[-12,0,.12,.8],[-13,.13,.26,.8]],hint:[[12,0,.05,.45],[19,.06,.05,.45],[24,.12,.05,.45],[31,.18,.12,.4]],
   jump:[[0,0,.05,.6],[4,.04,.05,.6],[7,.08,.05,.6],[12,.12,.05,.6],[16,.16,.05,.6],[19,.2,.2,.7]],done:[[0,0,.11,.8],[0,.13,.05,.7],[0,.2,.05,.7],[T3,.27,.14,.8],[7,.43,.14,.8],[12,.6,.5,.9],[7,.6,.5,.5],[T3,.6,.5,.5]],
-  star:[[24,0,.12,.6],[31,.05,.16,.5]],alarm:[[7,0,.16,.7],[1,.18,.16,.7],[7,.36,.16,.7],[1,.54,.26,.7]],lost:[[7,0,.14,.8],[6,.16,.14,.8],[5,.32,.14,.8],[0,.48,.16,.8],[-12,.66,.6,.9]],
+  box:[[0,0,.05,.6],[12,.05,.1,.6]],bin:[[-5,0,.05,.5],[-12,.05,.1,.5]],star:[[24,0,.12,.6],[31,.05,.16,.5]],alarm:[[7,0,.16,.7],[1,.18,.16,.7],[7,.36,.16,.7],[1,.54,.26,.7]],lost:[[7,0,.14,.8],[6,.16,.14,.8],[5,.32,.14,.8],[0,.48,.16,.8],[-12,.66,.6,.9]],
   won:[[0,0,.1,.8],[4,.11,.1,.8],[7,.22,.1,.8],[12,.33,.2,.85],[7,.56,.1,.8],[12,.67,.7,.9],[16,.67,.7,.6],[19,.67,.7,.6]]};
 const oops=e=>{ (window.sndErrors=window.sndErrors||[]).push(String(e)); }; // sound must never stop the game
 const SND={on:true,music:true,fx:true,vol:1,...(()=>{ try{ return JSON.parse(store.get('tag-quest-sound'))||{}; }catch(e){ return {}; } })()};
@@ -643,7 +799,7 @@ function wake(){ if(window.Tone&&SND.on&&Tone.context.state!=='running') Tone.st
 document.addEventListener('visibilitychange',()=>{ if(!A) return; const c=Tone.context.rawContext; try{ if(document.hidden) c.suspend(); else if(SND.on) c.resume(); }catch(e){} });
 const sndBtn=()=>`<button class="snd" data-a="snd" aria-label="Sound" aria-pressed="${SND.on}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>${SND.on?'<path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg></button>`;
 function toggleSnd(){ SND.on=!SND.on; saveSnd(); if(!SND.on&&A) A.mus.gain.rampTo(0,.1); document.querySelectorAll('.snd').forEach(b=>b.outerHTML=sndBtn()); }
-const trackFor=()=>{ if(view.n==='box') return view.t||null; if(view.n==='signin'||view.n==='noaccess'||view.n==='offline'||view.n==='load') return null; const r=view.n==='done'?view.r:view.n==='run'?R:view.n==='lost'?{id:D.regions[view.g].boss.id}:null; if(!r) return 'map'; return r.id==='map'?'map1':TRACKS[r.id]?r.id:'map'; };
+const trackFor=()=>{ if(view.n==='box') return view.t||null; if(view.n==='signin'||view.n==='noaccess'||view.n==='offline'||view.n==='load') return null; if(view.n==='fac') return D.factory[view.id].stop; const r=view.n==='done'?view.r:view.n==='run'?R:view.n==='lost'?{id:D.regions[view.g].boss.id}:null; if(!r) return 'map'; return r.id==='map'?'map1':TRACKS[r.id]?r.id:'map'; };
 /* the music box: every tune and effect, to try them */
 function vBox(){
   app.innerHTML=`<section>${head('Music box')}<p>Every stop has its own tune. Tap one to hear it.</p><div class="lvl" aria-hidden="true"><i id="lv"></i></div><p class="mut" id="ls" aria-live="polite">${view.t?'':'Nothing is playing.'}</p><div class="tunes">${Object.entries(TRACKS).map(([k,T])=>`<button data-a="tune" data-v="${k}" class="${view.t===k?'on':''}" aria-pressed="${view.t===k}"><b>${T.name}</b><span>${k==='map'?'Map':k==='boss1'||k==='boss2'?'Boss':(T.id||k).toUpperCase()}</span></button>`).join('')}</div><h3>Effects</h3><div class="chips">${[...Object.keys(FX),'steam'].map(n=>`<button data-a="fx" data-v="${n}">${n}</button>`).join('')}</div></section>`;
