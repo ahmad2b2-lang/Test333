@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#DFEAF4">
+<meta name="robots" content="noindex">
+<title>Dream Story</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Dream Story">
+<script>try{var th=localStorage.getItem('ds-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}</script>
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/readex-pro@5/index.css">
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/markazi-text@5/index.css">
+<style>
+:root{
+  color-scheme:light;
+  --sky:#DFEAF4;--paper:#FBFDFF;--ink:#14263E;--soft:#4A607B;--line:#B4C8DB;
+  --lamp:#F5C45E;--on-lamp:#14263E;--gap:#FFF0C4;--gap-line:#A87A12;--danger:#B3372F;
+  --person:#BF4470;--place:#34834A;--event:#3565C8;--object:#0D7F8E;--feeling:#8052BB;--question:#BB6410;--unsure:#66778D;
+  --shade:rgba(20,38,62,.45);
+  --ui:"Readex Pro Variable",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --story:"Markazi Text Variable",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --sky:#0F1C38;--paper:#1C2C50;--ink:#E8F0FB;--soft:#A5B7D3;--line:#34496F;
+  --gap:#3B3724;--gap-line:#D9AE4F;--danger:#FF9A90;
+  --person:#EE88AC;--place:#7CCB90;--event:#86AEF7;--object:#5FC9D6;--feeling:#BE9BEE;--question:#F2A65A;--unsure:#9AABC4;
+  --shade:rgba(3,8,20,.65);
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --sky:#0F1C38;--paper:#1C2C50;--ink:#E8F0FB;--soft:#A5B7D3;--line:#34496F;
+  --gap:#3B3724;--gap-line:#D9AE4F;--danger:#FF9A90;
+  --person:#EE88AC;--place:#7CCB90;--event:#86AEF7;--object:#5FC9D6;--feeling:#BE9BEE;--question:#F2A65A;--unsure:#9AABC4;
+  --shade:rgba(3,8,20,.65);
+}
+*,*::before,*::after{box-sizing:border-box;touch-action:manipulation}
+html,body{margin:0;height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;overflow:hidden}
+body{background:var(--sky);color:var(--ink);font:400 15px/1.5 var(--ui);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}
+textarea,input{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;width:100%;outline:0;resize:none;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;border-radius:0}
+::placeholder{color:var(--soft);opacity:.85}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+:focus-visible{outline:3px solid var(--event);outline-offset:2px}
+textarea:focus-visible,input:focus-visible{outline:0}
+[hidden]{display:none!important}
+.story{font-family:var(--story);text-wrap:pretty;overflow-wrap:anywhere}
+.copyable{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.soft{color:var(--soft)}
+
+/* frame */
+#app{height:100dvh;display:flex;flex-direction:column}
+#view{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.body{max-width:600px;margin:0 auto;min-height:100%;padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 26px calc(16px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:18px}
+.nav-off .body{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:4px;min-height:48px}
+.top h1{font-size:20px;font-weight:600;flex:1;line-height:1.25}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;flex:none}
+.icon:active,.rows button:active,.choices button:active,.paper:active{opacity:.7}
+.top .icon:last-child{margin-inline-end:-10px}
+.top .icon.back{margin-inline-start:-12px}
+.main{min-height:54px;width:100%;border-radius:15px;background:var(--lamp);color:var(--on-lamp);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 18px;text-align:center}
+.main:active,.second:active{transform:scale(.985)}
+.main:disabled{opacity:.45}
+.second{min-height:48px;width:100%;border-radius:15px;border:1.5px solid var(--line);font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px;text-align:center}
+#tabs{display:flex;border-top:1px solid var(--line);background:var(--paper);padding:5px max(4px,calc(50% - 300px)) calc(6px + env(safe-area-inset-bottom))}
+.nav-off #tabs{display:none}
+#tabs button{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--soft);border-radius:12px;position:relative}
+#tabs [aria-current]{color:var(--ink);font-weight:600}
+#tabs [aria-current] svg{stroke-width:2.4}
+#tabs i{position:absolute;top:2px;left:calc(50% + 6px);min-width:19px;height:19px;border-radius:10px;background:var(--lamp);color:var(--on-lamp);font:600 11px/19px var(--ui);text-align:center;padding:0 5px}
+@media (pointer:coarse){#app:has(#draft:focus) #tabs{display:none}}
+
+/* kinds of thought */
+.person{--k:var(--person)}.place{--k:var(--place)}.event{--k:var(--event)}.object{--k:var(--object)}
+.feeling{--k:var(--feeling)}.question{--k:var(--question)}.unsure{--k:var(--unsure)}
+.kind{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);min-width:0}
+.kind svg{width:18px;height:18px;color:var(--k)}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.paper{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;background:var(--paper);border-radius:4px;border-inline-start:6px solid var(--k,var(--line));padding:11px 14px}
+.paper .story{font-size:22px;line-height:1.2;flex:1;min-width:0;white-space:pre-line}
+.paper .story b{font-weight:600}
+.paper>svg{width:18px;height:18px;color:var(--k)}
+.paper>svg.love{color:var(--gap-line);fill:var(--lamp)}
+.sub{font-size:15px;font-weight:600;padding-bottom:9px}
+
+/* home */
+.name{display:flex;align-items:center;gap:6px;flex:1;min-height:44px;font-weight:500;min-width:0}
+.name svg{width:18px;height:18px}
+.headline{display:block;width:100%}
+.title{font:600 44px/1 var(--story);letter-spacing:-.01em;overflow-wrap:anywhere}
+.lineof{font-size:23px;line-height:1.22;margin-top:10px}
+.lineof.none{font:400 15px/1.5 var(--ui);color:var(--soft);border-bottom:1.5px dashed var(--gap-line);display:inline-block}
+.stacks{display:flex;gap:5px}
+.stacks button{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;border-radius:6px}
+.stacks .slips{display:flex;flex-direction:column-reverse;gap:3px;height:var(--ht,92px);border-bottom:2px solid var(--line);padding:0 1px}
+.stacks i{display:block;height:var(--h,12px);border-radius:2px;background:var(--k);flex:none}
+.stacks i:nth-child(3n+2){transform:translateX(2px) rotate(-1.5deg)}
+.stacks i:nth-child(3n){transform:translateX(-2px) rotate(1deg)}
+.stacks .n{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:600;padding-top:8px;min-height:52px}
+.stacks .n svg{color:var(--k)}
+.stacks .loose{flex:1.5;margin-inline-end:6px}
+.stacks .loose .slips{display:block;position:relative}
+.loose i{position:absolute;width:44px;height:15px!important;background:var(--paper);border:1.5px solid var(--soft)}
+.loose i:nth-child(1){left:2px;bottom:3px;transform:rotate(-7deg)!important}
+.loose i:nth-child(2){left:13px;bottom:20px;transform:rotate(17deg)!important}
+.loose i:nth-child(3){left:0;bottom:42px;transform:rotate(-24deg)!important}
+.loose i:nth-child(4){left:15px;bottom:65px;transform:rotate(9deg)!important}
+.loose .n{justify-content:flex-end;font-weight:500;font-size:13px;white-space:nowrap}
+.hint{background:var(--gap);border-radius:12px;display:flex;align-items:center}
+.hint button:first-child{flex:1;display:flex;gap:10px;align-items:flex-start;padding:13px 14px;min-height:48px}
+.hint svg{color:var(--gap-line)}
+.rows li+li{border-top:1px solid var(--line)}
+.rows button{width:100%;min-height:54px;display:flex;align-items:center;gap:12px}
+.rows b{margin-inline-start:auto;font-weight:600}
+.rows svg{color:var(--soft)}
+.saved{font-size:13px;color:var(--soft);text-align:center}
+
+/* catch */
+.sheetpaper{background:var(--paper);border-radius:4px;padding:18px 18px 6px;display:flex;flex-direction:column}
+#draft{font:400 29px/1.2 var(--story);min-height:170px;max-height:46dvh;overflow-y:auto;caret-color:var(--event)}
+.sheetpaper footer{display:flex;align-items:center;justify-content:space-between;color:var(--soft);font-size:13px;gap:10px}
+.lit{color:var(--gap-line)}
+.lit svg{fill:var(--lamp)}
+
+/* sort */
+.deck{position:relative;margin:4px 8px 14px}
+.deck.many::before,.deck.many::after{content:"";position:absolute;inset:0;background:var(--paper);border:1px solid var(--line);border-radius:4px}
+.deck.many::before{transform:rotate(3deg)}
+.deck.many::after{transform:rotate(-2.2deg)}
+.deck>div{position:relative;z-index:1;background:var(--paper);border:1px solid var(--line);border-radius:4px;min-height:180px;max-height:42dvh;overflow-y:auto;padding:20px 18px;display:flex;align-items:safe center}
+.deck p{font-size:31px;line-height:1.15;white-space:pre-line;width:100%}
+.deck.long p{font-size:24px;line-height:1.2}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.choices button{min-height:54px;border-radius:12px;background:var(--paper);display:flex;align-items:center;gap:10px;padding:6px 12px;font-weight:500;line-height:1.25;border:1.5px solid transparent}
+.choices button[aria-pressed="true"]{border-color:var(--k)}
+.choices svg{color:var(--k)}
+.choices .unsure{grid-column:1/-1;justify-content:center;background:none;border-color:var(--line)}
+.quiet{display:flex;justify-content:space-between;color:var(--soft);gap:10px;flex-wrap:wrap}
+.quiet button{min-height:44px;display:flex;align-items:center;gap:8px}
+.quiet .danger{color:var(--danger)}
+.blank{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:20px 10px 40px}
+.blank h2{font:600 32px/1.1 var(--story)}
+.blank p{color:var(--soft);max-width:34ch}
+.blank .main,.blank .second{max-width:330px}
+.blank .main+.second{margin-top:-6px}
+
+/* arrange: the story runs from dusk, through night, to dawn */
+.part{position:relative;padding-inline-start:26px;padding-bottom:16px}
+.part::before{content:"";position:absolute;inset-inline-start:5px;top:12px;bottom:-12px;width:5px;background:var(--rail)}
+.part:last-child::before{bottom:6px;border-radius:0 0 4px 4px}
+.part::after{content:"";position:absolute;inset-inline-start:0;top:4px;width:15px;height:15px;border-radius:50%;background:var(--dot);border:3px solid var(--sky)}
+.b{--dot:#E27D60;--rail:linear-gradient(#E27D60,#5A4FA8)}
+.m{--dot:#5F6BD0;--rail:linear-gradient(#5A4FA8,#4B57B8 60%,#8E7FC4)}
+.e{--dot:#F0B23E;--rail:linear-gradient(#8E7FC4,#F0B23E)}
+.part h2{font-size:16px;font-weight:600;padding-bottom:9px}
+.drop{min-height:12px}
+.scene{display:flex;background:var(--paper);border-radius:4px;margin-bottom:9px;min-height:92px}
+.scene.drag{position:fixed;z-index:20;box-shadow:0 10px 28px rgba(8,18,40,.35);pointer-events:none;margin:0}
+.scene.moved{animation:flash 1s}
+@keyframes flash{0%,40%{background:var(--gap)}}
+.slot{border:2px dashed var(--gap-line);border-radius:4px;margin-bottom:9px;background:var(--gap)}
+.grip{width:34px;flex:none;display:grid;place-items:center;color:var(--soft);touch-action:none;cursor:grab}
+.grip svg{width:16px}
+.scene .open{flex:1;min-width:0;padding:12px 0;display:block}
+.scene h3{font:600 23px/1.1 var(--story);overflow-wrap:anywhere}
+.scene .open p{font-size:20px;line-height:1.18;margin:3px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:7px}
+.move{display:flex;flex-direction:column;justify-content:center;color:var(--soft)}
+.move .icon:disabled{opacity:.25}
+.put{align-self:center;min-height:44px;padding:0 14px;margin-inline-end:10px;border-radius:12px;border:1.5px solid var(--line);font-weight:500}
+.empty{border:1.5px dashed var(--gap-line);background:var(--gap);border-radius:4px;padding:14px;margin-bottom:9px}
+.empty .second{margin-top:12px;border-color:var(--gap-line)}
+
+/* outline */
+.page{background:var(--paper);border-radius:4px;padding:22px 18px 22px}
+.page h2{font:600 36px/1 var(--story);overflow-wrap:anywhere}
+.page h3{margin:24px 0 6px;font:600 17px/1.3 var(--ui)}
+.page h4{margin:13px 0 2px;font:600 24px/1.15 var(--story)}
+.page p,.page dd,.page li{font:400 21px/1.28 var(--story);overflow-wrap:anywhere;white-space:pre-line}
+.page p+p{margin-top:5px}
+.page dt{font:500 13px/1.4 var(--ui);color:var(--soft);margin-top:7px}
+.page li{display:flex;gap:9px;margin-bottom:9px}
+.page li>span{color:var(--soft);min-width:15px}
+.page li>div{flex:1;min-width:0}
+.page li strong{font-weight:600}
+mark{background:var(--gap);color:inherit;border-bottom:1.5px dashed var(--gap-line);padding:0 5px 1px}
+.ready{background:var(--lamp);color:var(--on-lamp);border-radius:12px;padding:14px 16px}
+.ready b{font-weight:600}
+
+/* cards */
+.fields{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.field{display:block;background:var(--paper);border-radius:4px;padding:10px 14px 12px}
+.lab{font-size:13px;color:var(--soft);display:block}
+.field textarea{font:400 23px/1.2 var(--story);display:block;overflow:hidden;min-height:28px;field-sizing:content}
+.field:focus-within{outline:2px solid var(--event);outline-offset:-2px}
+.field.todo:has(:placeholder-shown){background:var(--gap);outline:1.5px dashed var(--gap-line);outline-offset:-1.5px}
+.field textarea::placeholder{font:400 15px/28px var(--ui)}
+.big{font:600 42px/1 var(--story)!important;overflow:hidden;field-sizing:content;min-height:44px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-top:7px}
+.chip{min-height:44px;max-width:100%;padding:4px 14px 4px 10px;border-radius:22px;border:1.5px solid var(--line);display:flex;align-items:center;gap:7px}
+.chip svg{color:var(--k,var(--soft));width:19px;height:19px}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip[aria-pressed="true"]{border-color:var(--ink);font-weight:600;background:var(--paper)}
+.filters{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none;flex:none}
+.filters::-webkit-scrollbar{display:none}
+.filters .chip{flex:none}
+.find{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:14px;padding:0 14px;min-height:50px}
+.find:focus-within{outline:2px solid var(--event)}
+.find input{font-size:17px;min-height:48px}
+
+/* sheets, toast, PIN */
+#shade{position:fixed;inset:0;background:var(--shade);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--sky);width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;outline:0}
+@media (min-width:700px){#shade{align-items:center}.sheet{border-radius:24px}}
+.sheet h2{font-size:19px;font-weight:600;line-height:1.3}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;background:var(--paper);border-radius:10px}
+.opt .story{flex:1;font-size:21px;line-height:1.15;min-width:0}
+.opt>svg:first-child{color:var(--k,var(--soft))}
+.opt .tick{width:24px;height:24px;border-radius:7px;border:2px solid var(--soft);display:grid;place-items:center;flex:none}
+.opt .tick svg{display:none;width:18px;height:18px;stroke-width:3}
+.opt[aria-pressed="true"] .tick{background:var(--lamp);border-color:var(--lamp);color:var(--on-lamp)}
+.opt[aria-pressed="true"] .tick svg{display:block}
+.opt small{color:var(--soft);font-size:13px}
+.addrow{display:flex;gap:8px}
+.addrow input{background:var(--paper);border-radius:12px;min-height:50px;padding:0 14px;font-size:16px;flex:1}
+.addrow input:focus{outline:2px solid var(--event);outline-offset:-2px}
+.addrow button{min-width:74px;border-radius:12px;background:var(--lamp);color:var(--on-lamp);font-weight:600;text-align:center}
+.seg{display:flex;background:var(--paper);border-radius:14px;padding:3px}
+.seg button{flex:1;min-height:46px;border-radius:11px;text-align:center;padding:0 4px;line-height:1.2}
+.seg button[aria-pressed="true"]{background:var(--lamp);color:var(--on-lamp);font-weight:600}
+#toast{position:fixed;z-index:60;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--sky);border-radius:14px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;min-height:48px;width:max-content;max-width:calc(100vw - 24px);line-height:1.3;pointer-events:none}
+#toast.high{bottom:auto;top:calc(8px + env(safe-area-inset-top))}
+#toast button{pointer-events:auto;min-height:44px;padding:0 12px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#toast:not(:has(button:not([hidden]))){padding-inline-end:16px}
+#pin{position:fixed;inset:0;z-index:50;background:var(--sky);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;overflow:auto}
+#pin h1{font:600 42px/1 var(--story);margin-bottom:12px}
+#pinMsg{min-height:46px;max-width:30ch;margin-bottom:12px;color:var(--soft)}
+#pinMsg.err{color:var(--danger)}
+#dots{display:flex;gap:16px;margin:6px 0 26px}
+#dots i{width:34px;height:12px;border-radius:2px;border:1.5px solid var(--soft)}
+#dots i.on{background:var(--lamp);border-color:var(--lamp)}
+#dots i.on:nth-child(odd){transform:rotate(-6deg)}#dots i.on:nth-child(even){transform:rotate(5deg)}
+#pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+#pad button{height:66px;border-radius:14px;background:var(--paper);font-size:25px;display:grid;place-items:center}
+#pad button:active{background:var(--lamp);color:var(--on-lamp)}
+#pad .bare{background:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg class="vh" aria-hidden="true">
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></symbol>
+  <symbol id="i-place" viewBox="0 0 24 24"><path d="M12 21c-4.500-5-6.500-8-6.500-11a6.500 6.500 0 0 1 13 0c0 3-2 6-6.500 11Z"/><circle cx="12" cy="10" r="2.300"/></symbol>
+  <symbol id="i-event" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/></symbol>
+  <symbol id="i-object" viewBox="0 0 24 24"><circle cx="8" cy="15.500" r="4"/><path d="m11 12.500 8.500-8.500M16 7.500l3 3"/></symbol>
+  <symbol id="i-feeling" viewBox="0 0 24 24"><path d="M12 20C6 15.500 3.500 12.500 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 3.500-2.500 6.500-8.500 11Z"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24"><path d="M8 8.500A4 4 0 1 1 13.500 12c-1 .6-1.500 1.200-1.500 2.500M12 19v.1"/></symbol>
+  <symbol id="i-unsure" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.500"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.500 12 4l8 7.500V20h-5.500v-5h-5v5H4v-8.500Z"/></symbol>
+  <symbol id="i-catch" viewBox="0 0 24 24"><path d="m4 20 1-4.500L16 4.500 19.500 8 8.500 19 4 20ZM13.500 7l3.500 3.500"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><rect x="4" y="8" width="12" height="12" rx="1.500"/><path d="M8 4.500h11a1 1 0 0 1 1 1V16"/></symbol>
+  <symbol id="i-arrange" viewBox="0 0 24 24"><path d="M5 4v16M10 7h10M10 12h7M10 17h10"/></symbol>
+  <symbol id="i-outline" viewBox="0 0 24 24"><path d="M6 3.500h8.500L19 8v12.500H6v-17ZM9.500 12h6M9.500 16h6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.800 2.500 5.200 5.700.8-4.100 4 1 5.600-5.100-2.700-5.100 2.700 1-5.600-4.100-4 5.700-.8L12 3.800Z"/></symbol>
+  <symbol id="i-park" viewBox="0 0 24 24"><path d="M4 8.500h16V20H4V8.500ZM3 4h18v4.500H3V4ZM9.500 12.500h5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14.500 6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.500 5-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.500 5 7 7-7 7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="2"/><path d="M15.500 8.500V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9.500a1 1 0 0 0 1 1h3.500"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4.500 20h15"/></symbol>
+  <symbol id="i-load" viewBox="0 0 24 24"><path d="M12 15.500V4.500M7.500 9 12 4.500 16.500 9M4.500 20h15"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17.500h6M10 20.500h4M8.500 14.500a6 6 0 1 1 7 0c-.6.500-.8 1.200-.8 3H9.300c0-1.800-.2-2.500-.8-3Z"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 16 24"><path d="M4.500 6h.1M4.500 12h.1M4.500 18h.1M11.500 6h.1M11.500 12h.1M11.500 18h.1" stroke-width="3"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8.500h14M14.500 5 18 8.500 14.500 12M20 15.500H6M9.500 12 6 15.500 9.500 19"/></symbol>
+</svg>
+
+<div id="app" class="nav-off">
+  <main id="view"></main>
+  <nav id="tabs" aria-label="Main"></nav>
+</div>
+<div id="layer"></div>
+<div id="toast" role="status" hidden><span></span><button type="button" hidden>Undo</button></div>
+<section id="pin" hidden aria-label="PIN lock">
+  <h1>Dream Story</h1>
+  <p id="pinMsg" role="status"></p>
+  <div id="dots"><i></i><i></i><i></i><i></i></div>
+  <div id="pad"></div>
+</section>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* ---------- small helpers ---------- */
+const API='https://bhfgwlkzkbwcwyoypwhy.supabase.co/rest/v1/rpc/', KEY='sb_publishable_9YylflVQca-62NHsBKSTeA_GY896nj3';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const dir=s=>{const m=String(s||'').match(/[A-Za-z\u00C0-\u024F\u0590-\u08FF\uFB1D-\uFEFC]/);return m&&/[\u0590-\u08FF\uFB1D-\uFEFC]/.test(m[0])?'rtl':'ltr'};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const plural=(n,one,many)=>n+' '+(n===1?one:(many||one+'s'));
+const KIND={person:['Character','Characters'],place:['Place','Places'],event:['Event','Events'],object:['Object','Objects'],feeling:['Feeling or message','Feelings and messages'],question:['Question','Questions'],unsure:['Not sure yet','Not sure yet']};
+const PART={b:'Beginning',m:'Middle',e:'End'};
+
+/* ---------- data: every story and thought is one record; the newest copy always wins ---------- */
+const DKEY='ds-data';
+let S={recs:{},dirty:{},cursor:0,cur:null,seen:false}, PIN=store.get('ds-pin'), saveT=0, syncT=0, online=true, lastSync=0;
+try{const j=JSON.parse(store.get(DKEY));if(j&&j.recs)S={...S,...j}}catch(e){}
+
+function persist(now){clearTimeout(saveT);const go=()=>{saveT=0;if(!store.set(DKEY,JSON.stringify(S)))toast('This device has no room left to save. Download a backup now.')};now?go():saveT=setTimeout(go,200)}
+function touch(r){r.u=Math.max(Date.now(),(r.u||0)+1);S.dirty[r.id]=1;persist();queueSync()}
+function add(k,d){const r={id:uid(),k,d,u:0,x:false};S.recs[r.id]=r;touch(r);return r}
+function edit(id,p){const r=S.recs[id];if(!r)return;Object.assign(r.d,p);touch(r)}
+function remove(id,x=true){const r=S.recs[id];if(!r)return;r.x=x;touch(r)}
+function merge(rows){let ch=false;for(const r of rows){const o=S.recs[r.id];if(!o||r.u>o.u){S.recs[r.id]={id:r.id,k:r.k,d:r.d,u:r.u,x:!!r.x};if(o&&S.dirty[r.id])delete S.dirty[r.id];ch=true}}return ch}
+
+const stories=()=>Object.values(S.recs).filter(r=>r.k==='story'&&!r.x).sort((a,b)=>(a.d.at||0)-(b.d.at||0));
+const cur=()=>{const r=S.recs[S.cur];if(r&&!r.x)return r;const f=stories()[0];S.cur=f?f.id:null;return f};
+const inStory=sid=>Object.values(S.recs).filter(r=>r.k==='thought'&&!r.x&&r.d.sid===sid).sort((a,b)=>(a.d.at||0)-(b.d.at||0)||(a.id<b.id?-1:1));
+const all=()=>cur()?inStory(S.cur):[];
+const get=id=>{const r=S.recs[id];return r&&!r.x?r:null};
+const active=()=>all().filter(t=>!t.d.parked);
+const of=k=>active().filter(t=>t.d.type===k);
+const toSort=()=>active().filter(t=>!t.d.type);
+const openQ=()=>of('question').filter(t=>!t.d.done);
+const scenes=p=>of('event').filter(t=>(t.d.part||'')===p).sort((a,b)=>(a.d.pos||0)-(b.d.pos||0)||(a.d.at||0)-(b.d.at||0));
+const short=(s,n=60)=>{s=String(s||'').trim().split('\n')[0];return s.length>n?s.slice(0,n).trimEnd()+'…':s};
+const label=t=>(t.d.title||'').trim()||short(t.d.text)||(t.d.type==='event'?'Untitled scene':t.d.type==='person'?'Unnamed character':'Empty thought');
+const has=s=>!!String(s||'').trim();
+const linked=id=>all().filter(t=>(t.d.links||[]).includes(id));
+const isReady=()=>scenes('b').length&&scenes('m').length&&scenes('e').length;
+
+/* ---------- online saving ---------- */
+async function rpc(fn,body){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:c.signal});
+    if(!r.ok)return{ok:false,error:'net'};return await r.json()}catch(e){return{ok:false,error:'net'}}finally{clearTimeout(t)}
+}
+let syncing=null;
+function queueSync(ms=1200){clearTimeout(syncT);syncT=setTimeout(sync,ms)}
+function sync(){return syncing||(syncing=doSync().finally(()=>{syncing=null}))}
+async function doSync(){
+  if(!PIN)return{ok:false,error:'no_pin'};
+  let changed=false,res;
+  for(let n=0;n<60;n++){
+    const send=Object.keys(S.dirty).slice(0,150).map(id=>S.recs[id]).filter(Boolean).map(r=>({id:r.id,k:r.k,d:JSON.parse(JSON.stringify(r.d)),u:r.u,x:r.x}));
+    res=await rpc('ds_sync',{p_pin:PIN,p_since:S.cursor,p_changes:send});
+    if(!res.ok)break;
+    for(const r of send)if(S.recs[r.id]&&S.recs[r.id].u===r.u)delete S.dirty[r.id];
+    if(merge(res.rows))changed=true;
+    S.cursor=res.cursor;S.seen=true;
+    if(!res.more&&(!Object.keys(S.dirty).length||!send.length))break;
+  }
+  online=!!res.ok;if(online)lastSync=Date.now();
+  persist();
+  if(['wrong_pin','no_pin','locked'].includes(res.error)){lock();return res}
+  if(changed)refresh();else drawSaved();
+  return res;
+}
+const saveText=()=>Object.keys(S.dirty).length?(online?'Saved on this device. Saving online…':'Saved on this device. It will save online when you are connected.'):lastSync?'Saved on this device and online':'Saved on this device';
+function drawSaved(){$$('.saved').forEach(e=>e.textContent=saveText())}
+addEventListener('online',()=>queueSync(100));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){persist(true);sync()}else queueSync(100)});
+addEventListener('pagehide',()=>persist(true));
+setInterval(()=>{if(!document.hidden&&PIN)sync()},60000);
+addEventListener('storage',e=>{if(e.key!==DKEY||!e.newValue)return;try{const j=JSON.parse(e.newValue);if(merge(Object.values(j.recs||{})))refresh()}catch(x){}});
+
+/* ---------- screens ---------- */
+const view=$('#view'), app=$('#app');
+let route=['home'], waiting=false, hintAt=0, findQ='', again=false, catchStar=false, flash=null;
+const TABS=[['home','Home'],['catch','Catch'],['sort','Sort'],['arrange','Arrange'],['outline','Outline']];
+const go=h=>{if(location.hash==='#'+h)draw();else location.hash=h};
+function parse(){const p=decodeURIComponent(location.hash.slice(1)).split('/');return p[0]?p:['home']}
+let depth=0;
+function onRoute(){cleanEmpty();const was=route.join('/');route=parse();again=false;if(route[0]==='find'&&!was.startsWith('card'))findQ='';closeSheet(true);draw();view.scrollTop=0;if(route.join('/')!==was)depth++}
+addEventListener('hashchange',onRoute);
+function back(){if(depth>0)history.back();else go('home')}
+/* redraw, unless the person is typing in this screen */
+function refresh(){const a=document.activeElement;if(a&&view.contains(a)&&/TEXTAREA|INPUT/.test(a.tagName)&&a.id!=='draft'){waiting=true;return}const y=view.scrollTop;draw();view.scrollTop=y}
+view.addEventListener('focusout',()=>setTimeout(()=>{if(waiting&&!view.contains(document.activeElement)){waiting=false;refresh()}},250));
+function draw(){
+  if(!cur()){view.innerHTML='';return}
+  const f={home:vHome,catch:vCatch,sort:vSort,arrange:vArrange,outline:vOutline,find:vFind,card:vCard}[route[0]]||vHome;
+  const tab=TABS.some(t=>t[0]===route[0])||f===vHome;
+  app.classList.toggle('nav-off',!tab);
+  const hadDraft=document.activeElement&&document.activeElement.id==='draft';
+  view.innerHTML='<div class="body">'+f()+'</div>';
+  const n=toSort().length;
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" data-a="go" data-v="${k}" ${k===route[0]||(k==='home'&&f===vHome)?'aria-current="page"':''}>${ic(k)}${l}${k==='sort'&&n?`<i aria-label="${n} to sort">${n>99?'99+':n}</i>`:''}</button>`).join('');
+  $$('textarea',view).forEach(grow);
+  if(hadDraft&&$('#draft'))$('#draft').focus({preventScroll:true});
+  waiting=false;flash=null;$('#toast').classList.toggle('high',route[0]==='sort');
+}
+function grow(t){if(t.id==='draft')return;if(CSS.supports('field-sizing','content'))return;t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+
+const slip=(t,o={})=>`<button type="button" class="paper ${t.d.type||''}" dir="${dir(t.d.title||t.d.text)}" data-a="open" data-id="${t.id}"><span class="story">${has(t.d.title)?`<b>${esc(t.d.title)}</b>${has(t.d.text)?'\n'+esc(t.d.text):''}`:esc(t.d.text||label(t))}</span>${t.d.star&&!o.plain?ic('star','love'):''}${t.d.type?ic(t.d.type):''}</button>`;
+
+/* 1. home */
+function hints(){
+  const h=[],s=cur(),P=of('person'),ev=of('event');
+  if(all().length>=3&&!has(s.d.line))h.push(['Your story has no one-sentence version yet.','editStory']);
+  if(ev.length&&!P.length)h.push(['Things happen, but nobody lives in this story yet.','go','catch']);
+  if(ev.some(t=>t.d.part)){const n={b:'beginning',m:'middle',e:'end'};for(const p of 'bme')if(!scenes(p).length)h.push([`The ${n[p]} of your story has no scene yet.`,'go','arrange'])}
+  for(const t of P){
+    if(!has(t.d.title))h.push([`One character has no name: “${short(t.d.text,40)}”`,'open',t.id]);
+    else if(!has(t.d.wants))h.push([`${t.d.title} has no wish yet. What do they want?`,'open',t.id]);
+    else if(!has(t.d.change))h.push([`How has ${t.d.title} changed by the end?`,'open',t.id])}
+  for(const t of ev)if(t.d.part&&!(t.d.who||[]).some(get)&&P.length)h.push([`Nobody is in the scene “${short(label(t),40)}” yet.`,'open',t.id]);
+  return h;
+}
+function nextStep(){
+  const n=toSort().length,loose=scenes('').length,q=openQ();
+  if(!all().length)return['Catch your first thought','go','catch'];
+  if(n)return[`Sort ${plural(n,'new thought')}`,'go','sort'];
+  if(loose)return[`Place ${plural(loose,'event')} in the story`,'go','arrange'];
+  if(isReady())return['Start writing scene 1','go','outline'];
+  if(q.length)return['Answer an open question','open',q[0].id];
+  return['Catch another thought','go','catch'];
+}
+function vHome(){
+  const s=cur(),n=toSort().length,act=active(),kinds=Object.keys(KIND).filter(k=>k!=='unsure'||of(k).length);
+  const max=Math.max(1,...kinds.map(k=>of(k).length)),vis=c=>c?Math.max(1,Math.round(max<=12?c:c/max*12)):0,h=max<=6?12:Math.max(4,Math.floor(90/Math.min(max,12))-3);
+  const ht=Math.max(30,[0,26,48,66,88][Math.min(4,n)],vis(max)*(h+3)+4);
+  const H=hints(),hi=H.length?H[hintAt%H.length]:null,st=nextStep();
+  const star=all().filter(t=>t.d.star).length,park=all().filter(t=>t.d.parked).length;
+  return `<div class="top"><button type="button" class="name" data-a="stories">My stories ${ic('down')}</button>
+    <button type="button" class="icon" data-a="go" data-v="find/all" aria-label="Search all thoughts">${ic('search')}</button><button type="button" class="icon" data-a="settings" aria-label="Settings">${ic('settings')}</button></div>
+  <button type="button" class="headline" data-a="editStory" dir="${dir(s.d.name)}" aria-label="Change the story name or sentence"><h1 class="title">${esc(s.d.name)}</h1>${has(s.d.line)?`<p class="story lineof" dir="${dir(s.d.line)}">${esc(s.d.line)}</p>`:`<p class="lineof none" dir="ltr">Tell the story in one sentence</p>`}</button>
+  ${all().length?`<div><p class="sub">${plural(act.length,'thought')}</p><div class="stacks" style="--h:${h}px;--ht:${ht}px">
+    <button type="button" class="loose" data-a="go" data-v="sort" aria-label="${n} to sort"><span class="slips">${'<i></i>'.repeat(Math.min(4,n))}</span><span class="n">${n} to sort</span></button>
+    ${kinds.map(k=>{const c=of(k).length;return `<button type="button" class="${k}" data-a="go" data-v="find/${k}" aria-label="${KIND[k][1]}: ${c}"><span class="slips">${'<i></i>'.repeat(vis(c))}</span><span class="n">${ic(k)}${c}</span></button>`}).join('')}</div></div>`
+  :`<div class="blank" style="flex:none;padding:14px 10px"><p>Drop thoughts in any order: a face, a place, a line someone says. You sort them later.</p></div>`}
+  <button type="button" class="main" data-a="${st[1]}" ${st[1]==='open'?'data-id':'data-v'}="${st[2]}">${st[0]}</button>
+  ${hi?`<div class="hint"><button type="button" data-a="${hi[1]}" ${hi[1]==='open'?'data-id':'data-v'}="${hi[2]||''}">${ic('bulb')}<span dir="auto">${esc(hi[0])}</span></button>${H.length>1?`<button type="button" class="icon" data-a="nextHint" aria-label="Show another hint">${ic('next')}</button>`:''}</div>`:''}
+  <ul class="rows"><li><button type="button" data-a="go" data-v="find/question">${ic('question')}Open questions<b>${openQ().length}</b></button></li>
+  <li><button type="button" data-a="go" data-v="find/star">${ic('star')}Thoughts you love<b>${star}</b></button></li>
+  <li><button type="button" data-a="go" data-v="find/parked">${ic('park')}Parked for later<b>${park}</b></button></li></ul>
+  <p class="saved">${saveText()}</p>`;
+}
+
+/* 2. catch */
+function vCatch(){
+  const last=all().slice(-6).reverse();
+  return `<div class="top"><h1>What came to mind?</h1></div>
+  <div class="sheetpaper"><textarea id="draft" dir="auto" aria-label="Your thought" placeholder="One thought at a time">${esc(store.get('ds-draft')||'')}</textarea>
+  <footer><span>To speak, use the microphone on your keyboard</span><button type="button" class="icon ${catchStar?'lit':''}" data-a="catchStar" data-keep aria-pressed="${catchStar}" aria-label="I love this one">${ic('star')}</button></footer></div>
+  <button type="button" class="main" data-a="saveDraft" data-keep>Save and next</button>
+  ${last.length?`<div><p class="sub">Just caught</p><div class="list">${last.map(t=>slip(t)).join('')}</div></div>`:''}`;
+}
+function saveDraft(){
+  const t=$('#draft'),v=t.value.trim();if(!v){t.focus();return}
+  add('thought',{sid:S.cur,text:v,type:null,star:catchStar,at:Date.now()});
+  catchStar=false;store.del('ds-draft');t.value='';draw();$('#draft').focus({preventScroll:true});
+}
+
+/* 3. sort */
+const queue=()=>again?of('unsure').filter(t=>!again.has(t.id)):toSort();
+function vSort(){
+  const q=queue(),t=q[0],un=of('unsure').length;
+  if(!t){const none=!all().length;again=false;
+    return `<div class="top"><h1>Sort</h1></div><div class="blank"><h2>${none?'Nothing to sort yet':'All sorted'}</h2><p>${none?'Catch a few thoughts first. They wait here for you.':scenes('').length?'Your events are ready to go into the story.':'Every thought has its place.'}</p>
+    ${!none&&scenes('').length?'<button type="button" class="main" data-a="go" data-v="arrange">Arrange the events</button><button type="button" class="second" data-a="go" data-v="catch">Catch a thought</button>':'<button type="button" class="main" data-a="go" data-v="catch">Catch a thought</button>'}
+    ${un?`<button type="button" class="second" data-a="again">Look again at ${plural(un,'unsure thought')}</button>`:''}</div>`}
+  return `<div class="top"><h1>What is this thought?</h1><span class="soft">${q.length} left</span></div>
+  <div class="deck ${q.length>1?'many':''} ${t.d.text.length>110?'long':''}"><div dir="${dir(t.d.text)}"><p class="story copyable">${esc(t.d.text||label(t))}</p></div></div>
+  <div class="choices">${kindButtons('sortAs',t)}</div>
+  <div class="quiet"><button type="button" data-a="park" data-id="${t.id}">${ic('park')}Park for later</button><button type="button" class="${t.d.star?'lit':''}" data-a="star" data-id="${t.id}" aria-pressed="${!!t.d.star}">${ic('star')}I love this one</button></div>`;
+}
+const kindButtons=(a,t)=>Object.keys(KIND).map(k=>`<button type="button" class="${k}" data-a="${a}" data-id="${t.id}" data-v="${k}" aria-pressed="${t.d.type===k&&a!=='sortAs'}">${ic(k)}${KIND[k][0]}</button>`).join('');
+
+/* 4. arrange */
+const sceneCard=(t,i,last)=>{const d=t.d,who=(d.who||[]).map(get).filter(Boolean).map(label).join(', '),wh=get(d.where),placed=!!d.part;
+  return `<article class="scene ${flash===t.id?'moved':''}" data-id="${t.id}"><div class="grip" aria-hidden="true">${ic('grip')}</div>
+  <button type="button" class="open" data-a="open" data-id="${t.id}" dir="${dir(d.title||d.text)}"><h3>${esc(label(t))}</h3>${has(d.title)&&has(d.text)?`<p class="story">${esc(d.text)}</p>`:''}
+  ${who||wh?`<div class="meta">${who?`<span class="kind person">${ic('person')}${esc(who)}</span>`:''}${wh?`<span class="kind place">${ic('place')}${esc(label(wh))}</span>`:''}</div>`:''}</button>
+  ${placed?`<div class="move"><button type="button" class="icon" data-a="up" data-id="${t.id}" ${d.part==='b'&&i===0?'disabled':''} aria-label="Move up">${ic('up')}</button><button type="button" class="icon" data-a="down" data-id="${t.id}" ${d.part==='e'&&i===last?'disabled':''} aria-label="Move down">${ic('down')}</button></div>`
+  :`<button type="button" class="put" data-a="place" data-id="${t.id}">Place</button>`}</article>`};
+function vArrange(){
+  const loose=scenes(''),ask={b:'Nothing here yet. What does an ordinary day look like, and what breaks it?',m:'Nothing here yet. What gets harder, and what goes wrong?',e:'Nothing here yet. What is different when the story is over?'};
+  return `<div class="top"><h1>Your storyline</h1><button type="button" class="icon" data-a="newScene" aria-label="Add a scene">${ic('plus')}</button></div>
+  <div>${['b','m','e'].map(p=>{const L=scenes(p);return `<section class="part ${p}"><h2>${PART[p]}</h2><div class="drop" data-part="${p}">${L.map((t,i)=>sceneCard(t,i,L.length-1)).join('')}</div>${L.length?'':`<div class="empty"><p>${ask[p]}</p><button type="button" class="second" data-a="newScene" data-v="${p}">${ic('plus')}Add a scene</button></div>`}</section>`}).join('')}</div>
+  <section ${loose.length?'':'hidden'}><p class="sub">Not placed yet</p><div class="drop" data-part="">${loose.map(t=>sceneCard(t)).join('')}</div></section>`;
+}
+function setOrder(part,ids){ids.forEach((id,i)=>{const d=S.recs[id].d;if(d.part!==part||d.pos!==i)edit(id,{part:part||null,pos:i})})}
+function shift(id,by){
+  const t=get(id),p=t.d.part,L=scenes(p).map(x=>x.id),i=L.indexOf(id),order='bme';
+  if(L[i+by]!==undefined){[L[i],L[i+by]]=[L[i+by],L[i]];setOrder(p,L)}
+  else{const q=order[order.indexOf(p)+by];if(!q)return;const M=scenes(q).map(x=>x.id);by<0?M.push(id):M.unshift(id);L.splice(i,1);setOrder(q,M);setOrder(p,L)}
+  flash=id;const y=view.scrollTop,before=$(`.scene[data-id="${id}"]`).getBoundingClientRect().top;draw();view.scrollTop=y;
+  const el=$(`.scene[data-id="${id}"]`);view.scrollTop+=el.getBoundingClientRect().top-before;
+  const b=$(`[data-a="${by<0?'up':'down'}"]`,el);if(b&&!b.disabled)b.focus({preventScroll:true});
+}
+view.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.grip');if(!g||e.button)return;e.preventDefault();
+  const card=g.closest('.scene'),r=card.getBoundingClientRect(),off=e.clientY-r.top,slot=document.createElement('div');let y=e.clientY,raf=0,done=false;
+  slot.className='slot';slot.style.height=r.height+'px';card.before(slot);
+  card.style.cssText=`width:${r.width}px;left:${r.left}px;top:${r.top}px`;card.classList.add('drag');
+  try{g.setPointerCapture(e.pointerId)}catch(x){}
+  const aim=()=>{const mid=y;let best=null,bd=1e9;
+    for(const z of $$('.drop',view)){if(z.closest('[hidden]'))continue;const b=z.getBoundingClientRect(),sec=z.parentElement.getBoundingClientRect(),dd=mid<sec.top?sec.top-mid:mid>sec.bottom?mid-sec.bottom:0;if(dd<bd){bd=dd;best=z}}
+    if(!best)return;const after=$$('.scene:not(.drag)',best).find(c=>{const b=c.getBoundingClientRect();return mid<b.top+b.height/2});
+    if(after){if(slot.nextElementSibling!==after)after.before(slot)}else if(slot.parentElement!==best||[...best.children].filter(c=>c!==card).pop()!==slot)best.append(slot)};
+  const tick=()=>{const v=view.getBoundingClientRect(),z=70;let d=0;if(y<v.top+z)d=-(v.top+z-y)/6;else if(y>v.bottom-z)d=(y-v.bottom+z)/6;if(d){view.scrollTop+=d;aim()}raf=requestAnimationFrame(tick)};
+  const mv=ev=>{y=ev.clientY;card.style.top=y-off+'px';aim()};
+  const end=ev=>{if(done)return;done=true;cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',end);g.removeEventListener('pointercancel',end);
+    const id=card.dataset.id,from=S.recs[id].d.part||'';
+    if(ev.type==='pointerup'){const z=slot.parentElement,p=z.dataset.part,ids=[...z.children].filter(c=>c===slot||(c.matches('.scene')&&c!==card)).map(c=>c===slot?id:c.dataset.id);
+      setOrder(p,ids);if(p!==from)setOrder(from,scenes(from).map(x=>x.id))}
+    flash=id;const sc=view.scrollTop;draw();view.scrollTop=sc};
+  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);raf=requestAnimationFrame(tick);
+});
+
+/* 5. outline */
+const gap=s=>`<mark>${s}</mark>`;
+const val=(v,none)=>has(v)?esc(v):gap(none);
+function vOutline(){
+  const s=cur(),P=of('person'),pl=of('place'),q=openQ();let n=0;
+  const dd=(l,v,none)=>v===undefined&&!none?'':`<dt>${l}</dt><dd dir="${dir(v)}">${val(v,none)}</dd>`;
+  const extra=(k,h)=>{const L=of(k);return L.length?`<h3>${h}</h3>${L.map(t=>`<p dir="${dir(t.d.title||t.d.text)}">${has(t.d.title)&&has(t.d.text)?`<strong>${esc(t.d.title)}</strong>: ${esc(t.d.text)}`:esc(t.d.title||t.d.text)}</p>`).join('')}`:''};
+  return `<div class="top"><h1>Your story plan</h1></div>
+  ${isReady()?'<p class="ready"><b>You are ready to write scene 1.</b> The beginning, middle and end each have a scene. The rest can be decided while you write.</p>':''}
+  <div class="page copyable"><h2 dir="${dir(s.d.name)}">${esc(s.d.name)}</h2><p style="margin-top:8px" dir="${dir(s.d.line)}">${val(s.d.line,'No one-sentence version yet')}</p>
+  <h3>Characters</h3>${P.map(t=>`<h4 dir="${dir(label(t))}">${esc(label(t))}</h4><dl>${has(t.d.title)&&has(t.d.text)?`<dd dir="${dir(t.d.text)}">${esc(t.d.text)}</dd>`:''}${dd('Wants',t.d.wants||'','No wish yet')}${has(t.d.fears)?dd('Fears',t.d.fears):''}${has(t.d.secret)?dd('Secret',t.d.secret):''}${dd('By the end',t.d.change||'','Not decided yet')}</dl>`).join('')||`<p>${gap('Nobody yet')}</p>`}
+  ${['b','m','e'].map(p=>`<h3>${PART[p]}</h3>${scenes(p).length?`<ol>${scenes(p).map(t=>{const who=(t.d.who||[]).map(get).filter(Boolean).map(label).join(', '),w=get(t.d.where);n++;return `<li><span>${n}</span><div dir="${dir(t.d.title||t.d.text)}">${has(t.d.title)?`<strong>${esc(t.d.title)}</strong>${has(t.d.text)?'. ':''}`:''}${esc(t.d.text)}${has(t.d.after)?`\n<span class="soft">Afterwards: </span>${esc(t.d.after)}`:''}${who||w?`<div class="meta">${who?`<span class="kind person">${ic('person')}${esc(who)}</span>`:''}${w?`<span class="kind place">${ic('place')}${esc(label(w))}</span>`:''}</div>`:''}</div></li>`}).join('')}</ol>`:`<p>${gap('No scene yet')}</p>`}`).join('')}
+  ${extra('place','Places')}${extra('object','Objects')}${extra('feeling','Feelings and messages')}
+  ${q.length?`<h3>Still to decide</h3>${q.map(t=>`<p dir="${dir(t.d.text)}">${esc(t.d.text)}</p>`).join('')}`:''}
+  ${scenes('').length?`<h3>Events not placed yet</h3>${scenes('').map(t=>`<p dir="${dir(label(t))}">${esc(has(t.d.title)&&has(t.d.text)?t.d.title+': '+t.d.text:label(t))}</p>`).join('')}`:''}</div>
+  <button type="button" class="main" data-a="copyPlan">${ic('copy')}Copy for Claude</button><button type="button" class="second" data-a="downloadPlan">${ic('save')}Download the plan</button>`;
+}
+function planText(){
+  const s=cur(),o=[],ln=(...a)=>o.push(...a),none='(not decided yet)',v=x=>has(x)?String(x).trim():none;let n=0;
+  const one=t=>has(t.d.title)&&has(t.d.text)?t.d.title.trim()+': '+t.d.text.trim():(t.d.title||t.d.text||'').trim();
+  ln('# '+s.d.name,'',v(s.d.line),'','## Characters');
+  of('person').forEach(t=>{ln('','### '+label(t));if(has(t.d.title)&&has(t.d.text))ln(t.d.text.trim());ln('- Wants: '+v(t.d.wants),'- Fears: '+v(t.d.fears),'- Secret: '+v(t.d.secret),'- Changed by the end: '+v(t.d.change));linked(t.id).filter(x=>!x.d.parked&&x.d.type!=='question').forEach(x=>ln('- Note: '+one(x)))});
+  if(!of('person').length)ln('(nobody yet)');
+  for(const p of 'bme'){ln('','## '+PART[p]);if(!scenes(p).length)ln('(no scene yet)');scenes(p).forEach(t=>{n++;ln('',`${n}. ${one(t)}`);const w=(t.d.who||[]).map(get).filter(Boolean).map(label);if(w.length)ln('   Who: '+w.join(', '));if(get(t.d.where))ln('   Where: '+label(get(t.d.where)));if(has(t.d.after))ln('   Different afterwards: '+t.d.after.trim());linked(t.id).filter(x=>!x.d.parked).forEach(x=>ln('   Note: '+one(x)))})}
+  const sec=(h,L)=>{if(L.length)ln('','## '+h,...L.map(t=>'- '+one(t)))};
+  sec('Events not placed yet',scenes(''));sec('Places',of('place'));sec('Objects',of('object'));sec('Feelings and messages',of('feeling'));sec('Still to decide',openQ());sec('Thoughts not sorted yet',[...of('unsure'),...toSort()]);
+  return o.join('\n')+'\n';
+}
+async function copy(txt){
+  try{await navigator.clipboard.writeText(txt);return true}catch(e){}
+  const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;top:0;opacity:0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();return ok;
+}
+function download(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const fileName=s=>s.replace(/[\\/:*?"<>|#%\u0000-\u001f]+/g,' ').trim().slice(0,60)||'story';
+
+/* find: search and lists */
+const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+const FILTER=[['all','All'],['star','Loved','star'],['question','Open questions','question'],...['person','place','event','object','feeling','unsure'].map(k=>[k,KIND[k][1],k]),['tosort','To sort','sort'],['parked','Parked','park'],['answered','Answered','tick']];
+function found(){
+  const f=route[1]||'all',q=norm(findQ.trim());
+  return all().filter(t=>{const d=t.d;
+    if(f==='star'&&!d.star)return false;if(f==='parked'&&!d.parked)return false;if(f==='answered'&&!(d.type==='question'&&d.done))return false;
+    if(f==='question'&&(d.type!=='question'||d.done||d.parked))return false;if(f==='tosort'&&(d.type||d.parked))return false;
+    if(['person','place','event','object','feeling','unsure'].includes(f)&&(d.type!==f||d.parked))return false;
+    return !q||norm([d.title,d.text,d.wants,d.fears,d.secret,d.change,d.after,d.answer].join(' ')).includes(q)}).reverse();
+}
+function results(){const L=found();return L.length?`<div class="list">${L.map(t=>slip(t)).join('')}</div>`:`<div class="blank"><p>${findQ.trim()?`No thought here contains “${esc(findQ.trim())}”.`:'Nothing here yet.'}</p></div>`}
+function vFind(){
+  const f=route[1]||'all';
+  return `<div class="top"><button type="button" class="icon back" data-a="back" aria-label="Back">${ic('back')}</button><h1>Your thoughts</h1></div>
+  <label class="find">${ic('search')}<input id="q" type="search" dir="auto" placeholder="Search" aria-label="Search" autocomplete="off" value="${esc(findQ)}"></label>
+  <div class="filters">${FILTER.map(([k,l,i])=>`<button type="button" class="chip ${KIND[i]?i:''}" data-a="filter" data-v="${k}" aria-pressed="${k===f}">${i?ic(i):''}${l}</button>`).join('')}</div><div id="results">${results()}</div>`;
+}
+
+/* 6 and 7. cards */
+const area=(t,k,l,ph,todo)=>`<label class="field ${todo?'todo':''}"><span class="lab">${l}</span><textarea rows="1" dir="auto" data-f="${k}" data-id="${t.id}" placeholder="${ph||'Not decided yet. Tap to add.'}">${esc(t.d[k])}</textarea></label>`;
+const chip=(t,a,o)=>`<button type="button" class="chip ${t.d.type||''}" data-a="open" data-id="${t.id}">${ic(t.d.type||'sort')}<span dir="auto">${esc(label(t))}</span></button>`;
+const addChip=(a,id,l)=>`<button type="button" class="chip" data-a="${a}" data-id="${id}">${ic(l==='Change'?'swap':'plus')}${l}</button>`;
+function vCard(){
+  const t=get(route[1]);if(!t)return `<div class="top"><button type="button" class="icon back" data-a="back" aria-label="Back">${ic('back')}</button></div><div class="blank"><p>This thought was deleted.</p></div>`;
+  const d=t.d,k=d.type,name=ph=>`<textarea class="big" rows="1" dir="auto" data-f="title" data-id="${t.id}" data-line placeholder="${ph}" aria-label="${ph}">${esc(d.title)}</textarea>`;
+  const L=linked(t.id),sub=k==='event'?(d.part?`Scene ${['b','m','e'].flatMap(p=>scenes(p)).indexOf(t)+1}, ${PART[d.part]}`:'Event, not placed yet'):k?KIND[k][0]:'Not sorted yet';
+  let h='';
+  if(k==='person'){const sc=of('event').filter(e=>(e.d.who||[]).includes(t.id));
+    h=name('Their name')+`<div class="fields">${area(t,'text','Who are they?','A few words about them')}${area(t,'wants','What do they want?','',1)}${area(t,'fears','What do they fear?')}${area(t,'secret','What is their secret?')}${area(t,'change','How have they changed by the end?','',1)}</div>
+    ${sc.length?`<div><p class="sub">Scenes with ${has(d.title)?esc(d.title):'this character'}</p><div class="list">${sc.map(x=>slip(x)).join('')}</div></div>`:''}`}
+  else if(k==='event'){h=name('Name of the scene')+`<div class="fields">${area(t,'text','What happens?','Tap to write what happens')}
+    <div class="field"><span class="lab">Who is there?</span><div class="chips">${(d.who||[]).map(get).filter(Boolean).map(x=>chip(x)).join('')}${addChip('pickWho',t.id,(d.who||[]).some(get)?'Change':'Add')}</div></div>
+    <div class="field"><span class="lab">Where is it?</span><div class="chips">${get(d.where)?chip(get(d.where)):''}${addChip('pickWhere',t.id,get(d.where)?'Change':'Add')}</div></div>
+    ${area(t,'after','What is different afterwards?')}</div>
+    <div><p class="sub">Place in the story</p><div class="seg">${[['','Not yet'],['b','Beginning'],['m','Middle'],['e','End']].map(([p,l])=>`<button type="button" data-a="setPart" data-id="${t.id}" data-v="${p}" aria-pressed="${(d.part||'')===p}">${l}</button>`).join('')}</div></div>`}
+  else{h=(k==='place'||k==='object'?name(k==='place'?'Name of the place':'Name of the object'):'')+`<div class="fields">${area(t,'text',k==='place'?'What is it like?':k==='object'?'Why does it matter?':k==='question'?'The question':'The thought','Tap to write')}
+    ${k==='question'?(d.done?`<div class="field"><span class="lab">Your answer</span><p class="story copyable" style="font-size:23px;line-height:1.2" dir="${dir(d.answer)}">${esc(d.answer)}</p></div>`:area(t,'answer','Your answer','Write it when you know')):''}
+    <div class="field"><span class="lab">Belongs to</span><div class="chips">${(d.links||[]).map(get).filter(Boolean).map(x=>chip(x)).join('')}${addChip('pickLinks',t.id,'Character or scene')}</div></div></div>
+    ${k==='question'?(d.done?`<button type="button" class="second" data-a="reopen" data-id="${t.id}">Open this question again</button>`:`<button type="button" class="main" data-a="answer" data-id="${t.id}" data-keep>Save the answer as a thought</button>`):''}
+    ${k?'':`<div><p class="sub">What is this thought?</p><div class="choices">${kindButtons('setKind',t)}</div></div>`}`}
+  if(k==='person'||k==='event')h+=`<div><p class="sub">${k==='person'?`Thoughts about ${has(d.title)?esc(d.title):'this character'}`:'Thoughts in this scene'}</p><div class="list">${L.map(x=>slip(x)).join('')}<button type="button" class="second" data-a="pickInto" data-id="${t.id}">${ic('plus')}Link a thought</button></div></div>`;
+  return `<div class="top"><button type="button" class="icon back" data-a="back" aria-label="Back">${ic('back')}</button><span class="kind ${k||''}" style="flex:1">${ic(k||'sort')}${sub}</span><button type="button" class="icon ${d.star?'lit':''}" data-a="star" data-id="${t.id}" aria-pressed="${!!d.star}" aria-label="I love this one">${ic('star')}</button></div>${h}
+  <div class="quiet">${k?`<button type="button" data-a="changeKind" data-id="${t.id}">${ic('swap')}Change kind</button>`:''}<button type="button" data-a="park" data-id="${t.id}">${ic('park')}${d.parked?'Bring back':'Park for later'}</button><button type="button" class="danger" data-a="del" data-id="${t.id}">${ic('bin')}Delete</button></div>`;
+}
+/* a new scene that was left completely empty is dropped quietly */
+function cleanEmpty(){if(route[0]!=='card')return;const t=get(route[1]);if(t&&t.d.type==='event'&&!['title','text','after'].some(f=>has(t.d[f]))&&!(t.d.who||[]).length&&!t.d.where&&!linked(t.id).length)remove(t.id)}
+
+/* typing */
+view.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='draft'){store.set('ds-draft',t.value);return}
+  if(t.id==='q'){findQ=t.value;$('#results').innerHTML=results();return}
+  if(t.dataset.f){if('line' in t.dataset&&/\n/.test(t.value)){t.value=t.value.replace(/\s*\n\s*/g,' ')}edit(t.dataset.id,{[t.dataset.f]:t.value});grow(t);waiting=true}});
+view.addEventListener('keydown',e=>{if(e.target.id==='draft'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();saveDraft()}
+  if('line' in e.target.dataset&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+/* these buttons keep the keyboard open */
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-keep]'))e.preventDefault()});
+
+/* ---------- sheets ---------- */
+let sheetBack=null,onSheet=null;
+function sheet(html,handlers={}){
+  if(!$('#shade')){sheetBack=document.activeElement;$('#toast').hidden=true}
+  onSheet=handlers;$('#layer').innerHTML=`<div id="shade"><div class="sheet" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`;$('.sheet').focus({preventScroll:true});
+}
+function closeSheet(quiet){if(!$('#shade'))return;const h=onSheet;onSheet=null;$('#layer').innerHTML='';if(!quiet){if(h&&h.closed)h.closed();if(sheetBack&&sheetBack.isConnected)sheetBack.focus({preventScroll:true})}sheetBack=null}
+$('#layer').addEventListener('click',e=>{if(e.target.id==='shade'){closeSheet();return}});
+addEventListener('keydown',e=>{if(!$('#shade'))return;if(e.key==='Escape')closeSheet();
+  if(e.key==='Tab'){const f=$$('.sheet button,.sheet input,.sheet textarea').filter(x=>!x.disabled);if(!f.length)return;const a=document.activeElement;if(e.shiftKey&&(a===f[0]||a===$('.sheet'))){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}});
+const done='<button type="button" class="main" data-a="close">Done</button>';
+
+function pick({title,items,on,multi,create,none}){
+  const html=()=>`<h2>${title}</h2><div class="list">${items().map(t=>`<button type="button" class="opt ${t.d.type||''}" data-a="pickOne" data-id="${t.id}" aria-pressed="${on(t.id)}">${ic(t.d.type||'sort')}<span class="story" dir="${dir(label(t))}">${esc(label(t))}</span><span class="tick">${ic('tick')}</span></button>`).join('')||`<p class="soft">${none}</p>`}</div>
+  ${create?`<div class="addrow"><input id="pickNew" dir="auto" placeholder="${create[0]}" aria-label="${create[0]}"><button type="button" data-a="pickNew">Add</button></div>`:''}${done}`;
+  const again=()=>{const y=$('.sheet')?$('.sheet').scrollTop:0;sheet(html(),H);$('.sheet').scrollTop=y};
+  const H={pickOne:id=>{multi(id);again()},pickNew:()=>{const v=$('#pickNew').value.trim();if(v){create[1](v);again()}},closed:()=>refresh()};
+  sheet(html(),H);
+}
+const toggle=(L,id)=>{L=(L||[]).filter(x=>get(x));return L.includes(id)?L.filter(x=>x!==id):[...L,id]};
+function storiesSheet(){
+  sheet(`<h2>My stories</h2><div class="list">${stories().map(s=>`<button type="button" class="opt" data-a="pickStory" data-id="${s.id}" aria-pressed="${s.id===S.cur}"><span class="story" dir="${dir(s.d.name)}">${esc(s.d.name)}</span><small>${plural(inStory(s.id).length,'thought')}</small><span class="tick">${ic('tick')}</span></button>`).join('')}</div>
+  <div class="addrow"><input id="newStory" dir="auto" maxlength="120" placeholder="Name of a new story" aria-label="Name of a new story"><button type="button" data-a="addStory">Add</button></div>`,{
+    pickStory:id=>{S.cur=id;hintAt=0;persist();closeSheet(true);draw()},
+    addStory:()=>{const v=$('#newStory').value.trim();if(!v){$('#newStory').focus();return}const r=add('story',{name:v,line:'',at:Date.now()});S.cur=r.id;hintAt=0;persist();closeSheet(true);draw()}});
+}
+function editStory(){
+  const s=cur();
+  sheet(`<h2>About this story</h2><label class="field"><span class="lab">Name</span><textarea rows="1" id="sName" dir="auto">${esc(s.d.name)}</textarea></label>
+  <label class="field"><span class="lab">The story in one sentence</span><textarea rows="2" id="sLine" dir="auto" placeholder="Someone wants something, but something is in the way">${esc(s.d.line)}</textarea></label>
+  <button type="button" class="main" data-a="saveStory">Save</button><div class="quiet" style="justify-content:center"><button type="button" class="danger" data-a="delStory">${ic('bin')}Delete this story</button></div>`,{
+    saveStory:()=>{edit(s.id,{name:$('#sName').value.replace(/\s*\n\s*/g,' ').trim()||s.d.name,line:$('#sLine').value.trim()});closeSheet(true);draw()},
+    delStory:()=>sheet(`<h2>Delete “${esc(s.d.name)}”?</h2><p>Its ${plural(inStory(s.id).length,'thought')} will go too.</p><button type="button" class="main" data-a="close">Keep it</button><button type="button" class="second" style="color:var(--danger)" data-a="yes">Delete the story</button>`,{
+      yes:()=>{remove(s.id);S.cur=null;ensureStory();closeSheet(true);draw();toast('Story deleted',()=>{remove(s.id,false);S.cur=s.id;draw()})}})});
+  $$('.sheet textarea').forEach(grow);
+}
+function settings(){
+  const th=store.get('ds-theme')||'';
+  sheet(`<h2>Settings</h2><div><p class="lab" style="padding-bottom:6px">Theme</p><div class="seg">${[['','Device'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button type="button" data-a="theme" data-v="${v}" aria-pressed="${v===th}">${l}</button>`).join('')}</div></div>
+  <div class="list"><button type="button" class="opt" data-a="backup">${ic('save')}Download a backup of everything</button><button type="button" class="opt" data-a="restore">${ic('load')}Bring back a backup</button><button type="button" class="opt" data-a="lock">${ic('lock')}Lock the app</button></div>
+  <p class="saved">${saveText()}</p>${done}`,{
+    theme:(id,v)=>{if(v)store.set('ds-theme',v);else store.del('ds-theme');theme();settings()},
+    backup:()=>{download('dream-story-backup-'+new Date().toLocaleDateString('en-CA')+'.json',JSON.stringify({app:'dream-story',saved:new Date().toISOString(),records:Object.values(S.recs).filter(r=>!r.x)}),'application/json');toast('Backup downloaded')},
+    restore:()=>$('#restoreFile').click(),lock:()=>{closeSheet(true);lock()}});
+}
+$('#restoreFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;let n=0;
+  try{const j=JSON.parse(await f.text());if(j.app!=='dream-story'||!Array.isArray(j.records))throw 0;
+    for(const r of j.records){if(!/^[a-z0-9-]{1,40}$/.test(r.id)||!['story','thought'].includes(r.k)||typeof r.d!=='object'||!r.d)continue;const o=S.recs[r.id];if(!o||o.x||r.u>o.u){const c={id:r.id,k:r.k,d:r.d,u:o?o.u:0,x:false};S.recs[r.id]=c;touch(c);n++}}
+    closeSheet(true);draw();toast(n?`${plural(n,'item')} brought back`:'Everything in this backup is already here')}
+  catch(x){toast('This file is not a Dream Story backup')}
+});
+function theme(){const v=store.get('ds-theme');if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;$('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--sky').trim()}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+
+let toastT=0;
+function toast(msg,undo){const t=$('#toast'),b=$('button',t);$('span',t).textContent=msg;b.hidden=!undo;t.classList.toggle('high',route[0]==='sort'||!!$('#shade'));b.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,undo?6000:2800)}
+
+/* ---------- everything that can be tapped ---------- */
+const later=(id,p)=>{const old={};for(const k in p)old[k]=S.recs[id].d[k];edit(id,p);return()=>{edit(id,old);draw()}};
+const act={
+  go:(id,v)=>go(v),back,open:id=>go('card/'+id),stories:storiesSheet,editStory,settings,close:()=>closeSheet(),
+  nextHint:()=>{hintAt++;refresh()},
+  catchStar:(id,v,b)=>{catchStar=!catchStar;b.classList.toggle('lit',catchStar);b.setAttribute('aria-pressed',catchStar)},saveDraft,
+  sortAs:(id,v)=>{const un=later(id,{type:v});if(again)again.add(id);draw();view.scrollTop=0;toast(v==='unsure'?'Kept as not sure yet':`Saved as ${KIND[v][0].toLowerCase()}`,un)},
+  again:()=>{again=new Set();draw()},
+  park:id=>{const p=!get(id).d.parked,un=later(id,{parked:p});if(route[0]==='sort'||!p)draw();else back();toast(p?'Parked for later':'Brought back',un)},
+  star:id=>{edit(id,{star:!get(id).d.star});refresh()},
+  del:id=>{remove(id);back();toast('Thought deleted',()=>{remove(id,false);draw()})},
+  up:id=>shift(id,-1),down:id=>shift(id,1),
+  place:id=>partSheet('Where does this event go?',p=>{setOrder(p,[...scenes(p).map(x=>x.id),id]);flash=id;const y=view.scrollTop;draw();view.scrollTop=y}),
+  newScene:(id,v)=>{const mk=p=>{const r=add('thought',{sid:S.cur,text:'',title:'',type:'event',part:p,pos:scenes(p).length,at:Date.now()});go('card/'+r.id)};v?mk(v):partSheet('Where does the new scene go?',mk)},
+  setPart:(id,v)=>{const from=get(id).d.part||'';if(from===v)return;setOrder(v,[...scenes(v).filter(x=>x.id!==id).map(x=>x.id),id]);setOrder(from,scenes(from).map(x=>x.id));refresh()},
+  changeKind:id=>sheet(`<h2>What is this thought?</h2><div class="choices">${kindButtons('setKind',get(id))}</div>`),
+  setKind:(id,v)=>{closeSheet(true);const y=view.scrollTop;edit(id,{type:v});draw();view.scrollTop=y},
+  answer:id=>{const t=get(id),a=(t.d.answer||'').trim();if(!a){$('[data-f="answer"]').focus();return}if(document.activeElement)document.activeElement.blur();add('thought',{sid:t.d.sid,text:a,type:null,links:[...(t.d.links||[])],at:Date.now()});edit(id,{done:true,answer:a});draw();toast('Your answer is now a new thought to sort')},
+  reopen:id=>{edit(id,{done:false});draw()},
+  pickWho:id=>pick({title:'Who is there?',items:()=>of('person'),on:x=>(get(id).d.who||[]).includes(x),multi:x=>edit(id,{who:toggle(get(id).d.who,x)}),none:'No characters yet. Add one below.',create:['Name of a new character',v=>{const r=add('thought',{sid:S.cur,title:v,text:'',type:'person',at:Date.now()});edit(id,{who:toggle(get(id).d.who,r.id)})}]}),
+  pickWhere:id=>pick({title:'Where is it?',items:()=>of('place'),on:x=>get(id).d.where===x,multi:x=>edit(id,{where:get(id).d.where===x?null:x}),none:'No places yet. Add one below.',create:['Name of a new place',v=>{const r=add('thought',{sid:S.cur,title:v,text:'',type:'place',at:Date.now()});edit(id,{where:r.id})}]}),
+  pickLinks:id=>pick({title:'Which character or scene?',items:()=>[...of('person'),...['b','m','e',''].flatMap(p=>scenes(p))],on:x=>(get(id).d.links||[]).includes(x),multi:x=>edit(id,{links:toggle(get(id).d.links,x)}),none:'No characters or scenes yet.'}),
+  pickInto:id=>pick({title:'Which thoughts belong here?',items:()=>active().filter(t=>!['person','event'].includes(t.d.type)).reverse(),on:x=>(get(x).d.links||[]).includes(id),multi:x=>edit(x,{links:toggle(get(x).d.links,id)}),none:'No thoughts to link yet.'}),
+  filter:(id,v)=>{route=['find',v];history.replaceState(null,'','#find/'+v);const x=$('.filters').scrollLeft;draw();$('.filters').scrollLeft=x},
+  copyPlan:async()=>{const ok=await copy('Here is the plan for my story. Please read it, tell me what is already strong, what is missing, and which questions I should answer next. Keep my ideas and do not replace them with yours.\n\n'+planText());toast(ok?'Copied. Paste it into a chat with Claude.':'Copying was blocked. Use Download the plan instead.')},
+  downloadPlan:()=>{download(fileName(cur().d.name)+'.txt','\ufeff'+planText().replace(/\n/g,'\r\n'),'text/plain;charset=utf-8');toast('Plan downloaded')}
+};
+function partSheet(title,fn){sheet(`<h2>${title}</h2><div class="list">${Object.keys(PART).map(p=>`<button type="button" class="second" data-a="part" data-v="${p}">${PART[p]}</button>`).join('')}</div>`,{part:(id,v)=>{closeSheet(true);fn(v)}})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,f=(onSheet&&b.closest('.sheet')&&onSheet[a])||act[a];if(f)f(b.dataset.id,b.dataset.v,b)});
+$('#layer').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('button',e.target.parentElement).click()}});
+$('#layer').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target)});
+
+/* ---------- PIN ---------- */
+let buf='',first='',mode='enter',busy=false;
+const ERR={wrong_pin:'That PIN is not right. Try again.',locked:'Too many wrong tries. Wait 15 minutes.',net:'No connection. Connect to the internet and try again.'};
+const pinMsg=(m,err)=>{$('#pinMsg').textContent=m;$('#pinMsg').classList.toggle('err',!!err)};
+const pinDots=()=>$$('#dots i').forEach((d,i)=>d.classList.toggle('on',i<buf.length));
+$('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','x'].map(k=>k===''?'<span></span>':`<button type="button" class="${k==='x'?'bare':''}" data-k="${k}" ${k==='x'?'aria-label="Delete last number"':''}>${k==='x'?ic('back'):k}</button>`).join('');
+$('#pad').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pinKey(b.dataset.k)});
+addEventListener('keydown',e=>{if($('#pin').hidden)return;if(/^\d$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('x')});
+async function hash(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:210000,hash:'SHA-256'},k,256))))}
+async function lock(){PIN=null;store.del('ds-pin');persist(true);closeSheet(true);view.innerHTML='';app.classList.add('nav-off');await askPin()}
+async function askPin(){
+  buf=first='';mode='enter';pinDots();$('#pin').hidden=false;pinMsg('Checking…');
+  const r=await rpc('ds_pin_status');
+  if(r.ok&&!r.has_pin){mode='create';pinMsg('Choose a 4-digit PIN to keep your story private')}
+  else if(!r.ok&&!store.get('ds-check'))pinMsg(ERR.net,true);
+  else pinMsg('Enter your PIN');
+}
+async function pinKey(k){
+  if(busy)return;if(k==='x'){buf=buf.slice(0,-1);pinDots();return}
+  if(buf.length>3)return;buf+=k;pinDots();if(buf.length<4)return;
+  const p=buf;busy=true;await new Promise(r=>setTimeout(r,140));buf='';
+  try{
+    if(mode==='create'){
+      if(!first){first=p;pinDots();pinMsg('Enter it once more');return}
+      if(first!==p){first='';pinDots();pinMsg('The two PINs were different. Choose again.',true);return}
+      const r=await rpc('ds_set_pin',{p_pin:p});
+      if(!r.ok){first='';pinDots();if(r.error==='pin_exists'){mode='enter';pinMsg('A PIN is already set. Enter it.',true)}else pinMsg(ERR[r.error]||'Something went wrong. Try again.',true);return}
+    }
+    pinMsg('Opening…');PIN=p;
+    if(syncing)await syncing;PIN=p;
+    const r=await openWith();
+    if(r!==true){PIN=null;pinDots();pinMsg(r,true)}
+  }finally{busy=false}
+}
+async function openWith(){
+  const res=await rpc('ds_sync',{p_pin:PIN,p_since:S.cursor,p_changes:[]});
+  if(res.ok){merge(res.rows);S.cursor=res.cursor;S.seen=true;lastSync=Date.now();online=true;const salt=uid();try{store.set('ds-check',salt+'|'+await hash(PIN,salt))}catch(e){}
+    if(res.more)await sync()}
+  else if(res.error==='net'){const c=(store.get('ds-check')||'').split('|');let ok=false;try{ok=c[1]&&await hash(PIN,c[0])===c[1]}catch(e){}
+    if(!c[1])return ERR.net;if(!ok)return ERR.wrong_pin;online=false}
+  else return ERR[res.error]||(res.error==='no_pin'?'No PIN is set yet. Open the app again.':'Something went wrong. Try again.');
+  store.set('ds-pin',PIN);start();return true;
+}
+/* the very first story has a fixed id, so two devices never create it twice */
+function ensureStory(){if(cur())return;const id='s-first',o=S.recs[id];if(!o){S.recs[id]={id,k:'story',d:{name:'My dream story',line:'',at:Date.now()},u:0,x:false};touch(S.recs[id]);S.cur=id}else{S.cur=add('story',{name:'My dream story',line:'',at:Date.now()}).id}}
+function start(){$('#pin').hidden=true;pinDots();ensureStory();persist();route=parse();draw();queueSync(100)}
+
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+theme();
+if(PIN&&S.seen)start();else askPin();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
