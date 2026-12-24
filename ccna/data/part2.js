@@ -237,7 +237,6 @@ Gi1/0/9, putting Gi1/0/9 in err-disable state`,
  ['Too many MAC addresses were seen','That would be port security, and the message would say psecure-violation.']]},
 
 {i:'25g',tp:'2.5',x:1,s:'Which port is the root port',q:'SW1 is the root bridge. The drawing shows the spanning tree cost of each link. Which port of SW3 becomes its root port?',
- draw:{h:230,l:[['SW1','SW2'],['SW2','SW3'],['SW1','SW3']],n:[['SW1',60,50],['SW2',280,50],['SW3',170,180]],t:[[60,18,'Root bridge',1],[170,40,'Cost 4'],[250,125,'Cost 4'],[92,125,'Cost 19'],[128,158,'Gi0/1'],[218,158,'Gi0/2']]},
  o:[['Gi0/2, toward SW2','The way through SW2 costs 4 + 4 = 8. The direct link costs 19. The lowest total cost wins.',1],
  ['Gi0/1, toward SW1','It is the direct way, but its cost is 19. Spanning tree compares the cost, not the number of switches.'],
  ['Both ports','A switch has only one root port for each VLAN.'],

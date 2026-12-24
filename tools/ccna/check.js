@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'); const d=require('path').join(__dirname,'../../ccna/'); // run: node tools/ccna/check.js
-let src='const BANK=[];'; for(const f of ['data/cards.js','data/part1.js','data/part2.js','data/part3.js','data/part4.js','data/part5.js','labs.js','questions.js']) src+=fs.readFileSync(d+f,'utf8').replace('"use strict";','')+'\n';
-src+=';globalThis.X={BANK,TOPICS,PARTS,LABS,CLI,IP,makeQ,isRight,BY}';
-const c={console,module:undefined}; c.globalThis=c; vm.createContext(c); vm.runInContext(src,c); const X=c.X; module.exports=X;
+let src='const BANK=[];'; for(const f of ['art.js','data/cards.js','data/part1.js','data/part2.js','data/part3.js','data/part4.js','data/part5.js','data/pictures.js','labs.js','questions.js']) src+=fs.readFileSync(d+f,'utf8').replace('"use strict";','')+'\n';
+src+=';globalThis.X={ART,TICON,DEV,drawing,BANK,TOPICS,PARTS,LABS,CLI,IP,makeQ,isRight,BY}';
+const c={console,module:undefined,matchMedia:()=>({matches:false})}; c.globalThis=c; vm.createContext(c); vm.runInContext(src,c); const X=c.X; module.exports=X;
 if(require.main===module){
  let bad=0; const E=(...a)=>{bad++;console.log('!!',...a)};
  const n={},x={},t={},k={}; const ids=new Set();

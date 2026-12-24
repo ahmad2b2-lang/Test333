@@ -211,7 +211,7 @@ const CLI=(()=>{
     for(const root of [C[mode],...(['if','vlan','router'].includes(mode)?[C.conf]:[])]){ const n=at(root); if(!n) continue; const ks=Object.keys(n.k).filter(k=>k.startsWith(m[2].toLowerCase())); if(ks.length===1) return m[1]+ks[0]+' '; }
     return text;
   }
-  return {run,help,tab,prompt,rib,adj,ospfArea,passive};
+  return {run,help,tab,prompt,rib,look,adj,ospfArea,passive};
 })();
 
 /* ---------- the labs ---------- */
@@ -226,7 +226,6 @@ const LABS=[
  sol:['enable','configure terminal','vlan 20','name SALES','interface range gi1/0/3-4','switchport mode access','switchport access vlan 20','end','show vlan brief']},
 {id:'static',n:'Static routes',tp:'3.2',min:6,dev:'Router R1',
  q:'R1 must reach the servers in 10.20.0.0/16. The main way is through R2. If this link fails, R3 must take over. The internet is behind R2.',
- draw:{h:226,l:[['R1','R2'],['R2','HQ'],['R1','R3',1],['R3','HQ',1]],n:[['R1',58,113],['R2',172,45],['R3',172,181],['HQ',288,113,'Servers','10.20.0.0/16']],t:[[78,44,'10.0.12.0/30'],[146,84,'.2'],[60,80,'Gi0/0',1],[78,194,'10.0.13.0/30'],[150,148,'.2'],[60,152,'Gi0/1',1],[242,34,'Internet',1]]},
  tasks:['Add a route to 10.20.0.0/16 through R2 (10.0.12.2)','Add a backup for the same network through R3 (10.0.13.2) with the distance 200','Add a default route through R2'],
  keys:['show','ip route','conf t','int','ping','no','exit','end'],
  init:()=>({kind:'router',host:'R1',mode:'user',routes:[],ospf:null,nbr:null,ifs:{'Gi0/0':{ip:'10.0.12.1',mask:'255.255.255.252',desc:'To R2'},'Gi0/1':{ip:'10.0.13.1',mask:'255.255.255.252',desc:'To R3'},'Gi0/2':{ip:'192.168.10.1',mask:'255.255.255.0',desc:'Office'}},
@@ -238,7 +237,6 @@ const LABS=[
  sol:['enable','configure terminal','ip route 10.20.0.0 255.255.0.0 10.0.12.2','ip route 10.20.0.0 255.255.0.0 10.0.13.2 200','ip route 0.0.0.0 0.0.0.0 10.0.12.2','end','show ip route','ping 10.20.0.10']},
 {id:'ospf',n:'OSPF',tp:'3.3',min:7,dev:'Router R1',
  q:'R2 already runs OSPF in area 0 with the normal timers. Turn on OSPF on R1. One old setting on Gi0/0 stops the two routers from becoming neighbors. Find it and correct it.',
- draw:{h:124,l:[['LAN','R1'],['R1','R2'],['R2','SRV']],n:[['LAN',54,60,'Office','192.168.10.0/24'],['R1',138,60],['R2',212,60],['SRV',292,60,'Servers','10.20.0.0/16']],t:[[175,20,'10.0.12.0/30'],[160,106,'Gi0/0',1],[112,106,'Gi0/1',1],[226,106,'10.0.12.2',1]]},
  tasks:['Start OSPF process 1 with the router ID 1.1.1.1','Put both networks of R1 in area 0','Stop the hellos toward the office on Gi0/1','R2 is a neighbor in the state FULL'],
  keys:['show','ip ospf','conf t','router','int','no','exit','end'],
  init:()=>({kind:'router',host:'R1',mode:'user',routes:[],ospf:null,ifs:{'Gi0/0':{ip:'10.0.12.1',mask:'255.255.255.252',desc:'To R2',hello:5},'Gi0/1':{ip:'192.168.10.1',mask:'255.255.255.0',desc:'Office'}},
@@ -252,3 +250,15 @@ const LABS=[
  more:'Look at `show ip route`. The network 10.20.0.0/16 is now there with the letter O.',
  sol:['enable','configure terminal','interface gi0/0','no ip ospf hello-interval','router ospf 1','router-id 1.1.1.1','network 10.0.12.0 0.0.0.3 area 0','network 192.168.10.0 0.0.0.255 area 0','passive-interface gi0/1','end','show ip ospf neighbor']}
 ];
+
+/* ---------- living pictures: they show what the commands did. live = false in the exam ---------- */
+{ const l=LABS[0];
+  l.pic=S=>`<div class="art draw p2"><svg viewBox="0 0 340 118" role="img" aria-label="SW1 with four PCs">${Object.entries(S.ports).map(([n,p],i)=>{ const x=50+i*80, v=p.av, c=p.down?'r dash':v===1?'':'c', pc=v===1?'':v===20?' style="--pc:var(--c4)"':' style="--pc:var(--c3)"';
+    return `<g${pc}>${ln(`M${x} 30V78`,c)}${dv('pc',x,24,'','',.8)}${pill(x,58,p.down?'Off':p.mode==='trunk'?'Trunk':'VLAN '+v,p.down?'lr':v===1?'f3':'fp',62)}</g>`; }).join('')}<path d="M14 74l8-6h296l8 6z" class="f3"/><rect x="14" y="74" width="312" height="22" rx="3" class="f1"/>${Object.entries(S.ports).map(([n,p],i)=>`<rect x="${43+i*80}" y="78" width="14" height="13" rx="2" class="f2"/><circle cx="${66+i*80}" cy="85" r="3" class="${p.down?'lr':'lg'}"/>`).join('')}${tx(170,89,S.host,'w b')}${Object.keys(S.ports).map((n,i)=>tx(50+i*80,111,n,'d')).join('')}</svg></div>`; }
+{ const l=LABS[1];
+  l.pic=(S,live)=>{ const best=ip=>CLI.look(S,ip), hq=live&&best('10.20.0.10'), net=live&&best('8.8.8.8'), off=n=>S.ifs[n].down, viaR2=hq&&hq.nh==='10.0.12.2', viaR3=hq&&hq.nh==='10.0.13.2', web=net&&net.nh==='10.0.12.2';
+    const A='M44 62L156 30L292 96', B='M44 62L156 110L292 96', C='M44 62L156 30L292 28';
+    return `<div class="art draw p3"><svg viewBox="0 0 340 152" role="img" aria-label="R1 with two ways to the servers">${ln(A)}${ln(B,'dash')}${ln('M156 30L292 28')}${web?ln(C,'c')+mv(C,3,.05,.9,envl('fp')):''}${viaR2?ln(A,'g')+mv(A,2.600,.05,.9,envl('lg')):viaR3?ln(B,'g')+mv(B,2.600,.05,.9,envl('lg')):''}${off('Gi0/0')?cross(98,47):''}${off('Gi0/1')?cross(98,86):''}${dv('router',44,62,'R1')}${dv('router',156,30)}${dv('router',156,110)}${tx(156,62,'R2, 10.0.12.2','b')}${tx(156,142,'R3, 10.0.13.2','b')}${dv('cloud',294,28,'','',.85)}${tx(294,54,'Internet','b')}${dv('server',294,92,'10.20.0.0/16','',.85)}${tx(84,30,'Gi0/0','d')}${tx(82,104,'Gi0/1','d')}</svg></div>`; }; }
+{ const l=LABS[2];
+  l.pic=(S,live)=>{ const run=live&&S.ospf, a0=run&&CLI.ospfArea(S,'Gi0/0')===0&&!CLI.passive(S,'Gi0/0')&&!S.ifs['Gi0/0'].down, a1=run&&CLI.ospfArea(S,'Gi0/1')===0&&!CLI.passive(S,'Gi0/1')&&!S.ifs['Gi0/1'].down, full=live&&CLI.adj(S), dot=c=>`<circle r="6" class="${c}"/>`;
+    return `<div class="art draw p3"><svg viewBox="0 0 340 118" role="img" aria-label="R1 between the office and R2">${ln('M50 54H140')}${ln('M140 54H222',full?'g':'')}${ln('M222 54H298',full?'g':'')}${live?mv('M210 54H152',3,.05,.4,dot('fy')):''}${a0?mv('M152 54H210',3,.5,.85,dot('c3')):''}${a1?mv('M128 54H72',3,.5,.9,dot('c3')):''}${full?mv('M50 38H298',4,.05,.9,envl('lg')):''}${S.ifs['Gi0/0'].down?cross(181,54):''}${dv('bld',48,48,'Office','192.168.10.0/24',.85)}${dv('router',140,54,'R1')}${dv('router',222,54,'R2')}${live&&S.ospf&&S.ospf.rid?tx(106,33,S.ospf.rid,'d'):''}${tx(256,33,'2.2.2.2','d')}${dv('server',298,50,'Servers','10.20.0.0/16',.9)}${live?pill(181,13,full?'Neighbors: FULL':'No neighbor yet',full?'lg':'f3',full?116:112):''}</svg></div>`; }; }
