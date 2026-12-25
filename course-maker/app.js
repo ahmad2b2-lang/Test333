@@ -24,7 +24,7 @@ w3:'How should it feel?',w3d:'Tap one',w4:'Pick a look',w4d:'Swipe to see each o
 w5:'Name it',lang:'Language',mk:'Make my course',coursename:'Course name',nameph:'The AI names it if empty',
 building:'Making your course…',about:'About 1 minute',b1:'Reading your photos',b2:'Finding the main ideas',b3:'Writing lessons',b4:'Adding questions',
 ready:'Your course is ready!',start:'Start learning',fixit:'Check and fix the lessons',lessons:'lessons',
-remove:'Remove',addpic:'Add a picture (optional)',delpic:'Remove the picture',editch:'Edit',addmore:'Add more',done:'Done',draft:'Draft',mine:'My courses',taking:'Courses I take',rv_title:'Check your course',rv_sub:'Read it first. Is it good?',rv_n:'items',looksgood:'It looks good',comments:'I have comments',editself:'Edit it myself',cm_ph:'What should change?',cm_go:'Send to the AI',cm_done:'Changed. Please read it again.',rightans:'Right answer',ready2:'Your course is ready',sharebtn:'Share with students',share:'Share',sharetitle:'Share this course',sharenote:'Students must log in or create an account to open it.',copy:'Copy link',copied:'Link copied',stopshare:'Stop sharing',openc:'Open the course',needlogin:'Log in or create an account to open this course.',badlink:'This link does not work. Ask the teacher for a new one.',editb:'Edit',later:'Back to my courses',e_limit:'You made many courses today. Please try again tomorrow.',e_unreadable:'We could not read the photos. Try clearer photos.',e_busy:'The AI is busy. Please try again in a minute.',e_api:'Something went wrong. Please try again.',e_signin:'Please log in again.',tryagain:'Try again',
+remove:'Remove',appname:'Course Maker',options:'Options',prev:'Previous',iam_t:'I am a teacher',iam_s:'I am a student',nostud:'Open the link your teacher sent you.',qtext:'Question text',delc2:'Delete this course',addpic:'Add a picture (optional)',delpic:'Remove the picture',editch:'Edit',addmore:'Add more',done:'Done',draft:'Draft',mine:'My courses',taking:'Courses I take',rv_title:'Check your course',rv_sub:'Read it first. Is it good?',rv_n:'items',looksgood:'It looks good',comments:'I have comments',editself:'Edit it myself',cm_ph:'What should change?',cm_go:'Send to the AI',cm_done:'Changed. Please read it again.',rightans:'Right answer',ready2:'Your course is ready',sharebtn:'Share with students',share:'Share',sharetitle:'Share this course',sharenote:'Students must log in or create an account to open it.',copy:'Copy link',copied:'Link copied',stopshare:'Stop sharing',openc:'Open the course',needlogin:'Log in or create an account to open this course.',badlink:'This link does not work. Ask the teacher for a new one.',editb:'Edit',later:'Back to my courses',e_limit:'You made many courses today. Please try again tomorrow.',e_unreadable:'We could not read the photos. Try clearer photos.',e_busy:'The AI is busy. Please try again in a minute.',e_api:'Something went wrong. Please try again.',e_signin:'Please log in again.',tryagain:'Try again',
 story:'Story',storyd:'A journey to follow',flash:'Flash Cards',flashd:'Quick memory practice',steps:'Step by Step',stepsd:'Lessons and quizzes',
 winding:'Winding Path',windingd:'Follow the path, stop by stop',space:'Space Journey',spaced:'Travel from planet to planet',metro:'Metro Line',metrod:'Each lesson is a station',mountain:'Mountain Climb',mountaind:'Climb camp by camp to the top',mind:'Mind Map',mindd:'All the ideas around one topic',planet:'3D Planet',planetd:'Explore the places of a planet',
 flip:'Flip Cards',flipd:'Tap to flip, then say if you know it',swipek:'Swipe Cards',swiped:'Swipe right if you know it',smart:'Smart Review',smartd:'Missed cards come back sooner',match:'Match Game',matchd:'Match each word with its meaning',
@@ -44,7 +44,7 @@ w3:'كيف تريدها؟',w3d:'اضغط على واحد',w4:'اختر الشك�
 w5:'سمّها',lang:'اللغة',mk:'اصنع دورتي',coursename:'اسم الدورة',nameph:'اتركه فارغًا ليختار الذكاء الاصطناعي اسمًا',
 building:'جارٍ صنع دورتك…',about:'حوالي دقيقة',b1:'قراءة الصور',b2:'إيجاد الأفكار الرئيسية',b3:'كتابة الدروس',b4:'إضافة الأسئلة',
 ready:'دورتك جاهزة!',start:'ابدأ التعلم',fixit:'راجع الدروس وعدّلها',lessons:'دروس',
-remove:'إزالة',addpic:'أضف صورة (اختياري)',delpic:'إزالة الصورة',editch:'تعديل',addmore:'أضف المزيد',done:'تم',draft:'مسودة',mine:'دوراتي',taking:'دورات أدرسها',rv_title:'راجع دورتك',rv_sub:'اقرأها أولًا. هل هي جيدة؟',rv_n:'عناصر',looksgood:'تبدو جيدة',comments:'لدي ملاحظات',editself:'سأعدّلها بنفسي',cm_ph:'ماذا تريد أن يتغير؟',cm_go:'أرسل إلى الذكاء الاصطناعي',cm_done:'تم التغيير. اقرأها مرة أخرى.',rightans:'الإجابة الصحيحة',ready2:'دورتك جاهزة',sharebtn:'شارك مع الطلاب',share:'مشاركة',sharetitle:'شارك هذه الدورة',sharenote:'على الطلاب تسجيل الدخول أو إنشاء حساب لفتحها.',copy:'نسخ الرابط',copied:'تم نسخ الرابط',stopshare:'إيقاف المشاركة',openc:'افتح الدورة',needlogin:'سجّل الدخول أو أنشئ حسابًا لفتح هذه الدورة.',badlink:'هذا الرابط لا يعمل. اطلب رابطًا جديدًا من المعلم.',editb:'تعديل',later:'العودة إلى دوراتي',e_limit:'صنعت دورات كثيرة اليوم. حاول غدًا.',e_unreadable:'لم نستطع قراءة الصور. جرّب صورًا أوضح.',e_busy:'الذكاء الاصطناعي مشغول. حاول بعد دقيقة.',e_api:'حدث خطأ. حاول مرة أخرى.',e_signin:'سجّل الدخول من جديد.',tryagain:'حاول مرة أخرى',
+remove:'إزالة',appname:'صانع الدورات',options:'خيارات',prev:'السابق',iam_t:'أنا معلم',iam_s:'أنا طالب',nostud:'افتح الرابط الذي أرسله لك معلمك.',qtext:'نص السؤال',delc2:'حذف هذه الدورة',addpic:'أضف صورة (اختياري)',delpic:'إزالة الصورة',editch:'تعديل',addmore:'أضف المزيد',done:'تم',draft:'مسودة',mine:'دوراتي',taking:'دورات أدرسها',rv_title:'راجع دورتك',rv_sub:'اقرأها أولًا. هل هي جيدة؟',rv_n:'عناصر',looksgood:'تبدو جيدة',comments:'لدي ملاحظات',editself:'سأعدّلها بنفسي',cm_ph:'ماذا تريد أن يتغير؟',cm_go:'أرسل إلى الذكاء الاصطناعي',cm_done:'تم التغيير. اقرأها مرة أخرى.',rightans:'الإجابة الصحيحة',ready2:'دورتك جاهزة',sharebtn:'شارك مع الطلاب',share:'مشاركة',sharetitle:'شارك هذه الدورة',sharenote:'على الطلاب تسجيل الدخول أو إنشاء حساب لفتحها.',copy:'نسخ الرابط',copied:'تم نسخ الرابط',stopshare:'إيقاف المشاركة',openc:'افتح الدورة',needlogin:'سجّل الدخول أو أنشئ حسابًا لفتح هذه الدورة.',badlink:'هذا الرابط لا يعمل. اطلب رابطًا جديدًا من المعلم.',editb:'تعديل',later:'العودة إلى دوراتي',e_limit:'صنعت دورات كثيرة اليوم. حاول غدًا.',e_unreadable:'لم نستطع قراءة الصور. جرّب صورًا أوضح.',e_busy:'الذكاء الاصطناعي مشغول. حاول بعد دقيقة.',e_api:'حدث خطأ. حاول مرة أخرى.',e_signin:'سجّل الدخول من جديد.',tryagain:'حاول مرة أخرى',
 story:'قصة',storyd:'رحلة تتبعها',flash:'بطاقات',flashd:'تدريب سريع للذاكرة',steps:'خطوة بخطوة',stepsd:'دروس واختبارات',
 winding:'الطريق المتعرج',windingd:'اتبع الطريق محطة محطة',space:'رحلة فضائية',spaced:'سافر من كوكب إلى كوكب',metro:'خط المترو',metrod:'كل درس محطة',mountain:'تسلق الجبل',mountaind:'اصعد معسكرًا بعد معسكر',mind:'خريطة ذهنية',mindd:'كل الأفكار حول موضوع واحد',planet:'كوكب ثلاثي الأبعاد',planetd:'استكشف أماكن الكوكب',
 flip:'بطاقات تقلب',flipd:'اضغط لتقلب ثم قل هل تعرفها',swipek:'بطاقات السحب',swiped:'اسحب يمينًا إن كنت تعرفها',smart:'مراجعة ذكية',smartd:'البطاقات الخاطئة تعود أسرع',match:'لعبة المطابقة',matchd:'طابق كل كلمة مع معناها',
@@ -89,7 +89,7 @@ function reset(name,arg){STACK=[];CUR={name,arg};draw()}
 function draw(){const f=V[CUR.name];app.innerHTML='<section class="s">'+f(CUR.arg)+'</section>';const a=AF[CUR.name];if(a)a(CUR.arg)}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f)f(el,e)});
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
-function sheet(html){layer.innerHTML='<div class="ov"><div class="sheet">'+html+'</div></div>'}
+function sheet(html,dir){layer.innerHTML='<div class="ov"><div class="sheet"'+(dir?' dir="'+dir+'"':'')+'>'+html+'</div></div>'}
 function closeSheet(){layer.innerHTML=''}
 A.close=closeSheet;
 function ask(msg,okLabel,danger){return new Promise(res=>{sheet(`<h3>${esc(msg)}</h3><div class="row"><button class="btn l sm" data-act="no">${t('cancel')}</button><button class="btn sm ${danger?'r':''}" data-act="yes">${esc(okLabel)}</button></div>`);A.yes=()=>{closeSheet();res(true)};A.no=()=>{closeSheet();res(false)}})}
@@ -98,11 +98,13 @@ const wh=(step,backAct)=>`<div class="wh"><button class="back" data-act="${backA
 /* ---------- auth ---------- */
 const unorm=u=>String(u).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
 async function emailFor(u){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(unorm(u)));return 'u'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)+'@teachers.coursemaker.local'}
-V.auth=mode=>`<div class="wc center"><h1 style="font-size:36px">Course Maker</h1><p class="sub">${t('tag')}</p>${PENDING?`<div class="fb ok" style="text-align:start">${t('needlogin')}</div>`:''}
+V.auth=mode=>`<div class="wc center"><h1 style="font-size:36px">${t('appname')}</h1><p class="sub">${t('tag')}</p>${PENDING?`<div class="fb ok" style="text-align:start">${t('needlogin')}</div>`:''}
 <label class="fld"><b>${t('yourname')}</b><input id="au" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-<label class="fld"><b>${t('password')}</b><input id="ap" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}"></label><div class="err" id="ae"></div></div>
+<label class="fld"><b>${t('password')}</b><input id="ap" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}"></label>${mode==='up'?`<div class="row" style="margin-bottom:10px"><button class="tg ${ROLE==='teacher'?'on':''}" style="font-size:16px;padding:12px 4px" data-act="role" data-r="teacher">${t('iam_t')}</button><button class="tg ${ROLE==='student'?'on':''}" style="font-size:16px;padding:12px 4px" data-act="role" data-r="student">${t('iam_s')}</button></div>`:''}<div class="err" id="ae"></div></div>
 <div class="wf"><button class="btn" id="ago" data-act="doauth" data-mode="${mode}">${mode==='up'?t('create'):t('login')}</button><div class="lnk" data-act="authmode" data-mode="${mode==='up'?'in':'up'}">${mode==='up'?t('have'):t('newhere')}</div></div>`;
-A.authmode=el=>reset('auth',el.dataset.mode);
+let ROLE='teacher';
+A.authmode=el=>{ROLE=PENDING?'student':'teacher';reset('auth',el.dataset.mode)};
+A.role=el=>{ROLE=el.dataset.r;document.querySelectorAll('[data-act=role]').forEach(b=>b.classList.toggle('on',b.dataset.r===ROLE))};
 A.doauth=async el=>{
   const up=el.dataset.mode==='up',u=unorm($('#au').value),p=$('#ap').value,ae=$('#ae'),go_=$('#ago');
   const fail=m=>{ae.textContent=m;go_.disabled=false;go_.textContent=up?t('create'):t('login')};
@@ -115,11 +117,12 @@ A.doauth=async el=>{
       if(!r.ok)return fail(j.error==='username_taken'?t('taken'):j.error==='bad_password'?t('badpw'):j.error==='bad_username'?t('badname'):t('e_api'))}
     const {data,error}=await sb.auth.signInWithPassword({email:await emailFor(u),password:p});
     if(error||!data.user)return fail(error&&/invalid/i.test(error.message)?t('wrong'):t('noconn'));
-    USER={id:data.user.id,name:(data.user.user_metadata&&data.user.user_metadata.username)||u};
+    USER={id:data.user.id,name:(data.user.user_metadata&&data.user.user_metadata.username)||u,role:(data.user.user_metadata&&data.user.user_metadata.role)||'teacher'};
+    if(up){try{await sb.auth.updateUser({data:{role:ROLE}});USER.role=ROLE}catch(e){}}
     await afterLogin();
   }catch(e){fail(t('noconn'))}
 };
-V.splash=()=>'<div class="wc center"><h1 style="font-size:36px">Course Maker</h1></div>';
+V.splash=()=>'<div class="wc center"><h1 style="font-size:36px">'+t('appname')+'</h1></div>';
 
 /* ---------- courses data ---------- */
 let JOINED=[],PENDING=ls.get('cm-pending','');
@@ -142,9 +145,10 @@ const navbar=a=>`<div class="nav"><button class="${a==='h'?'a':''}" data-act="to
 A.tohome=()=>reset('home');A.tosettings=()=>reset('settings');
 const cardH=c=>`<button class="cc" data-act="open" data-id="${c.id}"><div class="ic" style="background:${TCOL[c.type]}">${initial(c.title)}</div><div class="tx"><b>${esc(c.title)}</b><span class="pill">${t(c.type)}</span>${c.status==='draft'?' <span class="pill" style="background:#fff0d6;color:#a86a00">'+t('draft')+'</span>':''}<div class="pb"><i style="width:${pct(c)}%"></i></div></div></button>`;
 V.home=()=>{
-  if(!COURSES.length&&!JOINED.length)return `<div class="wh"><h1 style="font-size:26px;padding:6px 2px">${t('mycourses')}</h1></div><div class="wc center"><h2>${t('nocourses')}</h2><p class="sub">${nl(t('nocoursesd'))}</p></div><div class="wf"><button class="btn g" data-act="newc">${t('firstc')}</button></div>${navbar('h')}`;
+  const stu=USER&&USER.role==='student',title=stu?t('courses'):t('mycourses'),head=`<div class="wh"><h1 style="font-size:26px;padding:6px 2px">${title}</h1></div>`;
+  if(!COURSES.length&&!JOINED.length)return head+`<div class="wc center"><h2>${t('nocourses')}</h2><p class="sub">${stu?t('nostud'):nl(t('nocoursesd'))}</p></div>${stu?'':`<div class="wf"><button class="btn g" data-act="newc">${t('firstc')}</button></div>`}${navbar('h')}`;
   const both=COURSES.length&&JOINED.length;
-  return `<div class="wh"><h1 style="font-size:26px;padding:6px 2px">${t('mycourses')}</h1></div><div class="list">${COURSES.length?(both?`<div class="chh" style="margin-top:0">${t('mine')}</div>`:'')+COURSES.map(cardH).join(''):''}${JOINED.length?(both?`<div class="chh">${t('taking')}</div>`:`<div class="chh" style="margin-top:0">${t('taking')}</div>`)+JOINED.map(cardH).join(''):''}</div><div class="wf"><button class="btn g" data-act="newc">${t('newc')}</button></div>${navbar('h')}`};
+  return head+`<div class="list">${COURSES.map(cardH).join('')}${JOINED.length?(both?`<div class="chh">${t('taking')}</div>`:'')+JOINED.map(cardH).join(''):''}</div>${stu?'':`<div class="wf"><button class="btn g" data-act="newc">${t('newc')}</button></div>`}${navbar('h')}`};
 A.newc=()=>{WIZ={photos:[],type:null,look:null,name:'',lang:LANG};STACK=[{name:'home'}];CUR={name:'w1'};draw()};
 A.open=el=>{const c=COURSES.find(x=>x.id===el.dataset.id)||JOINED.find(x=>x.id===el.dataset.id);if(!c)return;if(c.status==='draft'&&!c.joined)go('review',c);else openCourse(c)};
 
@@ -172,7 +176,7 @@ A.w2next=()=>{if(!WIZ.photos.length)return toast(t('nophoto'));go('w3')};
 function pagerView(step,title,desc,items){
   return `${wh(step)}<div class="wc" style="padding:0 20px 0;flex:none"><h2 style="font-size:22px;margin:0">${title}</h2></div>
 <div class="pager" id="pager">${items.map((it,i)=>`<div class="pg"><div class="frame" data-i="${i}"><div class="scr">${previewScreen(it)}</div></div></div>`).join('')}</div>
-<div class="pbar"><div class="pname" id="pname"></div><div class="pdesc" id="pdesc"></div><div class="pdots">${items.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><button class="btn g" data-act="pick">${t('pick')}</button></div>`}
+<div class="pbar"><div class="pname" id="pname"></div><div class="pdesc" id="pdesc"></div><div class="pnav"><button class="lnk2" data-act="pgmove" data-d="-1">${t('prev')}</button><div class="pdots">${items.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><button class="lnk2" data-act="pgmove" data-d="1">${t('next')}</button></div><button class="btn g" data-act="pick">${t('pick')}</button></div>`}
 let PG={items:[],i:0,kind:''};
 function setupPager(kind,items){
   PG={items,i:0,kind};const pg=$('#pager');if(!pg)return;
@@ -184,11 +188,12 @@ function setupPager(kind,items){
 function previewScreen(it){
   const c={type:it.type,look:it.look,lang:LANG,data:sample(it.type),progress:demoProg(it.type),title:''};
   return courseHTML(c,initState(c),true)}
-V.w3=()=>`${wh(3)}<div class="wc"><h2>${t('w3')}</h2><p class="sub">${t('w3d')}</p>${TYPES.map(x=>`<button class="big" data-act="ptype" data-t="${x.id}"><div>${t(x.id)}<small>${t(x.id+'d')}</small></div></button>`).join('')}</div>`;
+V.w3=()=>`${wh(3)}<div class="wc" style="justify-content:center"><h2>${t('w3')}</h2><p class="sub">${t('w3d')}</p>${TYPES.map(x=>`<button class="big" style="min-height:104px;font-size:24px" data-act="ptype" data-t="${x.id}"><div>${t(x.id)}<small>${t(x.id+'d')}</small></div></button>`).join('')}</div>`;
 A.ptype=el=>{WIZ.type=el.dataset.t;WIZ.look=null;go('w4')};
 V.w4=()=>pagerView(4,t('w4'),'',lookItems());
 const lookItems=()=>LOOKS[WIZ.type].map(l=>({name:l,type:WIZ.type,look:l}));
 AF.w4=()=>setupPager('look',lookItems());
+A.pgmove=el=>{const pg=$('#pager');if(!pg)return;const i=Math.max(0,Math.min(PG.items.length-1,PG.i+(+el.dataset.d))),rtl=document.documentElement.dir==='rtl';pg.scrollTo({left:(rtl?-1:1)*i*pg.clientWidth,behavior:'smooth'})};
 A.pick=()=>{const it=PG.items[PG.i];WIZ.look=it.look;go('w5')};
 V.w5=()=>`${wh(5)}<div class="wc"><h2>${t('w5')}</h2><label class="fld" style="margin-top:12px"><b>${t('coursename')}</b><input id="cn" value="${esc(WIZ.name)}" maxlength="60" autocomplete="off" placeholder="${esc(t('nameph'))}"></label><div class="lbl">${t('lang')}</div><div class="row"><button class="tg ${WIZ.lang==='ar'?'on':''}" data-act="clang" data-l="ar">العربية</button><button class="tg ${WIZ.lang==='en'?'on':''}" data-act="clang" data-l="en">English</button></div></div><div class="wf"><button class="btn g" data-act="make">${t('mk')}</button></div>`;
 A.clang=el=>{WIZ.name=$('#cn').value;WIZ.lang=el.dataset.l;draw()};
@@ -219,8 +224,9 @@ AF.build=async()=>{
     const title=(WIZ.name||data.title||'Course').slice(0,120);
     const {data:row,error}=await sb.from('cm_courses').insert({title,type:WIZ.type,look:WIZ.look,lang:WIZ.lang,data,progress:{},status:'draft'}).select().single();
     if(error)throw new Error('api');
-    COURSES.unshift(row);WIZ.done=row;STACK=[{name:'home'}];CUR={name:'review',arg:row};draw();
+    COURSES.unshift(row);if(CUR.name!=='build'){toast(t('rv_title'));return}WIZ.done=row;STACK=[{name:'home'}];CUR={name:'review',arg:row};draw();
   }catch(e){const m=t('e_'+(['limit','unreadable','busy','signin'].includes(e.message)?e.message:'api'));
+    if(CUR.name!=='build'){toast(m);return}
     const bw=$('#bw');if(bw)bw.innerHTML=`<h2 style="text-align:center">${esc(m)}</h2>`;
     const wf=document.createElement('div');wf.className='wf';wf.innerHTML=`<button class="btn" data-act="retry">${t('tryagain')}</button><div class="lnk" data-act="wback">${t('courses')}</div>`;if(app.firstChild)app.firstChild.appendChild(wf)}
   finally{clearInterval(tick);BUSY=false}};
@@ -235,7 +241,7 @@ function rvRows(c){
 V.review=c=>{
   const rows=rvRows(c),cnt=rows.filter(r=>r.n).length;
   return `<div class="wh"><button class="back" data-act="wback"><span class="ar">‹</span></button><h1 style="font-size:22px;flex:1">${t('rv_title')}</h1></div><div class="wc" style="padding-bottom:0"><p class="sub" style="margin:0 0 4px">${t('rv_sub')}</p><div class="cc" style="cursor:default;padding:10px 14px"><div class="tx"><b>${esc(c.title)}</b><span class="pill">${t(c.type)}</span> <span class="pill">${t(c.look)}</span> <span class="pill">${num(cnt)} ${t('rv_n')}</span></div></div><div class="list" style="padding:4px 0">${rows.map((r,i)=>r.h!=null?`<div class="chh">${t('chapter')}: ${esc(r.h)}</div>`:`<button class="cc" style="padding:12px 14px;margin-bottom:8px" data-act="rvopen" data-i="${i}"><div class="ic" style="width:40px;height:40px;font-size:16px;background:var(--soft)">${r.n?num(r.n):'?'}</div><div class="tx"><b style="font-size:16px;margin-bottom:2px">${esc(r.t)}</b><span style="font-size:13px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(r.b)}</span></div></button>`).join('')}</div></div>
-<div class="wf"><button class="btn g" data-act="approve" data-id="${c.id}">${t('looksgood')}</button><div class="row" style="margin-top:10px"><button class="btn l sm" data-act="rvcomment" data-id="${c.id}">${t('comments')}</button><button class="btn l sm" data-act="editc" data-id="${c.id}">${t('editself')}</button></div></div>`};
+<div class="wf"><button class="btn g" data-act="approve" data-id="${c.id}">${t('looksgood')}</button><div class="row" style="margin-top:10px"><button class="btn l sm" data-act="rvcomment" data-id="${c.id}">${t('comments')}</button><button class="btn l sm" data-act="editc" data-id="${c.id}">${t('editself')}</button></div><div class="lnk" style="color:var(--bad);margin-top:4px;padding:4px" data-act="cdel" data-id="${c.id}">${t('delc2')}</div></div>`};
 A.rvopen=el=>{
   const c=CUR.arg,r=rvRows(c)[+el.dataset.i],o=at(c.data,r.k);let h;
   if(c.type==='flash')h=`<h3>${esc(o.f)}</h3>${o.img?`<img class="pimg" src="${o.img}">`:''}<p>${nl(o.b)}</p>`;
@@ -278,13 +284,15 @@ function initState(c){
 }
 function openCourse(c){CV={c,st:initState(c)};go('course')}
 V.course=()=>courseHTML(CV.c,CV.st,false);
-const hdr=(c,pv)=>{const own=!c.joined&&c.status!=='draft';return `<div class="wh"><button class="back" ${pv?'':'data-act="cback"'}><span class="ar">‹</span></button><div class="ttl">${esc(c.title||c.data.title)}</div>${own?`<button class="hb" ${pv?'':'data-act="share" data-id="'+c.id+'"'}>${t('share')}</button><button class="hb" ${pv?'':'data-act="editc" data-id="'+c.id+'"'}>${t('editb')}</button>`:''}</div>`};
+const hdr=(c,pv)=>{const own=!c.joined&&c.status!=='draft';return `<div class="wh"><button class="back" ${pv?'':'data-act="cback"'}><span class="ar">‹</span></button><div class="ttl">${esc(c.title||c.data.title)}</div>${own?`<button class="hb" ${pv?'':'data-act="copts" data-id="'+c.id+'"'}>${t('options')}</button>`:''}</div>`};
+A.copts=el=>{const id=el.dataset.id;sheet(`<h3>${t('options')}</h3><button class="btn g sm" data-act="share" data-id="${id}">${t('sharebtn')}</button><button class="btn l sm" style="margin-top:10px" data-act="editc" data-id="${id}">${t('editself')}</button><div class="lnk" style="color:var(--bad)" data-act="cdel" data-id="${id}">${t('delc2')}</div><div class="lnk" data-act="close">${t('cancel')}</div>`)};
+A.cdel=async el=>{closeSheet();const id=el.dataset.id;if(await ask(t('delcq'),t('del'),true)){const {error}=await sb.from('cm_courses').delete().eq('id',id);if(error)return toast(t('e_api'));COURSES=COURSES.filter(x=>x.id!==id);CV=null;reset('home')}};
 A.cback=()=>{if(CV.c.type==='steps'&&CV.st.mode!=='out'){CV.st.mode='out';draw()}else{reset('home')}};
 function courseHTML(c,st,pv){
   const k='k-'+(LOOKCLASS[c.look]||c.look);
   let body;
   if(c.type==='story')body=storyBody(c,st,pv);else if(c.type==='flash')body=flashBody(c,st,pv);else body=stepsBody(c,st,pv);
-  return `<div class="cv ${k}">${body}</div>`}
+  return `<div class="cv ${k}" dir="${c.lang==='ar'?'rtl':'ltr'}">${body}</div>`}
 const NAME=(c)=>c.title||c.data.title;
 
 /* ----- story ----- */
@@ -322,7 +330,7 @@ A.stop=el=>{
   openStopSheet(i,S[i],null)};
 function openStopSheet(i,s,pick){
   const q=s.q,ans=pick!=null,ok=ans&&pick===q.a;
-  sheet(`<h3>${esc(s.title)}</h3>${s.img?`<img class="pimg" src="${s.img}">`:''}<p>${nl(s.text)}</p><div class="chh" style="margin-top:0">${esc(q.q)}</div>${q.o.map((o,j)=>`<button class="opt ${ans?(j===q.a?'ok':j===pick?'no':'dim'):''}" ${ans?'':`data-act="sans" data-i="${i}" data-j="${j}"`}>${esc(o)}</button>`).join('')}${ans?`<div class="fb ${ok?'ok':'no'}"><b>${ok?t('correct'):t('notq')}</b>${q.why?'<br>'+esc(q.why):''}</div><button class="btn ${ok?'g':''}" data-act="${ok?'sdone':'sretry'}" data-i="${i}">${ok?t('cont'):t('again')}</button>`:''}`)}
+  sheet(`<h3>${esc(s.title)}</h3>${s.img?`<img class="pimg" src="${s.img}">`:''}<p>${nl(s.text)}</p><div class="chh" style="margin-top:0">${esc(q.q)}</div>${q.o.map((o,j)=>`<button class="opt ${ans?(j===q.a?'ok':j===pick?'no':'dim'):''}" ${ans?'':`data-act="sans" data-i="${i}" data-j="${j}"`}>${esc(o)}</button>`).join('')}${ans?`<div class="fb ${ok?'ok':'no'}"><b>${ok?t('correct'):t('notq')}</b>${q.why?'<br>'+esc(q.why):''}</div><button class="btn ${ok?'g':''}" data-act="${ok?'sdone':'sretry'}" data-i="${i}">${ok?t('cont'):t('again')}</button>`:''}`,CV.c.lang==='ar'?'rtl':'ltr')}
 A.sans=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],+el.dataset.j)};
 A.sretry=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],null)};
 A.sdone=el=>{const i=+el.dataset.i;closeSheet();if(i===CV.st.done){CV.st.done++;CV.c.progress=Object.assign({},CV.c.progress,{done:CV.st.done});saveProgress(CV.c);draw()}};
@@ -411,26 +419,30 @@ A.sdone2=()=>{const st=CV.st;st.mode='out';draw()};
 function items(type,d){
   if(type==='story')return d.stops.map((s,i)=>({t:s.title,p:['stops',i]}));
   if(type==='flash')return d.cards.map((s,i)=>({t:s.f,p:['cards',i]}));
-  const out=[];d.chapters.forEach((c,ci)=>{out.push({h:c.title,ci});c.lessons.forEach((l,li)=>out.push({t:l.title,p:['chapters',ci,'lessons',li]}))});return out}
+  const out=[];d.chapters.forEach((c,ci)=>{out.push({h:c.title,ci});c.lessons.forEach((l,li)=>out.push({t:l.title,p:['chapters',ci,'lessons',li]}));out.push({t:t('quiz')+' ('+num(c.quiz.length)+')',p:['chapters',ci,'quiz'],noDel:true})});return out}
 const at=(o,p)=>p.reduce((a,k)=>a[k],o);
 V.edit=()=>{const e=EDIT;return `<div class="wh"><button class="back" data-act="ebackbtn"><span class="ar">‹</span></button><h1 style="font-size:22px;flex:1">${t('edit')}</h1></div><div class="list">
 <label class="fld"><b>${t('coursetitle')}</b><input id="et" value="${esc(e.title)}" maxlength="120"></label><p class="sub" style="margin:0 0 6px;font-size:14px">${t('editd')}</p>
-${items(e.c.type,e.data).map((x,i)=>x.h!=null?`<div class="chh" style="display:flex;align-items:center;gap:8px"><span style="flex:1">${t('chapter')} ${num(x.ci+1)}: ${esc(x.h)}</span><button class="hb" style="background:var(--soft);color:var(--pri)" data-act="eitem" data-p="chapters.${x.ci}">${t('editch')}</button></div>`:`<div class="lsn"><div class="t">${esc(x.t)}</div><div class="e"><button data-act="eitem" data-p="${x.p.join('.')}">${t('editb')}</button><button data-act="edel" data-p="${x.p.join('.')}" style="color:var(--bad)">${t('del')}</button></div></div>`).join('')}
+${items(e.c.type,e.data).map((x,i)=>x.h!=null?`<div class="chh" style="display:flex;align-items:center;gap:8px"><span style="flex:1">${t('chapter')} ${num(x.ci+1)}: ${esc(x.h)}</span><button class="hb" style="background:var(--soft);color:var(--pri)" data-act="eitem" data-p="chapters.${x.ci}">${t('editch')}</button></div>`:`<div class="lsn"><div class="t">${esc(x.t)}</div><div class="e"><button data-act="eitem" data-p="${x.p.join('.')}">${t('editb')}</button>${x.noDel?'':`<button data-act="edel" data-p="${x.p.join('.')}" style="color:var(--bad)">${t('del')}</button>`}</div></div>`).join('')}
 <label class="fld" style="border-color:var(--pri);margin-top:14px"><b>${t('aiask')}</b><textarea id="ai" rows="2" placeholder="${esc(t('aiph'))}"></textarea></label><button class="btn l sm" id="aigo" data-act="eai">${t('aigo')}</button>
 <div class="lnk" style="color:var(--bad);margin-bottom:10px" data-act="edelc">${t('delcourse')}</div></div><div class="wf"><button class="btn g" data-act="esave">${t('save')}</button></div>`};
-A.editc=el=>{const c=COURSES.find(x=>x.id===el.dataset.id)||CV&&CV.c;EDIT={c,title:c.title,data:JSON.parse(JSON.stringify(c.data))};go('edit')};
+A.editc=el=>{closeSheet();const c=COURSES.find(x=>x.id===el.dataset.id)||CV&&CV.c;EDIT={c,title:c.title,data:JSON.parse(JSON.stringify(c.data))};go('edit')};
 A.ebackbtn=()=>{EDIT=null;back()};
 const P=s=>s.split('.').map(x=>/^\d+$/.test(x)?+x:x);
 const imgBlock=img=>img?`<img class="pimg" src="${img}"><button class="btn l sm" style="margin-bottom:12px" data-act="imgdel">${t('delpic')}</button>`:`<button class="btn l sm" style="margin-bottom:12px" data-act="imgadd">${t('addpic')}</button>`;
+const qBlock=(q,i)=>`<div class="qb" data-qi="${i}"><div class="chh" style="margin-top:8px">${t('qof')} ${num(i+1)}</div><label class="fld"><b>${t('qtext')}</b><textarea data-qf="q" rows="2">${esc(q.q)}</textarea></label>${q.o.map((o,j)=>`<label class="fld" style="padding:8px 14px"><b>${num(j+1)}</b><input data-qf="o${j}" value="${esc(o)}"></label>`).join('')}<div class="chh" style="margin-top:2px">${t('rightans')}</div><div class="seg">${q.o.map((o,j)=>`<button type="button" class="${q.a===j?'on':''}" data-act="qra" data-j="${j}">${num(j+1)}</button>`).join('')}</div><input type="hidden" data-qf="a" value="${q.a}"></div>`;
+A.qra=el=>{const b=el.closest('.qb');b.querySelector('[data-qf=a]').value=el.dataset.j;b.querySelectorAll('[data-act=qra]').forEach(x=>x.classList.toggle('on',x===el))};
+function readQ(b,q){const g=k=>b.querySelector('[data-qf='+k+']');const v=g('q').value.trim();if(v)q.q=v;q.o=q.o.map((o,j)=>g('o'+j).value.trim()||o);const a=+g('a').value;if(a>=0&&a<=3)q.a=a}
 A.eitem=el=>{
   const p=P(el.dataset.p),o=at(EDIT.data,p),ty=EDIT.c.type;EDIT.pimg=undefined;EDIT.cur=o;
-  const isCh=Array.isArray(o.lessons);
-  const fields=isCh?[['title',t('ltitle'),o.title]]:ty==='flash'?[['f',t('front'),o.f],['b',t('backs'),o.b]]:[['title',t('ltitle'),o.title],['text',t('ltext'),o.text]].concat(ty==='steps'?[['key',t('lkey'),o.key||'']]:[]);
-  sheet(`<h3>${t('editb')}</h3>${fields.map(f=>`<label class="fld"><b>${f[1]}</b><textarea data-f="${f[0]}" rows="${f[0]==='text'?5:2}">${esc(f[2])}</textarea></label>`).join('')}${isCh?'':`<div id="pwrap">${imgBlock(o.img)}</div>`}<div class="row"><button class="btn l sm" data-act="close">${t('cancel')}</button><button class="btn sm" data-act="eitemok" data-p="${el.dataset.p}">${t('save')}</button></div>`)};
+  const isQ=Array.isArray(o),isCh=!isQ&&Array.isArray(o.lessons);
+  const fields=isQ?[]:isCh?[['title',t('ltitle'),o.title]]:ty==='flash'?[['f',t('front'),o.f],['b',t('backs'),o.b]]:[['title',t('ltitle'),o.title],['text',t('ltext'),o.text]].concat(ty==='steps'?[['key',t('lkey'),o.key||'']]:[]);
+  const qs=isQ?o.map(qBlock).join(''):(ty==='story'&&o.q?qBlock(o.q,0):'');
+  sheet(`<h3>${t('editb')}</h3>${fields.map(f=>`<label class="fld"><b>${f[1]}</b><textarea data-f="${f[0]}" rows="${f[0]==='text'?5:2}">${esc(f[2])}</textarea></label>`).join('')}${isCh||isQ?'':`<div id="pwrap">${imgBlock(o.img)}</div>`}${qs}<div class="row" style="margin-top:8px"><button class="btn l sm" data-act="close">${t('cancel')}</button><button class="btn sm" data-act="eitemok" data-p="${el.dataset.p}">${t('save')}</button></div>`,EDIT.c.lang==='ar'?'rtl':'ltr')};
 A.imgadd=()=>$('#imgin').click();
 A.imgdel=()=>{EDIT.pimg='';const w=$('#pwrap');if(w)w.innerHTML=imgBlock('')};
 $('#imgin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!EDIT)return;try{EDIT.pimg=await toJpeg(f,800,.7);const w=$('#pwrap');if(w)w.innerHTML=imgBlock(EDIT.pimg)}catch(err){toast(t('e_api'))}});
-A.eitemok=el=>{const o=at(EDIT.data,P(el.dataset.p));layer.querySelectorAll('[data-f]').forEach(f=>{const v=f.value.trim();if(v||f.dataset.f==='key')o[f.dataset.f]=v});if(EDIT.pimg!==undefined){if(EDIT.pimg)o.img=EDIT.pimg;else delete o.img;EDIT.pimg=undefined}closeSheet();draw()};
+A.eitemok=el=>{const o=at(EDIT.data,P(el.dataset.p));layer.querySelectorAll('[data-f]').forEach(f=>{const v=f.value.trim();if(v||f.dataset.f==='key')o[f.dataset.f]=v});const qa=Array.isArray(o)?o:o.q?[o.q]:[];layer.querySelectorAll('.qb').forEach(b=>{const q=qa[+b.dataset.qi];if(q)readQ(b,q)});if(!Array.isArray(o)&&EDIT.pimg!==undefined){if(EDIT.pimg)o.img=EDIT.pimg;else delete o.img;EDIT.pimg=undefined}closeSheet();draw()};
 A.edel=async el=>{
   const p=P(el.dataset.p),ty=EDIT.c.type,arr=at(EDIT.data,p.slice(0,-1)),min=ty==='story'?3:ty==='flash'?4:1;
   if(arr.length<=min)return toast(t('locked2'));
@@ -463,7 +475,7 @@ A.logout=async()=>{try{await sb.auth.signOut()}catch(e){}USER=null;COURSES=[];CV
   const m=/[#&]c=([A-Za-z0-9]{6,32})/.exec(location.hash);if(m){PENDING=m[1];try{sessionStorage.setItem('cm-pending',PENDING)}catch(e){}history.replaceState(null,'',location.pathname)}
   try{
     const {data}=await sb.auth.getSession();
-    if(data.session){const u=data.session.user;USER={id:u.id,name:(u.user_metadata&&u.user_metadata.username)||''};await afterLogin()}else reset('auth','in');
+    if(data.session){const u=data.session.user;USER={id:u.id,name:(u.user_metadata&&u.user_metadata.username)||'',role:(u.user_metadata&&u.user_metadata.role)||'teacher'};await afterLogin()}else reset('auth','in');
   }catch(e){reset('auth','in')}
   sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'&&USER){USER=null;reset('auth','in')}});
 })();
