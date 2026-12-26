@@ -2083,7 +2083,7 @@
             if (S.music && bgMusic) bgMusic.play().then(function () { musicPlaying = true; updateMusicUI(); }).catch(function () { updateMusicUI(); });
           }, function () {
             S.busy = false;
-            if (won) { SFX.confettiPop(); launchConfetti(150); openDialogue(PROF_NAME, ['كل اختبار صعب كان يجهزك لهذا اليوم.\nمبروك يا مهندس ' + graduateName + '، كلنا فخورون بك!'], 'professor'); }
+            if (won) { SFX.confettiPop(); launchConfetti(150); openDialogue(PROF_NAME, ['سنين وأنت تسألني: "هذا داخل معنا في الاختبار؟"\nالجواب يا ' + graduateName + ': الحياة كلها داخلة.'], 'professor'); }
           });
         }
 
@@ -2128,7 +2128,7 @@
             if (S.t > 2.8) go('reveal');
           } else if (S.state === 'reveal') {
             S.fall = Math.min(1, S.t / 1.5);
-            if (S.t > 2.3) { go('talk'); openDialogue(PROF_NAME, ['كشفتني يا ' + graduateName + '!\nأنا من كان يكتب الأسئلة كل هذه السنين.'], 'professor', { onClose: function () { leave(true); } }); }
+            if (S.t > 2.3) { go('talk'); openDialogue(PROF_NAME, ['كشفتني يا ' + graduateName + '!\nكنت أقول لكم "الاختبار سهل" وأنا أضحك من ورا القناع.'], 'professor', { onClose: function () { leave(true); } }); }
           }
         }
         function nextRound() {
