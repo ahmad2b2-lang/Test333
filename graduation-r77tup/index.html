@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>تهنئة التخرج • هندسة البترول</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --glass-bg: rgba(13, 19, 34, 0.82);
+      --glass-border: rgba(251, 191, 36, 0.32);
+      --gold-1: #fef08a;
+      --gold-2: #f59e0b;
+      --gold-3: #b45309;
+      --crimson-1: #ef4444;
+      --crimson-2: #dc2626;
+      --crimson-3: #991b1b;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button, label {
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      pointer-events: auto;
+    }
+
+    /* ================= START SCREEN (ONLY RED BUTTON) ================= */
+    #title-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #1e293b 0%, #0b1120 55%, #030712 100%);
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    #title-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none !important;
+    }
+
+    #start-btn {
+      position: relative;
+      z-index: 610;
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      border: 4px solid rgba(254, 202, 202, 0.45);
+      background: radial-gradient(circle at 35% 30%, #f87171 0%, #dc2626 48%, #991b1b 100%);
+      color: #ffffff;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      box-shadow:
+        0 12px 0 #7f1d1d,
+        0 18px 45px rgba(220, 38, 38, 0.55),
+        inset 0 6px 14px rgba(255, 255, 255, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.2s ease;
+      animation: pulseRed 2.4s ease-in-out infinite;
+    }
+
+    #start-btn:hover {
+      filter: brightness(1.07);
+    }
+
+    #start-btn:active {
+      transform: translateY(8px) scale(0.97);
+      box-shadow:
+        0 4px 0 #7f1d1d,
+        0 8px 20px rgba(220, 38, 38, 0.45),
+        inset 0 4px 10px rgba(255, 255, 255, 0.25);
+    }
+
+    @keyframes pulseRed {
+      0%, 100% {
+        box-shadow:
+          0 12px 0 #7f1d1d,
+          0 18px 40px rgba(220, 38, 38, 0.5),
+          0 0 0 0 rgba(239, 68, 68, 0.45),
+          inset 0 6px 14px rgba(255, 255, 255, 0.35);
+      }
+      50% {
+        box-shadow:
+          0 12px 0 #7f1d1d,
+          0 22px 58px rgba(239, 68, 68, 0.72),
+          0 0 0 22px rgba(239, 68, 68, 0),
+          inset 0 6px 14px rgba(255, 255, 255, 0.4);
+      }
+    }
+
+    /* ================= GAME CANVAS ================= */
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 10;
+      touch-action: none;
+    }
+
+    /* ================= TOP GLASS HUD ================= */
+    #hud-top {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 10px;
+      right: 10px;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hud-pill.title-badge {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.85));
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+      pointer-events: none;
+    }
+
+    .hud-btn:hover {
+      background: rgba(30, 41, 59, 0.94);
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hud-btn.gold-accent {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      border-color: #fde68a;
+    }
+
+    .hud-btn.gold-accent:hover {
+      filter: brightness(1.08);
+    }
+
+    .hud-btn.muted {
+      opacity: 0.68;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    #music-file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Animated Equalizer */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+    }
+
+    .eq-bars span {
+      width: 3px;
+      height: 4px;
+      background: #fbbf24;
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+
+    .playing .eq-bars span:nth-child(1) { animation: eqBounce 0.65s infinite ease-in-out; }
+    .playing .eq-bars span:nth-child(2) { animation: eqBounce 0.48s infinite ease-in-out 0.15s; }
+    .playing .eq-bars span:nth-child(3) { animation: eqBounce 0.58s infinite ease-in-out 0.3s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+
+    /* ================= MOBILE VIRTUAL JOYSTICK & ACTION BTN ================= */
+    #joystick-zone {
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 20px;
+      width: 112px;
+      height: 112px;
+      z-index: 100;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(251, 191, 36, 0.08);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #joystick-knob {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fde68a, #f59e0b 65%, #b45309 100%);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.55);
+      pointer-events: none;
+      transform: translate(0px, 0px);
+      transition: transform 0.06s linear;
+    }
+
+    #action-btn {
+      position: fixed;
+      bottom: max(26px, env(safe-area-inset-bottom));
+      right: 20px;
+      z-index: 100;
+      min-width: 116px;
+      height: 54px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0.55;
+      transition: all 0.2s ease;
+    }
+
+    #action-btn.ready {
+      opacity: 1;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #0f172a;
+      border-color: #fef08a;
+      box-shadow: 0 8px 28px rgba(245, 158, 11, 0.55);
+      animation: actionPulse 1.6s ease-in-out infinite;
+    }
+
+    #action-btn:active {
+      transform: scale(0.94);
+    }
+
+    @keyframes actionPulse {
+      0%, 100% { box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 8px 34px rgba(251, 191, 36, 0.85); }
+    }
+
+    /* ================= MODERN GLASS DIALOGUE BOX ================= */
+    #dialogue-box {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(130%);
+      width: min(94vw, 620px);
+      z-index: 200;
+      background: rgba(10, 15, 28, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(251, 191, 36, 0.5);
+      border-radius: 20px;
+      padding: 16px 20px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+    }
+
+    #dialogue-box.open {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .dialogue-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    #dialogue-speaker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(180, 83, 9, 0.28));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    #dialogue-text {
+      font-size: 1.02rem;
+      line-height: 1.75;
+      color: #f1f5f9;
+      min-height: 52px;
+      font-weight: 600;
+    }
+
+    .dialogue-footer {
+      margin-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+      font-size: 0.8rem;
+      color: #fbbf24;
+      font-weight: 700;
+      animation: blinkHint 1.2s ease-in-out infinite;
+    }
+
+    @keyframes blinkHint {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ================= VICTORY CARD MODAL ================= */
+    #victory-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(4, 7, 15, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+      overflow-y: auto;
+    }
+
+    #victory-modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .victory-card {
+      position: relative;
+      width: min(100%, 480px);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, #0f172a 0%, #111827 55%, #090d16 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.42);
+      border-radius: 26px;
+      padding: 22px 20px 26px;
+      text-align: center;
+      box-shadow:
+        0 25px 65px rgba(0, 0, 0, 0.78),
+        0 0 40px rgba(245, 158, 11, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transform: scale(0.94) translateY(14px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #victory-modal.open .victory-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .salawat-heading {
+      font-family: 'Amiri', 'Cairo', serif;
+      font-size: clamp(1.65rem, 5.2vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.4;
+      background: linear-gradient(180deg, #fef9c3 0%, #fbbf24 55%, #d97706 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(251, 191, 36, 0.25));
+      margin-bottom: 10px;
+    }
+
+    .gold-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 16px;
+      width: 68%;
+    }
+
+    .gold-divider::before,
+    .gold-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.7), transparent);
+    }
+
+    .gold-divider span {
+      color: #fbbf24;
+      font-size: 0.75rem;
+    }
+
+    /* SVG Stage Frame */
+    .illustration-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(251, 191, 36, 0.3);
+      background: #0b1120;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .illustration-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .svg-interactive {
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.2s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .svg-interactive:hover {
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.75));
+    }
+
+    .svg-pop {
+      animation: svgPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes svgPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.1) translateY(-4px); }
+      100% { transform: scale(1); }
+    }
+
+    /* Congratulation Typography */
+    .congrats-title {
+      font-size: clamp(1.32rem, 4.4vw, 1.62rem);
+      font-weight: 800;
+      line-height: 1.65;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    #grad-name-display {
+      display: inline-block;
+      color: #fbbf24;
+      border-bottom: 2px solid rgba(251, 191, 36, 0.75);
+      padding: 0 4px;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease;
+      border-radius: 6px 6px 0 0;
+    }
+
+    #grad-name-display:hover {
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    .edit-pencil {
+      font-size: 0.9rem;
+      color: #fbbf24;
+      margin-inline-start: 3px;
+      cursor: pointer;
+    }
+
+    #grad-name-input {
+      display: none;
+      width: 160px;
+      padding: 2px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #fbbf24;
+      background: rgba(15, 23, 42, 0.95);
+      color: #fde68a;
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .edit-hint {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 14px;
+    }
+
+    .congrats-sub {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      padding: 0 4px;
+    }
+
+    /* Single Centered Action Button on Card */
+    .card-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #explore-btn {
+      width: min(100%, 260px);
+      padding: 13px 26px;
+      border-radius: 999px;
+      border: 1.5px solid #fef08a;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
+      color: #0f172a;
+      font-size: 1.06rem;
+      font-weight: 900;
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.42);
+      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #explore-btn:hover {
+      filter: brightness(1.07);
+      box-shadow: 0 12px 34px rgba(251, 191, 36, 0.58);
+    }
+
+    #explore-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ================= OVERLAYS (STRICTLY NON-BLOCKING) ================= */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 450;
+      pointer-events: none !important;
+    }
+
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 460;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none !important;
+      transition: opacity 0.45s ease-out;
+    }
+
+    #flash-overlay.flash {
+      opacity: 0.92;
+      transition: none;
+    }
+
+    #toast {
+      position: fixed;
+      top: max(70px, calc(env(safe-area-inset-top) + 60px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      z-index: 500;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fef08a;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none !important;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .hud-pill {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+      }
+      .hud-pill.title-badge {
+        display: none;
+      }
+      #joystick-zone {
+        width: 98px;
+        height: 98px;
+        left: 14px;
+        bottom: max(16px, env(safe-area-inset-bottom));
+      }
+      #joystick-knob {
+        width: 42px;
+        height: 42px;
+      }
+      #action-btn {
+        right: 14px;
+        bottom: max(22px, env(safe-area-inset-bottom));
+        height: 48px;
+        min-width: 104px;
+        font-size: 0.86rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. MINIMAL START SCREEN: ONLY RED BUTTON -->
+  <div id="title-screen">
+    <button id="start-btn" type="button" aria-label="اضغط">اضغط</button>
+  </div>
+
+  <!-- 2. PLAYABLE GRADUATION CEREMONY HALL CANVAS -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- 3. TOP GLASSMORPHIC HUD -->
+  <header id="hud-top">
+    <div class="hud-group">
+      <div class="hud-pill title-badge">🎓 قاعة حفل التخرج • هندسة البترول</div>
+      <button id="open-card-btn" class="hud-pill hud-btn gold-accent" type="button">بطاقة التهنئة 🎓</button>
+      <button id="hud-celebrate-btn" class="hud-pill hud-btn" type="button">احتفل 🎉</button>
+    </div>
+    <div class="hud-group">
+      <button id="music-btn" class="hud-pill hud-btn" type="button" aria-label="تشغيل أو إيقاف الموسيقى">
+        <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span id="music-btn-label">الموسيقى</span>
+      </button>
+      <label for="music-file-input" id="music-upload-label" class="hud-pill hud-btn" title="اختر ملف صوتي آخر">📂</label>
+      <input type="file" id="music-file-input" accept="audio/*" />
+      <button id="sfx-btn" class="hud-pill hud-btn" type="button">🔊 المؤثرات</button>
+    </div>
+  </header>
+
+  <!-- 4. MOBILE CONTROLS: FLOATING VIRTUAL JOYSTICK & CONTEXTUAL ACTION BUTTON -->
+  <div id="joystick-zone" aria-label="عصا التحكم">
+    <div id="joystick-knob"></div>
+  </div>
+  <button id="action-btn" type="button">✨ تفاعل</button>
+
+  <!-- 5. MODERN RPG DIALOGUE BOX -->
+  <div id="dialogue-box" role="dialog" aria-live="polite">
+    <div class="dialogue-header">
+      <span id="dialogue-speaker">🎓 عميد الجامعة</span>
+    </div>
+    <div id="dialogue-text"></div>
+    <div class="dialogue-footer">اضغط للمتابعة ▾</div>
+  </div>
+
+  <!-- 6. GRADUATION VICTORY CARD MODAL -->
+  <div id="victory-modal" role="dialog" aria-modal="true" aria-labelledby="salawat-title">
+    <div class="victory-card">
+      <h1 id="salawat-title" class="salawat-heading">اللهم صل على محمد وآل محمد</h1>
+      <div class="gold-divider" aria-hidden="true"><span>✦</span></div>
+
+      <!-- Interactive Grand Graduation Hall & Saudi Formal Dress SVG -->
+      <div class="illustration-wrap">
+        <svg viewBox="0 0 460 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الخريج بالزي السعودي الرسمي في قاعة التخرج">
+          <defs>
+            <linearGradient id="stageBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0b1224" />
+              <stop offset="65%" stop-color="#1e293b" />
+              <stop offset="100%" stop-color="#0f172a" />
+            </linearGradient>
+            <linearGradient id="curtainRed" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#7f1d1d" />
+              <stop offset="45%" stop-color="#b91c1c" />
+              <stop offset="100%" stop-color="#450a0a" />
+            </linearGradient>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="50%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#b45309" />
+            </linearGradient>
+            <linearGradient id="stageWood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#78350f" />
+              <stop offset="100%" stop-color="#451a03" />
+            </linearGradient>
+            <linearGradient id="carpetGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b91c1c" />
+              <stop offset="100%" stop-color="#7f1d1d" />
+            </linearGradient>
+            <linearGradient id="spotBeam" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+            </linearGradient>
+            <!-- Red & White Checkered Saudi Shemagh Pattern -->
+            <pattern id="shemaghPattern" width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="8" height="8" fill="#ffffff" />
+              <path d="M0 0 H4 V4 H0 Z M4 4 H8 V8 H4 Z" fill="#dc2626" />
+              <path d="M0 4 H4 V8 H0 Z M4 0 H8 V4 H4 Z" fill="#fca5a5" fill-opacity="0.45" />
+            </pattern>
+          </defs>
+
+          <!-- Backdrop -->
+          <rect width="460" height="270" fill="url(#stageBg)" />
+
+          <!-- Spotlights (Clickable) -->
+          <g id="svg-spotlights" class="svg-interactive">
+            <polygon points="105,0 165,0 245,220 140,220" fill="url(#spotBeam)" />
+            <polygon points="355,0 295,0 215,220 320,220" fill="url(#spotBeam)" />
+            <circle cx="135" cy="8" r="7" fill="#fef08a" opacity="0.85" />
+            <circle cx="325" cy="8" r="7" fill="#fef08a" opacity="0.85" />
+          </g>
+
+          <!-- Side Crimson Curtains -->
+          <path d="M0,0 H78 Q62,105 84,210 H0 Z" fill="url(#curtainRed)" />
+          <path d="M460,0 H382 Q398,105 376,210 H460 Z" fill="url(#curtainRed)" />
+          <!-- Curtain Gold Columns -->
+          <rect x="64" y="18" width="14" height="192" rx="4" fill="url(#goldGrad)" opacity="0.92" />
+          <rect x="382" y="18" width="14" height="192" rx="4" fill="url(#goldGrad)" opacity="0.92" />
+
+          <!-- Stage Floor & Red Carpet -->
+          <rect x="0" y="205" width="460" height="65" fill="url(#stageWood)" />
+          <rect x="0" y="203" width="460" height="5" fill="url(#goldGrad)" />
+          <polygon points="182,205 278,205 316,270 144,270" fill="url(#carpetGrad)" />
+          <line x1="184" y1="205" x2="149" y2="270" stroke="#fbbf24" stroke-width="2.5" />
+          <line x1="276" y1="205" x2="311" y2="270" stroke="#fbbf24" stroke-width="2.5" />
+
+          <!-- Golden Ceremony Arch (Clickable) -->
+          <g id="svg-arch" class="svg-interactive">
+            <path d="M104,205 V116 Q104,54 230,54 Q356,54 356,116 V205" fill="none" stroke="url(#goldGrad)" stroke-width="9" stroke-linecap="round" />
+            <path d="M114,205 V118 Q114,66 230,66 Q346,66 346,118 V205" fill="none" stroke="#fef08a" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.7" />
+          </g>
+
+          <!-- Floral Stands -->
+          <g>
+            <rect x="92" y="188" width="26" height="24" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+            <circle cx="105" cy="182" r="13" fill="#15803d" />
+            <circle cx="99" cy="178" r="5" fill="#fef08a" />
+            <circle cx="111" cy="176" r="4.5" fill="#ffffff" />
+
+            <rect x="342" y="188" width="26" height="24" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+            <circle cx="355" cy="182" r="13" fill="#15803d" />
+            <circle cx="349" cy="178" r="5" fill="#fef08a" />
+            <circle cx="361" cy="176" r="4.5" fill="#ffffff" />
+          </g>
+
+          <!-- Stage Podium (Right) -->
+          <g>
+            <polygon points="292,166 336,166 331,212 297,212" fill="#7c2d12" stroke="#fbbf24" stroke-width="1.8" />
+            <rect x="286" y="159" width="56" height="9" rx="3" fill="#9a3412" stroke="#fbbf24" stroke-width="1.5" />
+            <circle cx="314" cy="187" r="10" fill="#14532d" stroke="#fbbf24" stroke-width="1.5" />
+            <text x="314" y="191" text-anchor="middle" fill="#fef08a" font-size="11">★</text>
+          </g>
+
+          <!-- SAUDI GRADUATE CHIBI CHARACTER (Clickable) -->
+          <g id="svg-graduate" class="svg-interactive">
+            <!-- Ground Shadow -->
+            <ellipse cx="230" cy="239" rx="38" ry="8" fill="#000000" opacity="0.4" />
+
+            <!-- Black Formal Shoes -->
+            <ellipse cx="218" cy="236" rx="11" ry="6" fill="#0f172a" stroke="#334155" stroke-width="1" />
+            <ellipse cx="242" cy="236" rx="11" ry="6" fill="#0f172a" stroke="#334155" stroke-width="1" />
+
+            <!-- Flowing Black Bisht Back & Cape -->
+            <path d="M192,135 Q180,185 186,232 Q230,242 274,232 Q280,185 268,135 Z" fill="#111827" stroke="#020617" stroke-width="2" />
+
+            <!-- Crisp White Saudi Thobe Center -->
+            <path d="M212,134 H248 L252,233 H208 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+            <!-- Thobe Collar & Placket -->
+            <rect x="223" y="132" width="14" height="7" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+            <line x1="230" y1="139" x2="230" y2="176" stroke="#cbd5e1" stroke-width="1.5" />
+            <circle cx="230" cy="148" r="1.4" fill="#94a3b8" />
+            <circle cx="230" cy="158" r="1.4" fill="#94a3b8" />
+            <circle cx="230" cy="168" r="1.4" fill="#94a3b8" />
+
+            <!-- Bisht Front Drapes -->
+            <path d="M192,135 Q204,132 214,135 L210,232 Q194,232 186,227 Z" fill="#0f172a" />
+            <path d="M268,135 Q256,132 246,135 L250,232 Q266,232 274,227 Z" fill="#0f172a" />
+
+            <!-- Ornate Gold Zari Embroidery on Bisht Lapels -->
+            <path d="M214,135 L209,192 L202,190 L207,134 Z" fill="url(#goldGrad)" />
+            <path d="M246,135 L251,192 L258,190 L253,134 Z" fill="url(#goldGrad)" />
+            <!-- Gold Piping & Tassels -->
+            <path d="M194,142 Q188,184 191,226" fill="none" stroke="#fbbf24" stroke-width="1.8" />
+            <path d="M266,142 Q272,184 269,226" fill="none" stroke="#fbbf24" stroke-width="1.8" />
+            <line x1="254" y1="191" x2="255" y2="206" stroke="#fbbf24" stroke-width="2" />
+            <circle cx="255" cy="208" r="3" fill="#fde68a" />
+
+            <!-- Shemagh Drape Behind & Over Shoulders -->
+            <path d="M196,95 Q190,140 198,174 L212,164 L210,130 Z" fill="url(#shemaghPattern)" stroke="#991b1b" stroke-width="1.2" />
+            <path d="M264,95 Q270,140 262,174 L248,164 L250,130 Z" fill="url(#shemaghPattern)" stroke="#991b1b" stroke-width="1.2" />
+
+            <!-- Head & Expressive Chibi Face -->
+            <rect x="206" y="88" width="48" height="46" rx="18" fill="#fed7aa" stroke="#7c2d12" stroke-width="1.6" />
+            <!-- Shemagh Top Fold -->
+            <path d="M198,96 Q202,74 230,74 Q258,74 262,96 Q254,89 230,89 Q206,89 198,96 Z" fill="url(#shemaghPattern)" stroke="#991b1b" stroke-width="1.4" />
+            <!-- Black Double-Ring Igal -->
+            <rect x="203" y="75" width="54" height="7" rx="3.5" fill="#090d16" stroke="#334155" stroke-width="1" />
+            <rect x="205" y="81" width="50" height="5.5" rx="2.75" fill="#0f172a" stroke="#334155" stroke-width="0.9" />
+
+            <!-- Eyes, Rosy Cheeks & Happy Smile -->
+            <ellipse cx="220" cy="108" rx="4.2" ry="5.2" fill="#0f172a" />
+            <circle cx="218.8" cy="106.2" r="1.6" fill="#ffffff" />
+            <ellipse cx="240" cy="108" rx="4.2" ry="5.2" fill="#0f172a" />
+            <circle cx="238.8" cy="106.2" r="1.6" fill="#ffffff" />
+            <ellipse cx="213" cy="115" rx="4" ry="2.2" fill="#fb7185" opacity="0.45" />
+            <ellipse cx="247" cy="115" rx="4" ry="2.2" fill="#fb7185" opacity="0.45" />
+            <path d="M222,119 Q230,126 238,119" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round" />
+
+            <!-- Hands -->
+            <circle cx="204" cy="186" r="6.5" fill="#fed7aa" stroke="#7c2d12" stroke-width="1.3" />
+            <circle cx="256" cy="183" r="6.5" fill="#fed7aa" stroke="#7c2d12" stroke-width="1.3" />
+
+            <!-- Diploma Scroll (Clickable) -->
+            <g id="svg-diploma" class="svg-interactive" transform="rotate(-24 264 176)">
+              <rect x="244" y="169" width="40" height="13" rx="6" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.6" />
+              <rect x="260" y="168" width="7" height="15" rx="1.5" fill="#dc2626" />
+              <circle cx="263.5" cy="175.5" r="2.5" fill="#fbbf24" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Congratulation Message (No Hint Below Illustration!) -->
+      <h2 class="congrats-title">
+        تهانينا لـ
+        <span id="grad-name-display" role="button" tabindex="0" title="اضغط لتعديل الاسم">الخريج</span><span id="edit-name-pencil" class="edit-pencil" aria-hidden="true">✎</span>
+        <input id="grad-name-input" type="text" maxlength="24" value="الخريج" aria-label="اسم الخريج" />
+        على نيل درجة البكالوريوس في هندسة البترول.
+      </h2>
+      <div class="edit-hint">اضغط على الاسم لتعديله</div>
+
+      <p class="congrats-sub">
+        ألف مبروك هذا الإنجاز العظيم! ثمرة الجد والاجتهاد والمثابرة، ونسأل الله لك التوفيق والتميز في مسيرتك الهندسية القادمة.
+      </p>
+
+      <!-- ONLY Single Golden Explore Button -->
+      <div class="card-actions">
+        <button id="explore-btn" type="button">استكشف قاعة الحفل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. AUDIO ELEMENT (LINKED TO graduation_music.mp3 IN SAME FOLDER) -->
+  <audio id="bg-music" src="graduation_music.mp3" loop preload="auto"></audio>
+
+  <!-- 8. NON-BLOCKING VISUAL FX OVERLAYS -->
+  <canvas id="confetti-canvas"></canvas>
+  <div id="flash-overlay"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= SAFE DOM REFERENCES ================= */
+      const titleScreen = document.getElementById('title-screen');
+      const startBtn = document.getElementById('start-btn');
+      const gameCanvas = document.getElementById('game-canvas');
+      const ctx = gameCanvas.getContext('2d');
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const cCtx = confettiCanvas.getContext('2d');
+
+      const openCardBtn = document.getElementById('open-card-btn');
+      const hudCelebrateBtn = document.getElementById('hud-celebrate-btn');
+      const musicBtn = document.getElementById('music-btn');
+      const musicBtnLabel = document.getElementById('music-btn-label');
+      const musicFileInput = document.getElementById('music-file-input');
+      const sfxBtn = document.getElementById('sfx-btn');
+      const bgMusic = document.getElementById('bg-music');
+
+      const joystickZone = document.getElementById('joystick-zone');
+      const joystickKnob = document.getElementById('joystick-knob');
+      const actionBtn = document.getElementById('action-btn');
+
+      const dialogueBox = document.getElementById('dialogue-box');
+      const dialogueSpeaker = document.getElementById('dialogue-speaker');
+      const dialogueText = document.getElementById('dialogue-text');
+
+      const victoryModal = document.getElementById('victory-modal');
+      const exploreBtn = document.getElementById('explore-btn');
+      const gradNameDisplay = document.getElementById('grad-name-display');
+      const editNamePencil = document.getElementById('edit-name-pencil');
+      const gradNameInput = document.getElementById('grad-name-input');
+
+      const flashOverlay = document.getElementById('flash-overlay');
+      const toastEl = document.getElementById('toast');
+
+      const CUSTOM_MUSIC_SRC = 'graduation_music.mp3';
+
+      /* ================= APP STATE ================= */
+      let graduateName = 'الخريج';
+      let sfxEnabled = true;
+      let musicPlaying = false;
+      let customAudioUrl = null;
+      let gameStarted = false;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2600);
+      }
+
+      /* ================= SAFE WEB AUDIO SFX ENGINE ================= */
+      const SFX = (function () {
+        let audioCtx = null;
+
+        function getCtx() {
+          try {
+            if (!audioCtx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+              audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function tone(freq, duration, type, volume, delay) {
+          if (!sfxEnabled) return;
+          try {
+            const ac = getCtx();
+            if (!ac) return;
+            const now = ac.currentTime + (delay || 0);
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = type || 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(volume || 0.12, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (e) {}
+        }
+
+        function noiseBurst(duration, volume, filterFreq, delay) {
+          if (!sfxEnabled) return;
+          try {
+            const ac = getCtx();
+            if (!ac) return;
+            const now = ac.currentTime + (delay || 0);
+            const bufferSize = Math.floor(ac.sampleRate * duration);
+            const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+            }
+            const src = ac.createBufferSource();
+            src.buffer = buffer;
+            const filter = ac.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = filterFreq || 1200;
+            const gain = ac.createGain();
+            gain.gain.setValueAtTime(volume || 0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(ac.destination);
+            src.start(now);
+          } catch (e) {}
+        }
+
+        return {
+          unlock: getCtx,
+          click: function () {
+            tone(580, 0.07, 'sine', 0.09, 0);
+            tone(840, 0.08, 'triangle', 0.07, 0.03);
+          },
+          confettiPop: function () {
+            noiseBurst(0.18, 0.25, 650, 0);
+            tone(523.25, 0.18, 'triangle', 0.14, 0.03);
+            tone(659.25, 0.18, 'triangle', 0.14, 0.11);
+            tone(783.99, 0.22, 'triangle', 0.15, 0.19);
+            tone(1046.5, 0.45, 'sine', 0.16, 0.28);
+          },
+          sparkle: function () {
+            const notes = [659.25, 783.99, 987.77, 1318.51, 1567.98];
+            notes.forEach((n, i) => tone(n, 0.24, 'sine', 0.1, i * 0.055));
+          },
+          shutter: function () {
+            noiseBurst(0.06, 0.28, 2400, 0);
+            noiseBurst(0.08, 0.18, 1600, 0.07);
+            tone(1200, 0.05, 'square', 0.05, 0.02);
+          },
+          coffee: function () {
+            tone(440, 0.16, 'sine', 0.09, 0);
+            tone(554.37, 0.18, 'sine', 0.09, 0.08);
+            tone(659.25, 0.25, 'triangle', 0.1, 0.16);
+          },
+          talkBlip: function () {
+            tone(420 + Math.random() * 140, 0.045, 'triangle', 0.05, 0);
+          }
+        };
+      })();
+
+      /* ================= HTML5 MUSIC CONTROLLER ================= */
+      function updateMusicUI() {
+        if (!musicBtn) return;
+        if (musicPlaying) {
+          musicBtn.classList.add('playing');
+          musicBtn.classList.remove('muted');
+          if (musicBtnLabel) musicBtnLabel.textContent = 'الموسيقى';
+        } else {
+          musicBtn.classList.remove('playing');
+          musicBtn.classList.add('muted');
+          if (musicBtnLabel) musicBtnLabel.textContent = 'تشغيل';
+        }
+      }
+
+      function startMusic() {
+        if (!bgMusic) return;
+        try {
+          if (!bgMusic.getAttribute('src')) {
+            bgMusic.src = CUSTOM_MUSIC_SRC;
+          }
+          bgMusic.volume = 0.85;
+          const p = bgMusic.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              musicPlaying = true;
+              updateMusicUI();
+            }).catch(() => {
+              musicPlaying = false;
+              updateMusicUI();
+            });
+          } else {
+            musicPlaying = true;
+            updateMusicUI();
+          }
+        } catch (e) {
+          musicPlaying = false;
+          updateMusicUI();
+        }
+      }
+
+      function toggleMusic() {
+        if (!bgMusic) return;
+        SFX.click();
+        if (musicPlaying && !bgMusic.paused) {
+          bgMusic.pause();
+          musicPlaying = false;
+          updateMusicUI();
+          showToast('تم إيقاف الأنشودة مؤقتاً ⏸️');
+        } else {
+          try {
+            const p = bgMusic.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                musicPlaying = true;
+                updateMusicUI();
+                showToast('جاري تشغيل أنشودة التخرج 🎵');
+              }).catch(() => {
+                showToast('اضغط 📂 لاختيار ملف الأنشودة');
+                if (musicFileInput) musicFileInput.click();
+              });
+            }
+          } catch (e) {
+            if (musicFileInput) musicFileInput.click();
+          }
+        }
+      }
+
+      if (musicBtn) {
+        musicBtn.addEventListener('click', toggleMusic);
+      }
+
+      if (musicFileInput) {
+        musicFileInput.addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !bgMusic) return;
+          try {
+            if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+            customAudioUrl = URL.createObjectURL(file);
+            bgMusic.src = customAudioUrl;
+            bgMusic.currentTime = 0;
+            bgMusic.play().then(() => {
+              musicPlaying = true;
+              updateMusicUI();
+              showToast('تم تشغيل الأنشودة المختارة 🎵');
+            }).catch(() => {
+              showToast('اضغط على زر الموسيقى للتشغيل 🎵');
+            });
+          } catch (err) {}
+        });
+      }
+
+      if (sfxBtn) {
+        sfxBtn.addEventListener('click', function () {
+          sfxEnabled = !sfxEnabled;
+          sfxBtn.textContent = sfxEnabled ? '🔊 المؤثرات' : '🔇 صامت';
+          sfxBtn.classList.toggle('muted', !sfxEnabled);
+          if (sfxEnabled) SFX.click();
+        });
+      }
+
+      /* ================= CONFETTI ENGINE ================= */
+      const confettiParticles = [];
+      const confettiColors = ['#fbbf24', '#f59e0b', '#ef4444', '#38bdf8', '#34d399', '#f472b6', '#ffffff'];
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+
+      function launchConfetti(count) {
+        const total = count || 120;
+        const cx = confettiCanvas.width / 2;
+        const cy = confettiCanvas.height * 0.25;
+        for (let i = 0; i < total; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3 + Math.random() * 9;
+          confettiParticles.push({
+            x: Math.random() < 0.5 ? cx + (Math.random() - 0.5) * 140 : Math.random() * confettiCanvas.width,
+            y: Math.random() < 0.5 ? cy : -15 - Math.random() * 120,
+            vx: Math.cos(angle) * speed * 0.65,
+            vy: Math.random() * 4 - 3,
+            w: 6 + Math.random() * 7,
+            h: 4 + Math.random() * 5,
+            color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.22,
+            life: 160 + Math.random() * 110
+          });
+        }
+      }
+
+      function updateAndDrawConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+          const p = confettiParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.12;
+          p.vx *= 0.99;
+          p.rot += p.vRot;
+          p.life -= 1;
+
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.globalAlpha = Math.min(1, p.life / 40);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cCtx.restore();
+
+          if (p.life <= 0 || p.y > confettiCanvas.height + 40) {
+            confettiParticles.splice(i, 1);
+          }
+        }
+      }
+
+      /* ================= VICTORY MODAL & INLINE NAME EDIT ================= */
+      function openVictoryCard() {
+        if (!victoryModal) return;
+        closeDialogue();
+        victoryModal.classList.add('open');
+      }
+
+      function closeVictoryCard() {
+        if (!victoryModal) return;
+        victoryModal.classList.remove('open');
+      }
+
+      function beginEditName() {
+        if (!gradNameDisplay || !gradNameInput) return;
+        gradNameInput.value = graduateName;
+        gradNameDisplay.style.display = 'none';
+        if (editNamePencil) editNamePencil.style.display = 'none';
+        gradNameInput.style.display = 'inline-block';
+        gradNameInput.focus();
+        gradNameInput.select();
+      }
+
+      function commitEditName() {
+        if (!gradNameDisplay || !gradNameInput) return;
+        const val = gradNameInput.value.trim();
+        graduateName = val || 'الخريج';
+        gradNameDisplay.textContent = graduateName;
+        gradNameInput.style.display = 'none';
+        gradNameDisplay.style.display = 'inline-block';
+        if (editNamePencil) editNamePencil.style.display = 'inline';
+        SFX.sparkle();
+        showToast('ألف مبروك للمهندس ' + graduateName + ' 🎓');
+      }
+
+      if (gradNameDisplay) gradNameDisplay.addEventListener('click', beginEditName);
+      if (editNamePencil) editNamePencil.addEventListener('click', beginEditName);
+      if (gradNameInput) {
+        gradNameInput.addEventListener('blur', commitEditName);
+        gradNameInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            gradNameInput.blur();
+          }
+        });
+      }
+
+      if (exploreBtn) {
+        exploreBtn.addEventListener('click', function () {
+          SFX.click();
+          closeVictoryCard();
+          showToast('تجول في القاعة وتحدث مع الحضور! ✨');
+        });
+      }
+
+      if (openCardBtn) {
+        openCardBtn.addEventListener('click', function () {
+          SFX.confettiPop();
+          launchConfetti(90);
+          openVictoryCard();
+        });
+      }
+
+      if (hudCelebrateBtn) {
+        hudCelebrateBtn.addEventListener('click', function () {
+          SFX.confettiPop();
+          launchConfetti(140);
+          showToast('مبروك التخرج يا مهندس ' + graduateName + '! 🎉');
+        });
+      }
+
+      /* Interactive SVG Elements inside Victory Card */
+      function bindSvgPop(id, sfxFn, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', function (e) {
+          e.stopPropagation();
+          el.classList.remove('svg-pop');
+          void el.offsetWidth;
+          el.classList.add('svg-pop');
+          if (sfxFn) sfxFn();
+          if (msg) showToast(msg);
+          launchConfetti(35);
+        });
+      }
+
+      bindSvgPop('svg-graduate', () => SFX.confettiPop(), 'أطيب التهاني للخريج المتألق بالبشت السعودي! 🇸🇦🎓');
+      bindSvgPop('svg-diploma', () => SFX.sparkle(), 'شهادة البكالوريوس في هندسة البترول — فخر وإنجاز! 📜✨');
+      bindSvgPop('svg-spotlights', () => SFX.sparkle(), 'أضواء الحفل تسطع فرحاً بنجاحك! ✨');
+      bindSvgPop('svg-arch', () => SFX.sparkle(), 'قوس النجاح والتفوق الذهبي! 🌟');
+
+      /* ================= START RED BUTTON ================= */
+      if (startBtn) {
+        startBtn.addEventListener('click', function () {
+          if (gameStarted) return;
+          gameStarted = true;
+          SFX.unlock();
+          SFX.confettiPop();
+          startMusic();
+          launchConfetti(160);
+          if (titleScreen) {
+            titleScreen.classList.add('hidden');
+            setTimeout(() => {
+              titleScreen.style.display = 'none';
+            }, 700);
+          }
+          openVictoryCard();
+        });
+      }
+
+      /* ================= GRAND GRADUATION CEREMONY HALL RPG ================= */
+      const TILE = 48;
+      const COLS = 22;
+      const ROWS = 18;
+      const WORLD_W = COLS * TILE;
+      const WORLD_H = ROWS * TILE;
+
+      const player = {
+        x: 11 * TILE,
+        y: 12.2 * TILE,
+        speed: 3.1,
+        dir: 'up', // 'down', 'up', 'left', 'right'
+        moving: false,
+        walkFrame: 0,
+        walkTimer: 0,
+        targetX: null,
+        targetY: null,
+        pendingInteract: null
+      };
+
+      const camera = { x: 0, y: 0 };
+      const ripples = [];
+
+      // Solid obstacles (walls, stage sides, seating blocks)
+      const solids = [
+        // Top & side walls
+        { x: 0, y: 0, w: WORLD_W, h: 2.3 * TILE },
+        { x: 0, y: 0, w: 1.1 * TILE, h: WORLD_H },
+        { x: WORLD_W - 1.1 * TILE, y: 0, w: 1.1 * TILE, h: WORLD_H },
+        { x: 0, y: WORLD_H - 1.1 * TILE, w: WORLD_W, h: 1.1 * TILE },
+        // Left seating rows
+        { x: 2.2 * TILE, y: 9.2 * TILE, w: 5.5 * TILE, h: 1.4 * TILE },
+        { x: 2.2 * TILE, y: 12.0 * TILE, w: 5.5 * TILE, h: 1.4 * TILE },
+        { x: 2.2 * TILE, y: 14.8 * TILE, w: 5.5 * TILE, h: 1.2 * TILE },
+        // Right seating rows
+        { x: 14.3 * TILE, y: 9.2 * TILE, w: 5.5 * TILE, h: 1.4 * TILE },
+        { x: 14.3 * TILE, y: 12.0 * TILE, w: 5.5 * TILE, h: 1.4 * TILE },
+        { x: 14.3 * TILE, y: 14.8 * TILE, w: 5.5 * TILE, h: 1.2 * TILE },
+        // Stage left & right edges (stairs open in center)
+        { x: 1.1 * TILE, y: 5.7 * TILE, w: 7.4 * TILE, h: 0.45 * TILE },
+        { x: 13.5 * TILE, y: 5.7 * TILE, w: 7.4 * TILE, h: 0.45 * TILE }
+      ];
+
+      // Interactive NPCs
+      const npcs = [
+        {
+          id: 'dean',
+          name: 'عميد الجامعة',
+          icon: '🎓',
+          actionLabel: 'تحدث مع العميد',
+          x: 13.4 * TILE,
+          y: 4.5 * TILE,
+          dir: 'down',
+          style: 'dean',
+          getLines: () => [
+            'أهلاً بك يا مهندس ' + graduateName + '! باسم عمادة كلية الهندسة أبارك لك هذا التخرج المستحق.',
+            'لقد أثبتَّ تميزاً لافتاً في هندسة البترول، واليوم نفاخر بك وأنت ترتدي بشت التخرج بكل شموخ.',
+            'امضِ نحو مستقبلك بثقة، فالميادين الهندسية تنتظر إبداعك وعطاءك!'
+          ]
+        },
+        {
+          id: 'father',
+          name: 'الوالد الفخور',
+          icon: '🤍',
+          actionLabel: 'تحدث مع الوالد',
+          x: 8.2 * TILE,
+          y: 7.7 * TILE,
+          dir: 'right',
+          style: 'father',
+          getLines: () => [
+            'ما شاء الله تبارك الله، اللهم صل على محمد وآل محمد!',
+            'يا ولدي ' + graduateName + '، هذه أسعد لحظات عمري وأنا أراك مهندساً للبترول رافعاً رؤوسنا جميعاً.',
+            'أسأل الله أن يبارك لك في علمك وعملك، وأن يفتح لك أبواب الرزق والتوفيق أينما كنت.'
+          ]
+        },
+        {
+          id: 'friend',
+          name: 'زميل التخرج',
+          icon: '🎉',
+          actionLabel: 'تحدث مع زميلك',
+          x: 13.8 * TILE,
+          y: 7.7 * TILE,
+          dir: 'left',
+          style: 'friend',
+          getLines: () => [
+            'أخيراً تخرجنا يا ' + graduateName + '! لا أصدق أن ليالي السهر والاختبارات ومشاريع المكامن انتهت بالنجاح!',
+            'البشت والشماغ فخامة اليوم! لا تنسَ نلتقط صورة تذكارية عند قوس التصوير ونشرب فنجان قهوة سعودية!',
+            'مبروك لنا جميعاً، وبالتوفيق في أول خطوة بمشوارنا الهندسي!'
+          ]
+        }
+      ];
+
+      // Interactive Landmarks
+      const landmarks = [
+        {
+          id: 'podium',
+          name: 'منصة التخرج ★',
+          icon: '🏆',
+          actionLabel: 'منصة التخرج ★',
+          x: 11 * TILE,
+          y: 4.2 * TILE,
+          radius: 78,
+          onInteract: function () {
+            SFX.confettiPop();
+            launchConfetti(130);
+            openVictoryCard();
+          }
+        },
+        {
+          id: 'photo_arch',
+          name: 'قوس التصوير',
+          icon: '📸',
+          actionLabel: 'التقط صورة 📸',
+          x: 17.6 * TILE,
+          y: 7.3 * TILE,
+          radius: 76,
+          onInteract: function () {
+            SFX.shutter();
+            if (flashOverlay) {
+              flashOverlay.classList.add('flash');
+              setTimeout(() => flashOverlay.classList.remove('flash'), 70);
+            }
+            launchConfetti(60);
+            openDialogue('📸 قوس التصوير التذكاري', [
+              'تشيز! ✨ تم التقاط صورة تخرج فخمة للمهندس ' + graduateName + ' بالزي السعودي الرسمي!',
+              'ذكرى خالدة ليوم نيل درجة البكالوريوس في هندسة البترول.'
+            ]);
+          }
+        },
+        {
+          id: 'qahwa',
+          name: 'قهوة سعودية وتمر',
+          icon: '☕',
+          actionLabel: 'تذوق القهوة ☕',
+          x: 4.4 * TILE,
+          y: 7.3 * TILE,
+          radius: 76,
+          onInteract: function () {
+            SFX.coffee();
+            openDialogue('☕ ضيافة القهوة السعودية والتمر', [
+              'تفضل يا مهندس ' + graduateName + '، فنجان قهوة سعودية بالهيل والزعفران مع أفخر التمر السكري!',
+              'ضيافة تليق بفرحة التخرج وبحضور الأهل والأحبة. بالعافية ومبروك النجاح!'
+            ]);
+          }
+        }
+      ];
+
+      /* ================= DIALOGUE SYSTEM ================= */
+      const dialogueState = {
+        active: false,
+        speaker: '',
+        lines: [],
+        index: 0,
+        shownChars: 0,
+        timer: 0
+      };
+
+      function openDialogue(speaker, lines) {
+        dialogueState.active = true;
+        dialogueState.speaker = speaker;
+        dialogueState.lines = lines;
+        dialogueState.index = 0;
+        dialogueState.shownChars = 0;
+        dialogueState.timer = 0;
+        if (dialogueSpeaker) dialogueSpeaker.textContent = speaker;
+        if (dialogueText) dialogueText.textContent = '';
+        if (dialogueBox) dialogueBox.classList.add('open');
+        player.targetX = null;
+        player.targetY = null;
+      }
+
+      function closeDialogue() {
+        dialogueState.active = false;
+        if (dialogueBox) dialogueBox.classList.remove('open');
+      }
+
+      function advanceDialogue() {
+        if (!dialogueState.active) return;
+        const currentLine = dialogueState.lines[dialogueState.index] || '';
+        if (dialogueState.shownChars < currentLine.length) {
+          dialogueState.shownChars = currentLine.length;
+          if (dialogueText) dialogueText.textContent = currentLine;
+          SFX.click();
+          return;
+        }
+        dialogueState.index += 1;
+        if (dialogueState.index >= dialogueState.lines.length) {
+          SFX.click();
+          closeDialogue();
+        } else {
+          dialogueState.shownChars = 0;
+          if (dialogueText) dialogueText.textContent = '';
+          SFX.click();
+        }
+      }
+
+      if (dialogueBox) {
+        dialogueBox.addEventListener('click', advanceDialogue);
+      }
+
+      /* ================= INPUT: KEYBOARD, VIRTUAL JOYSTICK, TAP-TO-MOVE ================= */
+      const keys = {};
+      window.addEventListener('keydown', function (e) {
+        if (document.activeElement === gradNameInput) return;
+        keys[e.key.toLowerCase()] = true;
+        if (e.key === ' ' || e.key === 'Enter') {
+          if (dialogueState.active) {
+            e.preventDefault();
+            advanceDialogue();
+          } else if (victoryModal && !victoryModal.classList.contains('open') && gameStarted) {
+            e.preventDefault();
+            triggerNearestInteraction();
+          }
+        }
+      });
+
+      window.addEventListener('keyup', function (e) {
+        keys[e.key.toLowerCase()] = false;
+      });
+
+      // Virtual Joystick State
+      const joy = { active: false, pointerId: null, dx: 0, dy: 0, maxR: 36 };
+
+      function resetJoystick() {
+        joy.active = false;
+        joy.pointerId = null;
+        joy.dx = 0;
+        joy.dy = 0;
+        if (joystickKnob) joystickKnob.style.transform = 'translate(0px, 0px)';
+      }
+
+      function updateJoystick(clientX, clientY) {
+        if (!joystickZone || !joystickKnob) return;
+        const rect = joystickZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > joy.maxR) {
+          dx = (dx / dist) * joy.maxR;
+          dy = (dy / dist) * joy.maxR;
+        }
+        joy.dx = dx / joy.maxR;
+        joy.dy = dy / joy.maxR;
+        joystickKnob.style.transform = 'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px)';
+        player.targetX = null;
+        player.targetY = null;
+        player.pendingInteract = null;
+      }
+
+      if (joystickZone) {
+        joystickZone.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          joy.active = true;
+          joy.pointerId = e.pointerId;
+          try { joystickZone.setPointerCapture(e.pointerId); } catch (err) {}
+          updateJoystick(e.clientX, e.clientY);
+        });
+
+        joystickZone.addEventListener('pointermove', function (e) {
+          if (!joy.active || e.pointerId !== joy.pointerId) return;
+          e.preventDefault();
+          updateJoystick(e.clientX, e.clientY);
+        });
+
+        joystickZone.addEventListener('pointerup', function (e) {
+          if (e.pointerId === joy.pointerId) resetJoystick();
+        });
+
+        joystickZone.addEventListener('pointercancel', resetJoystick);
+      }
+
+      // Tap-to-move & Tap-to-interact directly on Canvas
+      gameCanvas.addEventListener('pointerdown', function (e) {
+        if (!gameStarted || (victoryModal && victoryModal.classList.contains('open'))) return;
+        if (dialogueState.active) {
+          advanceDialogue();
+          return;
+        }
+        const rect = gameCanvas.getBoundingClientRect();
+        const worldX = e.clientX - rect.left + camera.x;
+        const worldY = e.clientY - rect.top + camera.y;
+
+        ripples.push({ x: worldX, y: worldY, r: 6, alpha: 0.95 });
+
+        // Check if tapped directly on an NPC
+        for (let i = 0; i < npcs.length; i++) {
+          const n = npcs[i];
+          if (Math.hypot(worldX - n.x, worldY - (n.y - 16)) < 44) {
+            player.targetX = n.x;
+            player.targetY = n.y + 42;
+            player.pendingInteract = { type: 'npc', obj: n };
+            return;
+          }
+        }
+
+        // Check if tapped directly on a landmark
+        for (let i = 0; i < landmarks.length; i++) {
+          const lm = landmarks[i];
+          if (Math.hypot(worldX - lm.x, worldY - lm.y) < 54) {
+            player.targetX = lm.x;
+            player.targetY = lm.y + 38;
+            player.pendingInteract = { type: 'landmark', obj: lm };
+            return;
+          }
+        }
+
+        player.targetX = Math.max(1.5 * TILE, Math.min(WORLD_W - 1.5 * TILE, worldX));
+        player.targetY = Math.max(3.2 * TILE, Math.min(WORLD_H - 1.5 * TILE, worldY));
+        player.pendingInteract = null;
+      });
+
+      function findNearestInteractable() {
+        let best = null;
+        let bestDist = Infinity;
+
+        for (let i = 0; i < npcs.length; i++) {
+          const n = npcs[i];
+          const d = Math.hypot(player.x - n.x, player.y - n.y);
+          if (d < 84 && d < bestDist) {
+            bestDist = d;
+            best = { type: 'npc', obj: n, label: n.actionLabel };
+          }
+        }
+
+        for (let i = 0; i < landmarks.length; i++) {
+          const lm = landmarks[i];
+          const d = Math.hypot(player.x - lm.x, player.y - lm.y);
+          if (d < lm.radius && d < bestDist) {
+            bestDist = d;
+            best = { type: 'landmark', obj: lm, label: lm.actionLabel };
+          }
+        }
+
+        return best;
+      }
+
+      function interactWith(item) {
+        if (!item) return;
+        if (item.type === 'npc') {
+          const n = item.obj;
+          const dx = player.x - n.x;
+          const dy = player.y - n.y;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            n.dir = dx > 0 ? 'right' : 'left';
+          } else {
+            n.dir = dy > 0 ? 'down' : 'up';
+          }
+          SFX.click();
+          openDialogue(n.icon + ' ' + n.name, n.getLines());
+        } else if (item.type === 'landmark') {
+          item.obj.onInteract();
+        }
+      }
+
+      function triggerNearestInteraction() {
+        const nearest = findNearestInteractable();
+        if (nearest) {
+          interactWith(nearest);
+        } else {
+          showToast('اقترب من أحد الحضور أو المنصة للتفاعل ✨');
+        }
+      }
+
+      if (actionBtn) {
+        actionBtn.addEventListener('click', function () {
+          if (dialogueState.active) {
+            advanceDialogue();
+          } else {
+            triggerNearestInteraction();
+          }
+        });
+      }
+
+      /* ================= COLLISION & MOVEMENT ================= */
+      function isBlocked(nx, ny) {
+        const r = 16;
+        for (let i = 0; i < solids.length; i++) {
+          const s = solids[i];
+          if (nx + r > s.x && nx - r < s.x + s.w && ny + 10 > s.y && ny - 14 < s.y + s.h) {
+            return true;
+          }
+        }
+        for (let i = 0; i < npcs.length; i++) {
+          const n = npcs[i];
+          if (Math.hypot(nx - n.x, ny - n.y) < 30) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function updateGame(time) {
+        // Dialogue typewriter
+        if (dialogueState.active) {
+          const line = dialogueState.lines[dialogueState.index] || '';
+          if (dialogueState.shownChars < line.length) {
+            dialogueState.timer += 1;
+            if (dialogueState.timer % 2 === 0) {
+              dialogueState.shownChars += 1;
+              if (dialogueText) dialogueText.textContent = line.slice(0, dialogueState.shownChars);
+              if (dialogueState.shownChars % 4 === 0) SFX.talkBlip();
+            }
+          }
+        }
+
+        // Player Movement
+        let vx = 0;
+        let vy = 0;
+        const canMove = gameStarted && !dialogueState.active && !(victoryModal && victoryModal.classList.contains('open'));
+
+        if (canMove) {
+          if (keys['arrowleft'] || keys['a']) vx -= 1;
+          if (keys['arrowright'] || keys['d']) vx += 1;
+          if (keys['arrowup'] || keys['w']) vy -= 1;
+          if (keys['arrowdown'] || keys['s']) vy += 1;
+
+          if (vx !== 0 || vy !== 0) {
+            player.targetX = null;
+            player.targetY = null;
+            player.pendingInteract = null;
+          } else if (joy.active && (Math.abs(joy.dx) > 0.12 || Math.abs(joy.dy) > 0.12)) {
+            vx = joy.dx;
+            vy = joy.dy;
+          } else if (player.targetX !== null && player.targetY !== null) {
+            const dx = player.targetX - player.x;
+            const dy = player.targetY - player.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 10) {
+              player.targetX = null;
+              player.targetY = null;
+              if (player.pendingInteract) {
+                const pending = player.pendingInteract;
+                player.pendingInteract = null;
+                interactWith(pending);
+              }
+            } else {
+              vx = dx / dist;
+              vy = dy / dist;
+            }
+          }
+        }
+
+        const mag = Math.hypot(vx, vy);
+        if (mag > 0.05) {
+          const nx = (vx / Math.max(1, mag)) * player.speed;
+          const ny = (vy / Math.max(1, mag)) * player.speed;
+
+          if (Math.abs(nx) > Math.abs(ny)) {
+            player.dir = nx > 0 ? 'right' : 'left';
+          } else {
+            player.dir = ny > 0 ? 'down' : 'up';
+          }
+
+          let moved = false;
+          if (!isBlocked(player.x + nx, player.y)) {
+            player.x += nx;
+            moved = true;
+          }
+          if (!isBlocked(player.x, player.y + ny)) {
+            player.y += ny;
+            moved = true;
+          }
+
+          if (!moved && player.targetX !== null) {
+            player.targetX = null;
+            player.targetY = null;
+            if (player.pendingInteract) {
+              const nearest = findNearestInteractable();
+              player.pendingInteract = null;
+              if (nearest) interactWith(nearest);
+            }
+          }
+
+          player.moving = moved;
+          if (moved) {
+            player.walkTimer += 1;
+            if (player.walkTimer % 8 === 0) {
+              player.walkFrame = (player.walkFrame + 1) % 4;
+            }
+          }
+        } else {
+          player.moving = false;
+          player.walkFrame = 0;
+        }
+
+        // Update Contextual Action Button
+        const nearest = findNearestInteractable();
+        if (actionBtn) {
+          if (nearest && canMove) {
+            actionBtn.classList.add('ready');
+            actionBtn.textContent = nearest.label;
+          } else {
+            actionBtn.classList.remove('ready');
+            actionBtn.textContent = '✨ تفاعل';
+          }
+        }
+
+        // Update Tap Ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          ripples[i].r += 1.6;
+          ripples[i].alpha -= 0.04;
+          if (ripples[i].alpha <= 0) ripples.splice(i, 1);
+        }
+
+        // Smooth Camera Follow
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let targetCamX = player.x - vw / 2;
+        let targetCamY = player.y - vh / 2;
+
+        if (vw >= WORLD_W) {
+          targetCamX = (WORLD_W - vw) / 2;
+        } else {
+          targetCamX = Math.max(0, Math.min(WORLD_W - vw, targetCamX));
+        }
+
+        if (vh >= WORLD_H) {
+          targetCamY = (WORLD_H - vh) / 2;
+        } else {
+          targetCamY = Math.max(0, Math.min(WORLD_H - vh, targetCamY));
+        }
+
+        camera.x += (targetCamX - camera.x) * 0.14;
+        camera.y += (targetCamY - camera.y) * 0.14;
+      }
+
+      /* ================= HALL & CHIBI SPRITE RENDERING ================= */
+      function drawHallBackground(time) {
+        // Marble Floor Grid
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const x = c * TILE;
+            const y = r * TILE;
+            const light = (r + c) % 2 === 0;
+            ctx.fillStyle = light ? '#efe7d8' : '#e5dac6';
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.strokeStyle = 'rgba(180, 155, 110, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x, y, TILE, TILE);
+          }
+        }
+
+        // Outer Marble Walls with Gold Wainscoting
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, WORLD_W, 2.3 * TILE);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, 1.1 * TILE, WORLD_H);
+        ctx.fillRect(WORLD_W - 1.1 * TILE, 0, 1.1 * TILE, WORLD_H);
+        ctx.fillRect(0, WORLD_H - 1.1 * TILE, WORLD_W, 1.1 * TILE);
+
+        // Elevated Mahogany Graduation Stage
+        ctx.fillStyle = '#5c240c';
+        ctx.fillRect(1.1 * TILE, 2.3 * TILE, WORLD_W - 2.2 * TILE, 3.6 * TILE);
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(1.1 * TILE, 2.3 * TILE, WORLD_W - 2.2 * TILE, 3.25 * TILE);
+        // Stage Gold Trim
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(1.1 * TILE, 5.52 * TILE, WORLD_W - 2.2 * TILE, 5);
+
+        // Stage Crimson Curtains Backdrop
+        const curtainGrad = ctx.createLinearGradient(0, 0, 0, 2.3 * TILE);
+        curtainGrad.addColorStop(0, '#7f1d1d');
+        curtainGrad.addColorStop(1, '#450a0a');
+        ctx.fillStyle = curtainGrad;
+        ctx.fillRect(1.1 * TILE, 0.2 * TILE, WORLD_W - 2.2 * TILE, 2.1 * TILE);
+
+        // Stage Banner: "حفل التخرج • هندسة البترول"
+        const bannerW = 360;
+        const bannerH = 44;
+        const bx = WORLD_W / 2 - bannerW / 2;
+        const by = 0.72 * TILE;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bannerW, bannerH, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '800 18px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🎓 حفل التخرج • هندسة البترول 🎓', WORLD_W / 2, by + bannerH / 2 + 1);
+
+        // Festive Bunting Flags along Stage Top
+        for (let i = 0; i < 18; i++) {
+          const fx = 1.6 * TILE + i * 48;
+          ctx.fillStyle = i % 2 === 0 ? '#fbbf24' : '#ef4444';
+          ctx.beginPath();
+          ctx.moveTo(fx, 2.28 * TILE);
+          ctx.lineTo(fx + 22, 2.28 * TILE);
+          ctx.lineTo(fx + 11, 2.62 * TILE);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Center Stage Stairs (open walkway)
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(8.8 * TILE, 5.55 * TILE, 4.4 * TILE, 0.65 * TILE);
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(8.8 * TILE, 5.75 * TILE, 4.4 * TILE, 0.22 * TILE);
+        ctx.fillRect(8.8 * TILE, 6.0 * TILE, 4.4 * TILE, 0.22 * TILE);
+
+        // Grand Crimson Red Carpet with Gold Borders
+        const carpX = 9.2 * TILE;
+        const carpW = 3.6 * TILE;
+        ctx.fillStyle = '#991b1b';
+        ctx.fillRect(carpX, 2.8 * TILE, carpW, WORLD_H - 3.9 * TILE);
+        ctx.fillStyle = '#b91c1c';
+        ctx.fillRect(carpX + 8, 2.8 * TILE, carpW - 16, WORLD_H - 3.9 * TILE);
+        // Gold Carpet Trim Lines
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(carpX + 4, 2.8 * TILE, 3, WORLD_H - 3.9 * TILE);
+        ctx.fillRect(carpX + carpW - 7, 2.8 * TILE, 3, WORLD_H - 3.9 * TILE);
+
+        // Swaying Stage Spotlights
+        const sway = Math.sin(time * 0.0016) * 28;
+        ctx.save();
+        const spotGrad = ctx.createLinearGradient(0, 0, 0, 6 * TILE);
+        spotGrad.addColorStop(0, 'rgba(254, 240, 138, 0.22)');
+        spotGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = spotGrad;
+        ctx.beginPath();
+        ctx.moveTo(6 * TILE, 0);
+        ctx.lineTo(7.5 * TILE, 0);
+        ctx.lineTo(10.5 * TILE + sway, 6.5 * TILE);
+        ctx.lineTo(7.8 * TILE + sway, 6.5 * TILE);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(16 * TILE, 0);
+        ctx.lineTo(14.5 * TILE, 0);
+        ctx.lineTo(11.5 * TILE - sway, 6.5 * TILE);
+        ctx.lineTo(14.2 * TILE - sway, 6.5 * TILE);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Seated Guests in Rows (Cheering gently)
+        const seatRows = [9.4, 12.2, 15.0];
+        seatRows.forEach((rowY, rIdx) => {
+          // Left & Right blocks
+          [2.5, 14.6].forEach((startCol, sideIdx) => {
+            for (let s = 0; s < 5; s++) {
+              const gx = (startCol + s * 1.05) * TILE + 18;
+              const gy = rowY * TILE + 26;
+              // Chair Back
+              ctx.fillStyle = '#7f1d1d';
+              ctx.beginPath();
+              ctx.roundRect(gx - 15, gy - 14, 30, 32, 6);
+              ctx.fill();
+              ctx.strokeStyle = '#fbbf24';
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+
+              // Seated Guest Head & Shoulders (subtle cheer bob)
+              const bob = Math.sin(time * 0.005 + s * 1.1 + rIdx * 2 + sideIdx) * 1.8;
+              ctx.fillStyle = (s + rIdx) % 2 === 0 ? '#f8fafc' : '#1e293b';
+              ctx.beginPath();
+              ctx.arc(gx, gy + 5 + bob, 11, Math.PI, 0);
+              ctx.fill();
+              // Head + Shemagh/Hijab variety
+              ctx.fillStyle = '#fed7aa';
+              ctx.beginPath();
+              ctx.arc(gx, gy - 6 + bob, 8.5, 0, Math.PI * 2);
+              ctx.fill();
+              if ((s + rIdx + sideIdx) % 2 === 0) {
+                // Shemagh & Igal
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(gx, gy - 8 + bob, 8.5, Math.PI, 0);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(gx - 7, gy - 14 + bob, 14, 3);
+              } else {
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.arc(gx, gy - 8 + bob, 8.8, Math.PI, 0);
+                ctx.fill();
+              }
+            }
+          });
+        });
+
+        // Ornamental Palm/Floral Stands along Red Carpet
+        [[8.5, 10.6], [13.5, 10.6], [8.5, 13.8], [13.5, 13.8]].forEach(([px, py]) => {
+          const x = px * TILE;
+          const y = py * TILE;
+          ctx.fillStyle = 'rgba(0,0,0,0.18)';
+          ctx.beginPath();
+          ctx.ellipse(x, y + 12, 16, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(x - 10, y - 6, 20, 18);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x - 10, y - 6, 20, 18);
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath();
+          ctx.arc(x, y - 12, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(x - 5, y - 15, 3.5, 0, Math.PI * 2);
+          ctx.arc(x + 6, y - 10, 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      function drawLandmarks(time) {
+        const floatY = Math.sin(time * 0.0045) * 5;
+
+        // 1. Center Stage Graduation Podium ★
+        const p = landmarks[0];
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 16, 28, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#7c2d12';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(p.x - 22, p.y - 24, 44, 38, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#9a3412';
+        ctx.beginPath();
+        ctx.roundRect(p.x - 28, p.y - 31, 56, 11, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Floating Golden Star Marker
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '900 22px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 14;
+        ctx.fillText('★', p.x, p.y - 46 + floatY);
+        ctx.restore();
+        drawLabelPill(p.x, p.y + 32, 'منصة التخرج ★');
+
+        // 2. Photo Arch 📸 (Right)
+        const a = landmarks[1];
+        ctx.save();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y - 8, 36, Math.PI, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(a.x - 42, a.y - 8, 12, 26);
+        ctx.fillRect(a.x + 30, a.y - 8, 12, 26);
+        // Flowers on Arch
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(a.x - 30, a.y - 30, 8, 0, Math.PI * 2);
+        ctx.arc(a.x + 30, a.y - 30, 8, 0, Math.PI * 2);
+        ctx.arc(a.x, a.y - 44, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '700 18px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('📸', a.x, a.y - 54 + floatY * 0.7);
+        ctx.restore();
+        drawLabelPill(a.x, a.y + 34, 'قوس التصوير');
+
+        // 3. Saudi Qahwa & Dates Hospitality Table ☕ (Left)
+        const q = landmarks[2];
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath();
+        ctx.ellipse(q.x, q.y + 18, 42, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Table Cloth
+        ctx.fillStyle = '#7f1d1d';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(q.x - 38, q.y - 14, 76, 32, 10);
+        ctx.fill();
+        ctx.stroke();
+        // Golden Dallah (Coffee Pot)
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.ellipse(q.x - 14, q.y - 4, 8, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(q.x - 17, q.y - 18, 6, 8);
+        // Dates Platter
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath();
+        ctx.ellipse(q.x + 14, q.y, 14, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#78350f';
+        for (let d = -7; d <= 7; d += 5) {
+          ctx.beginPath();
+          ctx.arc(q.x + 14 + d, q.y - 1, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.font = '700 18px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('☕', q.x, q.y - 26 + floatY * 0.7);
+        ctx.restore();
+        drawLabelPill(q.x, q.y + 34, 'قهوة سعودية وتمر');
+      }
+
+      function drawLabelPill(x, y, text) {
+        ctx.save();
+        ctx.font = '700 12px Cairo, sans-serif';
+        const tw = ctx.measureText(text).width + 18;
+        ctx.fillStyle = 'rgba(10, 15, 28, 0.84)';
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(x - tw / 2, y - 11, tw, 22, 11);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 1);
+        ctx.restore();
+      }
+
+      /* Large Expressive RPG Maker-Style Chibi Character Renderer (~46x72px) */
+      function drawChibi(ch, time) {
+        const x = ch.x;
+        const y = ch.y;
+        const step = ch.moving ? Math.sin(ch.walkFrame * Math.PI / 2) : 0;
+        const bob = ch.moving ? Math.abs(step) * -3.5 : Math.sin(time * 0.004 + x) * 0.8;
+        const blinking = Math.sin(time * 0.002 + x * 0.01) > 0.97;
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Ground Shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+        ctx.beginPath();
+        ctx.ellipse(0, 10, 18, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.translate(0, bob);
+
+        // Feet (Black formal shoes with walking stride)
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(-7, 7 + step * 3, 6, 3.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(7, 7 - step * 3, 6, 3.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const style = ch.style || 'player';
+
+        // Body Outfit
+        if (style === 'player') {
+          // Black Saudi Ceremonial Bisht Outer Cloak
+          ctx.fillStyle = '#111827';
+          ctx.strokeStyle = '#020617';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-18, -26);
+          ctx.quadraticCurveTo(-22, -6, -19, 6);
+          ctx.lineTo(19, 6);
+          ctx.quadraticCurveTo(22, -6, 18, -26);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // White Thobe Front Center
+          if (ch.dir !== 'up') {
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(-7, -25, 14, 31);
+            // Ornate Gold Zari Trim on Bisht Lapels
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(-10, -25, 3.5, 25);
+            ctx.fillRect(6.5, -25, 3.5, 25);
+            // Gold Tassel
+            ctx.fillRect(8, -1, 2, 6);
+            // Rolled Diploma in Hand
+            ctx.save();
+            ctx.translate(15, -8);
+            ctx.rotate(-0.45);
+            ctx.fillStyle = '#fef9c3';
+            ctx.strokeStyle = '#ca8a04';
+            ctx.lineWidth = 1.2;
+            ctx.fillRect(-3, -9, 6, 17);
+            ctx.strokeRect(-3, -9, 6, 17);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-3, -2, 6, 3.5);
+            ctx.restore();
+          } else {
+            // Gold Back Edge Piping
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-15, -23);
+            ctx.lineTo(-16, 4);
+            ctx.moveTo(15, -23);
+            ctx.lineTo(16, 4);
+            ctx.stroke();
+          }
+        } else if (style === 'father') {
+          // Beige/Camel Ceremonial Bisht over White Thobe
+          ctx.fillStyle = '#a16207';
+          ctx.strokeStyle = '#451a03';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(-18, -26, 36, 32, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(-7, -25, 14, 31);
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(-10, -25, 3, 24);
+          ctx.fillRect(7, -25, 3, 24);
+        } else if (style === 'dean') {
+          // Academic Ceremonial Gown with Gold Stole
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = '#020617';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(-17, -26, 34, 32, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(-9, -25, 4.5, 28);
+          ctx.fillRect(4.5, -25, 4.5, 28);
+        } else {
+          // Fellow Graduate (White Thobe + Green/Gold Sash)
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(-15, -26, 30, 32, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = '#15803d';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(-11, -24);
+          ctx.lineTo(11, 2);
+          ctx.stroke();
+        }
+
+        // Head & Hair / Shemagh
+        const isSaudiHead = style === 'player' || style === 'father' || style === 'friend';
+
+        // Shemagh Back/Side Drape
+        if (isSaudiHead) {
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#b91c1c';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(-19, -54, 38, 34, 12);
+          ctx.fill();
+          ctx.stroke();
+          // Checkered Red Pattern Accents on Shemagh
+          ctx.fillStyle = '#dc2626';
+          for (let rx = -16; rx <= 12; rx += 6) {
+            ctx.fillRect(rx, -52, 3, 3);
+            ctx.fillRect(rx + 3, -46, 3, 3);
+            ctx.fillRect(rx, -32, 3, 3);
+            ctx.fillRect(rx + 3, -26, 3, 3);
+          }
+        }
+
+        // Face Shape
+        if (ch.dir !== 'up') {
+          ctx.fillStyle = '#fed7aa';
+          ctx.strokeStyle = '#7c2d12';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(-14, -49, 28, 25, 11);
+          ctx.fill();
+          ctx.stroke();
+
+          // Eyes with directional shift
+          const eyeShift = ch.dir === 'left' ? -3 : (ch.dir === 'right' ? 3 : 0);
+          ctx.fillStyle = '#0f172a';
+          if (blinking) {
+            ctx.fillRect(-8 + eyeShift, -38, 5, 1.8);
+            ctx.fillRect(3 + eyeShift, -38, 5, 1.8);
+          } else {
+            ctx.beginPath();
+            ctx.ellipse(-5.5 + eyeShift, -38, 2.8, 3.6, 0, 0, Math.PI * 2);
+            ctx.ellipse(5.5 + eyeShift, -38, 2.8, 3.6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Anime Eye Catchlights
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-6.3 + eyeShift, -39.4, 1.1, 0, Math.PI * 2);
+            ctx.arc(4.7 + eyeShift, -39.4, 1.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Dean Glasses / Father Beard
+          if (style === 'dean') {
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 1.3;
+            ctx.strokeRect(-10 + eyeShift, -42, 8.5, 7);
+            ctx.strokeRect(1.5 + eyeShift, -42, 8.5, 7);
+          }
+          if (style === 'father') {
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.arc(eyeShift, -29, 8.5, 0, Math.PI);
+            ctx.fill();
+          }
+
+          // Warm Smile & Rosy Cheeks
+          ctx.fillStyle = 'rgba(251, 113, 133, 0.4)';
+          ctx.beginPath();
+          ctx.ellipse(-10 + eyeShift, -33, 2.5, 1.4, 0, 0, Math.PI * 2);
+          ctx.ellipse(10 + eyeShift, -33, 2.5, 1.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#7c2d12';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(eyeShift, -31, 4, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+        }
+
+        // Top Headpiece (Black Double-Ring Igal or Academic Cap)
+        if (isSaudiHead) {
+          ctx.fillStyle = '#090d16';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(-16, -56, 32, 6, 3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.roundRect(-15, -51.5, 30, 4.5, 2.2);
+          ctx.fill();
+        } else {
+          // Academic Graduation Cap for Dean
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.moveTo(0, -64);
+          ctx.lineTo(22, -55);
+          ctx.lineTo(0, -47);
+          ctx.lineTo(-22, -55);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(16, -54);
+          ctx.lineTo(18, -42);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+
+        // Name Pill above NPCs
+        if (ch.name) {
+          drawLabelPill(x, y - 68, ch.name);
+        }
+      }
+
+      /* ================= MAIN RENDER LOOP ================= */
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        gameCanvas.width = Math.floor(window.innerWidth * dpr);
+        gameCanvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        resizeConfetti();
+      }
+
+      function render(time) {
+        updateGame(time);
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        ctx.clearRect(0, 0, vw, vh);
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, vw, vh);
+
+        ctx.save();
+        ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+
+        drawHallBackground(time);
+        drawLandmarks(time);
+
+        // Tap-to-move Golden Ripples
+        for (let i = 0; i < ripples.length; i++) {
+          const rp = ripples[i];
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 191, 36, ' + rp.alpha.toFixed(2) + ')';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Y-Sorted Entities (Player + NPCs)
+        const entities = npcs.concat([player]);
+        entities.sort((a, b) => a.y - b.y);
+        for (let i = 0; i < entities.length; i++) {
+          drawChibi(entities[i], time);
+        }
+
+        ctx.restore();
+
+        updateAndDrawConfetti();
+        requestAnimationFrame(render);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      updateMusicUI();
+      requestAnimationFrame(render);
+    })();
+  </script>
+  <script>
+    /* No pinch zoom on iPhone (Safari ignores user-scalable=no) */
+    ['gesturestart','gesturechange','gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+  </script>
+</body>
+</html>
