@@ -10,7 +10,7 @@
   <script>try { var t = localStorage.getItem('gradCardTheme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Readex+Pro:wght@400;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     /* Colours: petrol blue (بترولي), dusk sand, crimson carpet, dallah gold */
     :root {
@@ -65,7 +65,7 @@
     #start-btn:active #wheel { transform: rotate(14deg); animation: none; }
     .hidden #wheel { animation: none; transform: rotate(250deg); }
     @keyframes nudge { 0%, 62%, 100% { transform: rotate(0); } 72% { transform: rotate(11deg); } 82% { transform: rotate(-5deg); } 90% { transform: rotate(3deg); } }
-    #start-btn b { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 700 27px 'Reem Kufi', 'Readex Pro', sans-serif; padding-bottom: 4px; }
+    #start-btn b { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 700 25px 'Readex Pro', sans-serif; padding-bottom: 4px; }
 
     #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 10; touch-action: none; }
 
@@ -110,7 +110,7 @@
     #dialogue-portrait svg { width: 146px; height: 164px; }
     #dialogue-portrait.prop { height: 104px; }
     #dialogue-portrait.prop svg { height: 116px; }
-    #dialogue-speaker { font: 700 20px 'Reem Kufi', 'Readex Pro', sans-serif; color: var(--name); }
+    #dialogue-speaker { font: 700 20px 'Readex Pro', sans-serif; color: var(--name); }
     #dialogue-text { margin-top: 4px; font-size: 17px; line-height: 1.75; min-height: 90px; }
     .dialogue-footer { text-align: left; font-size: 13px; color: var(--ink-2); }
 
@@ -123,7 +123,7 @@
     #card-scene svg { width: 100%; height: auto; }
     .sadu-band svg { width: 100%; height: 16px; }
     .card-body { padding: 18px 22px 24px; }
-    .congrats-title { font: 600 clamp(21px, 6vw, 26px)/1.6 'Reem Kufi', 'Readex Pro', sans-serif; text-wrap: balance; }
+    .congrats-title { font: 600 clamp(19px, 5.4vw, 24px)/1.7 'Readex Pro', sans-serif; text-wrap: balance; }
     #grad-name-display { display: inline-block; color: var(--name); border-bottom: 2px solid var(--gold); padding: 0 6px; cursor: pointer; }
     .edit-pencil { font-size: 16px; color: var(--name); cursor: pointer; }
     #grad-name-input { display: none; width: 180px; height: 44px; border-radius: 12px; border: 2px solid var(--gold); background: var(--panel-2); color: var(--ink); font: inherit; font-size: 21px; text-align: center; user-select: text; -webkit-user-select: text; }
@@ -1608,7 +1608,7 @@
         c.fillStyle = K.plinth; c.fillRect(L, 44, R - L, 66);
         c.fillStyle = '#E9B13B'; c.fillRect(L, 44, R - L, 3);
         c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(L, 104, R - L, 6);
-        c.font = "700 23px 'Reem Kufi', 'Readex Pro', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+        c.font = "700 23px 'Readex Pro', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
         c.fillStyle = 'rgba(0,0,0,.35)'; c.fillText('حفل تخرج هندسة البترول', WORLD_W / 2, 79);
         c.fillStyle = K.letter; c.fillText('حفل تخرج هندسة البترول', WORLD_W / 2, 76.5);
 
@@ -1819,7 +1819,7 @@
       }
 
       window.addEventListener('resize', resizeCanvas);
-      if (document.fonts && document.fonts.load) Promise.all(["700 27px 'Reem Kufi'", "600 13px 'Readex Pro'"].map(function (f) { return document.fonts.load(f, 'حفل'); })).then(function () { hallReady = false; }).catch(function () {});
+      if (document.fonts && document.fonts.load) Promise.all(["700 23px 'Readex Pro'", "600 13px 'Readex Pro'"].map(function (f) { return document.fonts.load(f, 'حفل'); })).then(function () { hallReady = false; }).catch(function () {});
       applyTheme();
       resizeCanvas();
       updateMusicUI();
