@@ -98,6 +98,14 @@
     .row span { color: var(--ink-2); font-weight: 400; }
     #music-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
+    /* ================= WHO TO TALK TO NEXT ================= */
+    #quest { position: fixed; z-index: 95; top: calc(env(safe-area-inset-top) + 66px); left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 8px 14px; border-radius: 12px; background: rgba(5, 40, 49, .9); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; }
+    #quest.show { display: flex; }
+    #quest.bump { animation: bump .5s ease; }
+    @keyframes bump { 40% { transform: translateX(-50%) scale(1.09); } }
+    #quest svg { width: 13px; height: 18px; flex: none; }
+    #quest small { font-size: 13px; font-weight: 400; opacity: .75; }
+
     /* ================= CONTROLS ================= */
     #joystick-zone { position: fixed; z-index: 100; bottom: calc(env(safe-area-inset-bottom) + 20px); left: 18px; width: 108px; height: 108px; border-radius: 50%; background: rgba(6, 48, 58, .38); border: 2px solid rgba(255, 255, 255, .5); touch-action: none; display: grid; place-items: center; }
     #joystick-knob { width: 50px; height: 50px; border-radius: 50%; background: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); pointer-events: none; transition: transform .06s linear; }
@@ -147,7 +155,7 @@
     #fade { position: fixed; inset: 0; z-index: 630; background: #f6efdc; color: #3a2f22; display: grid; place-items: center; font-size: 26px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .7s ease; }
     #fade.show { opacity: 1; pointer-events: auto; }
     #boss-hud, #quiz { display: none; }
-    .boss-on #hud-top, .boss-on #settings, .boss-on #action-btn, .boss-on #joystick-zone { display: none; }
+    .boss-on #hud-top, .boss-on #settings, .boss-on #action-btn, .boss-on #joystick-zone, .boss-on #quest { display: none; }
     .boss-on #boss-hud { display: block; position: fixed; z-index: 110; top: calc(env(safe-area-inset-top) + 10px); left: 12px; right: 12px; max-width: 520px; margin: 0 auto; color: #fff; pointer-events: none; }
     .b-row { display: flex; align-items: center; gap: 10px; min-height: 30px; font-weight: 700; font-size: 15px; }
     .b-row span { min-width: 104px; }
@@ -156,6 +164,23 @@
     #b-hp { background: #e0435b; } #b-life { background: #46b978; }
     .b-btns { display: flex; gap: 8px; margin-top: 4px; }
     #b-exit, #b-tune { pointer-events: auto; height: 44px; min-width: 48px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 14px; font-weight: 600; }
+    .quiz-a:disabled { opacity: .45; text-decoration: line-through; }
+    #quiz.notime #quiz-time { visibility: hidden; }
+    #joke { display: none; position: fixed; inset: 0; z-index: 220; place-items: center; padding: 20px 20px 34vh; background: rgba(8, 9, 22, .5); }
+    #joke.show { display: grid; }
+    .joke-card { width: min(100%, 340px); overflow: hidden; border-radius: 18px; background: #fbf7ec; color: #2a2330; box-shadow: 0 16px 44px rgba(0, 0, 0, .55); animation: jokeIn .3s cubic-bezier(.3, 1.5, .5, 1); }
+    @keyframes jokeIn { from { transform: scale(.75); opacity: 0; } }
+    .joke-top { display: flex; align-items: center; gap: 9px; padding: 11px 16px; font-size: 15px; font-weight: 700; background: #efe6cf; }
+    .joke-text { padding: 16px; font-size: 18px; line-height: 1.7; min-height: 62px; white-space: pre-line; }
+    .joke-pic { font-size: 44px; line-height: 1; padding: 16px 16px 0; text-align: center; }
+    .joke-card button { display: block; width: calc(100% - 32px); height: 48px; margin: 0 16px 16px; border-radius: 13px; background: #0b4f5c; color: #fff; font-weight: 700; font-size: 16px; }
+    .joke-card.chat .joke-text { font-size: 16px; margin: 14px 12px 12px; padding: 12px; border-radius: 6px 16px 16px 16px; background: #e6f1ee; }
+    .joke-card.poem .joke-text { text-align: center; }
+    .joke-card.error { border-radius: 4px; background: #d6d3cb; box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #77736a, 0 16px 44px rgba(0, 0, 0, .6); padding: 4px; }
+    .joke-card.error .joke-top { padding: 7px 10px; font-size: 14px; background: #1c2f6b; color: #fff; }
+    .joke-card.error .joke-text { display: flex; align-items: center; gap: 14px; font-size: 17px; line-height: 1.4; }
+    .joke-card.error .joke-text::before { content: '!'; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #e9b13b; color: #2a2330; font-size: 25px; font-weight: 700; }
+    .joke-card.error button { width: 120px; height: 44px; margin: 0 auto 14px; border-radius: 3px; background: #d6d3cb; color: #2a2330; box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #77736a; }
     #b-banner { position: fixed; z-index: 115; left: 0; right: 0; top: 47%; text-align: center; color: #fff; pointer-events: none; opacity: 0; transform: scale(.9); transition: opacity .2s, transform .25s; text-shadow: 0 3px 14px #000; }
     #b-banner.show { opacity: 1; transform: none; }
     #b-banner { white-space: pre-line; } #b-banner b { display: block; font-size: 32px; line-height: 1.4; } #b-banner small { font-size: 17px; }
@@ -225,6 +250,8 @@
     <input type="file" id="music-file-input" accept="audio/*" />
   </div>
 
+  <div id="quest" aria-live="polite"><svg viewBox="0 0 18 25" aria-hidden="true"><path d="M9 0C14 8 18 12 18 16.500A9 8.500 0 0 1 0 16.500C0 12 4 8 9 0Z" fill="#E9B13B"/></svg><span></span><small></small></div>
+
   <!-- 4. CONTROLS -->
   <div id="joystick-zone" aria-label="عصا التحكم"><div id="joystick-knob"></div></div>
   <button id="action-btn" type="button">تفاعل</button>
@@ -269,6 +296,7 @@
   </div>
   <div id="b-banner" aria-live="polite"><b></b><small></small></div>
   <div id="quiz" role="dialog" aria-label="Question" lang="en" dir="ltr"><div id="quiz-time"><i></i></div><div id="quiz-q"></div><div id="quiz-list"></div></div>
+  <div id="joke" role="dialog" aria-live="polite" lang="en" dir="ltr"></div>
   <div id="fade"></div>
 
   <canvas id="confetti-canvas"></canvas>
@@ -1003,7 +1031,7 @@
           SFX.click();
           closeVictoryCard();
           if (!hallSeen) { hallSeen = true; camera.y = -190; }
-          BOSS.loadTune();
+          BOSS.loadTune(); showQuest();
           showToast('تجول في القاعة وتحدث مع الحضور! ✨');
         });
       }
@@ -1161,8 +1189,8 @@
           style: 'professor',
           getLines: () => ['مبروك يا ' + graduateName + '!\nتحب نسترجع أيامنا القديمة؟'],
           choices: [
-            { label: 'نعم', go: () => BOSS.start() },
-            { label: 'لا', go: () => openDialogue(PROF_NAME, ['معك حق، خلنا نحتفل اليوم'], 'professor') }
+            { label: 'نعم', go: () => { questDone('professor'); BOSS.start(); } },
+            { label: 'لا', go: () => { questDone('professor'); openDialogue(PROF_NAME, ['معك حق، خلنا نحتفل اليوم'], 'professor'); } }
           ]
         },
         {
@@ -1178,6 +1206,29 @@
           onClose: () => openDialogue(graduateName, ['اه، ليتني ما كلمتك'], 'player', { onClose: vanishMystery })
         }
       ];
+
+      /* The order of the visit. Everyone else (mystery man, coffee, photo arch, podium) is optional */
+      const QUEST = ['father', 'friend', 'dean', 'professor'];
+      const FIRST = { father: 'سلّم على والدك أولاً', friend: 'سلّم على زميلك أولاً', dean: 'سلّم على عميد الجامعة أولاً' };
+      const TOO_EARLY = {
+        friend: function (h) { return h + '، وبعدها نحتفل!'; },
+        dean: function (h) { return 'أهلاً يا ' + graduateName + '! ' + h + '، وأنا بانتظارك هنا.'; },
+        professor: function (h) { return 'حتى الاختبارات لها ترتيب يا ' + graduateName + '! ' + h + '.'; }
+      };
+      let questStep = 0;
+      function questPerson() { return npcs.find(function (n) { return n.id === QUEST[questStep]; }); }
+      function showQuest() {
+        const q = document.getElementById('quest'), n = questPerson();
+        q.classList.toggle('show', !!n && hallSeen);
+        if (!n) return;
+        q.querySelector('span').textContent = 'التالي: ' + n.name;
+        q.querySelector('small').textContent = '١٢٣٤'[questStep] + ' من ٤';
+        q.classList.remove('bump'); void q.offsetWidth; q.classList.add('bump');
+      }
+      function questDone(id) {
+        if (id !== QUEST[questStep]) return;
+        questStep++; SFX.sparkle(); showQuest();
+      }
 
       // Interactive Landmarks
       const landmarks = [
@@ -1406,7 +1457,7 @@
           if (Math.hypot(worldX - n.x, worldY - (n.y - 40)) < 52) {
             player.targetX = n.x;
             player.targetY = n.y + 42;
-            player.pendingInteract = { type: 'npc', obj: n };
+            player.pendingInteract = { type: 'npc', obj: n }; planWalk();
             return;
           }
         }
@@ -1417,15 +1468,33 @@
           if (Math.hypot(worldX - lm.x, worldY - (lm.y - 24)) < 62) {
             player.targetX = lm.x;
             player.targetY = lm.y + 38;
-            player.pendingInteract = { type: 'landmark', obj: lm };
+            player.pendingInteract = { type: 'landmark', obj: lm }; planWalk();
             return;
           }
         }
 
         player.targetX = Math.max(1.5 * TILE, Math.min(WORLD_W - 1.5 * TILE, worldX));
         player.targetY = Math.max(3.2 * TILE, Math.min(WORLD_H - 1.5 * TILE, worldY));
-        player.pendingInteract = null;
+        player.pendingInteract = null; planWalk();
       });
+
+      /* Tapped somewhere behind the stage edge or the seats? Walk round by the red carpet */
+      let walkPath = [];
+      function planWalk() {
+        walkPath = [];
+        const x = player.targetX, y = player.targetY = Math.min(player.targetY, WORLD_H - 1.1 * TILE - 20), d = Math.hypot(x - player.x, y - player.y), mid = WORLD_W / 2;
+        let clear = true;
+        for (let q = 12; q < d - 45 && clear; q += 8) if (isBlocked(player.x + (x - player.x) * q / d, player.y + (y - player.y) * q / d)) clear = false;
+        if (clear) return;
+        const stops = [];
+        const front = landmarks[0].y + 32, from = Math.max(player.y, front); // pass in front of the podium
+        if (player.y < front) stops.push([player.x, front]);
+        if (Math.abs(player.x - mid) > 24) stops.push([mid, from]);
+        if (y > 300 && y < 432 && Math.abs(x - mid) > 200) stops.push([mid, 414], [x, 414]); // past the father or the friend
+        else stops.push([mid, Math.max(y, front)]);
+        stops.push([x, y]);
+        const first = stops.shift(); player.targetX = first[0]; player.targetY = first[1]; walkPath = stops;
+      }
 
       function findNearestInteractable() {
         let best = null;
@@ -1464,8 +1533,9 @@
             n.dir = dy > 0 ? 'down' : 'up';
           }
           SFX.click();
+          if (QUEST.indexOf(n.id) > questStep) { openDialogue(n.name, [TOO_EARLY[n.id](FIRST[QUEST[questStep]])], n.style); return; }
           visited[n.id] = true;
-          openDialogue(n.name, n.getLines(), n.style, { choices: n.choices, onClose: n.onClose });
+          openDialogue(n.name, n.getLines(), n.style, { choices: n.choices, onClose: function () { questDone(n.id); if (n.onClose) n.onClose(); } });
         } else if (item.type === 'landmark') {
           visited[item.obj.id] = true;
           item.obj.onInteract();
@@ -1550,7 +1620,13 @@
             const dx = player.targetX - player.x;
             const dy = player.targetY - player.y;
             const dist = Math.hypot(dx, dy);
-            if (dist < 10) {
+            const goal = player.pendingInteract, met = goal && goal.type === 'npc' && Math.hypot(player.x - goal.obj.x, player.y - goal.obj.y) < 58;
+            if (met) { // close enough to talk
+              player.targetX = player.targetY = player.pendingInteract = null; walkPath = [];
+              interactWith(goal);
+            } else if (dist < 10 && walkPath.length) {
+              const next = walkPath.shift(); player.targetX = next[0]; player.targetY = next[1];
+            } else if (dist < 10) {
               player.targetX = null;
               player.targetY = null;
               if (player.pendingInteract) {
@@ -1913,9 +1989,9 @@
         ctx.fillStyle = 'rgba(5,40,49,.86)'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - 12, w, 24, 8); ctx.fill();
         ctx.fillStyle = '#fff'; ctx.fillText(text, x, y + 1); ctx.restore();
       }
-      function drawDrop(x, y, time) { // golden drop over anything not visited yet
-        const b = Math.sin(time * .004 + x) * 4;
-        ctx.save(); ctx.translate(x, y + b); ctx.fillStyle = '#E9B13B'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+      function drawDrop(x, y, time, next) { // gold: talk to this person next; small and white: optional
+        const b = Math.sin(time * (next ? .006 : .003) + x) * (next ? 6 : 2.5);
+        ctx.save(); ctx.translate(x, y + b); ctx.scale(next ? 1.25 : .62, next ? 1.25 : .62); ctx.fillStyle = next ? '#E9B13B' : '#fff'; ctx.strokeStyle = next ? '#fff' : 'rgba(5,40,49,.75)'; ctx.lineWidth = next ? 2.5 : 3;
         ctx.beginPath(); ctx.moveTo(0, -14); ctx.bezierCurveTo(6, -5, 9, -1, 9, 4); ctx.arc(0, 4, 9, 0, Math.PI); ctx.bezierCurveTo(-9, -1, -6, -5, 0, -14); ctx.closePath(); ctx.stroke(); ctx.fill();
         ctx.strokeStyle = '#FFF3CF'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 4, 5, Math.PI * .6, Math.PI * .95); ctx.stroke(); ctx.restore();
       }
@@ -2018,7 +2094,7 @@
           k = Math.min(vw / 390, vh / 720); LW = vw / k; LH = vh / k;
           const top = 104 / k, floor = LH - 340 / k; // the question card fills the bottom
           bs = clamp((floor - top) / 330, .6, 1.08); S.floor = floor;
-          S.bx = LW / 2 + 46; S.by = Math.max(top + 158 * bs, (top + floor) / 2 + 6); S.px = LW / 2 - 128; S.py = floor - 4;
+          S.bx = LW / 2 + 46; S.by = Math.max(top + 158 * bs, (top + floor) / 2 + 6); S.home = S.px = LW / 2 - 128; S.py = floor - 4;
           room = null;
         }
         window.addEventListener('resize', function () { if (S.on) layout(); });
@@ -2069,7 +2145,7 @@
           if (S.music) { bgMusic.pause(); musicPlaying = false; updateMusicUI(); }
           tuneOn = S.music || sfxEnabled; playTune(0); // starts inside the tap, so phones allow it
           fade('قبل سنوات...', function () {
-            Object.assign(S, { on: true, busy: false, hp: HP, life: LIFE, round: 0, right: 0, sparks: [], shake: 0, beat: 0, hurt: 0, hit: 0, bannerT: 0, pen: 0, last: 0, fall: 0, stamp: 0, landed: false });
+            Object.assign(S, { on: true, busy: false, hp: HP, life: LIFE, round: 0, right: 0, sparks: [], shake: 0, beat: 0, hurt: 0, hit: 0, bannerT: 0, pen: 0, last: 0, fall: 0, stamp: 0, landed: false, paused: false, asked: 0, joke: null, jokeAt: { friend: Math.random() < .5 ? 2 : 3, gpt: Math.random() < .5 ? 5 : 6 } });
             S.deck = QUESTIONS.map(shuffle); S.at = [0, 0, 0];
             layout(); S.drop = 0; confettiParticles.length = 0;
             document.body.classList.add('boss-on'); bars(); go('intro'); S.t = -1.6;
@@ -2077,7 +2153,7 @@
         }
         function leave(won) {
           if (S.busy) return;
-          S.busy = true; el('quiz').classList.remove('open'); el('b-banner').classList.remove('show');
+          S.busy = true; el('quiz').classList.remove('open', 'notime'); el('joke').classList.remove('show'); el('b-banner').classList.remove('show');
           fade('ونعود إلى اليوم...', function () {
             S.on = false; tune.pause(); document.body.classList.remove('boss-on'); resetJoystick();
             const prof = npcs.find(function (n) { return n.id === 'professor'; });
@@ -2090,15 +2166,50 @@
           });
         }
 
+        /* ---- the jokes ---- */
+        const JOKES = {
+          escape: { look: 'error', top: 'Reality.exe', text: 'Escape failed successfully', ok: 'OK' },
+          friend: { label: 'Cheat from a friend', look: 'poem', top: "Your friend's paper", pic: '🐪', text: 'Your friend wrote a poem about camels', ok: 'Back to the exam' },
+          gpt: { label: 'Ask ChatGPT', look: 'chat', top: 'ChatGPT', rtl: true, typing: true, text: 'أعتذر، ما عندي فكرة\nيمكن الخيار A هو الصح (أرجو ذلك! 🫣)', ok: 'Back to the exam' }
+        };
+        function tell(kind, after) {
+          const j = JOKES[kind], box = el('joke'); S.paused = true;
+          box.innerHTML = '<div class="joke-card ' + j.look + '"><div class="joke-top"></div>' + (j.pic ? '<div class="joke-pic">' + j.pic + '</div>' : '') + '<div class="joke-text"></div><button type="button"></button></div>';
+          box.querySelector('.joke-top').textContent = j.top; box.querySelector('button').textContent = j.ok;
+          const tx = box.querySelector('.joke-text'); if (j.rtl) { tx.dir = 'rtl'; tx.lang = 'ar'; }
+          tx.textContent = j.typing ? '...' : j.text; if (j.typing) setTimeout(function () { tx.textContent = j.text; SFX.click(); }, 1000);
+          box.classList.add('show');
+          SFX.tone(kind === 'escape' ? 392 : 520, .16, 'triangle', .12, 0); SFX.tone(kind === 'escape' ? 262 : 660, .28, 'triangle', .12, .14);
+          box.querySelector('button').addEventListener('click', function () { SFX.click(); box.classList.remove('show'); S.paused = false; if (after) after(); });
+        }
+        function fillQuiz(question, options, pick) {
+          el('quiz-q').textContent = question; const list = el('quiz-list'); list.innerHTML = '';
+          options.forEach(function (a, i) { const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-a'; b.dataset.a = a; b.innerHTML = '<i>' + 'ABCD'[i] + '</i>'; b.appendChild(document.createTextNode(a)); b.addEventListener('click', function () { pick(a, b); }); list.appendChild(b); });
+          el('quiz').classList.add('open');
+        }
+        function chooseFate() { // before the first question
+          go('choice'); el('quiz').classList.add('notime');
+          fillQuiz('The Final Exam blocks your way. What do you do?', ['Face the exam', 'Run Away from Reality'], function (a) {
+            if (S.state !== 'choice') return;
+            el('quiz').classList.remove('open', 'notime'); SFX.click();
+            if (a === 'Face the exam') nextRound(); else { go('run'); SFX.tone(500, .5, 'sawtooth', .05, 0); }
+          });
+        }
+
         function ask() {
           const r = S.round, deck = S.deck[r], q = deck[S.at[r]++ % deck.length];
           S.q = q; S.qT = SECONDS; go('quiz');
-          el('quiz-q').textContent = q[0]; const list = el('quiz-list'); list.innerHTML = '';
-          shuffle(q.slice(1)).forEach(function (a, i) { const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-a'; b.dataset.a = a; b.innerHTML = '<i>' + 'ABCD'[i] + '</i>'; b.appendChild(document.createTextNode(a)); b.addEventListener('click', function () { answer(a); }); list.appendChild(b); });
-          el('quiz').classList.add('open');
+          const options = shuffle(q.slice(1)); S.asked++; S.joke = null;
+          ['friend', 'gpt'].forEach(function (kind) { // one wrong answer turns into a joke, never answer A
+            if (S.asked !== S.jokeAt[kind]) return;
+            const free = [1, 2, 3].filter(function (i) { return options[i] !== q[1]; }), i = free[Math.floor(Math.random() * free.length)];
+            options[i] = JOKES[kind].label; S.joke = kind;
+          });
+          fillQuiz(q[0], options, answer);
         }
-        function answer(a) {
-          if (S.state !== 'quiz') return;
+        function answer(a, b) {
+          if (S.state !== 'quiz' || S.paused) return;
+          if (S.joke && a === JOKES[S.joke].label) { b.disabled = true; tell(S.joke); return; } // no harm done, choose again
           S.ok = a === S.q[1]; go('marked');
           document.querySelectorAll('.quiz-a').forEach(function (b) { if (b.dataset.a === S.q[1]) b.classList.add('right'); else if (b.dataset.a === a) b.classList.add('wrong'); });
           if (S.ok) SFX.sparkle(); else { SFX.tone(180, .3, 'sawtooth', .08, 0); SFX.tone(130, .4, 'sawtooth', .08, .15); }
@@ -2114,10 +2225,14 @@
 
           if (S.state === 'intro') {
             const was = S.drop; S.drop = clamp(S.t / .7, 0, 1); if (was < 1 && S.drop === 1) { S.shake = .5; SFX.noise(.35, .4, 180, 0); SFX.tone(55, .5, 'sine', .3, 0); banner('الاختبار النهائي', 'خصمك القديم عاد', 2); }
-            if (S.t > 3) nextRound();
+            if (S.t > 3) chooseFate();
+          } else if (S.state === 'run') { // off he goes... and back he comes
+            const out = S.home + 90, t = S.t;
+            S.px = t < .7 ? S.home - out * Math.pow(t / .7, 1.6) : (t < 1.5 ? S.home - out : S.home - out * Math.max(0, 1 - (t - 1.5) / .8));
+            if (t > 2.4) { S.px = S.home; go('caught'); tell('escape', nextRound); }
           } else if (S.state === 'round') { if (S.t > 2.1) go('next'); }
           else if (S.state === 'next') { if (S.t > .45) ask(); }
-          else if (S.state === 'quiz') { S.qT -= dt; el('quiz-time').firstElementChild.style.width = Math.max(0, S.qT / SECONDS * 100) + '%'; if (S.qT <= 0) answer(null); }
+          else if (S.state === 'quiz') { if (!S.paused) S.qT -= dt; el('quiz-time').firstElementChild.style.width = Math.max(0, S.qT / SECONDS * 100) + '%'; if (S.qT <= 0) answer(null); }
           else if (S.state === 'marked') { if (S.t > (S.ok ? .9 : 2.6)) { el('quiz').classList.remove('open'); go(S.ok ? 'throw' : 'strike'); SFX.tone(S.ok ? 700 : 240, .15, 'triangle', .1, 0); } }
           else if (S.state === 'throw') { // a right answer: Adnan throws his pencil
             if (S.t > .45 && !S.landed) { S.landed = true; S.hp--; S.hurt = .9; S.shake = .35; bars(); SFX.confettiPop(); }
@@ -2165,7 +2280,8 @@
           shadow(S.px, S.py + 2, 27, 8);
           ctx.save(); ctx.translate(S.px + q * 14 - (S.hit > 0 ? S.hit * 16 : 0), S.py - Math.abs(q) * 12); ctx.scale(1.02, 1.02 + Math.sin(time * .003) * .008);
           if (S.hit > 0) { ctx.rotate(-S.hit * .18); if (Math.floor(time / 90) % 2) ctx.globalAlpha = .45; }
-          ctx.fillStyle = '#0A0B0D'; ctx.beginPath(); ctx.ellipse(-7, -1, 6.5, 4, 0, 0, 7); ctx.ellipse(7, -1, 6.5, 4, 0, 0, 7); ctx.fill();
+          const run = S.state === 'run' && (S.t < .7 || S.t > 1.5) ? Math.sin(time * .035) : 0; if (run) { ctx.rotate(S.t < .7 ? -.16 : .1); ctx.translate(0, -Math.abs(run) * 6); }
+          ctx.fillStyle = '#0A0B0D'; ctx.beginPath(); ctx.ellipse(-7, -1 + run * 6, 6.5, 4, 0, 0, 7); ctx.ellipse(7, -1 - run * 6, 6.5, 4, 0, 0, 7); ctx.fill();
           put(personSprite('student', front ? { pose: S.state === 'faint' ? 'idle' : 'near' } : { view: 'back' }), -CH_W / 2, -CH_H + 7); ctx.restore();
           if (S.state === 'faint') { const z = Math.min(1, S.t / .5); ctx.save(); ctx.translate(S.px + 46, S.py - 66); ctx.scale(z * 1.2, z * 1.2); put(cupS, -20, -20); ctx.restore(); }
           if (S.state === 'strike' && S.t > .36) { // red X over Adnan
@@ -2189,11 +2305,22 @@
           ctx.restore();
         }
 
-        window.addEventListener('keydown', function (e) { const i = 'abcd'.indexOf(e.key.toLowerCase()), n = i >= 0 ? i : '1234'.indexOf(e.key); if (S.on && S.state === 'quiz' && e.key.length === 1 && n >= 0) { const b = document.querySelectorAll('.quiz-a')[n]; if (b) b.click(); } });
+        window.addEventListener('keydown', function (e) { const i = 'abcd'.indexOf(e.key.toLowerCase()), n = i >= 0 ? i : '1234'.indexOf(e.key); if (S.on && !S.paused && (S.state === 'quiz' || S.state === 'choice') && e.key.length === 1 && n >= 0) { const b = document.querySelectorAll('.quiz-a')[n]; if (b) b.click(); } });
         el('b-exit').addEventListener('click', function () { SFX.click(); if (S.state !== 'talk') leave(false); });
 
         return { S: S, loadTune: loadTune, start: start, frame: frame, down: function () { if (dialogueState.active) advanceDialogue(); } };
       })();
+
+      /* When the next person is off the screen, a gold arrow at the edge shows the way */
+      function drawPointer(time, vw, vh) {
+        const n = questPerson(); if (!n || !hallSeen || dialogueState.active) return;
+        const tx = n.x - camera.x, ty = n.y - 60 - camera.y, x = Math.max(32, Math.min(vw - 32, tx)), y = Math.max(140, Math.min(vh - 190, ty));
+        if (Math.abs(tx - x) < 26 && Math.abs(ty - y) < 70) return;
+        const p = Math.sin(time * .007) * 3;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(ty - y, tx - x)); ctx.translate(p, 0);
+        ctx.fillStyle = '#E9B13B'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(-10, -15); ctx.lineTo(-4, 0); ctx.lineTo(-10, 15); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
+      }
 
       /* The mysterious man leaves for good: a tip of the hat, a puff of smoke, and his song */
       let vanish = null;
@@ -2245,10 +2372,12 @@
             .sort(function (a, b) { return a.y - b.y; }).forEach(function (e) { e.draw(time); });
           if (vanish) drawVanish(time);
           drawBeams(time);
-          npcs.forEach(function (n) { if (!visited[n.id]) drawDrop(n.x, n.y - 122, time); });
+          npcs.forEach(function (n) { if (!visited[n.id] && QUEST.indexOf(n.id) < 0) drawDrop(n.x, n.y - 124, time); });
           landmarks.forEach(function (l, i) { if (!visited[l.id]) drawDrop(l.x, l.y - [86, 160, 98][i], time); });
           npcs.concat(landmarks).forEach(function (n) { if (Math.hypot(player.x - n.x, player.y - n.y - 20) > 62) drawTag(n.x, n.y + 36, n.name); });
+          const target = questPerson(); if (target) drawDrop(target.x, target.y - 126, time, true);
           ctx.restore();
+          drawPointer(time, vw, vh);
         }
         updateAndDrawConfetti();
         requestAnimationFrame(render);
