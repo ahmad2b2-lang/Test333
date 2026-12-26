@@ -111,7 +111,7 @@ function render(j){
       ${d30.length?`<div class="bars">${d30.map(d=>`<div class="bar"><span class="d">${dayStr(d.day).slice(5)}</span><span class="t"><i style="width:${Math.max(2,Number(d.usd)/maxU*100)}%"></i></span><span class="c">${usd(Number(d.usd))}</span></div>`).join('')}</div>`
         :`<div class="empty">No AI use recorded yet.</div>`}
     </div>
-    <p class="note">These are estimates from the tokens each request used, priced at Claude Opus 5.5 rates (input $4, output $20, cache write $5, cache read $0.20 per million tokens). Cost tracking started on 11 Dec 2026; earlier use is not included. Your real bill is on your Anthropic API account and may differ slightly. Days run on Riyadh time.</p>`;
+    <p class="note">These are estimates from the tokens each request used, priced at Claude Sonnet 5.6 rates (input $2, output $10, cache write $2.50, cache read $0.10 per million tokens). Days up to 26 Dec 2026 are priced at the earlier Claude Opus 5.5 rates, which were double. Cost tracking started on 11 Dec 2026; earlier use is not included. Your real bill is on your Anthropic API account and may differ slightly. Days run on Riyadh time.</p>`;
   $('lock').onclick=()=>{PIN='';lockScreen();};
 }
 lockScreen();

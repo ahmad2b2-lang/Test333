@@ -1,10 +1,10 @@
 // Learning Companion: "vibe coding" for the Code playground. The learner describes what they want;
-// Claude writes or changes the program. Uses Opus 5.5 with its own daily limit
+// Claude writes or changes the program. Uses Sonnet 5.6 with its own daily limit
 // and the shared family-wide cap. Streams NDJSON: {"t":"text"} chunks, {"done":true,"u":{...}} at the end, {"e":"code"} on errors.
 import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
-const MODEL = "claude-opus-5-5";
+const MODEL = "claude-sonnet-5-6";
 const VIBE_LIMIT = 30;          // playground AI requests per user per day
 const FAMILY_LIMIT = 300;       // must match st-tutor
 const MAX_CODE = 60_000;

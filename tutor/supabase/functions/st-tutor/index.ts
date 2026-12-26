@@ -8,7 +8,7 @@
 import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
-const MODEL = "claude-opus-5-5";
+const MODEL = "claude-sonnet-5-6";
 const MSG_LIMIT = 100;          // tutor messages per user per day
 const PHOTO_LIMIT = 20;         // photos per user per day
 const HISTORY = 24;             // earlier messages the app may send with each request (fewer = cheaper)
