@@ -1175,7 +1175,7 @@
           dir: 'up',
           style: 'mystery',
           getLines: () => ['مبروك وعقبال نفرح بزواجك'],
-          onClose: () => playDreamSong()
+          onClose: () => openDialogue(graduateName, ['اه، ليتني ما كلمتك'], 'player', { onClose: vanishMystery })
         }
       ];
 
@@ -2195,6 +2195,30 @@
         return { S: S, loadTune: loadTune, start: start, frame: frame, down: function () { if (dialogueState.active) advanceDialogue(); } };
       })();
 
+      /* The mysterious man leaves for good: a tip of the hat, a puff of smoke, and his song */
+      let vanish = null;
+      function vanishMystery() {
+        const i = npcs.findIndex(function (n) { return n.id === 'mystery'; });
+        if (i >= 0) {
+          vanish = { who: npcs.splice(i, 1)[0], t: performance.now(), puffs: [] };
+          for (let k = 0; k < 26; k++) vanish.puffs.push({ a: Math.random() * 6.28, d: 14 + Math.random() * 46, h: Math.random() * 105, r: 11 + Math.random() * 17, late: Math.random() * .28, dark: k % 3 === 0 });
+          SFX.noise(.5, .3, 420, 0); SFX.tone(210, .35, 'sine', .1, 0); SFX.tone(90, .5, 'sine', .14, .05);
+        }
+        playDreamSong();
+      }
+      function drawVanish(time) {
+        const v = vanish, t = Math.max(0, (time - v.t) / 1000);
+        if (t > 1.8) { vanish = null; return; }
+        if (t < .4) { ctx.save(); ctx.globalAlpha = 1 - t / .4; drawPerson(v.who, time); ctx.restore(); }
+        v.puffs.forEach(function (p) {
+          const q = (t - p.late) / 1.4; if (q <= 0 || q >= 1) return;
+          const e = 1 - Math.pow(1 - q, 3);
+          ctx.globalAlpha = (1 - q) * .85; ctx.fillStyle = p.dark ? '#4B525C' : '#C9CFD6';
+          ctx.beginPath(); ctx.arc(v.who.x + Math.cos(p.a) * p.d * e, v.who.y + 4 - p.h * .85 + Math.sin(p.a) * p.d * .4 * e - q * 34, p.r * (.45 + e * .9), 0, 7); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+
       /* ================= MAIN RENDER LOOP ================= */
       function resizeCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2219,6 +2243,7 @@
           ripples.forEach(function (rp) { ctx.strokeStyle = 'rgba(255,255,255,' + Math.max(0, rp.alpha).toFixed(2) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.r, rp.r * .6, 0, 0, 7); ctx.stroke(); });
           scenery.concat(npcs.concat([player]).map(function (c) { return { y: c.y + 12, draw: function (t) { drawPerson(c, t); } }; }))
             .sort(function (a, b) { return a.y - b.y; }).forEach(function (e) { e.draw(time); });
+          if (vanish) drawVanish(time);
           drawBeams(time);
           npcs.forEach(function (n) { if (!visited[n.id]) drawDrop(n.x, n.y - 122, time); });
           landmarks.forEach(function (l, i) { if (!visited[l.id]) drawDrop(l.x, l.y - [86, 160, 98][i], time); });
