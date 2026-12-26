@@ -195,6 +195,34 @@
     .quiz-a.wrong { background: #b3243b; color: #fff; box-shadow: none; }
     #b-banner { top: 60%; } #b-banner.low { top: 64%; }
 
+    /* ================= ENDING CREDITS ================= */
+    #credits { position: fixed; inset: 0; z-index: 560; display: none; background: linear-gradient(#04161d, #0a3440 55%, #7a3b34 125%); color: #f6ecd6; opacity: 0; transition: opacity .8s ease; }
+    #credits.on { display: block; } #credits.show { opacity: 1; }
+    #credits-roll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(transparent, #000 13%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 13%, #000 88%, transparent); }
+    #credits-roll::-webkit-scrollbar { display: none; }
+    .roll { max-width: 460px; margin: 0 auto; padding: 82vh 24px 0; text-align: center; }
+    .roll h2 { font-size: clamp(27px, 8vw, 36px); line-height: 1.5; color: #ffd67a; text-wrap: balance; }
+    .roll h3 { margin: 88px 0 20px; font-size: 21px; color: #ffd67a; }
+    .roll p { font-size: 18px; line-height: 1.95; text-wrap: balance; }
+    .roll .lead { margin-top: 18px; }
+    .roll figure { margin: 60px auto 0; width: min(100%, 330px); }
+    .roll .photo { padding: 9px 9px 11px; background: #fffaf0; border-radius: 5px; box-shadow: 0 14px 34px rgba(0, 0, 0, .45); transform: rotate(-2.2deg); }
+    .roll figure:nth-of-type(even) .photo { transform: rotate(2.2deg); }
+    .roll .photo svg { width: 100%; height: auto; border-radius: 2px; }
+    .roll .photo b { display: block; margin-top: 8px; font-size: 15px; font-weight: 600; color: #41301f; }
+    .roll figcaption { margin-top: 20px; font-size: 18px; line-height: 1.9; text-wrap: balance; }
+    .roll dl { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 18px; font-size: 17px; line-height: 1.5; }
+    .roll dt { text-align: left; color: #b9d2d0; } .roll dd { text-align: right; font-weight: 700; }
+    .roll .last { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; min-height: 100dvh; padding: 70px 0 90px; }
+    .roll .last .photo { width: min(100%, 360px); margin-bottom: 30px; transform: none; }
+    .roll .last p { margin-top: 12px; }
+    #credits-back { margin-top: 30px; height: 54px; padding: 0 30px; border-radius: 16px; background: #e9b13b; color: #06262f; font-weight: 700; font-size: 17px; }
+    #credits-skip { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top) + 12px); left: 14px; height: 44px; padding: 0 18px; border-radius: 13px; background: rgba(4, 22, 29, .78); color: #fff; font-size: 14px; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+
+    /* The boss teases */
+    #taunt { display: none; position: fixed; z-index: 112; padding: 10px 13px; border-radius: 14px 14px 4px 14px; background: #fff; color: #2a2330; font-size: 14px; line-height: 1.35; font-weight: 700; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); direction: ltr; text-align: left; pointer-events: none; }
+    .boss-on #taunt.show { display: block; animation: jokeIn .3s cubic-bezier(.3, 1.5, .5, 1); }
+
     #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 650; pointer-events: none !important; }
     #flash-overlay { position: fixed; inset: 0; z-index: 660; background: #fff; opacity: 0; pointer-events: none !important; transition: opacity .45s ease-out; }
     #flash-overlay.flash { opacity: .92; transition: none; }
@@ -297,7 +325,11 @@
   <div id="b-banner" aria-live="polite"><b></b><small></small></div>
   <div id="quiz" role="dialog" aria-label="Question" lang="en" dir="ltr"><div id="quiz-time"><i></i></div><div id="quiz-q"></div><div id="quiz-list"></div></div>
   <div id="joke" role="dialog" aria-live="polite" lang="en" dir="ltr"></div>
+  <div id="taunt" aria-live="polite"></div>
   <div id="fade"></div>
+
+  <!-- 10. ENDING CREDITS -->
+  <div id="credits" role="dialog" aria-label="شارة النهاية"><button id="credits-skip" type="button">تخطي</button><div id="credits-roll"></div></div>
 
   <canvas id="confetti-canvas"></canvas>
   <div id="flash-overlay"></div>
@@ -725,7 +757,102 @@
         function coffeeCup() { return '<path d="M14 18H46L42 52H18Z" fill="#fff"/><path d="M15 26H45L43 42H17Z" fill="#0F7E8E"/><rect x="11" y="12" width="38" height="8" rx="3" fill="#5A3A22"/><path d="M30 29q5 6 0 10-5-4 0-10z" fill="#E9B13B"/>'; }
         function pencil() { return '<path d="M4 10L18 4V16Z" fill="#F0D9B0"/><path d="M4 10L9 8V12Z" fill="#222"/><rect x="18" y="4" width="46" height="12" fill="#E9B13B"/><rect x="18" y="8" width="46" height="4" fill="#C98F22"/><rect x="64" y="4" width="5" height="12" fill="#B9BFC9"/><rect x="69" y="4" width="8" height="12" rx="3" fill="#F06A8F"/>'; }
 
-        return { bossPaper: bossPaper, redPen: redPen, coffeeCup: coffeeCup, pencil: pencil, person: person, guest: guest, palm: palm, podium: podium, table: table, arch: arch, camera: camera, field: field, pumpBase: pumpBase, pumpBeam: pumpBeam, wrap: wrap, cardScene: cardScene, sadu: sadu };
+        /* ---- photo album for the ending credits ---- */
+        const MATES = {
+          a: { skin: '#C98F60', shade: '#A26C41', beard: '#2B1D16', beardType: 'short', hair: '#1D1510' },
+          b: { skin: '#E3B283', shade: '#C48A5B', beard: '#2B1D16', beardType: 'clean', hair: '#3A2618', glasses: true },
+          c: { skin: '#D6A47A', shade: '#B17E55', beard: '#2B1D16', beardType: 'none', hair: '#241812', curly: true },
+          adnan: { skin: '#D9A172', shade: '#B97C4E', beard: '#2B1D16', beardType: 'clean', hair: '#241812' }
+        };
+        function mate(id, o) { // a student without the shemagh: shirt, coat, sports or field clothes
+          const u = 'm' + (uid++) + '_', q = MATES[id], top = o.top || '#4E7FA8', p = { skin: q.skin, shade: q.shade, beard: q.beard, beardType: q.beardType, robe: null, sleeve: top, sleeveL: o.light || '#8FB4D0', cuff: o.cuff || top };
+          let s = defs(u);
+          if (o.legs !== false) s += '<path d="M37 126L39 155H57L60 134 63 155H81L83 126Z" fill="' + (o.pants || '#2C3B57') + '"/><ellipse cx="47" cy="157" rx="11" ry="5" fill="' + (o.shoes || '#0A0B0D') + '"/><ellipse cx="73" cy="157" rx="11" ry="5" fill="' + (o.shoes || '#0A0B0D') + '"/>';
+          s += '<path d="M43 79C34 81 31 90 30 102L32 ' + (o.coat ? 146 : 130) + 'Q60 ' + (o.coat ? 151 : 136) + ' 88 ' + (o.coat ? 146 : 130) + 'L90 102C89 90 86 81 77 79Z" fill="' + top + '"/>';
+          if (o.coat) s += '<path d="M52 79L60 104 68 79Z" fill="' + (o.shirt || '#4E7FA8') + '"/><path d="M52 79L46 90 60 112 74 90 68 79" fill="none" stroke="#B9C7C6" stroke-width="2"/><path d="M60 112V148M38 122h13M69 122h13" stroke="#B9C7C6" stroke-width="2"/>';
+          if (o.vest) s += '<path d="M44 79L40 132Q60 137 80 132L76 79 66 79 60 96 54 79Z" fill="#F08A2C"/><path d="M41 112Q60 118 79 112M40.500 122Q60 128 79.500 122" stroke="#F6F3C8" stroke-width="4" fill="none"/>';
+          if (o.stripe) s += '<path d="M31 100Q60 107 89 100" stroke="' + o.stripe + '" stroke-width="5" fill="none"/>';
+          const ps = o.arms || ['down', 'down'];
+          s += (o.behind || '') + arm('mate', p, u, ps[0]) + mirror(arm('mate', p, u, ps[1]));
+          let h = '<circle cx="40.500" cy="59" r="4" fill="' + q.skin + '"/><circle cx="79.500" cy="59" r="4" fill="' + q.skin + '"/>' + face('mate', p, o.look || 0, o.blink);
+          if (!o.hat) {
+            h += '<path d="M38.500 56C35 32 46 23 60 23S85 32 81.500 56C79 47 74 42 66 44 58 39 50 45 45 44 41 47 38.500 56Z" fill="' + q.hair + '"/>';
+            if (q.curly) h += [[42, 38], [47, 29], [56, 24], [66, 24], [75, 30], [79, 39]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="7" fill="' + q.hair + '"/>'; }).join('');
+          } else h += '<path d="M37 43C36 24 46 15 60 15S84 24 83 43Z" fill="' + o.hat + '"/><path d="M53 16Q60 12 67 16L66 38H54Z" fill="#fff" opacity=".3"/><path d="M29 44C36 38 48 37 60 37S84 38 91 44C86 49 74 47 60 47S34 49 29 44Z" fill="' + o.hat + '"/><path d="M29 44C36 38 48 37 60 37S84 38 91 44" stroke="#fff" stroke-width="1.500" opacity=".5" fill="none"/>';
+          if (o.band) h += '<path d="M39 43Q60 33 81 43L80.500 50Q60 40 39.500 50Z" fill="url(#' + u + 'ck)"/>';
+          if (q.glasses && !o.goggles) h += '<g fill="#fff" fill-opacity=".2" stroke="#2B1D16" stroke-width="1.900"><circle cx="' + (51.6 + (o.look || 0) * 3.4) + '" cy="56" r="7"/><circle cx="' + (68.4 + (o.look || 0) * 3.4) + '" cy="56" r="7"/></g>';
+          if (o.goggles) h += goggles(o.look || 0);
+          return s + (o.tilt ? '<g transform="rotate(' + o.tilt + ' 60 80)">' + h + '</g>' : h) + (o.front || '');
+        }
+        function goggles(l) { const d = l * 3.4; return '<path d="M39 54H81" stroke="#2A2F33" stroke-width="3"/><rect x="' + (42 + d) + '" y="47" width="36" height="17" rx="8" fill="#BFE9EF" fill-opacity=".55" stroke="#2A8593" stroke-width="2.600"/><path d="M' + (48 + d) + ' 59l5-8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'; }
+        function at(x, y, k, inner, rot) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')' + (rot ? ' rotate(' + rot + ' 60 150)' : '') + '">' + inner + '</g>'; }
+        function student(o) { return person('student', o || {}); }
+        function openBook(x, y, k) { return at(x, y, k, '<path d="M0 0Q-18-9-38-2V12Q-18 5 0 14Q18 5 38 12V-2Q18-9 0 0Z" fill="#8E1A2E"/><path d="M0-2Q-17-11-35-5V8Q-17 2 0 11Q17 2 35 8V-5Q17-11 0-2Z" fill="#FFF8E8"/><path d="M0-2V11M-29-1Q-17-5-6 1M-29 3Q-17-1-6 5M29-1Q17-5 6 1M29 3Q17-1 6 5" stroke="#B9AF97" stroke-width="1.400" fill="none"/>'); }
+        function pile(x, y, n, w) { let s = ''; const c = ['#B3243B', '#0F6673', '#E9B13B', '#2F7447', '#5B4A8A', '#D6995C']; for (let i = 0; i < n; i++) { const o = (i * 7) % 5 - 2; s += '<rect x="' + (x + o) + '" y="' + (y - (i + 1) * 9) + '" width="' + w + '" height="8.500" rx="1.500" fill="' + c[(i + n) % 6] + '"/><rect x="' + (x + o + 5) + '" y="' + (y - (i + 1) * 9) + '" width="4" height="8.500" fill="#fff" opacity=".5"/>'; } return s; }
+        function wallClock(x, y, r, h, m) { const a = function (t, l) { return 'M' + x + ' ' + y + 'l' + Math.sin(t) * l + ' ' + (-Math.cos(t) * l); }; return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" stroke="#2A2F33" stroke-width="3"/><path d="' + a(h * Math.PI / 6 + m * Math.PI / 360, r * .5) + a(m * Math.PI / 30, r * .75) + '" stroke="#2A2F33" stroke-width="2.200" stroke-linecap="round"/>'; }
+        function mug(x, y) { return '<path d="M' + x + ' ' + (y - 14) + 'h13v11q0 3-3 3h-7q-3 0-3-3z" fill="#fff"/><path d="M' + (x + 13) + ' ' + (y - 11) + 'q6 0 5 4t-5 3" stroke="#fff" stroke-width="2.200" fill="none"/><path d="M' + (x + 3) + ' ' + (y - 18) + 'q3-3 0-6t0-6M' + (x + 9) + ' ' + (y - 18) + 'q3-3 0-6t0-6" stroke="#fff" stroke-width="1.600" fill="none" opacity=".6"/>'; }
+
+        const ALBUM = {
+          library: function () {
+            let s = '<rect width="320" height="200" fill="#5A3A22"/>'; const c = ['#B3243B', '#0F6673', '#E9B13B', '#2F7447', '#D6995C', '#F0E4C8', '#5B4A8A'];
+            for (let r = 0; r < 3; r++) { s += '<rect x="0" y="' + (6 + r * 52) + '" width="320" height="46" fill="#3B2414"/>'; for (let x = 4, i = 0; x < 314; i++) { const w = 7 + (i * 5 + r * 3) % 6, h = 30 + (i * 11 + r * 7) % 14; if ((i + r * 4) % 13 !== 6) s += '<rect x="' + x + '" y="' + (52 + r * 52 - h) + '" width="' + (w - 1) + '" height="' + h + '" fill="' + c[(i * 3 + r) % 7] + '"/>'; x += w; } }
+            s += '<rect width="320" height="200" fill="#1A0F1E" opacity=".34"/><path d="M160-6L60 200H260Z" fill="#FFDF9A" opacity=".2"/><path d="M160 0v14" stroke="#1C2226" stroke-width="3"/><path d="M138 30Q140 12 160 12T182 30Z" fill="#0F6673"/><ellipse cx="160" cy="30" rx="22" ry="4" fill="#FFE9A6"/>';
+            s += at(97, 44, 1.05, student({ blink: true })) + '<rect x="0" y="158" width="320" height="42" fill="#8A5A2F"/><rect x="0" y="158" width="320" height="5" fill="#C58A4C"/>';
+            return s + pile(34, 160, 6, 50) + pile(238, 160, 4, 54) + openBook(160, 160, 1.15) + mug(98, 172);
+          },
+          lab: function () {
+            let s = '<rect width="320" height="200" fill="#DCEBE8"/><rect y="0" width="320" height="16" fill="#C3D6D2"/><rect x="14" y="58" width="292" height="6" fill="#9DB7B2"/>';
+            [[26, '#F08452'], [52, '#0F7E8E'], [80, '#E9B13B'], [232, '#2F7447'], [260, '#B3243B'], [286, '#5B4A8A']].forEach(function (f) { s += '<path d="M' + (f[0] - 3) + ' 34h6v9l8 13q1 2-2 2h-18q-3 0-2-2l8-13z" fill="#fff"/><path d="M' + (f[0] - 7) + ' 50h14l4 6q1 2-2 2h-18q-3 0-2-2z" fill="' + f[1] + '"/>'; });
+            const coat = { coat: true, top: '#FFFFFF', light: '#E3ECEA', cuff: '#B9C7C6', legs: false, goggles: true };
+            s += at(10, 54, .86, mate('a', Object.assign({ shirt: '#B3243B', look: 1, arms: ['down', 'chest'] }, coat))) + at(208, 54, .86, mate('b', Object.assign({ shirt: '#2F7447', look: -1, arms: ['chest', 'up'] }, coat)));
+            s += at(106, 46, .92, student({}) + goggles(0) + '<circle cx="48" cy="109" r="6.400" fill="#6FC7D1"/><circle cx="72" cy="109" r="6.400" fill="#6FC7D1"/>');
+            s += '<rect y="156" width="320" height="44" fill="#0F6673"/><rect y="156" width="320" height="6" fill="#0A3F4A"/>';
+            s += '<rect x="150" y="128" width="20" height="30" rx="3" fill="#C9A06A"/><path d="M150 135h20M150 143h20M150 150h20" stroke="#8B6038" stroke-width="2"/>'; // core sample
+            s += '<g transform="translate(-68 0)"><path d="M150 126h20v8l13 21q2 4-3 4h-40q-5 0-3-4l13-21z" fill="#fff" opacity=".9"/><path d="M143 145h34l6 10q2 4-3 4h-40q-5 0-3-4z" fill="#46B978"/><circle cx="153" cy="150" r="2.500" fill="#fff"/><circle cx="166" cy="148" r="3" fill="#fff"/><g fill="#8FD9AE" opacity=".8"><circle cx="156" cy="116" r="7"/><circle cx="166" cy="106" r="9"/><circle cx="154" cy="96" r="6"/></g></g>';
+            return s + '<rect x="206" y="136" width="8" height="24" rx="3" fill="#fff"/><rect x="206" y="146" width="8" height="14" rx="3" fill="#F08452"/><rect x="220" y="132" width="8" height="28" rx="3" fill="#fff"/><rect x="220" y="140" width="8" height="20" rx="3" fill="#0F7E8E"/>';
+          },
+          exam: function () {
+            let s = '<rect width="320" height="200" fill="#E9E3D6"/><rect y="104" width="320" height="96" fill="#C9BFAA"/>' + wallClock(258, 32, 18, 9, 55) + '<rect x="40" y="16" width="120" height="44" rx="3" fill="#17352F" stroke="#8A5A2F" stroke-width="4"/><path d="M58 32h60M58 42h84" stroke="#fff" opacity=".6" stroke-width="2.500"/>';
+            const desk = function (x, y, k) { return at(x, y, k, '<rect x="-46" y="0" width="92" height="9" rx="2" fill="#A8713C"/><rect x="-40" y="9" width="6" height="42" fill="#5E3A1C"/><rect x="34" y="9" width="6" height="42" fill="#5E3A1C"/><path d="M-18-5l30-3 6 9h-34z" fill="#fff"/>'); };
+            [[48, 'c'], [272, 'a']].forEach(function (m, i) { s += at(m[0] - 30, 58, .5, mate(m[1], { top: ['#5B4A8A', '#B96A48'][i], light: '#fff3', legs: false, blink: true, arms: ['down', 'chest'] })) + desk(m[0], 116, .62); });
+            s += at(97, 60, 1.02, student({})) + '<path d="M196 92q7 10 0 15-7-5 0-15z" fill="#6FC7D1"/><path d="M127 84q5 7 0 11-5-4 0-11z" fill="#6FC7D1"/>';
+            s += '<rect x="86" y="166" width="148" height="12" rx="3" fill="#A8713C"/><rect x="94" y="177" width="132" height="30" fill="#8A5A2F"/><path d="M134 158l48-2 8 11h-62z" fill="#fff"/><path d="M142 161h30M140 164h38" stroke="#8FA0C8" stroke-width="1.500"/><path d="M196 162l20-7" stroke="#E9B13B" stroke-width="4" stroke-linecap="round"/>';
+            return s;
+          },
+          tennis: function () {
+            const racket = function (x, y, r) { return at(x, y, 1, '<path d="M0 0V-16" stroke="#2A2F33" stroke-width="5" stroke-linecap="round"/><ellipse cy="-33" rx="14" ry="18" fill="#fff" fill-opacity=".35" stroke="#E9B13B" stroke-width="3.500"/><path d="M-9-44V-22M-3-50V-16M3-50V-16M9-44V-22M-13-38H13M-14-31H14M-12-24H12" stroke="#fff" stroke-width="1"/>').replace('scale(1)', 'scale(1) rotate(' + r + ')'); };
+            let s = '<rect width="320" height="200" fill="#8FD0DC"/><circle cx="276" cy="30" r="17" fill="#FFF0C2"/><g fill="#fff" opacity=".8"><rect x="30" y="24" width="60" height="9" rx="4.500"/><rect x="50" y="17" width="34" height="9" rx="4.500"/><rect x="180" y="40" width="50" height="8" rx="4"/></g>';
+            s += '<g transform="translate(6 38) scale(.5)">' + palm() + '</g><g transform="translate(264 34) scale(.54)">' + palm() + '</g><rect y="92" width="320" height="16" fill="#2F7447"/><path d="M0 92h320M0 100h320" stroke="#24583A" stroke-width="1.500"/><rect y="108" width="320" height="92" fill="#C0603C"/><path d="M20 122H300L320 186H0Z" fill="#2B7A8C"/><path d="M20 122H300L320 186H0ZM160 122V186" fill="none" stroke="#fff" stroke-width="2.500"/>';
+            s += at(224, 60, .58, mate('c', { top: '#F6EBD6', light: '#fff', pants: '#fff', shoes: '#fff', look: -1, arms: ['up', 'down'] })) + racket(230, 88, -28);
+            s += at(182, 78, .66, mate('a', { top: '#E9B13B', light: '#FBE09A', pants: '#2C3B57', shoes: '#fff', look: -1, arms: ['up', 'down'] })) + racket(184, 104, -20);
+            s += '<path d="M150 104V190M170 104V190" stroke="#fff" stroke-width="0"/><rect x="157" y="112" width="5" height="82" rx="2" fill="#2A2F33"/><path d="M160 116l-26 8v66l26 4z" fill="#fff" opacity=".28"/><path d="M160 116l-26 8" stroke="#fff" stroke-width="4"/><path d="M160 130l-26 6M160 144l-26 5M160 158l-26 4M160 172l-26 3M150 119v72M142 122v68" stroke="#fff" stroke-width="1" opacity=".8"/>';
+            s += at(24, 62, .84, mate('adnan', { top: '#0F6673', light: '#2B8593', cuff: '#E9B13B', pants: '#fff', shoes: '#fff', stripe: '#E9B13B', band: true, look: 1, arms: ['down', 'up'] })) + racket(120, 98, 30);
+            return s + '<path d="M150 58Q166 44 190 48" stroke="#fff" stroke-width="2" stroke-dasharray="3 5" fill="none"/><circle cx="146" cy="62" r="6.500" fill="#D8F04A"/><path d="M141 59q5 3 4 9" stroke="#fff" stroke-width="1.300" fill="none"/>';
+          },
+          lecture: function () {
+            let s = '<rect width="320" height="200" fill="#CFE0DA"/><rect x="92" y="14" width="214" height="92" rx="4" fill="#17352F" stroke="#8A5A2F" stroke-width="6"/><path d="M196 88V34M196 88H288M200 84Q226 78 240 56T284 38" stroke="#fff" stroke-width="2.500" fill="none" opacity=".85"/><path d="M112 34h54M112 46h40M112 58h60M112 70h30" stroke="#fff" stroke-width="2.500" opacity=".55"/>' + wallClock(40, 32, 18, 8, 5);
+            s += at(18, 50, .62, person('professor', { pose: 'near', look: 1 })) + '<rect y="146" width="320" height="54" fill="#B5C9C2"/>';
+            s += at(214, 72, .78, mate('b', { top: '#4E7FA8', legs: false, look: -1, arms: ['down', 'chest'] })) + '<path d="M196 182h124v18H196z" fill="#8A5A2F"/><path d="M196 178h124v6H196z" fill="#C58A4C"/>';
+            s += '<g transform="translate(92 88) rotate(17 60 150)"><g transform="scale(.98)">' + student({ blink: true }) + '</g></g><path d="M62 178h142v22H62z" fill="#8A5A2F"/><path d="M62 172h142v7H62z" fill="#C58A4C"/>' + openBook(112, 172, .8) + mug(72, 172);
+            return s + '<g fill="none" stroke="#FFE08A" stroke-linecap="round" stroke-linejoin="round"><path d="M206 84h11l-11 13h11" stroke-width="4"/><path d="M222 62h9l-9 11h9" stroke-width="3.400"/><path d="M236 44h7l-7 9h7" stroke-width="3"/></g>';
+          },
+          field: function () {
+            let s = '<g transform="translate(-240 -20) scale(1)">' + field(false) + '</g><path d="M0 170Q90 150 190 166T320 160V200H0Z" fill="#D6995C"/><path d="M0 184Q120 168 320 182V200H0Z" fill="#B96A48"/><g transform="translate(262 118) scale(.95)">' + pumpBase() + '<g transform="rotate(-10)">' + pumpBeam() + '</g></g>';
+            s += at(30, 62, .82, mate('c', { top: '#E6E1D2', light: '#fff', vest: true, hat: '#F4F1EA', look: 1, arms: ['down', 'down'] }));
+            return s + at(108, 52, .92, mate('adnan', { top: '#4E7FA8', light: '#8FB4D0', vest: true, hat: '#E9B13B', look: 0, arms: ['chest', 'up'] })) + '<path d="M136 146l34 5-3 18-34-5z" fill="#F6EBD6"/><path d="M141 153l22 3M140 158l18 3" stroke="#8FA0C8" stroke-width="2"/>';
+          },
+          project: function () {
+            let s = '<rect width="320" height="200" fill="#171B3A"/><rect x="24" y="18" width="78" height="74" rx="4" fill="#2C3A78" stroke="#0C0F26" stroke-width="5"/><path d="M80 32A13 13 0 1 0 86 52 11 11 0 0 1 80 32Z" fill="#F4EBD0"/><path d="M63 18V92M24 55H102" stroke="#0C0F26" stroke-width="4"/><g fill="#fff"><circle cx="40" cy="34" r="1.500"/><circle cx="48" cy="72" r="1.300"/><circle cx="92" cy="74" r="1.500"/></g>' + wallClock(284, 36, 18, 3, 0);
+            [[214, 24, -5, '#F6EBD6'], [236, 50, 6, '#E9B13B'], [206, 62, 3, '#8FD9AE']].forEach(function (n) { s += '<g transform="translate(' + n[0] + ' ' + n[1] + ') rotate(' + n[2] + ')"><rect width="24" height="22" fill="' + n[3] + '"/><path d="M4 7h15M4 12h11" stroke="#2A2F33" stroke-width="1.500"/></g>'; });
+            s += '<circle cx="158" cy="128" r="92" fill="#6FC7D1" opacity=".16"/>' + at(98, 46, 1.02, student({})) + '<path d="M141 112q6 4 12 1M167 113q6 3 12-1" stroke="#8A5A3A" stroke-width="2.200" fill="none" stroke-linecap="round" opacity=".75"/>';
+            s += '<rect y="162" width="320" height="38" fill="#4A2F1A"/><rect y="162" width="320" height="5" fill="#7B5230"/><path d="M122 122h74l6 40h-86z" fill="#2A2F33"/><circle cx="159" cy="142" r="6" fill="#E9B13B"/><path d="M108 162h102l4 6H104z" fill="#8D949E"/>';
+            for (let i = 0; i < 6; i++) s += '<g transform="translate(' + (232 + (i < 3 ? i * 21 : (i < 5 ? 10 + (i - 3) * 21 : 21))) + ' ' + (140 - (i < 3 ? 0 : (i < 5 ? 21 : 42))) + ') scale(.4)">' + coffeeCup() + '</g>';
+            return s + pile(26, 164, 5, 58) + '<g transform="translate(84 170) rotate(-14)"><rect width="22" height="16" fill="#fff"/></g>';
+          }
+        };
+        function memory(id) { return wrap('0 0 320 200', ALBUM[id](), 'preserveAspectRatio="xMidYMid slice"'); }
+
+        return { memory: memory, bossPaper: bossPaper, redPen: redPen, coffeeCup: coffeeCup, pencil: pencil, person: person, guest: guest, palm: palm, podium: podium, table: table, arch: arch, camera: camera, field: field, pumpBase: pumpBase, pumpBeam: pumpBeam, wrap: wrap, cardScene: cardScene, sadu: sadu };
       })();
 
       /* ================= SAFE WEB AUDIO SFX ENGINE ================= */
@@ -1190,7 +1317,7 @@
           getLines: () => ['مبروك يا ' + graduateName + '!\nتحب نسترجع أيامنا القديمة؟'],
           choices: [
             { label: 'نعم', go: () => { questDone('professor'); BOSS.start(); } },
-            { label: 'لا', go: () => { questDone('professor'); openDialogue(PROF_NAME, ['معك حق، خلنا نحتفل اليوم'], 'professor'); } }
+            { label: 'لا', go: () => { questDone('professor'); openDialogue(PROF_NAME, ['معك حق، خلنا نحتفل اليوم'], 'professor', { onClose: rollCredits }); } }
           ]
         },
         {
@@ -1372,7 +1499,7 @@
           if (dialogueState.active) {
             e.preventDefault();
             advanceDialogue();
-          } else if (!BOSS.S.on && !BOSS.S.busy && victoryModal && !victoryModal.classList.contains('open') && gameStarted) {
+          } else if (!BOSS.S.on && !BOSS.S.busy && !creditsOn && victoryModal && !victoryModal.classList.contains('open') && gameStarted) {
             e.preventDefault();
             triggerNearestInteraction();
           }
@@ -1601,7 +1728,7 @@
         // Player Movement
         let vx = 0;
         let vy = 0;
-        const canMove = gameStarted && !BOSS.S.on && !BOSS.S.busy && !dialogueState.active && !(victoryModal && victoryModal.classList.contains('open'));
+        const canMove = gameStarted && !BOSS.S.on && !BOSS.S.busy && !creditsOn && !dialogueState.active && !(victoryModal && victoryModal.classList.contains('open'));
 
         if (canMove) {
           if (keys['arrowleft'] || keys['a']) vx -= 1;
@@ -2153,7 +2280,7 @@
         }
         function leave(won) {
           if (S.busy) return;
-          S.busy = true; el('quiz').classList.remove('open', 'notime'); el('joke').classList.remove('show'); el('b-banner').classList.remove('show');
+          S.busy = true; el('quiz').classList.remove('open', 'notime'); el('joke').classList.remove('show'); taunt(''); el('b-banner').classList.remove('show');
           fade('ونعود إلى اليوم...', function () {
             S.on = false; tune.pause(); document.body.classList.remove('boss-on'); resetJoystick();
             const prof = npcs.find(function (n) { return n.id === 'professor'; });
@@ -2162,17 +2289,24 @@
             if (S.music && bgMusic) bgMusic.play().then(function () { musicPlaying = true; updateMusicUI(); }).catch(function () { updateMusicUI(); });
           }, function () {
             S.busy = false;
-            if (won) { SFX.confettiPop(); launchConfetti(150); openDialogue(PROF_NAME, ['سنين وأنت تسألني: "هذا داخل معنا في الاختبار؟"\nالجواب يا ' + graduateName + ': الحياة كلها داخلة.'], 'professor'); }
+            if (won) { SFX.confettiPop(); launchConfetti(150); openDialogue(PROF_NAME, ['سنين وأنت تسألني: "هذا داخل معنا في الاختبار؟"\nالجواب يا ' + graduateName + ': الحياة كلها داخلة.'], 'professor', { onClose: rollCredits }); }
           });
         }
 
         /* ---- the jokes ---- */
         const JOKES = {
-          escape: { look: 'error', top: 'Reality.exe', text: 'Escape failed successfully', ok: 'OK' },
-          friend: { label: 'Cheat from a friend', look: 'poem', top: "Your friend's paper", pic: '🐪', text: 'Your friend wrote a poem about camels', ok: 'Back to the exam' },
-          gpt: { label: 'Ask ChatGPT', look: 'chat', top: 'ChatGPT', rtl: true, typing: true, text: 'أعتذر، ما عندي فكرة\nيمكن الخيار A هو الصح (أرجو ذلك! 🫣)', ok: 'Back to the exam' }
+          escape: { tease: 'The door is right there...', look: 'error', top: 'Reality.exe', text: 'Escape failed successfully', ok: 'OK' },
+          friend: { tease: 'Your friend looks VERY confident...', label: 'Cheat from a friend', look: 'poem', top: "Your friend's paper", pic: '🐪', text: 'Your friend wrote a poem about camels', ok: 'Back to the exam' },
+          gpt: { tease: 'AI is never wrong... right?', label: 'Ask ChatGPT', look: 'chat', top: 'ChatGPT', rtl: true, typing: true, text: 'أعتذر، ما عندي فكرة\nيمكن الخيار A هو الصح (أرجو ذلك! 🫣)', ok: 'Back to the exam' }
         };
+        function taunt(text) { // a speech bubble beside the boss
+          const b = el('taunt'); if (!text) { b.classList.remove('show'); return; }
+          const right = (S.bx - 108 * bs) * k - 8, w = Math.min(190, right - 10);
+          b.textContent = text; b.style.width = w + 'px'; b.style.left = (right - w) + 'px'; b.style.top = Math.max(104, (S.by - 128 * bs) * k + 34) + 'px';
+          b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); SFX.tone(140, .12, 'square', .04, .1); SFX.tone(110, .16, 'square', .04, .24);
+        }
         function tell(kind, after) {
+          taunt('');
           const j = JOKES[kind], box = el('joke'); S.paused = true;
           box.innerHTML = '<div class="joke-card ' + j.look + '"><div class="joke-top"></div>' + (j.pic ? '<div class="joke-pic">' + j.pic + '</div>' : '') + '<div class="joke-text"></div><button type="button"></button></div>';
           box.querySelector('.joke-top').textContent = j.top; box.querySelector('button').textContent = j.ok;
@@ -2188,9 +2322,10 @@
           el('quiz').classList.add('open');
         }
         function chooseFate() { // before the first question
-          go('choice'); el('quiz').classList.add('notime');
+          go('choice'); el('quiz').classList.add('notime'); taunt(JOKES.escape.tease);
           fillQuiz('The Final Exam blocks your way. What do you do?', ['Face the exam', 'Run Away from Reality'], function (a) {
             if (S.state !== 'choice') return;
+            taunt('');
             el('quiz').classList.remove('open', 'notime'); SFX.click();
             if (a === 'Face the exam') nextRound(); else { go('run'); SFX.tone(500, .5, 'sawtooth', .05, 0); }
           });
@@ -2202,15 +2337,16 @@
           const options = shuffle(q.slice(1)); S.asked++; S.joke = null;
           ['friend', 'gpt'].forEach(function (kind) { // one wrong answer turns into a joke, never answer A
             if (S.asked !== S.jokeAt[kind]) return;
+            if (kind === 'gpt' && options[0] === q[1]) { const j = 1 + Math.floor(Math.random() * 3); options[0] = options[j]; options[j] = q[1]; } // its tip, A, must be wrong
             const free = [1, 2, 3].filter(function (i) { return options[i] !== q[1]; }), i = free[Math.floor(Math.random() * free.length)];
-            options[i] = JOKES[kind].label; S.joke = kind;
+            options[i] = JOKES[kind].label; S.joke = kind; taunt(JOKES[kind].tease);
           });
           fillQuiz(q[0], options, answer);
         }
         function answer(a, b) {
           if (S.state !== 'quiz' || S.paused) return;
           if (S.joke && a === JOKES[S.joke].label) { b.disabled = true; tell(S.joke); return; } // no harm done, choose again
-          S.ok = a === S.q[1]; go('marked');
+          S.ok = a === S.q[1]; go('marked'); taunt('');
           document.querySelectorAll('.quiz-a').forEach(function (b) { if (b.dataset.a === S.q[1]) b.classList.add('right'); else if (b.dataset.a === a) b.classList.add('wrong'); });
           if (S.ok) SFX.sparkle(); else { SFX.tone(180, .3, 'sawtooth', .08, 0); SFX.tone(130, .4, 'sawtooth', .08, .15); }
         }
@@ -2345,6 +2481,62 @@
         });
         ctx.globalAlpha = 1;
       }
+
+      /* ================= ENDING CREDITS ================= */
+      let creditsOn = false;
+      const CREDITS = {
+        title: 'وراء كل شهادة حكاية لا تظهر في الصورة',
+        lead: 'هذه بعض صفحات من حكاية عدنان',
+        photos: [
+          ['lecture', 'محاضرة الثامنة صباحاً', 'الحضور واجب، والاستيقاظ اجتهاد شخصي.'],
+          ['library', 'في المكتبة', 'ليالٍ طويلة بين الكتب، وكلما أُغلق كتاب فُتح باب جديد.'],
+          ['lab', 'في المختبر مع الزملاء', 'تجارب نجحت، وتجارب لم تنجح لكنها علّمتنا أكثر.'],
+          ['tennis', 'تنس مع الأصدقاء', 'وبين التعب والتعب، ضحكة مع الأصدقاء تعيد الروح.'],
+          ['field', 'زيارة ميدانية', 'هناك تحت الشمس، صار الحلم مهنة.'],
+          ['project', 'مشروع التخرج، الساعة ٣ فجراً', 'كان الناس نياماً، وكان الطموح مستيقظاً.'],
+          ['exam', 'على طاولة الاختبار', 'دقائق تمر كأنها ساعات، ثم تكتشف أنك كنت مستعداً.']
+        ],
+        castTitle: 'شارك في البطولة',
+        cast: [
+          ['عدنان', 'المهندس'], ['الوالد (أبو عدنان)', 'صاحب الدعوات'], ['زميل التخرج', 'شاعر الإبل'], ['عميد الجامعة', 'حارس الشهادات'],
+          ['أستاذ هندسة البترول', 'الوحش'], ['ChatGPT', 'ما عنده فكرة'], ['القهوة', 'البطولة المطلقة'], ['؟؟؟', '؟؟؟']
+        ],
+        thanksTitle: 'شكراً من القلب',
+        thanks: ['لكل من دعا لك وأنت لا تدري', 'لكل من انتظرك وصدّق أنك ستصل', 'ولك أنت، لأنك لم تستسلم'],
+        end: 'النهاية', endLines: ['بل هي البداية يا مهندس عدنان', 'كل ذلك التعب صار اليوم فخراً']
+      };
+      function rollCredits() {
+        if (creditsOn) return; creditsOn = true;
+        const box = document.getElementById('credits'), roll = document.getElementById('credits-roll'), C = CREDITS;
+        roll.innerHTML = '<div class="roll"><h2>' + C.title + '</h2><p class="lead">' + C.lead + '</p>' +
+          C.photos.map(function (f) { return '<figure><div class="photo">' + ART.memory(f[0]) + '<b>' + f[1] + '</b></div><figcaption>' + f[2] + '</figcaption></figure>'; }).join('') +
+          '<h3>' + C.castTitle + '</h3><dl>' + C.cast.map(function (c) { return '<dd>' + c[0] + '</dd><dt>' + c[1] + '</dt>'; }).join('') + '</dl>' +
+          '<h3>' + C.thanksTitle + '</h3>' + C.thanks.map(function (t) { return '<p>' + t + '</p>'; }).join('') +
+          '<div class="last"><div class="photo">' + ART.cardScene(false) + '</div><h2>' + C.end + '</h2>' + C.endLines.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '<button id="credits-back" type="button">العودة إلى القاعة</button></div></div>';
+        // the picture at the end must not reuse names from the greeting card
+        roll.querySelectorAll('.last [id^="svg-"]').forEach(function (n) { n.removeAttribute('id'); n.removeAttribute('class'); });
+        roll.scrollTop = 0; box.classList.add('on'); void box.offsetWidth; box.classList.add('show');
+        document.getElementById('credits-back').addEventListener('click', closeCredits);
+        const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let pos = 0, last = 0, hold = 0, party = false;
+        const pause = function () { hold = 1.6; };
+        roll.ontouchstart = roll.ontouchmove = roll.onwheel = roll.onpointerdown = pause;
+        requestAnimationFrame(function step(time) {
+          if (!creditsOn) return;
+          const dt = last ? Math.min(.05, (time - last) / 1000) : 0; last = time;
+          const max = roll.scrollHeight - roll.clientHeight;
+          if (hold > 0) { hold -= dt; pos = roll.scrollTop; } // the reader is scrolling by hand
+          else if (!calm && pos < max) { pos = Math.min(max, pos + 62 * dt); roll.scrollTop = pos; }
+          if (!party && roll.scrollTop > max - 60) { party = true; SFX.confettiPop(); launchConfetti(180); document.getElementById('credits-skip').style.display = 'none'; }
+          requestAnimationFrame(step);
+        });
+      }
+      function closeCredits() {
+        if (!creditsOn) return; creditsOn = false; SFX.click();
+        const box = document.getElementById('credits'); box.classList.remove('show');
+        setTimeout(function () { box.classList.remove('on'); document.getElementById('credits-roll').innerHTML = ''; document.getElementById('credits-skip').style.display = ''; }, 800);
+      }
+      document.getElementById('credits-skip').addEventListener('click', closeCredits);
 
       /* ================= MAIN RENDER LOOP ================= */
       function resizeCanvas() {
