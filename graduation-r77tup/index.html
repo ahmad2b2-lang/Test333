@@ -145,13 +145,13 @@
     #fade { position: fixed; inset: 0; z-index: 630; background: #f6efdc; color: #3a2f22; display: grid; place-items: center; font-size: 26px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .7s ease; }
     #fade.show { opacity: 1; pointer-events: auto; }
     #boss-hud, #quiz { display: none; }
-    .boss-on #hud-top, .boss-on #settings, .boss-on #action-btn { display: none; }
+    .boss-on #hud-top, .boss-on #settings, .boss-on #action-btn, .boss-on #joystick-zone { display: none; }
     .boss-on #boss-hud { display: block; position: fixed; z-index: 110; top: calc(env(safe-area-inset-top) + 10px); left: 12px; right: 12px; max-width: 520px; margin: 0 auto; color: #fff; pointer-events: none; }
     .b-row { display: flex; align-items: center; gap: 10px; min-height: 30px; font-weight: 700; font-size: 15px; }
     .b-row span { min-width: 104px; }
     .b-bar { flex: 1; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, .18); overflow: hidden; }
     .b-bar i { display: block; height: 100%; width: 100%; border-radius: 7px; transition: width .35s ease; }
-    #b-hp { background: #e0435b; } #b-gpa { background: #46b978; }
+    #b-hp { background: #e0435b; } #b-life { background: #46b978; }
     #b-exit { pointer-events: auto; height: 44px; padding: 0 16px; margin-top: 4px; border-radius: 12px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 14px; font-weight: 600; }
     #b-banner { position: fixed; z-index: 115; left: 0; right: 0; top: 47%; text-align: center; color: #fff; pointer-events: none; opacity: 0; transform: scale(.9); transition: opacity .2s, transform .25s; text-shadow: 0 3px 14px #000; }
     #b-banner.show { opacity: 1; transform: none; }
@@ -159,11 +159,13 @@
     #quiz.open { display: block; position: fixed; z-index: 210; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); max-width: 520px; margin: 0 auto; padding: 14px; border-radius: 20px; background: #fbf7ec; color: #2a2330; box-shadow: 0 14px 40px rgba(0, 0, 0, .55); }
     #quiz-time { height: 8px; border-radius: 4px; background: #e6dcc6; overflow: hidden; margin-bottom: 10px; }
     #quiz-time i { display: block; height: 100%; width: 100%; background: #c92e45; }
-    #quiz-q { font-size: 18px; font-weight: 700; line-height: 1.6; margin-bottom: 10px; }
-    .quiz-a { display: block; width: 100%; min-height: 50px; padding: 8px 14px; margin-top: 8px; border-radius: 13px; background: #fff; box-shadow: inset 0 0 0 1.5px #d9cdb2; font-size: 16px; font-weight: 600; text-align: right; color: #2a2330; }
+    #quiz-q { font-size: 18px; font-weight: 700; line-height: 1.4; margin-bottom: 4px; min-height: 50px; display: flex; align-items: center; }
+    .quiz-a { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 48px; padding: 6px 10px; margin-top: 7px; border-radius: 13px; background: #fff; box-shadow: inset 0 0 0 1.5px #d9cdb2; font-size: 16px; font-weight: 600; text-align: left; line-height: 1.3; color: #2a2330; }
+    .quiz-a i { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-style: normal; font-weight: 700; background: #efe6cf; color: #2a2330; }
+    .quiz-a.right i, .quiz-a.wrong i { background: rgba(255, 255, 255, .22); color: #fff; }
     .quiz-a.right { background: #1f7a4d; color: #fff; box-shadow: none; }
     .quiz-a.wrong { background: #b3243b; color: #fff; box-shadow: none; }
-    #b-banner.low { top: 64%; }
+    #b-banner { top: 60%; } #b-banner.low { top: 64%; }
 
     #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 650; pointer-events: none !important; }
     #flash-overlay { position: fixed; inset: 0; z-index: 660; background: #fff; opacity: 0; pointer-events: none !important; transition: opacity .45s ease-out; }
@@ -256,11 +258,11 @@
   <!-- 9. FLASHBACK: THE FINAL EXAM BOSS -->
   <div id="boss-hud">
     <div class="b-row"><span>الاختبار النهائي</span><div class="b-bar"><i id="b-hp"></i></div></div>
-    <div class="b-row"><span id="b-gpa-t">المعدل</span><div class="b-bar"><i id="b-gpa"></i></div></div>
+    <div class="b-row"><span>صحة عدنان</span><div class="b-bar"><i id="b-life"></i></div></div>
     <button id="b-exit" type="button">خروج</button>
   </div>
   <div id="b-banner" aria-live="polite"><b></b><small></small></div>
-  <div id="quiz" role="dialog" aria-label="سؤال"><div id="quiz-time"><i></i></div><div id="quiz-q"></div><div id="quiz-list"></div></div>
+  <div id="quiz" role="dialog" aria-label="Question" lang="en" dir="ltr"><div id="quiz-time"><i></i></div><div id="quiz-q"></div><div id="quiz-list"></div></div>
   <div id="fade"></div>
 
   <canvas id="confetti-canvas"></canvas>
@@ -1924,34 +1926,36 @@
       const BOSS = (function () {
         const el = function (id) { return document.getElementById(id); };
         const S = { on: false, busy: false, state: '' };
-        const ROUNDS = [
-          { name: 'الاختبار النصفي', tip: 'اسحب بإصبعك وتفادَ العلامات الحمراء', gap: .8, speed: 150, time: 7.5 },
-          { name: 'مشروع التخرج', tip: 'الأوراق تتساقط، ابحث عن الفراغ', gap: .62, speed: 178, time: 8 },
-          { name: 'الاختبار النهائي', tip: 'احذر من القلم الأحمر', gap: .55, speed: 205, time: 8.5 }
-        ];
+        const ROUNDS = ['الاختبار النصفي', 'مشروع التخرج', 'الاختبار النهائي'];
         // The first answer is the right one; they are shuffled on screen
         const QUESTIONS = [
           [
-            ['الساعة ٣ فجراً والاختبار الساعة ٨، ماذا تفعل؟', 'قهوة ثم مراجعة أخيرة', 'أبدأ المنهج من الصفحة الأولى', 'أبحث عن تخصص جديد'],
-            ['ما الوقود الحقيقي لطالب هندسة البترول؟', 'القهوة', 'البنزين', 'الديزل'],
-            ['قال الدكتور: "الاختبار سهل". ماذا يقصد؟', 'ذاكر أكثر', 'نم مبكراً', 'لا تحضر الآلة الحاسبة'],
-            ['نسيت الآلة الحاسبة يوم الاختبار، ما الحل؟', 'أستعير واحدة قبل أن يبدأ', 'أحسب على أصابعي وأصابع زميلي', 'أكتب: الجواب واضح']
+            ['It is 3 a.m. and the exam is at 8. What do you do?', 'Coffee, then one last review', 'Start the book from page one', 'Search for a new major', 'Sleep and trust my luck'],
+            ['What really fuels a petroleum engineering student?', 'Coffee', 'Gasoline', 'Diesel', 'Jet fuel'],
+            ['The professor says, "The exam is easy." What does he mean?', 'Study harder', 'Sleep early', 'Leave your calculator at home', 'No need to show up'],
+            ['You forgot your calculator on exam day. What now?', 'Borrow one before it starts', 'Count on my fingers', 'Write "the answer is obvious"', 'Ask the professor to solve it'],
+            ['What does "open book exam" really mean?', 'The answers are not in the book', 'Bring any novel you like', 'The exam is cancelled', 'You may read it for fun'],
+            ['What should you do before handing in the exam?', 'Check my answers', 'Draw an oil rig in the margin', 'Count the ceiling tiles', 'Apologize to my calculator']
           ],
           [
-            ['أين يوجد النفط تحت الأرض؟', 'داخل مسام الصخور', 'في بحيرات كبيرة مفتوحة', 'داخل أنابيب طبيعية'],
-            ['ماذا نسمي نسبة الفراغات داخل الصخر؟', 'المسامية', 'اللزوجة', 'الملوحة'],
-            ['ما الوحدة المشهورة لبيع النفط؟', 'البرميل', 'الفنجان', 'الصاع'],
-            ['في أي مدينة تقع بئر الدمام رقم ٧، بئر الخير؟', 'الظهران', 'أبها', 'تبوك']
+            ['Where is oil usually found underground?', 'In the pores of rocks', 'In large open lakes', 'In natural pipelines', 'In empty caves'],
+            ['What do we call the fraction of empty space in a rock?', 'Porosity', 'Viscosity', 'Salinity', 'Density'],
+            ['Which unit is crude oil usually priced in?', 'Barrel', 'Coffee cup', 'Ounce', 'Acre'],
+            ['Which city is home to Dammam Well No. 7, the "Prosperity Well"?', 'Dhahran', 'Abha', 'Tabuk', 'Taif'],
+            ['Which property describes a fluid\'s resistance to flow?', 'Viscosity', 'Porosity', 'Salinity', 'Color'],
+            ['Which rock stores the oil and gas?', 'Reservoir rock', 'Cap rock', 'Moon rock', 'Volcanic glass']
           ],
           [
-            ['ما الذي يقيس سهولة مرور السوائل داخل الصخر؟', 'النفاذية', 'المسامية', 'الكثافة'],
-            ['ما وحدة قياس النفاذية؟', 'الدارسي', 'الباسكال', 'البرميل'],
-            ['ما وظيفة مانع الانفجار (BOP)؟', 'إغلاق البئر عند تدفق مفاجئ', 'تبريد رأس الحفر أثناء العمل', 'زيادة سرعة الحفر'],
-            ['ما فائدة طين الحفر؟', 'يبرد رأس الحفر ويرفع الفتات', 'يلون الصخور لتمييزها', 'يزيد وزن النفط المستخرج'],
-            ['كم لتراً تقريباً في برميل النفط؟', '١٥٩', '١٠٠', '٢٠٠']
+            ['What measures how easily fluids flow through rock?', 'Permeability', 'Porosity', 'Saturation', 'Density'],
+            ['What is the unit of permeability?', 'Darcy', 'Pascal', 'Barrel', 'Newton'],
+            ['What does a blowout preventer (BOP) do?', 'Seals the well during a kick', 'Cools the drill bit', 'Speeds up drilling', 'Measures the oil price'],
+            ['Why do we use drilling mud?', 'To cool the bit and lift cuttings', 'To color the rock layers', 'To make the oil heavier', 'To feed the pumpjack'],
+            ['About how many liters are in one oil barrel?', '159', '42', '100', '200'],
+            ['What does EOR stand for?', 'Enhanced Oil Recovery', 'Extra Oil Revenue', 'Early Oil Removal', 'Engine Oil Reserve'],
+            ['Which law relates flow rate to pressure drop in porous rock?', 'Darcy\'s law', 'Newton\'s first law', 'Ohm\'s law', 'Murphy\'s law']
           ]
         ];
-        const HP = 6, PER_ROUND = 2;
+        const PER_ROUND = 3, HP = PER_ROUND * 3, LIFE = 5, SECONDS = 30;
         ['idle', 'angry', 'hurt'].forEach(function (m) { bossSprite(m); });
         personSprite('student', { view: 'back' }); personSprite('student', {}); personSprite('student', { pose: 'near' });
         const penS = sprite('redpen', 166, 40, 150, ART.redPen), cupS = sprite('cup', 60, 60, 40, ART.coffeeCup), pencilS = sprite('pencil', 80, 20, 64, ART.pencil);
@@ -1959,13 +1963,13 @@
 
         const rnd = function (a, b) { return a + Math.random() * (b - a); };
         const clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
-        let k = 1, LW = 390, LH = 844, A = {}, room = null, bs = 1;
+        let k = 1, LW = 390, LH = 844, room = null, bs = 1;
         function layout() {
           const vw = window.innerWidth, vh = window.innerHeight;
-          k = Math.min(vw / 390, vh / 720); LW = vw / k; LH = vh / k; bs = clamp(LH / 844, .8, 1);
-          const w = Math.min(LW - 16, 500), top = LH * .5 + 26;
-          A = { x: (LW - w) / 2, y: top, w: w, h: Math.max(150, LH - 134 - top) };
-          S.bx = LW / 2; S.by = LH * .315 + 8;
+          k = Math.min(vw / 390, vh / 720); LW = vw / k; LH = vh / k;
+          const top = 104 / k, floor = LH - 340 / k; // the question card fills the bottom
+          bs = clamp((floor - top) / 330, .6, 1.08); S.floor = floor;
+          S.bx = LW / 2 + 46; S.by = Math.max(top + 158 * bs, (top + floor) / 2 + 6); S.px = LW / 2 - 128; S.py = floor - 4;
           room = null;
         }
         window.addEventListener('resize', function () { if (S.on) layout(); });
@@ -1974,13 +1978,13 @@
           const d = Math.min(window.devicePixelRatio || 1, 2), c = document.createElement('canvas');
           c.width = Math.ceil(LW * k * d); c.height = Math.ceil(LH * k * d);
           const g = c.getContext('2d'); g.scale(k * d, k * d);
-          const wall = LH * .44, m = LW / 2;
+          const wall = S.floor - 84, m = LW / 2;
           let l = g.createLinearGradient(0, 0, 0, wall); l.addColorStop(0, '#0E1024'); l.addColorStop(1, '#262A4E'); g.fillStyle = l; g.fillRect(0, 0, LW, wall);
           for (let x = m % 260 - 260; x < LW + 200; x += 260) { // moonlit windows
             g.fillStyle = '#3B4A86'; g.beginPath(); g.roundRect(x + 82, wall * .3, 96, wall * .5, [48, 48, 4, 4]); g.fill();
             g.strokeStyle = '#151833'; g.lineWidth = 5; g.stroke(); g.beginPath(); g.moveTo(x + 130, wall * .3); g.lineTo(x + 130, wall * .8); g.moveTo(x + 82, wall * .58); g.lineTo(x + 178, wall * .58); g.stroke();
           }
-          g.fillStyle = '#17352F'; g.strokeStyle = '#6B4A2C'; g.lineWidth = 8; g.beginPath(); g.roundRect(m - 168, wall * .27, 336, wall * .6, 6); g.fill(); g.stroke();
+          g.fillStyle = '#17352F'; g.strokeStyle = '#6B4A2C'; g.lineWidth = 8; g.beginPath(); g.roundRect(m - 168, wall * .3, 336, wall * .58, 6); g.fill(); g.stroke();
           g.fillStyle = 'rgba(235,245,238,.55)'; g.font = "600 17px 'Readex Pro', sans-serif"; g.textAlign = 'center'; g.direction = 'ltr';
           g.save(); g.translate(m - 128, wall * .4); g.rotate(-.05); g.fillText('q = kA ΔP / μL', 18, 0); g.restore(); g.fillText('φ = Vp / Vb', m + 118, wall * .8);
           g.fillStyle = '#4A3322'; g.fillRect(0, wall - 8, LW, 8);
@@ -1992,10 +1996,8 @@
             g.fillStyle = '#7C5633'; g.beginPath(); g.roundRect(x - 32, y - 12, 64, 18, 4); g.fill(); g.fillStyle = '#5D3F25'; g.fillRect(x - 32, y + 3, 64, 5);
             g.fillStyle = '#EDE6D2'; g.save(); g.translate(x - 6, y - 5); g.rotate(.15); g.fillRect(-9, -5, 18, 9); g.restore(); g.fillStyle = '#fff'; g.fillRect(x + 14, y - 14, 8, 10); g.fillStyle = '#5A3A22'; g.fillRect(x + 13, y - 16, 10, 3);
           };
-          for (let y = wall + 34; y < LH; y += 74) for (let x = 46; x < LW; x += 92) if (x < A.x - 30 || x > A.x + A.w + 30) desk(x, y);
-          if (LW < 560) { desk(42, wall + 22); desk(LW - 42, wall + 22); }
-          l = g.createRadialGradient(m, A.y + A.h * .45, 20, m, A.y + A.h * .45, A.w * .72); l.addColorStop(0, 'rgba(255,226,160,.34)'); l.addColorStop(1, 'rgba(255,226,160,0)'); g.fillStyle = l; g.fillRect(0, wall, LW, LH - wall);
-          g.setLineDash([12, 9]); g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2.5; g.beginPath(); g.roundRect(A.x, A.y, A.w, A.h, 20); g.stroke();
+          for (let y = wall + 34; y < LH; y += 74) for (let x = 46; x < LW; x += 92) if (Math.abs(x - m) > 260) desk(x, y);
+          l = g.createRadialGradient(m, S.floor - 20, 20, m, S.floor - 20, 330); l.addColorStop(0, 'rgba(255,226,160,.34)'); l.addColorStop(1, 'rgba(255,226,160,0)'); g.fillStyle = l; g.fillRect(0, wall, LW, LH - wall);
           room = c;
         }
 
@@ -2005,9 +2007,8 @@
           setTimeout(function () { mid(); setTimeout(function () { f.classList.remove('show'); if (done) setTimeout(done, 700); }, 1100); }, 750);
         }
         function bars() {
-          el('b-hp').style.width = Math.max(0, S.hp / HP * 100) + '%'; el('b-gpa').style.width = S.gpa / 5 * 100 + '%';
-          el('b-gpa').style.background = S.gpa > 3 ? '#46b978' : (S.gpa > 1.5 ? '#e9b13b' : '#e0435b');
-          el('b-gpa-t').textContent = 'المعدل ' + S.gpa.toFixed(2).replace('.', '٫').replace(/\d/g, function (n) { return '٠١٢٣٤٥٦٧٨٩'[n]; });
+          el('b-hp').style.width = Math.max(0, S.hp / HP * 100) + '%'; el('b-life').style.width = S.life / LIFE * 100 + '%';
+          el('b-life').style.background = S.life > 2 ? '#46b978' : (S.life > 1 ? '#e9b13b' : '#e0435b');
         }
         function banner(big, small, sec) { const b = el('b-banner'); b.children[0].textContent = big; b.children[1].textContent = small || ''; b.classList.toggle('low', S.state === 'win' || S.state === 'faint'); b.classList.add('show'); S.bannerT = sec; }
         function go(state) { S.state = state; S.t = 0; }
@@ -2018,9 +2019,9 @@
           S.busy = true; S.music = !!(bgMusic && !bgMusic.paused);
           fade('قبل سنوات...', function () {
             if (S.music) { bgMusic.pause(); musicPlaying = false; updateMusicUI(); }
-            Object.assign(S, { on: true, busy: false, hp: HP, gpa: 5, round: 0, right: 0, shots: [], cups: [], slashes: [], sparks: [], inv: 0, shake: 0, spawn: 0, cupT: 4, slashT: 2, beat: 0, hurt: 0, throwT: null, bannerT: 0, pen: 0, drag: null, last: 0, fall: 0, stamp: 0 });
+            Object.assign(S, { on: true, busy: false, hp: HP, life: LIFE, round: 0, right: 0, sparks: [], shake: 0, beat: 0, hurt: 0, hit: 0, bannerT: 0, pen: 0, last: 0, fall: 0, stamp: 0, landed: false });
             S.deck = QUESTIONS.map(shuffle); S.at = [0, 0, 0];
-            layout(); S.px = LW / 2; S.py = A.y + A.h * .6; S.drop = 0; confettiParticles.length = 0;
+            layout(); S.drop = 0; confettiParticles.length = 0;
             document.body.classList.add('boss-on'); bars(); go('intro'); S.t = -1.6;
           });
         }
@@ -2041,112 +2042,58 @@
 
         function ask() {
           const r = S.round, deck = S.deck[r], q = deck[S.at[r]++ % deck.length];
-          S.q = q; S.qT = 20; go('quiz');
+          S.q = q; S.qT = SECONDS; go('quiz');
           el('quiz-q').textContent = q[0]; const list = el('quiz-list'); list.innerHTML = '';
-          shuffle(q.slice(1)).forEach(function (a) { const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-a'; b.textContent = a; b.addEventListener('click', function () { answer(a); }); list.appendChild(b); });
+          shuffle(q.slice(1)).forEach(function (a, i) { const b = document.createElement('button'); b.type = 'button'; b.className = 'quiz-a'; b.dataset.a = a; b.innerHTML = '<i>' + 'ABCD'[i] + '</i>'; b.appendChild(document.createTextNode(a)); b.addEventListener('click', function () { answer(a); }); list.appendChild(b); });
           el('quiz').classList.add('open');
         }
         function answer(a) {
           if (S.state !== 'quiz') return;
           S.ok = a === S.q[1]; go('marked');
-          document.querySelectorAll('.quiz-a').forEach(function (b) { if (b.textContent === S.q[1]) b.classList.add('right'); else if (b.textContent === a) b.classList.add('wrong'); });
-          if (S.ok) SFX.sparkle(); else { SFX.tone(180, .3, 'sawtooth', .08, 0); SFX.tone(130, .4, 'sawtooth', .08, .15); loseGpa(.5); }
+          document.querySelectorAll('.quiz-a').forEach(function (b) { if (b.dataset.a === S.q[1]) b.classList.add('right'); else if (b.dataset.a === a) b.classList.add('wrong'); });
+          if (S.ok) SFX.sparkle(); else { SFX.tone(180, .3, 'sawtooth', .08, 0); SFX.tone(130, .4, 'sawtooth', .08, .15); }
         }
-        function loseGpa(n) { S.gpa = Math.max(0, S.gpa - n); bars(); }
-        function hit() {
-          if (S.inv > 0 || S.state !== 'attack') return;
-          S.inv = 1.3; S.shake = .3; SFX.noise(.12, .22, 500, 0); SFX.tone(160, .18, 'square', .07, 0); loseGpa(.4);
-          if (S.gpa <= 0) { S.shots = []; S.slashes = []; go('faint'); banner('اشرب قهوة وكمّل!', 'المهندس لا يستسلم', 2); SFX.coffee(); }
-        }
-
-        /* ---- attacks ---- */
-        function shoot(kind, x, y, vx, vy, r) { S.shots.push({ kind: kind, x: x, y: y, vx: vx, vy: vy, r: r, rot: rnd(0, 6), spin: rnd(-3, 3) }); }
-        function attack(dt) {
-          const R = ROUNDS[S.round], handY = S.by + 10;
-          S.spawn -= dt;
-          if (S.spawn <= 0) {
-            S.spawn = R.gap * rnd(.8, 1.2); S.n = (S.n || 0) + 1;
-            const sx = S.bx + rnd(-70, 70), a = Math.atan2(S.py - 20 - handY, S.px - sx), v = R.speed;
-            if (S.round === 1 && S.n % 5 === 0) { // a row of papers with one gap
-              const n = Math.floor(A.w / 58), hole = Math.floor(rnd(0, n - 1)); S.spawn = 1.5;
-              for (let i = 0; i < n; i++) if (i !== hole && i !== hole + 1) shoot('page', A.x + (i + .5) * A.w / n, A.y - 70, 0, v * .78, 17);
-            } else if (S.round === 2 && S.n % 4 === 0) { for (let i = -2; i <= 2; i++) shoot('x', S.bx, handY, Math.cos(Math.PI / 2 + i * .32) * v * .85, Math.sin(Math.PI / 2 + i * .32) * v * .85, 13); }
-            else shoot(S.n % 3 ? 'x' : 'f', sx, handY, Math.cos(a) * v, Math.sin(a) * v, S.n % 3 ? 13 : 16);
-            SFX.tone(300, .07, 'triangle', .04, 0);
-          }
-          if (S.round === 2) { S.slashT -= dt; if (S.slashT <= 0) { S.slashT = 2.7; S.slashes.push({ y: S.py - 16, t: 0 }); } }
-          S.cupT -= dt; if (S.cupT <= 0) { S.cupT = 7; S.cups.push({ x: rnd(A.x + 40, A.x + A.w - 40), y: rnd(A.y + 50, A.y + A.h - 26), t: 6 }); }
-        }
-
         function update(dt, time) {
-          S.t += dt; S.inv = Math.max(0, S.inv - dt); S.shake = Math.max(0, S.shake - dt); S.hurt = Math.max(0, S.hurt - dt);
+          S.t += dt; S.shake = Math.max(0, S.shake - dt); S.hurt = Math.max(0, S.hurt - dt); S.hit = Math.max(0, S.hit - dt);
           if (S.bannerT > 0) { S.bannerT -= dt; if (S.bannerT <= 0) el('b-banner').classList.remove('show'); }
-          const fight = S.state === 'attack' || S.state === 'quiz';
-          if (fight) { S.beat -= dt; if (S.beat <= 0) { S.beat = .62 - S.round * .09; S.bn = (S.bn || 0) + 1; SFX.tone(S.bn % 4 === 1 ? 82 : 62, .2, 'sine', .2, 0); if (S.bn % 2) SFX.noise(.03, .05, 4200, .02); } }
-
-          // Adnan moves with a drag, the joystick, or the keys
-          let mx = 0, my = 0;
-          if (S.state === 'attack' || S.state === 'round') {
-            if (joy.active) { mx = joy.dx; my = joy.dy; }
-            if (keys['arrowleft'] || keys['a']) mx = -1; if (keys['arrowright'] || keys['d']) mx = 1; if (keys['arrowup'] || keys['w']) my = -1; if (keys['arrowdown'] || keys['s']) my = 1;
-            if (mx || my) { S.px += mx * 215 * dt; S.py += my * 215 * dt; }
-            else if (S.drag) { const dx = S.drag.tx - S.px, dy = S.drag.ty - S.py, d = Math.hypot(dx, dy), st = Math.min(d, 420 * dt); if (d > 1) { S.px += dx / d * st; S.py += dy / d * st; mx = dx / 30; my = dy / 30; } }
-          } else if (S.state !== 'intro') { S.px += (LW / 2 - S.px) * Math.min(1, dt * 4); S.py += ((S.state === 'throw' || S.state === 'faint' ? A.y + A.h * .66 : A.y + 58) - S.py) * Math.min(1, dt * 4); }
-          S.px = clamp(S.px, A.x + 22, A.x + A.w - 22); S.py = clamp(S.py, A.y + 46, A.y + A.h - 8); S.walk = Math.hypot(mx, my) > .1; S.lean = clamp(mx, -1, 1);
-
-          S.shots.forEach(function (s) { s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.spin * dt; if (S.state === 'attack' && Math.hypot(s.x - S.px, s.y - (S.py - 24)) < s.r + 13) { if (S.inv <= 0) s.dead = true; hit(); } });
-          S.shots = S.shots.filter(function (s) { return !s.dead && s.y < LH + 40 && s.x > -40 && s.x < LW + 40; });
-          S.slashes.forEach(function (s) { s.t += dt; if (s.t > .95 && !s.done) { s.done = true; S.shake = .2; SFX.noise(.16, .25, 2600, 0); } if (s.t > .95 && s.t < 1.15 && Math.abs(S.py - 22 - s.y) < 24) hit(); });
-          S.slashes = S.slashes.filter(function (s) { return s.t < 1.4; });
-          S.cups.forEach(function (c) { c.t -= dt; if (S.state === 'attack' && Math.hypot(c.x - S.px, c.y - 14 - (S.py - 24)) < 36) { c.t = 0; S.gpa = Math.min(5, S.gpa + .6); bars(); SFX.coffee(); S.sparks.push({ x: c.x, y: c.y - 40, t: 0, text: 'قهوة!' }); } });
-          S.cups = S.cups.filter(function (c) { return c.t > 0; });
-          S.sparks.forEach(function (p) { p.t += dt; }); S.sparks = S.sparks.filter(function (p) { return p.t < 1; });
-          S.pen += ((S.state === 'attack' ? -.35 + Math.sin(time * .006) * .4 : -.7) - S.pen) * Math.min(1, dt * 6);
+          if (S.state === 'quiz' || S.state === 'next') { S.beat -= dt; if (S.beat <= 0) { S.beat = .72 - S.round * .1; S.bn = (S.bn || 0) + 1; SFX.tone(S.bn % 4 === 1 ? 82 : 62, .2, 'sine', .16, 0); if (S.bn % 2) SFX.noise(.03, .04, 4200, .02); } }
+          S.sparks.forEach(function (p) { p.t += dt; }); S.sparks = S.sparks.filter(function (p) { return p.t < 1.3; });
+          const penTo = S.state === 'strike' ? (S.t < .3 ? .5 : -2.4) : (S.state === 'quiz' ? -.5 + Math.sin(time * .004) * .25 : -.6);
+          S.pen += (penTo - S.pen) * Math.min(1, dt * (S.state === 'strike' ? 14 : 6));
 
           if (S.state === 'intro') {
             const was = S.drop; S.drop = clamp(S.t / .7, 0, 1); if (was < 1 && S.drop === 1) { S.shake = .5; SFX.noise(.35, .4, 180, 0); SFX.tone(55, .5, 'sine', .3, 0); banner('الاختبار النهائي', 'خصمك القديم عاد', 2); }
             if (S.t > 3) nextRound();
-          } else if (S.state === 'round') { if (S.t > 2.1) { S.spawn = .2; S.cupT = Math.min(S.cupT, 4); go('attack'); } }
-          else if (S.state === 'attack') { attack(dt); if (S.t > (S.retry ? 4 : ROUNDS[S.round].time)) { S.slashes = []; go('clear'); } }
-          else if (S.state === 'clear') { S.shots.forEach(function (s) { s.vy += 500 * dt; }); if (S.t > .8) { S.shots = []; S.cups = []; ask(); } }
-          else if (S.state === 'quiz') { S.qT -= dt; el('quiz-time').firstElementChild.style.width = Math.max(0, S.qT / 20 * 100) + '%'; if (S.qT <= 0) answer(null); }
-          else if (S.state === 'marked') {
-            if (S.t > (S.ok ? .9 : 2.2)) {
-              el('quiz').classList.remove('open');
-              if (S.ok) { go('throw'); SFX.tone(700, .15, 'triangle', .1, 0); }
-              else if (S.gpa <= 0) { go('faint'); banner('اشرب قهوة وكمّل!', 'المهندس لا يستسلم', 2); SFX.coffee(); }
-              else { S.retry = true; S.spawn = .9; go('attack'); }
-            }
-          } else if (S.state === 'throw') {
+          } else if (S.state === 'round') { if (S.t > 2.1) go('next'); }
+          else if (S.state === 'next') { if (S.t > .45) ask(); }
+          else if (S.state === 'quiz') { S.qT -= dt; el('quiz-time').firstElementChild.style.width = Math.max(0, S.qT / SECONDS * 100) + '%'; if (S.qT <= 0) answer(null); }
+          else if (S.state === 'marked') { if (S.t > (S.ok ? .9 : 2.6)) { el('quiz').classList.remove('open'); go(S.ok ? 'throw' : 'strike'); SFX.tone(S.ok ? 700 : 240, .15, 'triangle', .1, 0); } }
+          else if (S.state === 'throw') { // a right answer: Adnan throws his pencil
             if (S.t > .45 && !S.landed) { S.landed = true; S.hp--; S.hurt = .9; S.shake = .35; bars(); SFX.confettiPop(); }
-            if (S.t > 1.5) { S.landed = false; S.retry = false; S.right++; if (S.hp <= 0) { go('win'); } else if (S.right % PER_ROUND === 0) { S.round++; nextRound(); } else { S.spawn = .2; go('attack'); } }
-          } else if (S.state === 'faint') { if (S.t > 2) { S.gpa = 3; bars(); S.inv = 1.5; S.spawn = .6; go('attack'); } }
+            if (S.t > 1.3) { S.landed = false; S.right++; if (S.hp <= 0) go('win'); else if (S.right % PER_ROUND === 0) { S.round++; nextRound(); } else go('next'); }
+          } else if (S.state === 'strike') { // a wrong answer: the red pen strikes
+            if (S.t > .38 && !S.landed) { S.landed = true; S.life--; S.hit = .8; S.shake = .35; bars(); SFX.noise(.16, .28, 1800, 0); SFX.tone(150, .2, 'square', .07, 0); }
+            if (S.t > 1.3) { S.landed = false; if (S.life <= 0) { go('faint'); banner('اشرب قهوة وكمّل!', 'المهندس لا يستسلم', 2); SFX.coffee(); } else go('next'); }
+          } else if (S.state === 'faint') { if (S.t > 2) { S.life = 3; bars(); go('next'); } }
           else if (S.state === 'win') {
-            if (S.t > .5 && !S.stamp) { S.stamp = 1; S.shake = .4; SFX.noise(.2, .35, 300, 0); SFX.sparkle(); launchConfetti(170); banner('ممتاز!', 'نجحت يا عدنان', 2.2); }
+            if (S.t > .5 && !S.stamp) { S.stamp = 1; S.shake = .4; SFX.noise(.2, .35, 300, 0); SFX.sparkle(); launchConfetti(170); banner('أحسنت!', 'نجحت يا عدنان', 2.2); }
             if (S.t > 2.8) go('reveal');
           } else if (S.state === 'reveal') {
             S.fall = Math.min(1, S.t / 1.5);
             if (S.t > 2.3) { go('talk'); openDialogue(PROF_NAME, ['كشفتني يا ' + graduateName + '!\nأنا من كان يكتب الأسئلة كل هذه السنين.'], 'professor', { onClose: function () { leave(true); } }); }
           }
         }
-        function nextRound() { go('round'); const R = ROUNDS[S.round]; S.shots = []; banner('الجولة ' + ['الأولى', 'الثانية', 'الثالثة'][S.round], R.name + '\n' + R.tip, 2); S.n = 0; }
+        function nextRound() {
+          go('round'); banner('الجولة ' + ['الأولى', 'الثانية', 'الثالثة'][S.round], ROUNDS[S.round], 2);
+          if (S.round && S.life < LIFE) { S.life++; bars(); SFX.coffee(); S.sparks.push({ x: S.px, y: S.py - 128, t: 0, text: 'قهوة!' }); }
+        }
 
         /* ---- drawing ---- */
-        function drawShot(s) {
-          ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.kind === 'page' ? Math.sin(s.rot) * .3 : s.rot * .4);
-          if (s.kind === 'x') { [['#fff', 11], ['#E0304A', 6.5]].forEach(function (c) { ctx.strokeStyle = c[0]; ctx.lineWidth = c[1]; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(10, 10); ctx.moveTo(10, -10); ctx.lineTo(-10, 10); ctx.stroke(); }); }
-          else {
-            ctx.fillStyle = '#FBF7EC'; ctx.beginPath(); ctx.roundRect(-15, -19, 30, 38, 3); ctx.fill();
-            if (s.kind === 'f') { ctx.fillStyle = '#D22842'; ctx.font = "700 27px 'Readex Pro', sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('F', 0, 1); }
-            else { ctx.strokeStyle = '#8FA0C8'; ctx.lineWidth = 2; ctx.beginPath(); [-10, -3, 4, 11].forEach(function (y) { ctx.moveTo(-9, y); ctx.lineTo(9, y); }); ctx.stroke(); ctx.strokeStyle = '#D22842'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(3, 2, 8, 0, 5); ctx.stroke(); }
-          }
-          ctx.restore();
-        }
         function drawBoss(time) {
           const f = S.fall, float = Math.sin(time * .0024) * 6, y = S.by + float - (1 - S.drop * S.drop) * LH * .6;
           if (f > 0) { const p = personSprite('professor', { pose: f > .8 ? 'near' : 'idle' }); shadow(S.bx, S.by + 118 * bs, 34, 9); ctx.save(); ctx.translate(S.bx, S.by + 118 * bs); ctx.scale(1.25, 1.25); put(p, -CH_W / 2, -CH_H + 7); ctx.restore(); }
           if (f >= 1) { // the paper has become a diploma, handed to Adnan
-            const q = Math.min(1, (S.state === 'talk' ? 1 : (S.t - 1.5) / .7)); ctx.save(); ctx.translate(S.bx + 70 + (S.px + 34 - S.bx - 70) * q, S.by + 90 + (S.py - 50 - S.by - 90) * q - Math.sin(q * Math.PI) * 40); ctx.rotate(-.4 + q * 6.28);
+            const q = Math.min(1, (S.state === 'talk' ? 1 : (S.t - 1.5) / .7)); ctx.save(); ctx.translate(S.bx + 70 + (S.px + 44 - S.bx - 70) * q, S.by + 90 + (S.py - 64 - S.by - 90) * q - Math.sin(q * Math.PI) * 40); ctx.rotate(-.4 + q * 6.28);
             ctx.fillStyle = '#FFF3CF'; ctx.beginPath(); ctx.roundRect(-20, -6, 40, 12, 6); ctx.fill(); ctx.fillStyle = '#C92E45'; ctx.fillRect(-4, -7, 8, 14); ctx.restore(); return;
           }
           shadow(S.bx, S.by + 142 * bs, 80 * S.drop, 14);
@@ -2159,17 +2106,21 @@
             ctx.save(); ctx.translate(112, 24); ctx.rotate(1.9 + S.pen); if (penS.c) ctx.drawImage(penS.c, -128, -18, 150, 36); ctx.fillStyle = '#17181F'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill(); ctx.restore(); }
           put(bossSprite(S.hurt > 0 || S.state === 'win' || f ? 'hurt' : (S.round === 2 ? 'angry' : 'idle')), -108, -135);
           const m = time * .004 * (1 + S.round); ctx.strokeStyle = '#17181F'; ctx.lineCap = 'round'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 48.6); ctx.lineTo(Math.cos(m) * 15, 48.6 + Math.sin(m) * 15); ctx.stroke(); ctx.strokeStyle = '#C92E45'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 48.6); ctx.lineTo(Math.cos(m / 12) * 10, 48.6 + Math.sin(m / 12) * 10); ctx.stroke();
-          if (S.stamp) { const z = S.state === 'win' ? 1 + Math.max(0, .8 - S.t) * 5 : 1; ctx.save(); ctx.translate(0, -20); ctx.rotate(-.25); ctx.scale(z, z); ctx.strokeStyle = '#1F8A55'; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, 0, 58, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 48, 0, 7); ctx.stroke(); ctx.fillStyle = '#1F8A55'; ctx.direction = 'ltr'; ctx.font = "700 54px 'Readex Pro', sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('A+', 0, 3); ctx.restore(); }
+          if (S.stamp) { const z = S.state === 'win' ? 1 + Math.max(0, .8 - S.t) * 5 : 1; ctx.save(); ctx.translate(0, -20); ctx.rotate(-.25); ctx.scale(z, z); ctx.strokeStyle = '#1F8A55'; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, 0, 58, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 48, 0, 7); ctx.stroke(); ctx.lineWidth = 13; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-24, 2); ctx.lineTo(-7, 20); ctx.lineTo(26, -18); ctx.stroke(); ctx.restore(); }
           ctx.restore();
         }
         function drawAdnan(time) {
-          const st = S.walk ? Math.sin(time * .02) : 0, front = S.state === 'win' || S.state === 'reveal' || S.state === 'talk' || S.state === 'faint';
-          shadow(S.px, S.py + 2, 22, 7);
-          if (S.inv > 0 && Math.floor(time / 90) % 2) return;
-          ctx.save(); ctx.translate(S.px, S.py); ctx.scale(.82, .82);
-          ctx.fillStyle = '#0A0B0D'; ctx.beginPath(); ctx.ellipse(-7, -1 + st * 3, 6.5, 4, 0, 0, 7); ctx.ellipse(7, -1 - st * 3, 6.5, 4, 0, 0, 7); ctx.fill();
-          ctx.translate(0, -Math.abs(st) * 4); ctx.rotate((S.lean || 0) * .1 + st * .03);
+          const front = S.state === 'win' || S.state === 'reveal' || S.state === 'talk' || S.state === 'faint', q = S.state === 'throw' ? Math.sin(Math.min(1, S.t / .4) * Math.PI) : 0;
+          shadow(S.px, S.py + 2, 27, 8);
+          ctx.save(); ctx.translate(S.px + q * 14 - (S.hit > 0 ? S.hit * 16 : 0), S.py - Math.abs(q) * 12); ctx.scale(1.02, 1.02 + Math.sin(time * .003) * .008);
+          if (S.hit > 0) { ctx.rotate(-S.hit * .18); if (Math.floor(time / 90) % 2) ctx.globalAlpha = .45; }
+          ctx.fillStyle = '#0A0B0D'; ctx.beginPath(); ctx.ellipse(-7, -1, 6.5, 4, 0, 0, 7); ctx.ellipse(7, -1, 6.5, 4, 0, 0, 7); ctx.fill();
           put(personSprite('student', front ? { pose: S.state === 'faint' ? 'idle' : 'near' } : { view: 'back' }), -CH_W / 2, -CH_H + 7); ctx.restore();
+          if (S.state === 'faint') { const z = Math.min(1, S.t / .5); ctx.save(); ctx.translate(S.px + 46, S.py - 66); ctx.scale(z * 1.2, z * 1.2); put(cupS, -20, -20); ctx.restore(); }
+          if (S.state === 'strike' && S.t > .36) { // red X over Adnan
+            const a = Math.min(1, (S.t - .36) / .12); ctx.save(); ctx.translate(S.px, S.py - 58); ctx.globalAlpha = Math.min(1, (1.25 - S.t) / .3 + .01) > 0 ? Math.max(0, Math.min(1, (1.25 - S.t) / .3)) : 0; ctx.lineCap = 'round';
+            [['#fff', 19], ['#E0304A', 12]].forEach(function (c) { ctx.strokeStyle = c[0]; ctx.lineWidth = c[1]; ctx.beginPath(); ctx.moveTo(38, -38); ctx.lineTo(38 - 76 * a, -38 + 76 * a); if (a === 1) { ctx.moveTo(-38, -38); ctx.lineTo(38, 38); } ctx.stroke(); }); ctx.restore();
+          }
         }
         function frame(time) {
           const dt = Math.min(.05, S.last ? (time - S.last) / 1000 : .016); S.last = time;
@@ -2179,12 +2130,7 @@
           if (S.shake > 0) ctx.translate(Math.sin(time * .09) * S.shake * 16, Math.cos(time * .11) * S.shake * 12);
           ctx.fillStyle = '#17172B'; ctx.fillRect(-20, -20, LW + 40, LH + 40); ctx.drawImage(room, 0, 0, LW, LH);
           drawBoss(time);
-          S.cups.forEach(function (c) { const b = Math.sin(time * .005 + c.x) * 3; if (c.t < 1.5 && Math.floor(time / 120) % 2) return; const g = ctx.createRadialGradient(c.x, c.y - 20, 4, c.x, c.y - 20, 34); g.addColorStop(0, 'rgba(255,220,130,.5)'); g.addColorStop(1, 'rgba(255,220,130,0)'); ctx.fillStyle = g; ctx.fillRect(c.x - 34, c.y - 54, 68, 68); put(cupS, c.x - 20, c.y - 40 + b); });
-          S.slashes.forEach(function (s) {
-            if (s.t < .95) { ctx.fillStyle = 'rgba(224,48,74,' + (.14 + .14 * Math.abs(Math.sin(s.t * 12))) + ')'; ctx.fillRect(A.x, s.y - 20, A.w, 40); ctx.strokeStyle = '#FF6B7F'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.strokeRect(A.x, s.y - 20, A.w, 40); ctx.setLineDash([]); }
-            else { const q = Math.min(1, (s.t - .95) / .14); ctx.globalAlpha = 1 - Math.max(0, (s.t - 1.15) / .25); ctx.fillStyle = '#E0304A'; ctx.beginPath(); ctx.moveTo(A.x + A.w, s.y); ctx.quadraticCurveTo(A.x + A.w * .5, s.y - 34, A.x + A.w * (1 - q), s.y + 4); ctx.quadraticCurveTo(A.x + A.w * .5, s.y + 30, A.x + A.w, s.y); ctx.fill(); ctx.globalAlpha = 1; ctx.save(); ctx.translate(A.x + A.w * (1 - q), s.y); ctx.rotate(.15); if (q < 1) put(penS, 0, -18); ctx.restore(); }
-          });
-          drawAdnan(time); S.shots.forEach(drawShot);
+          drawAdnan(time);
           if (S.state === 'throw' && S.t < .45) { const q = S.t / .45; ctx.save(); ctx.translate(S.px + (S.bx - S.px) * q, S.py - 60 + (S.by - S.py + 60) * q); ctx.rotate(q * 14); ctx.scale(1.3, 1.3); put(pencilS, -32, -8); ctx.restore(); }
           S.sparks.forEach(function (p) { ctx.globalAlpha = 1 - p.t; ctx.fillStyle = '#FFE08A'; ctx.font = "700 19px 'Readex Pro', sans-serif"; ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.fillText(p.text, p.x, p.y - p.t * 34); ctx.globalAlpha = 1; });
           // soft edges of a memory
@@ -2192,11 +2138,10 @@
           ctx.restore();
         }
 
-        gameCanvas.addEventListener('pointermove', function (e) { if (S.on && S.drag && e.pointerId === S.drag.id) { S.drag.tx = clamp(S.drag.ox + (e.clientX - S.drag.sx) / k * 1.35, A.x + 22, A.x + A.w - 22); S.drag.ty = clamp(S.drag.oy + (e.clientY - S.drag.sy) / k * 1.35, A.y + 46, A.y + A.h - 8); } });
-        ['pointerup', 'pointercancel'].forEach(function (n) { gameCanvas.addEventListener(n, function () { S.drag = null; }); });
+        window.addEventListener('keydown', function (e) { const i = 'abcd'.indexOf(e.key.toLowerCase()), n = i >= 0 ? i : '1234'.indexOf(e.key); if (S.on && S.state === 'quiz' && e.key.length === 1 && n >= 0) { const b = document.querySelectorAll('.quiz-a')[n]; if (b) b.click(); } });
         el('b-exit').addEventListener('click', function () { SFX.click(); if (S.state !== 'talk') leave(false); });
 
-        return { S: S, start: start, frame: frame, down: function (e) { if (dialogueState.active) { advanceDialogue(); return; } S.drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: S.px, oy: S.py, tx: S.px, ty: S.py }; try { gameCanvas.setPointerCapture(e.pointerId); } catch (err) {} } };
+        return { S: S, start: start, frame: frame, down: function () { if (dialogueState.active) advanceDialogue(); } };
       })();
 
       /* ================= MAIN RENDER LOOP ================= */
