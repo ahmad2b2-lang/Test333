@@ -835,6 +835,21 @@
         }
       }
 
+      /* The mysterious man's song: plays once, then the graduation song returns */
+      const DREAM_SONG = 'dream_song.mp3';
+      let dreamOn = false;
+      function switchSong(src, loop) {
+        bgMusic.loop = loop; bgMusic.src = src;
+        const p = bgMusic.play();
+        if (p && p.then) p.then(function () { musicPlaying = true; updateMusicUI(); }).catch(function () { musicPlaying = false; updateMusicUI(); });
+      }
+      function playDreamSong() {
+        if (!bgMusic || dreamOn || (!musicPlaying && !sfxEnabled)) return; // already playing, or the visitor turned all sound off
+        dreamOn = true; switchSong(DREAM_SONG, false);
+        showToast('🎵 لا تضيع أحلامك، جعفر الدرازي');
+      }
+      if (bgMusic) bgMusic.addEventListener('ended', function () { if (dreamOn) { dreamOn = false; switchSong(customAudioUrl || CUSTOM_MUSIC_SRC, true); } });
+
       function toggleMusic() {
         if (!bgMusic) return;
         SFX.click();
@@ -850,7 +865,7 @@
               p.then(() => {
                 musicPlaying = true;
                 updateMusicUI();
-                showToast('جاري تشغيل أنشودة التخرج 🎵');
+                showToast(dreamOn ? '🎵 لا تضيع أحلامك، جعفر الدرازي' : 'جاري تشغيل أنشودة التخرج 🎵');
               }).catch(() => {
                 showToast('اختر ملف الأنشودة من الإعدادات');
                 if (musicFileInput) musicFileInput.click();
@@ -873,6 +888,7 @@
           try {
             if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
             customAudioUrl = URL.createObjectURL(file);
+            dreamOn = false; bgMusic.loop = true;
             bgMusic.src = customAudioUrl;
             bgMusic.currentTime = 0;
             bgMusic.play().then(() => {
@@ -1155,7 +1171,8 @@
           y: 16 * TILE,
           dir: 'up',
           style: 'mystery',
-          getLines: () => ['مبروك وعقبال نفرح بزواجك']
+          getLines: () => ['مبروك وعقبال نفرح بزواجك'],
+          onClose: () => playDreamSong()
         }
       ];
 
@@ -1445,7 +1462,7 @@
           }
           SFX.click();
           visited[n.id] = true;
-          openDialogue(n.name, n.getLines(), n.style, { choices: n.choices });
+          openDialogue(n.name, n.getLines(), n.style, { choices: n.choices, onClose: n.onClose });
         } else if (item.type === 'landmark') {
           visited[item.obj.id] = true;
           item.obj.onInteract();
