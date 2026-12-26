@@ -2030,7 +2030,7 @@
           fade('ونعود إلى اليوم...', function () {
             S.on = false; document.body.classList.remove('boss-on'); resetJoystick();
             const prof = npcs.find(function (n) { return n.id === 'professor'; });
-            player.x = prof.x; player.y = prof.y + 50; player.dir = 'up'; player.targetX = player.targetY = null;
+            player.x = prof.x + 66; player.y = prof.y + 26; player.dir = 'left'; player.targetX = player.targetY = null;
             camera.x = clamp(player.x - window.innerWidth / 2, 0, Math.max(0, WORLD_W - window.innerWidth));
             if (S.music && bgMusic) bgMusic.play().then(function () { musicPlaying = true; updateMusicUI(); }).catch(function () { updateMusicUI(); });
           }, function () {
