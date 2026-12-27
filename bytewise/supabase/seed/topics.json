@@ -1,0 +1,1184 @@
+{
+ "categories": [
+  {
+   "id": "health",
+   "name": "Health",
+   "blurb": "Small habits that give you more energy.",
+   "color": "health",
+   "icon": "pulse",
+   "sort": 1
+  },
+  {
+   "id": "psych",
+   "name": "Psychology",
+   "blurb": "Understand yourself and other people.",
+   "color": "psy",
+   "icon": "bulb",
+   "sort": 2
+  },
+  {
+   "id": "econ",
+   "name": "Economics",
+   "blurb": "Clearer thinking about money and trade.",
+   "color": "econ",
+   "icon": "bars",
+   "sort": 3
+  },
+  {
+   "id": "science",
+   "name": "Science",
+   "blurb": "Ideas that change how you see things.",
+   "color": "sci",
+   "icon": "flask",
+   "sort": 4
+  },
+  {
+   "id": "history",
+   "name": "History",
+   "blurb": "People who kept going, and what it changed.",
+   "color": "hist",
+   "icon": "column",
+   "sort": 5
+  },
+  {
+   "id": "agri",
+   "name": "Agriculture",
+   "blurb": "Soil, water and growing things yourself.",
+   "color": "agri",
+   "icon": "leaf",
+   "sort": 6
+  }
+ ],
+ "topics": [
+  {
+   "id": "sleep-morning",
+   "category_id": "health",
+   "title": "Good sleep starts in the morning",
+   "hook": "What you do in the first hour of the day decides how easily you fall asleep tonight.",
+   "motif": "sun",
+   "cards": [
+    {
+     "h": "Your body keeps time",
+     "t": "Deep in your brain is a clock that runs on a cycle of about 24 hours. It decides when you feel sharp and when you feel sleepy. It drifts a little every day, so it needs to be set again."
+    },
+    {
+     "h": "Light sets the clock",
+     "t": "The strongest signal is light reaching your eyes. Outdoor light in the morning says “the day has begun” and starts the countdown to tonight’s sleepiness. Even a cloudy sky is far brighter than an indoor lamp."
+    },
+    {
+     "h": "Same wake time, every day",
+     "t": "Getting up at a steady time matters more than going to bed at a perfect time. Sleeping late on the weekend shifts your clock, and Sunday night becomes hard."
+    },
+    {
+     "h": "Coffee stays longer than you feel it",
+     "t": "Half of the caffeine in a cup is still in your body about five hours later. In one study, caffeine taken six hours before bed cut sleep by more than an hour."
+    },
+    {
+     "h": "Dim the evening",
+     "t": "Bright light at night tells the clock it is still daytime. Lower the lamps in the last hour and keep the phone away from the pillow."
+    },
+    {
+     "h": "Seven hours is not laziness",
+     "t": "Sleep specialists recommend at least seven hours for adults. Sleep is when memory is sorted and the body repairs itself. It is part of the work."
+    }
+   ],
+   "try_it": "Tomorrow, step outside for ten minutes within an hour of waking. No sunglasses, and never look straight at the sun.",
+   "source": "American Academy of Sleep Medicine guidance on adult sleep; Drake et al., Journal of Clinical Sleep Medicine, 2013 (caffeine).",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1591021378076-adc94b2341ca?auto=format&fit=crop&q=70&w=1080",
+    "by": "Darren Richardson",
+    "page": "https://unsplash.com/photos/green-plant-near-white-window-curtain-ag64djbxmLs"
+   },
+   "sort": 1
+  },
+  {
+   "id": "walk-after-meal",
+   "category_id": "health",
+   "title": "The ten-minute walk after dinner",
+   "hook": "A short, easy walk at the right moment does more than you would expect.",
+   "motif": "mountain",
+   "cards": [
+    {
+     "h": "Timing is the trick",
+     "t": "After a meal, sugar enters your blood and rises for an hour or so. Muscles that are moving pull some of that sugar in for fuel, so the rise is smaller."
+    },
+    {
+     "h": "Easy counts",
+     "t": "You don’t need to sweat. A review of several studies found that even a few minutes of light walking after eating lowered blood sugar compared with staying seated."
+    },
+    {
+     "h": "You don’t need 10,000",
+     "t": "The famous 10,000 steps began as a marketing number in Japan in the 1960s. It is a fine goal, but it was never a medical limit."
+    },
+    {
+     "h": "What large studies show",
+     "t": "A 2025 review of 57 studies linked about 7,000 steps a day with a 47% lower risk of early death, compared with 2,000 steps. The link is strong, though it can’t prove walking is the only cause."
+    },
+    {
+     "h": "Going from little to some",
+     "t": "The biggest gain comes at the start. Moving from 2,000 to 4,000 steps already makes a visible difference. You don’t have to be an athlete to benefit."
+    },
+    {
+     "h": "Attach it to something",
+     "t": "Walks that depend on motivation disappear. Walks attached to dinner, a prayer time or a phone call survive, because the reminder is already in your day."
+    }
+   ],
+   "try_it": "Tonight, walk for ten minutes right after dinner. Take someone with you and leave the phone in your pocket.",
+   "source": "Ding et al., The Lancet Public Health, 2025 (steps); Buffey et al., Sports Medicine, 2022 (walking after meals).",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1636861903715-f30a283fb068?auto=format&fit=crop&q=70&w=1080",
+    "by": "Stephanie Klepacki",
+    "page": "https://unsplash.com/photos/the-sun-is-shining-through-the-trees-in-the-park-NZlMckfh7Ng"
+   },
+   "sort": 2
+  },
+  {
+   "id": "stress-breath",
+   "category_id": "health",
+   "title": "Turn stress down in five minutes",
+   "hook": "You can’t order your heart to slow down. You can use your breath to do it.",
+   "motif": "wave",
+   "cards": [
+    {
+     "h": "An alarm, not a fault",
+     "t": "Stress is your body preparing to act. The heart speeds up, muscles tighten and attention narrows. It is useful in danger and tiring in a meeting."
+    },
+    {
+     "h": "The one control you have",
+     "t": "You can’t directly slow your heart or your digestion. Breathing is different: it runs by itself, but you can take over whenever you like."
+    },
+    {
+     "h": "The exhale is the brake",
+     "t": "Your heart beats slightly faster when you breathe in and slower when you breathe out. Making the exhale longer gives the calming side of your nervous system more time."
+    },
+    {
+     "h": "A simple pattern",
+     "t": "Breathe in through the nose. Take a second small sip of air on top. Then let it all out slowly through the mouth. Repeat gently."
+    },
+    {
+     "h": "Five minutes a day",
+     "t": "In a 2023 Stanford study, people who did this kind of breathing for five minutes a day for a month reported better mood than people who did mindfulness meditation for the same time."
+    },
+    {
+     "h": "Know its limits",
+     "t": "Breathing lowers the alarm. It doesn’t solve the problem that set it off. Use the calm to make the phone call, write the list or ask for help."
+    }
+   ],
+   "try_it": "Do five slow double-inhale breaths before your next difficult conversation. Stop if you feel dizzy.",
+   "source": "Balban et al., Cell Reports Medicine, 2023.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1780762692929-e48c6225b9e0?auto=format&fit=crop&q=70&w=1080",
+    "by": "Samuel James",
+    "page": "https://unsplash.com/photos/golden-sunlight-illuminates-a-field-of-dandelions-and-green-grass-qMQHEBMvx50"
+   },
+   "sort": 3
+  },
+  {
+   "id": "strength-life",
+   "category_id": "health",
+   "title": "Strength is for everyone",
+   "hook": "Muscle isn’t about looks. It is what lets you carry, climb and stay independent.",
+   "motif": "bolt",
+   "cards": [
+    {
+     "h": "You lose it quietly",
+     "t": "From around the age of 30, adults lose roughly 3 to 8% of their muscle every ten years if they do nothing about it. You notice it later, on the stairs."
+    },
+    {
+     "h": "What muscle does for you",
+     "t": "It protects your joints, steadies your balance, stores sugar from your meals and lets you lift a child or a bag of cement without hurting your back."
+    },
+    {
+     "h": "It’s never too late",
+     "t": "In a famous 1990 study, frail people around 90 years old trained their legs for eight weeks. Their strength more than doubled on average."
+    },
+    {
+     "h": "Twice a week is enough to begin",
+     "t": "The World Health Organization advises adults to work the major muscles on two or more days a week, on top of walking or other activity."
+    },
+    {
+     "h": "Five movements cover it",
+     "t": "Push something, pull something, squat, lift from the floor and carry. Wall push-ups, sitting down and standing up from a chair, and carrying shopping all count."
+    },
+    {
+     "h": "Slowly harder",
+     "t": "Muscle grows when the task gets a little harder over time. One more repetition than last week is progress. Pain in a joint is a sign to stop."
+    }
+   ],
+   "try_it": "Stand up from a chair ten times without using your hands. Rest, then do it once more. That’s your starting number.",
+   "source": "WHO physical activity guidelines, 2020; Fiatarone et al., JAMA, 1990. Check with a doctor first if you have a heart or joint condition.",
+   "photo": null,
+   "sort": 4
+  },
+  {
+   "id": "plate-simple",
+   "category_id": "health",
+   "title": "Eat well without counting anything",
+   "hook": "One look at your plate can replace the app, the scale and the guilt.",
+   "motif": "sprout",
+   "cards": [
+    {
+     "h": "Rules you can see",
+     "t": "Counting works for some people, but most stop. A picture is easier: half the plate vegetables and fruit, a quarter whole grains, a quarter protein."
+    },
+    {
+     "h": "The nutrient most people miss",
+     "t": "Fibre feeds the helpful bacteria in your gut, keeps you full and steadies blood sugar. A large review in The Lancet found the best results at about 25 to 29 grams a day. Many people eat far less."
+    },
+    {
+     "h": "Where fibre hides",
+     "t": "Lentils, beans, chickpeas, oats, whole wheat bread, dates, apples with the skin, nuts. A bowl of lentil soup can give you a third of the day."
+    },
+    {
+     "h": "Add before you remove",
+     "t": "Telling yourself “no” all day is exhausting. Start by adding: a salad before the rice, a fruit after lunch. The less helpful food shrinks by itself."
+    },
+    {
+     "h": "Drink your water, chew your sugar",
+     "t": "Sweet drinks add sugar without making you feel full. Swapping one a day for water or unsweetened tea is one of the easiest changes there is."
+    },
+    {
+     "h": "One meal doesn’t matter",
+     "t": "A feast doesn’t ruin you and a salad doesn’t save you. What you eat on most days is what counts, so return to normal at the next meal."
+    }
+   ],
+   "try_it": "At your next meal, fill half the plate with vegetables first. Then add everything else.",
+   "source": "Harvard Healthy Eating Plate; Reynolds et al., The Lancet, 2019 (fibre).",
+   "photo": null,
+   "sort": 5
+  },
+  {
+   "id": "tiny-habits",
+   "category_id": "psych",
+   "title": "Make it so small you can’t fail",
+   "hook": "Big plans need motivation. Small ones only need a place in your day.",
+   "motif": "gear",
+   "cards": [
+    {
+     "h": "Motivation is weather",
+     "t": "Some days it shines and some days it doesn’t come. A habit that depends on it will stop in the first bad week. Design for the bad week."
+    },
+    {
+     "h": "Shrink the first step",
+     "t": "“Read more” becomes “read one page”. “Exercise” becomes “put on the shoes”. A step this small feels silly, and that is why you’ll do it."
+    },
+    {
+     "h": "Tie it to something you already do",
+     "t": "Decide in advance: “After I pour my coffee, I will read one page.” A review of 94 studies found that this kind of if-then plan clearly helps people reach their goals."
+    },
+    {
+     "h": "It takes longer than 21 days",
+     "t": "When researchers in London followed people building a daily habit, it took 66 days on average to feel automatic. The range was wide, from 18 to 254 days."
+    },
+    {
+     "h": "Missing once is fine",
+     "t": "The same study found that skipping a single day made no real difference. What hurts is deciding that one missed day means you failed."
+    },
+    {
+     "h": "Become the person",
+     "t": "Every small repetition is a vote for who you are. One page doesn’t finish the book, but it makes you someone who reads."
+    }
+   ],
+   "try_it": "Finish this sentence out loud: “After I ____, I will ____ for one minute.” Do it today.",
+   "source": "Lally et al., European Journal of Social Psychology, 2010; Gollwitzer and Sheeran, 2006.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1762689744277-5085bc8e37ec?auto=format&fit=crop&q=70&w=1080",
+    "by": "Michał Bielejewski",
+    "page": "https://unsplash.com/photos/dewdrops-on-grass-with-sun-rising-in-background-9_nbWEGh1eI"
+   },
+   "sort": 1
+  },
+  {
+   "id": "procrastination",
+   "category_id": "psych",
+   "title": "You are not lazy",
+   "hook": "Putting things off is usually about a feeling, not about time.",
+   "motif": "heart",
+   "cards": [
+    {
+     "h": "The real reason",
+     "t": "Researchers describe procrastination as a way of escaping a bad mood. The task makes us feel bored, unsure or afraid of doing it badly, so we do something that feels better now."
+    },
+    {
+     "h": "Why the calendar doesn’t fix it",
+     "t": "A better schedule doesn’t remove the feeling. That is why you can have a clear plan, a free afternoon and still clean the kitchen."
+    },
+    {
+     "h": "Name it",
+     "t": "Ask: “What do I feel when I think of this task?” Confused? Then the next step is a question to someone. Afraid? Then the next step is a rough, ugly draft."
+    },
+    {
+     "h": "Only start",
+     "t": "Tell yourself you will work for five minutes and may stop after that. Starting is the painful part. Most of the time you will continue."
+    },
+    {
+     "h": "Be kind and be quicker",
+     "t": "Students who forgave themselves for delaying before one exam delayed less before the next. Guilt adds another bad feeling to the task you are avoiding."
+    },
+    {
+     "h": "Make the next step visible",
+     "t": "“Finish the report” is a cloud. “Open the file and write the title” is a step. Leave tomorrow’s step written on paper before you stop today."
+    }
+   ],
+   "try_it": "Pick the thing you’ve been avoiding. Set a timer for five minutes and do only the first ugly piece of it.",
+   "source": "Sirois and Pychyl, 2013; Wohl, Pychyl and Bennett, Personality and Individual Differences, 2010.",
+   "photo": null,
+   "sort": 2
+  },
+  {
+   "id": "listening",
+   "category_id": "psych",
+   "title": "The rarest gift in a conversation",
+   "hook": "People forget most of what you say. They remember whether you listened.",
+   "motif": "wave",
+   "cards": [
+    {
+     "h": "We wait for our turn",
+     "t": "In many conversations, one person speaks while the other prepares a reply. In one study, patients got about 11 seconds on average before the doctor interrupted them."
+    },
+    {
+     "h": "Ask the second question",
+     "t": "The first question is polite. The follow-up shows you heard the answer. In studies of real conversations, people who asked more follow-up questions were liked more."
+    },
+    {
+     "h": "Say it back",
+     "t": "Try: “So the delay is annoying, but what really bothers you is that nobody told you?” If you’re right, they relax. If you’re wrong, they explain. You win both ways."
+    },
+    {
+     "h": "Don’t repair too quickly",
+     "t": "When someone shares a problem, advice can sound like “please stop feeling this”. Ask: “Do you want ideas, or do you want me to listen?”"
+    },
+    {
+     "h": "Use the silence",
+     "t": "After they finish, count two seconds before you speak. The most important sentence often arrives in that gap."
+    },
+    {
+     "h": "It works at work too",
+     "t": "On a team, the person who listens finds out about problems while they are still small. People bring bad news early to those who don’t punish them for it."
+    }
+   ],
+   "try_it": "In your next conversation, ask one follow-up question before you say anything about yourself.",
+   "source": "Huang et al., Journal of Personality and Social Psychology, 2017; Singh Ospina et al., Journal of General Internal Medicine, 2019.",
+   "photo": null,
+   "sort": 3
+  },
+  {
+   "id": "better-decisions",
+   "category_id": "psych",
+   "title": "Imagine it has already failed",
+   "hook": "A five-minute exercise that finds the hole in your plan before reality does.",
+   "motif": "chart",
+   "cards": [
+    {
+     "h": "Your mind is on your side",
+     "t": "Once we like a plan, we notice everything that supports it and explain away the rest. This is called confirmation bias. Clever people do it too."
+    },
+    {
+     "h": "Why nobody speaks up",
+     "t": "In meetings, people with doubts often stay quiet. They don’t want to look negative, so the group walks calmly into a problem several of them had seen."
+    },
+    {
+     "h": "The premortem",
+     "t": "Psychologist Gary Klein suggests this: before you start, say “It’s a year from now and this has failed badly.” Then everyone writes down the reasons."
+    },
+    {
+     "h": "Why it works",
+     "t": "Now finding problems is the job, not an attack. Speaking about a failure as if it already happened also helps people come up with more specific reasons."
+    },
+    {
+     "h": "Then ask the outside view",
+     "t": "How did similar projects go for other people? If most of them finished late, yours probably will too, unless you can name what is different."
+    },
+    {
+     "h": "Decide what would change your mind",
+     "t": "Write one line: “I will stop or change this if ____.” It’s much easier to be honest before you have spent the money."
+    }
+   ],
+   "try_it": "Choose one plan you care about. Write three reasons it failed, as if it’s next year. Fix the easiest one this week.",
+   "source": "Gary Klein, “Performing a Project Premortem”, Harvard Business Review, 2007.",
+   "photo": null,
+   "sort": 4
+  },
+  {
+   "id": "deliberate-practice",
+   "category_id": "psych",
+   "title": "How people get really good",
+   "hook": "Ten years of doing something isn’t the same as ten years of getting better at it.",
+   "motif": "star",
+   "cards": [
+    {
+     "h": "Experience can stand still",
+     "t": "Most of us improve quickly at the beginning, reach “good enough” and then repeat. Driving every day doesn’t make you a racing driver."
+    },
+    {
+     "h": "What the best do differently",
+     "t": "Psychologist Anders Ericsson spent his career studying top musicians, athletes and chess players. Their practice was planned, uncomfortable and aimed at a weakness."
+    },
+    {
+     "h": "One small piece",
+     "t": "A pianist doesn’t play the whole piece again. She plays the four difficult bars, slowly, until they are clean. Find your four bars."
+    },
+    {
+     "h": "Quick feedback",
+     "t": "You can’t fix what you can’t see. Record yourself, compare with a good example or ask someone better than you for one correction."
+    },
+    {
+     "h": "At the edge",
+     "t": "If it feels easy, you are performing. If it feels impossible, you are guessing. Learning lives in between, where you fail some of the time."
+    },
+    {
+     "h": "Short and fresh",
+     "t": "This kind of practice is tiring. Even experts manage only a few hours a day. Twenty focused minutes beat a sleepy evening."
+    }
+   ],
+   "try_it": "Name one skill you use every week. Write down its weakest part. Practise only that for twenty minutes.",
+   "source": "Ericsson, Krampe and Tesch-Romer, Psychological Review, 1993; Ericsson and Pool, “Peak”, 2016.",
+   "photo": null,
+   "sort": 5
+  },
+  {
+   "id": "small-saving",
+   "category_id": "econ",
+   "title": "Small amounts, long time",
+   "hook": "The most powerful part of saving isn’t how much. It’s how early.",
+   "motif": "coin",
+   "cards": [
+    {
+     "h": "Growth on growth",
+     "t": "When what you earn also starts earning, growth speeds up. In the first years you hardly see it. In the last years it does most of the work."
+    },
+    {
+     "h": "A simple example",
+     "t": "Put aside 300 a month and imagine it grows 5% a year. After 10 years you have paid in 36,000 and hold about 46,600."
+    },
+    {
+     "h": "Now wait",
+     "t": "After 30 years you have paid in 108,000 and hold about 250,000. More than half of it is growth, not your deposits."
+    },
+    {
+     "h": "The cost of “later”",
+     "t": "Start ten years later and the same 300 a month ends at about 123,000. The ten lost years cost you half of the result."
+    },
+    {
+     "h": "Real life is bumpier",
+     "t": "No investment gives a smooth 5% and some lose money. Fees also compound, against you. The example shows the shape, not a promise."
+    },
+    {
+     "h": "It works on more than money",
+     "t": "Skills, health and trust grow the same way. A little every week looks like nothing for months, and then people call you lucky."
+    }
+   ],
+   "try_it": "Choose an amount so small you won’t miss it. Set it to move by itself on the day your salary arrives.",
+   "source": "Our own calculation: monthly deposits, 5% a year compounded monthly, no fees or tax. This is education, not financial advice.",
+   "photo": null,
+   "sort": 1
+  },
+  {
+   "id": "emergency-cushion",
+   "category_id": "econ",
+   "title": "A cushion that buys calm",
+   "hook": "Money set aside for nothing in particular is the most useful money you have.",
+   "motif": "heart",
+   "cards": [
+    {
+     "h": "Surprises are normal",
+     "t": "The car, the tooth, the broken air conditioner in August. Each one is a surprise, but the fact that something will happen this year is not."
+    },
+    {
+     "h": "What a cushion does",
+     "t": "It turns a crisis into an annoyance. You pay, you grumble, you move on. Without it, the same event can become a debt that lasts a year."
+    },
+    {
+     "h": "Start very small",
+     "t": "A study of American families found that even a few hundred dollars in savings made them less likely to miss a bill or lose their home after a shock."
+    },
+    {
+     "h": "Then build",
+     "t": "A common target is three to six months of basic costs. Basic means rent, food, transport and bills. Not your full lifestyle."
+    },
+    {
+     "h": "Keep it boring",
+     "t": "This money has one job: to be there. Keep it separate, easy to reach and away from anything that can fall in value just when you need it."
+    },
+    {
+     "h": "It gives you choices",
+     "t": "With a cushion you can refuse a bad deal, leave a bad job or wait for a better price. Its real return is freedom."
+    }
+   ],
+   "try_it": "Work out one month of basic costs. Write the number down. That’s your first target.",
+   "source": "Urban Institute, “Thriving Residents, Thriving Cities”, 2016. This is education, not financial advice.",
+   "photo": null,
+   "sort": 2
+  },
+  {
+   "id": "profit-not-cash",
+   "category_id": "econ",
+   "title": "Profit is not cash",
+   "hook": "Healthy-looking businesses close every year because they mixed up these two words.",
+   "motif": "chart",
+   "cards": [
+    {
+     "h": "The full shop with an empty till",
+     "t": "You buy goods for 10,000 and sell them for 14,000. On paper you earned 4,000. But if the customer pays in 90 days, your pocket is 10,000 lighter today."
+    },
+    {
+     "h": "Three clocks",
+     "t": "Every trade runs on three clocks: how long stock sits on the shelf, how long customers take to pay, and how long your supplier lets you wait."
+    },
+    {
+     "h": "The gap",
+     "t": "Stock sits 60 days, customers pay after 30, the supplier wants money in 20. You are financing 70 days yourself. That gap must be filled by someone’s cash."
+    },
+    {
+     "h": "Growth makes it worse",
+     "t": "More orders mean more stock to pay for before the money returns. This is how a business can grow itself into trouble during its best year."
+    },
+    {
+     "h": "Shorten the clocks",
+     "t": "Ask for a deposit. Invoice the same day. Order less, more often. Ask the supplier for 15 more days. Small changes in time free real money."
+    },
+    {
+     "h": "Slow stock is locked cash",
+     "t": "Goods that haven’t moved in months are money lying on a shelf. Selling them at a small loss can be better than keeping them at full price."
+    }
+   ],
+   "try_it": "Write down your three numbers in days: stock, customers, suppliers. If you don’t run a business, do it for one you know.",
+   "source": "Standard working capital method (cash conversion cycle), found in any introductory finance textbook.",
+   "photo": null,
+   "sort": 3
+  },
+  {
+   "id": "hidden-price",
+   "category_id": "econ",
+   "title": "The hidden price of every choice",
+   "hook": "Everything you buy has two prices. Only one is on the label.",
+   "motif": "globe",
+   "cards": [
+    {
+     "h": "The second price",
+     "t": "The real cost of anything is what you give up to have it. Economists call this opportunity cost. An evening of scrolling costs the evening."
+    },
+    {
+     "h": "We don’t see it",
+     "t": "In one experiment, students could buy a film for 14.99. When the other option simply said “keep the money for other purchases”, noticeably more of them kept the money."
+    },
+    {
+     "h": "Money already gone",
+     "t": "You paid for a ticket and the film is terrible. The money is gone whether you stay or leave. The only question is how to spend the next hour."
+    },
+    {
+     "h": "Why we stay",
+     "t": "Leaving feels like admitting a mistake, so we put more into bad projects, old machines and wrong courses. This is the sunk cost trap."
+    },
+    {
+     "h": "The clean question",
+     "t": "Ask: “If I didn’t have this already, would I choose it today at this price?” If the answer is no, you have learned something."
+    },
+    {
+     "h": "Yes means no",
+     "t": "Each time you say yes, you say no to something you can’t see. Good planning is choosing which no you can live with."
+    }
+   ],
+   "try_it": "Before your next purchase over 100, name one other thing that money could do. Then decide.",
+   "source": "Frederick et al., “Opportunity Cost Neglect”, Journal of Consumer Research, 2009.",
+   "photo": null,
+   "sort": 4
+  },
+  {
+   "id": "shrinking-money",
+   "category_id": "econ",
+   "title": "Why your money feels smaller",
+   "hook": "The number in your account can stay the same while what it buys goes down.",
+   "motif": "wave",
+   "cards": [
+    {
+     "h": "The quiet change",
+     "t": "Inflation is a general rise in prices. At 3% a year it is hardly noticeable. After ten years, 1,000 buys only what about 744 buys today."
+    },
+    {
+     "h": "A quick trick",
+     "t": "Divide 72 by the yearly rate to see how many years it takes prices to double. At 3% it’s about 24 years. At 6% it’s about 12."
+    },
+    {
+     "h": "Your own inflation",
+     "t": "The official number is an average basket. If your spending is mostly rent and school fees, your personal inflation can be quite different."
+    },
+    {
+     "h": "A raise that isn’t",
+     "t": "If your salary goes up 2% and prices go up 4%, you had a pay cut with a congratulations letter. Compare the raise with prices, not with zero."
+    },
+    {
+     "h": "What people do about it",
+     "t": "They avoid keeping large sums idle for years, agree prices for long contracts carefully and invest in things that can grow, including their own skills."
+    },
+    {
+     "h": "In business, look ahead",
+     "t": "A quote you give today will be paid later. If your costs may rise before delivery, put a validity date on the offer."
+    }
+   ],
+   "try_it": "Find the price of something you bought five years ago and check it today. Work out the yearly change.",
+   "source": "Our own calculation at a steady 3% a year. This is education, not financial advice.",
+   "photo": null,
+   "sort": 5
+  },
+  {
+   "id": "how-to-learn",
+   "category_id": "science",
+   "title": "Learn it once, keep it",
+   "hook": "Reading something again feels like learning. Trying to remember it is learning.",
+   "motif": "book",
+   "cards": [
+    {
+     "h": "A comfortable mistake",
+     "t": "When you read a page twice, it feels familiar, and familiar feels like knowing. Close the book and try to explain it. That gap is the truth."
+    },
+    {
+     "h": "The experiment",
+     "t": "Students read a short text. Some read it four times. Others read it once and tried to recall it three times. A week later, the second group remembered about 61%, the first about 40%."
+    },
+    {
+     "h": "Pulling makes it stronger",
+     "t": "Every time you pull a memory out, the path to it gets clearer. Struggling a little isn’t a sign of failure. It is the exercise."
+    },
+    {
+     "h": "Leave a gap",
+     "t": "Ten minutes on five different days beats fifty minutes in one evening. Forgetting a bit between sessions makes the next recall more useful."
+    },
+    {
+     "h": "Explain it simply",
+     "t": "Teach it to a child or an empty chair. Where you reach for a complicated word, you have found the part you don’t understand yet."
+    },
+    {
+     "h": "Mix it up",
+     "t": "Practising different kinds of problems together feels slower, but it teaches you to recognise which method to use. Real life never tells you the chapter."
+    }
+   ],
+   "try_it": "Close this topic when you finish. Say three things you remember from it, out loud. Do it again tomorrow.",
+   "source": "Roediger and Karpicke, Psychological Science, 2006; Cepeda et al., 2008 (spacing).",
+   "photo": null,
+   "sort": 1
+  },
+  {
+   "id": "stardust",
+   "category_id": "science",
+   "title": "You are made of stars",
+   "hook": "This isn’t poetry. It’s where your atoms come from.",
+   "motif": "star",
+   "cards": [
+    {
+     "h": "Look at your hand",
+     "t": "The calcium in its bones, the iron in its blood and the oxygen in its water were all made inside stars that lived and died before the Sun was born."
+    },
+    {
+     "h": "It began with almost nothing",
+     "t": "The young universe had hydrogen, helium and a trace of lithium. No carbon, no oxygen, no iron. Nothing you could build a tree or a person from."
+    },
+    {
+     "h": "Stars are kitchens",
+     "t": "In the core of a star, small atoms are pressed together into bigger ones. That is why stars shine, and it is how carbon and oxygen appear."
+    },
+    {
+     "h": "A generous ending",
+     "t": "When large stars die, they explode and throw what they made into space. New clouds form from that dust, and in them new stars and planets."
+    },
+    {
+     "h": "The oldest part of you",
+     "t": "The hydrogen in your body wasn’t made in stars at all. It dates from the first minutes of the universe, about 13.8 billion years ago."
+    },
+    {
+     "h": "A useful thought",
+     "t": "On a day when you feel small, remember that the universe spent billions of years preparing what you are made of. On a day when you feel too big, look up."
+    }
+   ],
+   "try_it": "Tonight, go outside and look at the sky for two minutes. Tell someone at home what their bones are made of.",
+   "source": "NASA material on the origin of the elements; the idea was made famous by astronomer Carl Sagan.",
+   "photo": null,
+   "sort": 2
+  },
+  {
+   "id": "voyager",
+   "category_id": "science",
+   "title": "The machine that refused to stop",
+   "hook": "Built for a trip of about five years, still travelling after 49.",
+   "motif": "globe",
+   "cards": [
+    {
+     "h": "A rare chance",
+     "t": "In 1977 the outer planets were lined up in a way that happens once in about 175 years. Two small spacecraft were launched to use it: Voyager 1 and Voyager 2."
+    },
+    {
+     "h": "Less than a car key",
+     "t": "Their computers have about 70 kilobytes of memory. One photo on your phone is many times bigger. With that, they showed us Jupiter, Saturn, Uranus and Neptune."
+    },
+    {
+     "h": "Out of the bubble",
+     "t": "In 2012 Voyager 1 left the bubble of particles blown by our Sun. It was the first human-made object to enter the space between the stars."
+    },
+    {
+     "h": "Repair by letter",
+     "t": "In late 2023 it began sending nonsense. One chip had failed. Engineers cut its code into pieces, hid them in other corners of the memory, and it spoke clearly again in 2024."
+    },
+    {
+     "h": "One light-day away",
+     "t": "On 18 November 2026 it became the first spacecraft to be one light-day from Earth. A message takes a full day to arrive and the answer another day to return."
+    },
+    {
+     "h": "What it teaches",
+     "t": "It lasted because people built in spares, kept it simple, wrote things down and stayed patient. It is in trouble again now, and a team is again working on it."
+    }
+   ],
+   "try_it": "Think of one thing you built or manage. What single failure would stop it? Write down the spare plan.",
+   "source": "NASA and JPL news, November 2026; NASA Voyager mission pages.",
+   "photo": null,
+   "sort": 3
+  },
+  {
+   "id": "wrong-faster",
+   "category_id": "science",
+   "title": "Be wrong faster",
+   "hook": "Scientists aren’t people who are always right. They have a better way of being wrong.",
+   "motif": "bolt",
+   "cards": [
+    {
+     "h": "Start with a guess",
+     "t": "Science begins with “I think this is why”. The guess can come from anywhere. What makes it scientific is what you do next."
+    },
+    {
+     "h": "Make it risky",
+     "t": "A good guess can fail. “Sales are down because of the mood” can’t be tested. “Sales are down because delivery takes nine days” can."
+    },
+    {
+     "h": "Change one thing",
+     "t": "If you change the price, the photo and the text at the same time and sales rise, you’ve learned nothing about why. Change one, keep the rest still."
+    },
+    {
+     "h": "Compare with something",
+     "t": "“I took the tablet and my cold went away” sounds convincing. Colds go away anyway. Always ask: compared with what?"
+    },
+    {
+     "h": "Try to break it",
+     "t": "Physicist Richard Feynman warned that the easiest person to fool is yourself. So look hardest for the evidence that would prove you wrong."
+    },
+    {
+     "h": "Keep a notebook",
+     "t": "Write down what you expect before you test. Memory quietly edits itself to make us look clever. Paper doesn’t."
+    }
+   ],
+   "try_it": "Take one problem you have now. Write: “I think the cause is ____. If I’m right, then ____ will happen when I change ____.”",
+   "source": "Richard Feynman, “Cargo Cult Science”, Caltech, 1974.",
+   "photo": null,
+   "sort": 4
+  },
+  {
+   "id": "home-electricity",
+   "category_id": "science",
+   "title": "What your electricity bill is telling you",
+   "hook": "Three small ideas that let you see where the money goes.",
+   "motif": "bolt",
+   "cards": [
+    {
+     "h": "Power and time",
+     "t": "A watt tells you how fast something uses energy. The bill counts kilowatt-hours: 1,000 watts for one hour. Strong and short can cost less than weak and always on."
+    },
+    {
+     "h": "Do one sum",
+     "t": "A 2,000 watt heater for 3 hours uses 6 kWh. A 10 watt LED lamp for 10 hours uses 0.1 kWh. The heater used as much as the lamp does in 60 evenings."
+    },
+    {
+     "h": "Heat and cold win",
+     "t": "Anything that heats or cools is at the top of the list: air conditioning, water heater, oven, iron. Phone chargers are near the bottom."
+    },
+    {
+     "h": "The degree that costs",
+     "t": "An air conditioner works against the difference between inside and outside. Setting it a few degrees higher, with a fan on, lowers the cost and still feels cool."
+    },
+    {
+     "h": "Help the machine breathe",
+     "t": "A dirty filter makes the unit work longer for the same cold air. Cleaning it takes ten minutes. So does closing the gap under a door."
+    },
+    {
+     "h": "Buy the second price",
+     "t": "The label shows the price today. The energy rating shows the price for the next ten years. A cheap, thirsty machine is often the expensive one."
+    }
+   ],
+   "try_it": "Clean one air conditioner filter this week, or check when it was last done. Turn off the power to the unit first.",
+   "source": "Basic physics (energy = power x time); efficiency advice in line with the U.S. Department of Energy’s Energy Saver guide.",
+   "photo": null,
+   "sort": 5
+  },
+  {
+   "id": "house-of-wisdom",
+   "category_id": "history",
+   "title": "The city that translated the world",
+   "hook": "Baghdad became great by being curious about what others knew.",
+   "motif": "book",
+   "cards": [
+    {
+     "h": "A new capital",
+     "t": "Baghdad was founded in 762. Within a few generations it was one of the largest cities on Earth, and scholars, traders and craftsmen came from every direction."
+    },
+    {
+     "h": "Paper changes everything",
+     "t": "The skill of making paper had arrived from the east. Books became cheaper, and a street of booksellers and copyists grew in the city."
+    },
+    {
+     "h": "They went looking",
+     "t": "Under caliphs such as al-Ma’mun, scholars gathered works in Greek, Persian and Sanskrit and put them into Arabic. The House of Wisdom became the symbol of that effort."
+    },
+    {
+     "h": "Many hands",
+     "t": "Muslims, Christians, Jews and Sabians worked on it. Hunayn ibn Ishaq, a Christian physician, compared several copies of a text before translating it."
+    },
+    {
+     "h": "Then they added",
+     "t": "They didn’t only copy. Al-Khwarizmi wrote the book that gave algebra its name, and the word “algorithm” comes from his own."
+    },
+    {
+     "h": "The lesson",
+     "t": "They didn’t ask whether an idea was foreign. They asked whether it was true and useful, and they gave credit. That attitude built a golden age."
+    }
+   ],
+   "try_it": "Learn one useful thing today from someone outside your field, your company or your country.",
+   "source": "Dimitri Gutas, “Greek Thought, Arabic Culture”, 1998; Jim al-Khalili, “Pathfinders”, 2010.",
+   "photo": null,
+   "sort": 1
+  },
+  {
+   "id": "ibn-al-haytham",
+   "category_id": "history",
+   "title": "The man who asked light a question",
+   "hook": "A thousand years ago, a scholar in Cairo decided that respect isn’t proof.",
+   "motif": "sun",
+   "cards": [
+    {
+     "h": "A plan that failed",
+     "t": "Ibn al-Haytham was born in Basra around 965. The story says he offered to control the Nile’s floods, travelled south, saw the river and understood it couldn’t be done."
+    },
+    {
+     "h": "Years indoors",
+     "t": "To escape an angry ruler, he is said to have pretended to be mad and was kept in his house for years. Whether or not each detail is true, he used that time to work."
+    },
+    {
+     "h": "An old question",
+     "t": "How do we see? Famous thinkers had said the eye sends out rays. He argued the opposite: light travels from things to the eye."
+    },
+    {
+     "h": "He tested it",
+     "t": "He used dark rooms, small holes and lamps, changed one condition at a time and described each step so that others could repeat it."
+    },
+    {
+     "h": "Doubt with good manners",
+     "t": "He wrote that a person who seeks the truth should question what he reads, including the great authorities, and should question himself as well."
+    },
+    {
+     "h": "Far beyond his room",
+     "t": "His Book of Optics was translated into Latin and studied in Europe for centuries. Work done in a hard time outlived the people who caused it."
+    }
+   ],
+   "try_it": "Take one thing “everybody knows” at your work. Ask politely: how do we know? Then check.",
+   "source": "A. I. Sabra, “The Optics of Ibn al-Haytham”, 1989. The Nile and madness stories come from later biographers.",
+   "photo": null,
+   "sort": 2
+  },
+  {
+   "id": "ibn-battuta",
+   "category_id": "history",
+   "title": "Twenty-one, alone, and curious",
+   "hook": "He left home for one journey and came back almost thirty years later.",
+   "motif": "mountain",
+   "cards": [
+    {
+     "h": "The first step",
+     "t": "In 1325 Ibn Battuta left Tangier for the pilgrimage to Mecca. He was 21 and travelled alone. He wrote that leaving his parents was hard for all of them."
+    },
+    {
+     "h": "One more road",
+     "t": "He reached Mecca and could have gone home. Instead he kept going: Iraq, Persia, East Africa, Anatolia, Central Asia, India, the Maldives and, by his account, China."
+    },
+    {
+     "h": "How far",
+     "t": "Estimates put it at about 117,000 kilometres, on foot, on animals and by ship. Few people before the age of steam are known to have travelled further."
+    },
+    {
+     "h": "He lost everything, several times",
+     "t": "Robbers, storms, illness and a shipwreck took his goods and his companions. Each time he found work, often as a judge, and started again."
+    },
+    {
+     "h": "Trained and trusted",
+     "t": "What carried him was knowledge that was valued everywhere he went, and the hospitality of strangers. His skill was his passport."
+    },
+    {
+     "h": "Write it down",
+     "t": "Back in Morocco he told his story to a scholar, Ibn Juzayy, who made a book of it. Without that book we would hardly know his name."
+    }
+   ],
+   "try_it": "Write five lines about something you did this year that you don’t want to forget. Keep them somewhere safe.",
+   "source": "Ross E. Dunn, “The Adventures of Ibn Battuta”. Historians doubt some parts of his account, including China.",
+   "photo": null,
+   "sort": 3
+  },
+  {
+   "id": "container",
+   "category_id": "history",
+   "title": "The truck driver who shrank the world",
+   "hook": "He waited at a port, got annoyed and changed world trade.",
+   "motif": "chart",
+   "cards": [
+    {
+     "h": "A long wait",
+     "t": "Malcom McLean ran a trucking company in North Carolina. At the docks he watched men lift goods off trucks one by one, carry them to the ship and pack them again."
+    },
+    {
+     "h": "A simple question",
+     "t": "Why not lift the whole box? Not a better sack or faster workers. Move the container and never touch what is inside."
+    },
+    {
+     "h": "He bet the company",
+     "t": "To buy a shipping line he had to give up his trucking business, and he borrowed heavily. Experts in shipping thought it was a strange idea from an outsider."
+    },
+    {
+     "h": "26 April 1956",
+     "t": "An old oil tanker, the Ideal X, left New Jersey for Houston with 58 containers on deck. Loading loose cargo cost about 5.83 dollars a ton. With containers it was about 16 cents."
+    },
+    {
+     "h": "Sharing the key",
+     "t": "Boxes are only useful if every crane, truck and ship fits them. His company opened its patents on the corner fittings, and common standards followed."
+    },
+    {
+     "h": "Look around you",
+     "t": "Most things in the room you are in have probably travelled in a container. The person who changed the system was the one who asked why everyone was waiting."
+    }
+   ],
+   "try_it": "Notice one moment this week when people wait or handle the same thing twice. Ask why it’s done that way.",
+   "source": "Marc Levinson, “The Box”, 2006; “First Containership, Ideal-X, 1956”, transportgeography.org.",
+   "photo": null,
+   "sort": 4
+  },
+  {
+   "id": "semmelweis",
+   "category_id": "history",
+   "title": "The doctor nobody believed",
+   "hook": "He was right, he had the numbers, and it wasn’t enough.",
+   "motif": "heart",
+   "cards": [
+    {
+     "h": "Two wards",
+     "t": "Vienna, 1840s. In one maternity ward, women died of fever far more often than in the ward next door. Mothers begged not to be sent to the first one."
+    },
+    {
+     "h": "He looked for the difference",
+     "t": "Ignaz Semmelweis compared everything: food, air, crowding, even the priest’s bell. None explained it. One fact remained: the first ward was run by doctors who also examined the dead."
+    },
+    {
+     "h": "A sad clue",
+     "t": "A colleague was cut by a knife during an examination of a body and died with the same signs. Semmelweis understood that something was being carried on hands."
+    },
+    {
+     "h": "Wash your hands",
+     "t": "In 1847 he ordered hand washing in a chlorine solution. Deaths in the ward fell from around 18% in the worst month to about 2%."
+    },
+    {
+     "h": "And they said no",
+     "t": "Germs weren’t yet understood, so he couldn’t explain why it worked. Many doctors felt accused. He answered with angry letters, and lost his allies."
+    },
+    {
+     "h": "Two lessons",
+     "t": "Listen when the numbers disagree with you. And when you are right, find a way to say it that lets others change their minds without losing face. He died in 1865, before he was proved right."
+    }
+   ],
+   "try_it": "Think of a good idea of yours that was rejected. Rewrite it in two sentences that make the other person look good for accepting it.",
+   "source": "Sherwin Nuland, “The Doctors’ Plague”, 2003.",
+   "photo": null,
+   "sort": 5
+  },
+  {
+   "id": "living-soil",
+   "category_id": "agri",
+   "title": "The living world under your feet",
+   "hook": "A teaspoon of good soil holds more life than you can count.",
+   "motif": "sprout",
+   "cards": [
+    {
+     "h": "Not dirt",
+     "t": "Healthy soil is about half solid material and half space filled with air and water. That space is where roots breathe and water waits."
+    },
+    {
+     "h": "Crowded",
+     "t": "One teaspoon can hold up to a billion bacteria, along with fungi, tiny worms and insects. A 2023 estimate says more than half of all species live in soil."
+    },
+    {
+     "h": "A quiet trade",
+     "t": "Plants send sugar down through their roots. In return, fungi and bacteria bring them water and minerals. A field is also a market."
+    },
+    {
+     "h": "Slow to make",
+     "t": "It can take hundreds of years to form a few centimetres of topsoil, and one bad season of wind or flood to lose it."
+    },
+    {
+     "h": "Four ways to protect it",
+     "t": "Keep it covered, disturb it as little as possible, grow different things and return organic matter such as compost. These work in a field and in a pot."
+    },
+    {
+     "h": "The jar test",
+     "t": "Shake some soil with water in a clear jar and leave it for a day. Sand sinks first, then silt, then clay. Now you know what you are working with."
+    }
+   ],
+   "try_it": "Do the jar test with soil from your garden or a nearby plot. Take a photo of the layers.",
+   "source": "FAO, “State of Knowledge of Soil Biodiversity”, 2020; Anthony et al., PNAS, 2023.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1724415513674-cea20d61cb6d?auto=format&fit=crop&q=70&w=1080",
+    "by": "Shripad Khandare",
+    "page": "https://unsplash.com/photos/a-lush-green-field-with-trees-and-mountains-in-the-background-UF_xp3uj_T0"
+   },
+   "sort": 1
+  },
+  {
+   "id": "drip",
+   "category_id": "agri",
+   "title": "Water the root, not the ground",
+   "hook": "How a slow drop beats a strong hose.",
+   "motif": "wave",
+   "cards": [
+    {
+     "h": "Where the water goes",
+     "t": "Farming takes about 70% of the fresh water people use. In flood irrigation, a large part of it runs off, evaporates or sinks below the roots."
+    },
+    {
+     "h": "The slow drop",
+     "t": "A drip line gives water slowly, right beside the plant. The surface between the rows stays dry, so there is less evaporation and there are fewer weeds."
+    },
+    {
+     "h": "How much better",
+     "t": "As a rule of thumb, surface irrigation gets about 60% of the water to the crop. Well-managed drip gets about 90%."
+    },
+    {
+     "h": "Its weak point",
+     "t": "The holes are tiny and block easily. A filter at the start, and flushing the lines regularly, matter more than the brand of the pipe."
+    },
+    {
+     "h": "Pressure decides",
+     "t": "Too much pressure splits fittings, too little leaves the last plants dry. A small pressure regulator is cheap insurance. Check the far end of the line, not the near one."
+    },
+    {
+     "h": "Watch for salt",
+     "t": "In hot, dry places water leaves salt behind at the edge of the wet area. An occasional longer watering pushes it below the roots."
+    }
+   ],
+   "try_it": "Push a finger 5 cm into the soil before you next water a plant. If it’s damp, wait a day.",
+   "source": "FAO irrigation manuals (application efficiency); FAO AQUASTAT (water use).",
+   "photo": null,
+   "sort": 2
+  },
+  {
+   "id": "patient-seed",
+   "category_id": "agri",
+   "title": "The seed that waited 2,000 years",
+   "hook": "Someone asked “can we plant it?” and someone else said “try”.",
+   "motif": "sprout",
+   "cards": [
+    {
+     "h": "A forgotten jar",
+     "t": "In the 1960s, archaeologists digging at Masada, near the Dead Sea, found date seeds about 2,000 years old. They were labelled, stored and left for forty years."
+    },
+    {
+     "h": "An unreasonable request",
+     "t": "Dr Sarah Sallon wanted to know if they were still alive. Most experts told her no. She gave a few to Elaine Solowey, a specialist in desert plants."
+    },
+    {
+     "h": "Warm water and patience",
+     "t": "Solowey soaked them gently, fed them, planted them in January 2005 and didn’t expect much. After some weeks, the soil cracked and a shoot came up."
+    },
+    {
+     "h": "Not alone any more",
+     "t": "That palm was male, so it could never give fruit. Years later more ancient seeds were sprouted, and one of them, named Hannah, was female."
+    },
+    {
+     "h": "The taste of patience",
+     "t": "In 2020 Hannah gave her first dates, about a hundred of them. The next year there were several hundred. People described a honey flavour."
+    },
+    {
+     "h": "Why it survived",
+     "t": "The place was very dry, and a date seed is built to wait. Being dormant isn’t the same as being dead. That’s true of some plans, too."
+    }
+   ],
+   "try_it": "Go back to one idea you gave up on. Give it the smallest possible chance this week.",
+   "source": "Sallon et al., Science, 2008, and Science Advances, 2020.",
+   "photo": null,
+   "sort": 3
+  },
+  {
+   "id": "first-pot",
+   "category_id": "agri",
+   "title": "Grow your first food in a pot",
+   "hook": "You don’t need land. You need light, a hole in the bottom and three weeks.",
+   "motif": "sun",
+   "cards": [
+    {
+     "h": "Start with the easy ones",
+     "t": "Mint, basil, rocket and radish forgive beginners. Radishes can be ready in about four weeks. Save tomatoes for your second try."
+    },
+    {
+     "h": "Light first",
+     "t": "Most food plants want about six hours of sun. In a very hot summer, give them morning sun and shade in the afternoon."
+    },
+    {
+     "h": "The hole matters",
+     "t": "More pot plants die from too much water than from too little. Without a hole in the bottom, roots sit in water and can’t breathe."
+    },
+    {
+     "h": "Use potting mix",
+     "t": "Garden soil packs down hard in a pot. A mix made for containers, with some compost in it, stays loose and drains well."
+    },
+    {
+     "h": "Water deeply, not often",
+     "t": "Water until it runs out at the bottom, then wait until the top couple of centimetres are dry. In summer that can mean every day."
+    },
+    {
+     "h": "Pick to grow",
+     "t": "Cut the top of the basil above a pair of leaves and it grows two new stems. Many herbs give more when you use them."
+    }
+   ],
+   "try_it": "Put a stem of supermarket mint in a glass of water by the window. You should see roots in a week or two.",
+   "source": "General advice in line with university extension guides on container gardening.",
+   "photo": null,
+   "sort": 4
+  },
+  {
+   "id": "compost",
+   "category_id": "agri",
+   "title": "Turn scraps into soil",
+   "hook": "What you throw away today can feed what you eat next season.",
+   "motif": "gear",
+   "cards": [
+    {
+     "h": "Not rubbish, just early",
+     "t": "Peels, coffee grounds and dry leaves are food for microbes. Compost is what remains when they have finished eating."
+    },
+    {
+     "h": "Two colours",
+     "t": "Greens are wet and rich in nitrogen: vegetable peels, tea, fresh grass. Browns are dry and rich in carbon: leaves, cardboard, straw."
+    },
+    {
+     "h": "The mix",
+     "t": "Use about two to three handfuls of brown for each handful of green. If it smells, add brown. If nothing happens, add green and a little water."
+    },
+    {
+     "h": "Air and damp",
+     "t": "It should feel like a squeezed sponge. Turn it now and then so the microbes can breathe. A busy heap gets warm in the middle."
+    },
+    {
+     "h": "What to keep out",
+     "t": "Meat, fish, oil and dairy attract animals and smell. Sick plants and pet waste can carry disease. Leave them out of a home heap."
+    },
+    {
+     "h": "Why it’s worth it",
+     "t": "Buried food waste has no air and gives off methane, a strong greenhouse gas. In your soil, the same scraps hold water and feed roots."
+    }
+   ],
+   "try_it": "Put a bowl on the kitchen counter for one day and collect only peels and coffee. You’ll be surprised how much there is.",
+   "source": "U.S. EPA home composting guide.",
+   "photo": null,
+   "sort": 5
+  }
+ ]
+}
