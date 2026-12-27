@@ -187,11 +187,23 @@
   .vline{font-size:20px;line-height:1.95}
   .soft{color:var(--muted);font-size:16px;line-height:1.8;margin-top:12px;text-align:center}
   .vdemo{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);font-size:16px}
+  .plist{display:flex;flex-direction:column;gap:8px}
+  .pi{display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-size:18px;font-weight:600;line-height:1.6;color:inherit;text-align:start;background:none;border:0;padding:2px 0}
+  button.pi{cursor:pointer;color:var(--accentInk)}
+  .pi i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-size:15px;font-weight:700;color:var(--accentInk);background:var(--accentSoft)}
+  .vdemo.how{margin-top:12px}
+  .pls{display:flex;flex-direction:column;gap:10px}
+  .pl{background:var(--card);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);line-height:1.8;font-size:17px}
+  .pl b{display:block;font-size:14px;color:var(--bad)}
+  .pls.gold .pl{background:var(--goldSoft);font-weight:700}
+  .pls.gold .pl b{color:var(--gold)}
+  .bub .s.new{color:var(--accentInk);font-weight:700}
   .vgold{background:var(--goldSoft);border-radius:18px;padding:22px 18px;font-size:22px;line-height:1.85;font-weight:700;text-align:center;margin-top:4px}
   .qref{transition:opacity .3s}
   .qlab{font-size:12.5px;color:var(--faint);margin:0 2px 5px}
   .qref .q{background:#efefea;box-shadow:none}
   .qref.dim{opacity:.45}
+  .qref.focus{padding:3px 3px 0}
   .qref.focus .q{background:#fff;box-shadow:0 0 0 2px var(--accent),0 6px 18px rgba(37,99,235,.15)}
   .foot{position:sticky;bottom:0;margin-top:auto;display:flex;gap:10px;padding:16px 0 4px;background:linear-gradient(rgba(246,246,243,0),var(--bg) 26%)}
   .foot .btn{flex:1}
@@ -278,6 +290,10 @@
   #app.f1 .vline{font-size:18px;line-height:1.8}
   #app.f1 .vdemo{padding:10px 12px}
   #app.f1 .soft{margin-top:8px;font-size:15px}
+  #app.f1 .vdemo.how{margin-top:8px}
+  #app.f1 .pl{padding:9px 14px;font-size:16px;line-height:1.7}
+  #app.f1 .pls,#app.f1 .plist{gap:7px}
+  #app.f1 .pi{font-size:16.5px}
   #app.f1 .q.small{padding:9px 12px}
   #app.f2 .hint{display:none}
   #app.f1 .list.grid2{display:grid;grid-template-columns:1fr 1fr}
@@ -289,8 +305,10 @@
   #app.f2 .opt{min-height:40px;font-size:15.5px}
   #app.f2 .q:not(.small) .fig svg{max-height:112px;width:auto}
   #app.f1 .q.small .fig svg{max-height:118px;width:auto}
-  #app.f2 .q.small .fig svg{max-height:84px;width:auto}
+  #app.f4 .q.small .fig svg{max-height:84px;width:auto}
   #app.f2 .q .passage{max-height:150px;font-size:14px;margin-bottom:8px}
+  #app.f3 .opt.dim{display:none}
+  #app.f3 .list.grid2{grid-template-columns:1fr}
   #app.f2 .why{font-size:13.5px;line-height:1.65;padding:2px 0}
   #app.f2 .vline{font-size:17px}
   #app.f2 .vgold{font-size:19px;padding:16px}
@@ -620,8 +638,8 @@ function M(html){
   return String(html).split(/(<\/?[a-zA-Z][^>]*>)/).map((part,i)=>{
     if(i%2) return part;
     if(ar) part=conv(part.replace(/-(\d+)/g,'\u0001$1\u0002')).replace(/\u0001([^\u0002]*)\u0002/g,'<span class="neg">$1-</span>');
-    return /[√∛]/.test(part)?roots(part):part;
-  }).join('');
+    return part;
+  }).join('').split(/(<svg[\s\S]*?<\/svg>)/).map((t,i)=>i%2||!/[√∛]/.test(t)?t:roots(t)).join('');
 }
 const m=s=>`<span class="m">${s}</span>`;
 const nAr=n=>String(n).replace(/[0-9]/g,d=>AR[d]);
@@ -723,6 +741,107 @@ const FIG_G22=SV('0 0 150 145',135,CUBE(16,44,84,30));
 /* g23: triangle cut by a line parallel to its base; upper part 4, whole side 10, 3 against 7.5 */
 const FIG_G23=SV('0 0 175 156',185,PG('15,130 142.5,130 145.2,20.7')+LN(93.1,64.4,144.1,64.4,INK)
   +TX(108,38,'4')+TX(43,92,'x',GC)+TX(122,81,'3')+TX(79,149,'7.5'));
+
+/* figures for the lesson parts, drawn to their true angles and proportions */
+/* an angle mark with its label placed along the bisector */
+const ANG=(x,y,r,a1,a2,t,lr,c='#6b7280')=>{ const d=((a2-a1)%360+360)%360, b=(a1+d/2)*Math.PI/180;
+  return ARC(x,y,r,a1,a2,c,c===GC?2.2:1.6)+(t?TX(+(x+lr*Math.cos(b)).toFixed(1),+(y+lr*Math.sin(b)+5).toFixed(1),t,c===GC?GC:INK):''); };
+const DOT=(x,y,c=INK)=>`<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`;
+const CIR=(x,y,r,f='none',c=GC,w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="${w}"/>`;
+const RCT=(x,y,w,h,f='none',c=GC,sw=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${c}" stroke-width="${sw}"/>`;
+const TICK=(x1,y1,x2,y2)=>{ const mx=(x1+x2)/2,my=(y1+y2)/2,l=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/l*5,ny=(x2-x1)/l*5,f=v=>+v.toFixed(1); return LN(f(mx-nx),f(my-ny),f(mx+nx),f(my+ny),INK,2); };
+const PF=(...a)=>a.map(p=>p.map(v=>+v.toFixed(1)).join(',')).join(' ');
+const RAD=Math.PI/180;
+/* g1: four circles side by side in a rectangle */
+const FP_G1=SV('0 0 270 92',245,RCT(15,12,240,60,'#c9d9fb')+[45,105,165,225].map(x=>CIR(x,42,30,'#fff')).join('')+DOT(45,42)+LN(45,42,75,42,INK,1.6)+TX(59,36,'2'));
+/* g15: 3 × 4 squares, five shaded */
+const FP_G15=SV('0 0 150 114',150,[0,1,2,3,4].map(k=>RCT(15+30*(k%4),10+30*Math.floor(k/4),30,30,'#c9d9fb')).join('')+[5,6,7,8,9,10,11].map(k=>RCT(15+30*(k%4),10+30*Math.floor(k/4),30,30)).join(''));
+/* g16: two lines crossing at 120°, the lower angle split 2 : 1 */
+const FP_G16=(()=>{ const P=(a,r)=>[135+r*Math.cos(a*RAD),82+r*Math.sin(a*RAD)], L=(a,r,c)=>LN(...P(a,r).map(v=>+v.toFixed(1)),...P(a+180,r).map(v=>+v.toFixed(1)),c);
+  const e=P(110,78); return SV('0 0 270 168',230,L(30,112)+L(150,112)+LN(135,82,+e[0].toFixed(1),+e[1].toFixed(1),INK)+ANG(135,82,20,210,330,'120°',36)+ANG(135,82,24,30,110,'2x',42,GC)+ANG(135,82,30,110,150,'x',46,GC)); })();
+/* g2: two exterior angles 130° and 125° */
+const FP_G2=SV('0 0 270 178',235,PG('75,150 195,150 140.4,72')+LN(15,150,75,150)+LN(195,150,255,150)
+  +ANG(75,150,16,180,310,'130°',34)+ANG(195,150,16,235,360,'125°',34)+ANG(140.4,72,16,55,130,'؟',32,GC));
+/* g2: a dented shape: apex a, side angles b and c, the dent opens at a + b + c */
+const FDART=(a,b,c)=>{ const L=132, h=a/2, A=[125,16], B=[A[0]-L*Math.sin(h*RAD),A[1]+L*Math.cos(h*RAD)], C=[A[0]+L*Math.sin(h*RAD),B[1]];
+  const b1=-(90-h), b2=b1+b, c1=-(90+h), c2=c1-c, W=C[0]-B[0], tb=Math.tan(b2*RAD), tc=Math.tan((c2-180)*RAD);
+  const t=W*Math.tan(-c2*RAD)/(1), k1=Math.tan(b2*RAD), k2=Math.tan(c2*RAD), x=(k2*-W)/(k1-k2)*1, D=[B[0]+x,B[1]+x*k1];
+  const ang=(p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0])/RAD;
+  return SV(`0 0 250 ${(B[1]+30).toFixed(0)}`,225,PG(PF(A,B,D,C),SOFT2)+ANG(...A,18,90-h,90+h,a+'°',34)+ANG(...B,22,b1,b2,b+'°',42)+ANG(...C,22,c2,c1,c+'°',42)+ANG(...D,14,ang(D,C),ang(D,B),'x',26,GC)); };
+/* g3: a line across an equilateral triangle, 150° with the left side */
+const FP_G3=SV('0 0 220 168',190,PG('110,20 35,150 185,150')+LN(34.4,126,158.6,54.3,INK)+ANG(56,113.5,14,-30,120,'150°',32)+ANG(137,66.8,14,150,240,'x',25,GC));
+/* g3: two isosceles triangles side by side; t is the top angle of the first */
+const FCHAIN=t=>{ const L=130, x0=22, y0=142, s=L*Math.sin(t/2*RAD), A=[x0+s,y0-L*Math.cos(t/2*RAD)], B=[x0,y0], D=[x0+2*s,y0], C=[D[0]+L,y0], q=(90+t/2)/2;
+  return SV(`0 0 ${(C[0]+24).toFixed(0)} 160`,t>30?235:200,PG(PF(A,B,D))+PG(PF(A,D,C))+TICK(...A,...B)+TICK(...A,...D)+TICK(...D,...C)
+    +ANG(...A,34,90-t/2,90+t/2,'',0)+TX(+(A[0]).toFixed(1),+(A[1]+(t>30?52:62)).toFixed(1),t+'°')+ANG(...C,30,180,180+Math.atan2(y0-A[1],C[0]-A[0])/RAD,'x',44,GC)); };
+/* g5: 30°–60°–90° with hypotenuse 10 */
+const FP_G5=SV('0 0 220 140',195,PG('22,118 178,118 178,28')+`<path d="M 166 118 V 106 H 178" fill="none" stroke="#6b7280" stroke-width="1.6"/>`+ANG(22,118,30,-30,0,'30°',50)+TX(92,64,'10')+TX(192,78,'؟',GC));
+/* g5: a chord 3 from the center of a circle of radius 5 */
+const FP_G5C=SV('0 0 200 180',165,CIR(100,90,75)+LN(40,135,160,135,GC,2.6)+LN(100,90,100,135,INK)+`<line x1="100" y1="90" x2="160" y2="135" stroke="${INK}" stroke-width="1.8" stroke-dasharray="5 4"/>`
+  +`<path d="M 100 125 H 110 V 135" fill="none" stroke="#6b7280" stroke-width="1.6"/>`+DOT(100,90)+TX(89,117,'3')+TX(139,106,'5')+TX(70,130,'؟',GC));
+/* g18: a rectangle 5 × 7 with an equilateral triangle on top */
+const FP_G18=SV('0 0 140 190',118,PG('35,67.6 105,67.6 105,165.6 35,165.6',SOFT2)+PG('35,67.6 105,67.6 70,7',SOFT2)+TX(22,122,'7')+TX(118,122,'7')+TX(70,183,'x',GC)+TX(42,36,'x',GC)+TX(98,36,'x',GC));
+/* g19: rhombus with diagonals 6 and 2; parallelogram 10 × 4 with a slanted side of 5 */
+const FP_G19R=SV('0 0 200 92',185,PG('16,42 100,14 184,42 100,70',SOFT2)+LN(16,42,184,42,INK,1.4)+LN(100,14,100,70,INK,1.4)+TX(66,38,'6')+TX(109,58,'x',GC));
+const FP_G19P=SV('0 0 260 122',225,PG('18,95 188,95 239,27 69,27',SOFT2)+`<line x1="69" y1="27" x2="69" y2="95" stroke="${INK}" stroke-width="1.8" stroke-dasharray="5 4"/>`
+  +`<path d="M 69 85 H 79 V 95" fill="none" stroke="#6b7280" stroke-width="1.6"/>`+TX(82,65,'4')+TX(103,114,'10')+TX(226,68,'5'));
+/* g20: a window 50 × 98 with a half circle on top */
+const FP_G20=SV('0 0 130 178',108,`<path d="M 40 150 V 42.5 A 27.5 27.5 0 0 1 95 42.5 V 150 Z" fill="${SOFT2}" stroke="${GC}" stroke-width="2" stroke-linejoin="round"/>`+`<line x1="40" y1="42.5" x2="95" y2="42.5" stroke="#9aa0a8" stroke-width="1.6" stroke-dasharray="5 4"/>`+TX(67.5,168,'50')+TX(22,102,'98'));
+/* g21: an arc of 40°, and half a ring */
+const FP_G21A=SV('0 0 200 178',160,CIR(92,89,78,'none','#c9d9fb')+LN(92,89,170,89,INK)+LN(92,89,151.8,38.9,INK)+`<path d="M 151.8 38.9 A 78 78 0 0 1 170 89" fill="none" stroke="${GC}" stroke-width="4.5"/>`+DOT(92,89)+ANG(92,89,24,-40,0,'40°',42)+TX(133,105,'9')+TX(181,60,'؟',GC));
+const FP_G21R=SV('0 0 220 122',200,`<path d="M 22 98 A 88 88 0 0 1 198 98 L 154 98 A 44 44 0 0 0 66 98 Z" fill="#c9d9fb" stroke="${GC}" stroke-width="2" stroke-linejoin="round"/>`+LN(110,98,154,98,INK,1.4)+DOT(110,98)
+  +`<line x1="110" y1="98" x2="47.8" y2="35.8" stroke="${INK}" stroke-width="1.8" stroke-dasharray="5 4"/>`+TX(132,115,'2')+TX(92,70,'4'));
+/* g6: a rectangle 6 × 8 in a circle; the square joining the midpoints */
+const FP_G6C=SV('0 0 190 180',155,CIR(95,90,75)+PG('35,45 155,45 155,135 35,135',SOFT2,INK)+`<line x1="35" y1="135" x2="155" y2="45" stroke="${GC}" stroke-width="2" stroke-dasharray="6 4"/>`+DOT(95,90)+TX(95,129,'8')+TX(47,86,'6'));
+const FP_G6M=SV('0 0 150 144',132,RCT(15,12,120,120)+PG('75,12 135,72 75,132 15,72','#c9d9fb'));
+/* g8: a line across two parallels at 40°; a triangle between two parallels */
+const PARL=(y1,y2,w)=>LN(12,y1,w-12,y1)+LN(12,y2,w-12,y2)+`<path d="M ${w-44} ${y1-6} L ${w-35} ${y1} L ${w-44} ${y1+6} M ${w-44} ${y2-6} L ${w-35} ${y2} L ${w-44} ${y2+6}" fill="none" stroke="${GC}" stroke-width="2" stroke-linecap="round"/>`;
+const FP_G8T=SV('0 0 260 168',225,PARL(42,122,260)+LN(56.6,145.1,197.4,26.9,INK)+ANG(179.4,42,20,140,180,'40°',38)+ANG(84.1,122,16,180,320,'x',30,GC));
+const FTRIP=(ext,top)=>{ const q=180-ext, r=180-top-q, h=90, y1=34, y2=124, Q=[66,y2], P=[66+h/Math.tan(q*RAD),y1], R=[P[0]+h/Math.tan(r*RAD),y2], w=Math.max(R[0]+22,250);
+  return SV(`0 0 ${w.toFixed(0)} 150`,240,LN(12,y1,w-12,y1)+LN(12,y2,w-12,y2)+PG(PF(Q,P,R),'none',INK)+ANG(...Q,14,180,180+ext,ext+'°',32)
+    +(top===90?`<path d="M ${PF([P[0]+11*Math.cos((180-q)*RAD),P[1]+11*Math.sin((180-q)*RAD)])} L ${PF([P[0]+11*(Math.cos((180-q)*RAD)+Math.cos(r*RAD)),P[1]+11*(Math.sin((180-q)*RAD)+Math.sin(r*RAD))])} L ${PF([P[0]+11*Math.cos(r*RAD),P[1]+11*Math.sin(r*RAD)])}" fill="none" stroke="#6b7280" stroke-width="1.6"/>`:ANG(...P,14,r,180-q,top+'°',30))
+    +ANG(...P,26,0,r,'x',42,GC)); };
+/* g9: a central angle of 100° and the inscribed angle on the same arc */
+const FP_G9=(()=>{ const P=a=>[105+80*Math.cos(a*RAD),98+80*Math.sin(a*RAD)], A=P(140),B=P(40),C=P(-80), O=[105,98], an=(p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0])/RAD;
+  return SV('0 0 210 196',175,CIR(105,98,80)+PG(PF(A,O,B),'none',INK).replace('polygon','polyline')+`<polyline points="${PF(A,C,B)}" fill="none" stroke="${GC}" stroke-width="2" stroke-linejoin="round"/>`+DOT(...O)
+    +ANG(...O,14,40,140,'100°',30)+ANG(...C,18,an(C,B),an(C,A),'؟',34,GC)+TX(105,88,'م')+TX(33,162,'أ')+TX(178,162,'ب')+TX(+C[0].toFixed(1),12,'ج')); })();
+/* g13: a cylinder of radius 3 and height 10; g22: a tube and its side unrolled; a box 4 × 3 × 2 */
+const CYL=(cx,y,rx,ry,h)=>`<path d="M ${cx-rx} ${y} V ${y+h} A ${rx} ${ry} 0 0 0 ${cx+rx} ${y+h} V ${y}" fill="#f6f8fe" stroke="${GC}" stroke-width="2"/><ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" fill="${SOFT}" stroke="${GC}" stroke-width="2"/>`;
+const FP_G13=SV('0 0 130 164',118,CYL(60,30,33,11,110)+DOT(60,30)+LN(60,30,93,30,INK,1.6)+TX(76,14,'3')+TX(108,90,'10'));
+const FP_G22T=SV('0 0 220 150',195,CYL(172,16,10,4,112)+LN(140,72,116,72,'#9aa0a8',2)+'<polygon points="108,72 118,66 118,78" fill="#9aa0a8"/>'+RCT(28,16,63,112,'#c9d9fb')+TX(59.5,145,'10')+TX(15,77,'40'));
+const FP_G22B=SV('0 0 220 136',190,PG('20,54 65,20 185,20 140,54',SOFT)+PG('140,54 185,20 185,76 140,110',SOFT2)+RCT(20,54,120,56,'#f6f8fe')+TX(80,128,'4')+TX(9,87,'2')+TX(174,108,'3'));
+/* g23: two triangles meeting at a point between parallel lines, sides 2 : 3 */
+const FP_G23=SV('0 0 200 182',165,PARL(20,157.5,200).replace(/<path[^>]*>/,'')+PG('78,20 134.2,20 114.4,75','none',INK)+PG('84.7,157.5 169,157.5 114.4,75','none',INK)+TX(106,14,'8')+TX(127,174,'12')+TX(70,56,'x + 1')+TX(172,116,'2x − 3',GC));
+/* g24: a rectangle on the x-axis with center (10, 3); a triangle from three points */
+const AXES=(ox,oy,w,h)=>LN(ox-8,oy,ox+w,oy,'#9aa0a8',1.6)+LN(ox,oy+8,ox,oy-h,'#9aa0a8',1.6)+`<path d="M ${ox+w-6} ${oy-4} L ${ox+w} ${oy} L ${ox+w-6} ${oy+4} M ${ox-4} ${oy-h+6} L ${ox} ${oy-h} L ${ox+4} ${oy-h+6}" fill="none" stroke="#9aa0a8" stroke-width="1.6" stroke-linecap="round"/>`;
+const PTL=(x,y)=>EN?`(${x}, ${y})`:`(${x}، ${y})`;
+const FP_G24=SV('0 0 260 136',235,AXES(22,116,224,104)+RCT(100,38,104,78,SOFT2)+DOT(152,77)+TX(152,97,PTL(10,3))+DOT(204,38,GC)+TX(216,32,'؟',GC));
+const FP_G24T=SV('0 0 230 160',200,AXES(30,140,180,128)+PG('60,110 180,110 180,20',SOFT2)+DOT(60,110)+DOT(180,110)+DOT(180,20)+TX(58,130,PTL(1,1))+TX(182,130,PTL(5,1))+TX(206,17,PTL(5,4)));
+/* d1: a pie chart, 40% and 25% known */
+const FP_D1=(()=>{ const P=(p,r=66)=>[80+r*Math.sin(p*3.6*RAD),78-r*Math.cos(p*3.6*RAD)].map(v=>+v.toFixed(1)).join(' '), S=(a,b,f)=>`<path d="M 80 78 L ${P(a)} A 66 66 0 ${b-a>50?1:0} 1 ${P(b)} Z" fill="${f}" stroke="${GC}" stroke-width="2" stroke-linejoin="round"/>`;
+  const at=(p,t,c)=>{ const [x,y]=P(p,40).split(' '); return TX(x,+y+5,t,c); }, key=(y,f,t)=>`<rect x="${EN?164:242}" y="${y-11}" width="13" height="13" rx="3" fill="${f}" stroke="${GC}"/><text x="${EN?184:235}" y="${y}" font-size="13.5" font-weight="600" fill="${INK}" text-anchor="start">${t}</text>`;
+  return SV('0 0 262 156',240,S(0,40,'#b5cbf8')+S(40,65,'#dbe6fc')+S(65,100,'#f6f8fe')+at(20,'40%')+at(52.5,'25%')+at(82.5,'؟',GC)+key(52,'#b5cbf8',tr('مبكرون','Early'))+key(82,'#dbe6fc',tr('متأخرون','Late'))+key(112,'#f6f8fe',tr('غائبون','Absent'))); })();
+/* short form for newer texts, [Arabic, English]: {…} is math, [a|b] a fraction, ^2 or ^(…) a power */
+const KM=t=>(EN?t:t.replace(/π/g,'ط').replace(/, /g,'، ')).replace(/\[([^\[\]|]+)\|([^\[\]|]+)\]/g,(_,a,b)=>fr(a,b)).replace(/\^\(([^()]*)\)|\^(-?[0-9a-z]+)/g,(_,a,b)=>`<sup>${a||b}</sup>`);
+const pick=v=>Array.isArray(v)?v[EN?1:0]:v;
+const TXT=v=>pick(v).replace(/\{([^{}]+)\}/g,(_,a)=>m(KM(a)));
+const MTH=v=>Array.isArray(v)||v.includes('{')?TXT(v):m(KM(v));
+/* the right choice is written first; rot() moves it so that its place varies */
+const rot=(a,r)=>a.slice(r).concat(a.slice(0,r));
+function shortQ(o,r){
+  const q={}, cell=v=>Array.isArray(v)&&MTH(v).replace(/<[^>]+>/g,'').length>12?`<span class="cmpt">${MTH(v)}</span>`:MTH(v);
+  if(o.v){ q.stem=EN?'What is the value of:':'ما قيمة:'; q.text=`<div style="text-align:center">${m(KM(o.v))}</div>`; }
+  else if(o.q) q.text=TXT(o.q);
+  else q.stem=EN?'Compare:':'قارن بين:';
+  if(o.f) q.fig=o.f;
+  if(o.a){ q.a=cell(o.a); q.b=cell(o.b); q.choices=CMP; q.ans=o.w; }
+  else { q.choices=rot(o.c.map(MTH),r); q.ans=(4-r)%4; }
+  return q;
+}
+const shortDemo=d=>()=>`<div class="steps-math">${d.map(TXT).join('<br>')}</div>`;
+/* a whole lesson in the short form */
+const LES=(id,area,o)=>({id, kind:'math', sec:'كمي', area, name:TXT(o.n), short:TXT(o.sh), tryQ:shortQ(o,0), fb:o.y.map(TXT), rule:TXT(o.h), demo:shortDemo(o.d), demoNote:TXT(o.t),
+  card:{spot:TXT(o.sp), traps:TXT(o.x), gold:TXT(o.g)}, vary:o.vary?TXT(o.vary):'', chk:Object.assign(shortQ(o.k,o.kr||0),{sol:TXT(o.k.s)})});
 
 const PATTERNS=[
 /* ===== لفظي ===== */
@@ -907,6 +1026,27 @@ const PATTERNS=[
         gold:'فكّك أو اختصر أولًا، ثم احسب.'},
   vary:m('99099 ÷ 99 = 1001')+'، أو '+m('66 × 66 ÷ 121 = 36')+' (اختصر '+m('11')+' من كل عدد)، أو '+m('25 × 37 × 4')+' (اضرب '+m('25 × 4')+' أولًا).'
 },
+LES('n12','num',{n:['مقارنة الكسور','Comparing fractions'], sh:['أي الكسرين أكبر؟','Which fraction is bigger?'],
+  a:'[3|4]', b:'[5|7]', w:0,
+  h:['اضرب بسط كل كسر في مقام الآخر. الناتج الأكبر يعود للكسر الذي أخذت بسطه.','Multiply the top of each fraction by the bottom of the other. The bigger result belongs to the fraction whose top you used.'],
+  d:[['الأول: {3 × 7 = 21}','First: {3 × 7 = 21}'],['الثاني: {5 × 4 = 20}','Second: {5 × 4 = 20}'],['{21} أكبر من {20}','{21} is bigger than {20}']],
+  t:['إذا كان أحدهما عددًا عشريًا فحوّله أولًا: {0.75 = [3|4]}.','If one is a decimal, turn it into a fraction first: {0.75 = [3|4]}.'],
+  y:[['{21} مقابل {20}.','{21} against {20}.'],['{5} و{7} أكبر من {3} و{4}، لكن المهم النسبة بينهما.','{5} and {7} are bigger than {3} and {4}, but only the ratio matters.'],['الناتجان {21} و{20}، قريبان وليسا متساويين.','The results are {21} and {20}: close, but not equal.'],['الكسران معلومان، فالمقارنة ممكنة.','Both fractions are given, so you can compare.']],
+  sp:['كسران أو عددان عشريان متقاربان، والسؤال عن الأكبر.','Two fractions or decimals that are close, and you are asked which is bigger.'],
+  x:['المقارنة بين البسطين وحدهما أو المقامين وحدهما.','Comparing only the tops, or only the bottoms.'],
+  g:['بسط كل كسر × مقام الآخر، ثم قارن.','Each top × the other bottom, then compare.'],
+  k:{a:'[5|8]', b:'[7|11]', w:1, s:['{5 × 11 = 55}، و{7 × 8 = 56}.','{5 × 11 = 55}, and {7 × 8 = 56}.']}}),
+LES('n13','num',{n:['أرقام العدد','The digits of a number'], sh:['شروط على أرقام عدد مجهول.','Conditions on the digits of an unknown number.'],
+  q:['عدد من رقمين، حاصل ضرب رقميه {8}، والفرق بين مربعي رقميه {12}. ما العدد؟','A number has two digits. Their product is {8}, and their squares differ by {12}. What is the number?'], c:['24','18','81','64'],
+  h:['ابدأ بأسهل شرط واستبعد به الخيارات، ثم جرّب الشرط التالي على ما بقي.','Use the easiest condition first to rule out choices, then test the next one on what is left.'],
+  d:[['حاصل الضرب {8}: يبقى {24} و{18} و{81}','Product {8}: that leaves {24}, {18} and {81}'],['{24}: {16 − 4 = 12}','{24}: {16 − 4 = 12}'],['{18} و{81}: {64 − 1 = 63}','{18} and {81}: {64 − 1 = 63}']],
+  t:['شرطان وأربعة خيارات: التجربة أسرع من المعادلات.','Two conditions and four choices: testing is faster than equations.'],
+  y:[['{2 × 4 = 8} و{16 − 4 = 12}.','{2 × 4 = 8} and {16 − 4 = 12}.'],['يحقق الضرب فقط، والفرق بين المربعين {63}.','It meets the product only; the squares differ by {63}.'],['يحقق الضرب فقط، والفرق بين المربعين {63}.','It meets the product only; the squares differ by {63}.'],['حاصل ضرب رقميه {24} لا {8}.','Its digits multiply to {24}, not {8}.']],
+  sp:['«عدد من رقمين» أو «مئاته ضعف آحاده»، والخيارات أعداد كاملة.','“A two-digit number”, or “its hundreds digit is twice its units digit”, with whole numbers to choose from.'],
+  x:['التوقف عند أول عدد يحقق شرطًا واحدًا.','Stopping at the first number that meets one condition.'],
+  g:['كل شرط يستبعد خيارات. ابدأ بالأسهل.','Every condition rules out choices. Start with the easiest.'],
+  vary:['عدد إذا عُكس رقماه زاد {27}: الزيادة تساوي {9} أمثال الفرق بين الرقمين، فالفرق {3}.','A number that grows by {27} when its digits are swapped: the growth is {9} times the difference between the digits, so they differ by {3}.'], kr:2,
+  k:{q:['عدد من ثلاثة أرقام، مجموعها {12}، وحاصل ضربها {48}، ومئاته ضعف آحاده. ما العدد؟','A number has three digits. They add up to {12}, multiply to {48}, and the hundreds digit is twice the units digit. What is the number?'], c:['462','264','246','642'], s:['الأربعة تحقق المجموع والضرب، و{462} وحده مئاته {4} ضعف آحاده {2}.','All four meet the sum and the product, but only {462} has hundreds {4}, twice its units {2}.']}}),
 /* ===== كمي: الجذور والأسس ===== */
 {
   id:'r1', kind:'math', sec:'كمي', area:'root', name:'جذر المجموع', short:'الجذر لا يتوزع على الجمع.',
@@ -985,6 +1125,16 @@ const PATTERNS=[
         gold:'التربيع يلغي الجذر، بشرط أن يكون الجذر وحده.'},
   vary:m('√x + 3 = 8')+' (اطرح '+m('3')+' قبل التربيع)، أو '+m('∛x = 4')+' (كعّب الطرفين)، أو جذر يساوي جذرًا فتتساوى الكميتان تحتهما.'
 },
+LES('r8','root',{n:['قوانين الأسس','Power rules'], sh:['أسّ سالب، أو أسّ مشترك.','A negative power, or a shared power.'],
+  q:['إذا كان {x^2 = 3^-4} و{x} عددًا موجبًا، فما قيمة {x}؟','If {x^2 = 3^-4} and {x} is positive, what is the value of {x}?'], c:['[1|9]','[1|3]','9','[1|81]'],
+  h:['الأسّ السالب يقلب العدد ولا يجعله سالبًا: {3^-4 = [1|3^4]}.','A negative power flips the number; it does not make it negative: {3^-4 = [1|3^4]}.'],
+  d:['{3^-4 = [1|3^4] = [1|81]}','{x^2 = [1|81]}','{x = [1|9]}'],
+  t:['جذر {[1|81]} هو {[1|9]}، لأن {9 × 9 = 81}.','The root of {[1|81]} is {[1|9]}, because {9 × 9 = 81}.'],
+  y:['{[1|9] × [1|9] = [1|81]}',['مربعه {[1|9]}، والمطلوب {[1|81]}.','Its square is {[1|9]}, not {[1|81]}.'],['نسيت أن الأسّ السالب يقلب العدد.','You forgot that a negative power flips the number.'],['هذه قيمة {x^2}، والمطلوب {x}.','That is {x^2}; the question asks for {x}.']],
+  sp:['أسّ عليه إشارة سالبة، أو أسّان متقاربان على أساسين مختلفين.','A power with a minus sign, or two close powers on different bases.'],
+  x:['الظن أن الأسّ السالب يعطي عددًا سالبًا.','Thinking that a negative power gives a negative number.'],
+  g:['الأسّ السالب يقلب العدد.','A negative power flips the number.'], kr:3,
+  k:{v:'10^-9 × ([1|10])^-4', c:['10^-5','10^-13','10^5','10^13'], s:['{([1|10])^-4 = 10^4}، و{10^-9 × 10^4 = 10^-5}.','{([1|10])^-4 = 10^4}, and {10^-9 × 10^4 = 10^-5}.']}}),
 /* ===== كمي: الجبر ===== */
 {
   id:'a1', kind:'math', sec:'كمي', area:'alg', name:'المجهول في المقام', short:'كسور مقامها حرف.',
@@ -1053,6 +1203,16 @@ const PATTERNS=[
         gold:'الإجابة موجودة أمامك: جرّب الخيارات قبل أن تكتب معادلة.'},
   vary:'«ما العدد الذي يساوي ثلاثة أمثال جذره؟»، أو كتاب من '+m('330')+' صفحة يُقرأ '+m('30')+' صفحة في أيام و'+m('70')+' في أيام أخرى، أو أوراق نقدية من فئات عددها متساوٍ.'
 },
+LES('a7','alg',{n:['المعادلة التربيعية','Quadratic equations'], sh:['مجهول مربّع مع المجهول نفسه.','An unknown squared, together with itself.'],
+  q:['إذا كان {3x^2 − 4x − 23 = 2x^2 + x − 29}، فأي مما يلي قيمة لـ {x}؟','If {3x^2 − 4x − 23 = 2x^2 + x − 29}, which of these is a value of {x}?'], c:['3','4','5','6'],
+  h:['انقل كل الحدود إلى طرف واحد ليصبح الآخر صفرًا، ثم ابحث عن عددين تعرف حاصل ضربهما ومجموعهما.','Move everything to one side so the other is zero, then look for two numbers with a known product and sum.'],
+  d:['{x^2 − 5x + 6 = 0}',['حاصل الضرب {6} والمجموع {5}: {2} و{3}','Product {6} and sum {5}: {2} and {3}'],'{(x − 2)(x − 3) = 0}'],
+  t:['للمعادلة حلّان، ويكفي أن يظهر أحدهما في الخيارات.','There are two solutions; one of them in the choices is enough.'],
+  y:['{9 − 15 + 6 = 0}',['{16 − 20 + 6 = 2}، وليس صفرًا.','{16 − 20 + 6 = 2}, not zero.'],['هذا مجموع الحلّين، لا أحدهما.','That is the sum of the two solutions, not one of them.'],['هذا حاصل ضرب الحلّين، لا أحدهما.','That is the product of the two solutions, not one of them.']],
+  sp:['{x^2} و{x} في معادلة واحدة، أو «عدد ومربعه».','{x^2} and {x} in one equation, or “a number and its square”.'],
+  x:['محاولة عزل {x} قبل أن يصبح أحد الطرفين صفرًا.','Trying to get {x} alone before one side is zero.'],
+  g:['صفّر أحد الطرفين، ثم حلّل إلى قوسين.','Make one side zero, then factor into two brackets.'], kr:1,
+  k:{q:['إذا كان {x^2 − 7x + 10 = 0}، فأي مما يلي قيمة لـ {x}؟','If {x^2 − 7x + 10 = 0}, which of these is a value of {x}?'], c:['5','7','10','3'], s:['حاصل الضرب {10} والمجموع {7}: {2} و{5}.','Product {10} and sum {7}: {2} and {5}.']}}),
 /* ===== كمي: النسبة والتناسب والنسب المئوية ===== */
 {
   id:'q1', kind:'math', sec:'كمي', area:'ratio', name:'التقسيم بالأجزاء', short:'مبلغ يُوزَّع بنسبة أو بالأمثال.',
@@ -1526,6 +1686,16 @@ const PATTERNS=[
         gold:'قارن المثلث الصغير كاملًا بالمثلث الكبير كاملًا.'},
   vary:'قطعة تصل منتصفي ضلعين (طولها نصف الضلع الثالث)، أو مثلثان متقابلان بالرأس بين متوازيين، أو تكبير صورة مع حفظ نسبة بُعديها.'
 },
+LES('g24','geo',{n:['الإحداثيات','Coordinates'], sh:['نقاط على المستوى، وأشكال بينها.','Points on the plane, and the shapes between them.'],
+  q:['مستطيل قاعدته على محور السينات، ومركزه {(10, 3)}، ومساحته {48}. ما إحداثيا رأسه العلوي الأيمن؟','A rectangle sits on the x-axis. Its center is {(10, 3)} and its area is {48}. What are the coordinates of its top right corner?'], f:FP_G24, c:['(14, 6)','(18, 6)','(14, 3)','(8, 6)'],
+  h:['المركز في منتصف الارتفاع والعرض. أوجد الارتفاع، ثم العرض، ثم تحرّك من المركز نصف كل منهما.','The center is halfway up and halfway across. Find the height, then the width, then move half of each from the center.'],
+  d:[['الارتفاع: {3 × 2 = 6}','Height: {3 × 2 = 6}'],['العرض: {48 ÷ 6 = 8}','Width: {48 ÷ 6 = 8}'],['الرأس: {(10 + 4, 6) = (14, 6)}','Corner: {(10 + 4, 6) = (14, 6)}']],
+  t:['العدد الأول يمينًا، والثاني إلى أعلى.','The first number goes right, the second goes up.'],
+  y:[['نصف العرض يمينًا، والارتفاع كله {6}.','Half the width to the right, at the full height of {6}.'],['أضفت العرض كله بدل نصفه.','You added the whole width instead of half.'],['هذا ارتفاع المركز، والرأس أعلى منه.','That is the height of the center; the corner is higher.'],['هذان العرض والارتفاع، لا الإحداثيان.','Those are the width and the height, not the coordinates.']],
+  sp:['نقاط مكتوبة على صورة {(10, 3)}، أو كلمة «محور».','Points written as {(10, 3)}, or the word “axis”.'],
+  x:['إضافة العرض كله إلى المركز بدل نصفه.','Adding the whole width to the center instead of half.'],
+  g:['من المركز: نصف العرض يمينًا، ونصف الارتفاع إلى أعلى.','From the center: half the width right, half the height up.'], kr:2,
+  k:{q:['مستطيل قاعدته على محور السينات، ومركزه {(5, 2)}، ومساحته {24}. ما إحداثيا رأسه العلوي الأيمن؟','A rectangle sits on the x-axis. Its center is {(5, 2)} and its area is {24}. What are the coordinates of its top right corner?'], c:['(8, 4)','(11, 4)','(8, 2)','(6, 4)'], s:['الارتفاع {4}، والعرض {24 ÷ 4 = 6}، والرأس {(5 + 3, 4)}.','The height is {4}, the width is {24 ÷ 4 = 6}, and the corner is {(5 + 3, 4)}.']}}),
 /* ===== كمي: تحليل البيانات ===== */
 {
   id:'d1', kind:'math', sec:'كمي', area:'data', name:'قراءة الجداول والرسوم', short:'جدول أو رسم بياني قبل الخيارات.',
@@ -2523,23 +2693,716 @@ const CHK_EN={
  d1:{text:'The table shows a shop’s sales over four days. What is the percentage decrease in sales from Saturday to Sunday?',
      fig:table(['Day','Sat','Sun','Mon','Tue'],[['Sales','200','160','120','150']])}
 };
-PATTERNS.forEach(p=>{ p.chk=Object.assign({},CHK[p.id],EN&&p.kind!=='verb'?CHK_EN[p.id]||{}:{}); });
+PATTERNS.forEach(p=>{ p.chk=Object.assign({},p.chk||CHK[p.id],EN&&p.kind!=='verb'?CHK_EN[p.id]||{}:{}); });
 
 const PAT=Object.fromEntries(PATTERNS.map(p=>[p.id,p]));
 /* vary the position of the correct answer (the fixed comparison choices keep their order) */
-const rot=(a,r)=>a.slice(r).concat(a.slice(0,r));
 PATTERNS.filter(p=>p.area).forEach((p,i)=>{const q=p.tryQ, r=i%4; if(q.choices===CMP||!r) return;
   q.choices=rot(q.choices,r); if(p.fb) p.fb=rot(p.fb,r); q.ans=(q.ans-r+4)%4;});
+/* ---------- lesson parts ----------
+   PARTS[id] lists the parts of a lesson in order. {base:1} is the lesson's own question; it can replace the method (h), trap (x) or rule (g)
+   with a version for that part only. Texts are [Arabic, English]. Inside texts {…} is math, [a|b] a fraction, ^2 or ^(…) a power.
+   n name · q question (v: "what is the value of") · f figure · a, b compared quantities with w the answer · c choices, the right one first
+   (they are moved later) · h method · d worked lines · t note · y why each choice is right or wrong · k check question · s its solution · x trap · g rule */
+const NOD=['كل الأعداد معلومة، فالمقارنة ممكنة.','All the numbers are given, so you can compare.'];
+const PARTS={
+n1:{spot:['أعداد عشرية كثيرة الأصفار، أو كسور مقاماتها {10} و{100} و{1000}.','Decimals with many zeros, or fractions over {10}, {100} and {1000}.'],short:['ضرب الأعداد العشرية وجمعها وقسمتها.','Multiplying, adding and dividing decimals.'], list:[
+ {base:1,n:['الضرب','Multiplying']},
+ {n:['الجمع','Adding'], v:'[9|1000] + [3|10] + [7|100]', c:['0.379','0.937','0.973','0.397'],
+  h:['المقام يحدد مكان الرقم: {10} أول منزلة بعد الفاصلة، و{100} الثانية، و{1000} الثالثة.','The denominator gives the place: {10} is the first place after the point, {100} the second, {1000} the third.'],
+  d:['{[3|10] = 0.3}','{[7|100] = 0.07}','{[9|1000] = 0.009}','{0.3 + 0.07 + 0.009 = 0.379}'],
+  y:[['{3} في المنزلة الأولى، و{7} في الثانية، و{9} في الثالثة.','{3} goes first, {7} second and {9} third.'],['هذا ترتيب الأرقام في السؤال، لا ترتيب المنازل.','That is the order in the question, not the order of the places.'],['{9} مقامها {1000}، فمكانها الثالث لا الأول.','{9} is over {1000}, so it goes third, not first.'],['{7} مقامها {100}، فمكانها الثاني لا الثالث.','{7} is over {100}, so it goes second, not third.']],
+  k:{v:'[3|100] + [30|10] + [300|1]', c:['303.03','333','300.33','303.3'], s:'{0.03 + 3 + 300 = 303.03}'},
+  x:['كتابة الأرقام بترتيب ظهورها في السؤال.','Writing the digits in the order they appear in the question.'],
+  g:['عدد أصفار المقام = مكان الرقم بعد الفاصلة.','Zeros in the denominator = the digit’s place after the point.']},
+ {n:['القسمة','Dividing'], a:'2.4 ÷ 0.2', b:'3.3 ÷ 0.3', w:0,
+  h:['انقل الفاصلة في العددين بالقدر نفسه حتى تقسم على عدد صحيح.','Move the point in both numbers by the same amount until you divide by a whole number.'],
+  d:['{2.4 ÷ 0.2 = 24 ÷ 2 = 12}','{3.3 ÷ 0.3 = 33 ÷ 3 = 11}'],
+  y:[['{12} مقابل {11}.','{12} against {11}.'],['{3.3} أكبر من {2.4}، لكنه يُقسم على عدد أكبر أيضًا.','{3.3} is bigger than {2.4}, but it is also divided by a bigger number.'],['الناتجان {12} و{11}، فليسا متساويين.','The results are {12} and {11}, so they are not equal.'],NOD],
+  k:{v:'4.8 ÷ 0.06', c:['80','8','0.8','800'], s:'{4.8 ÷ 0.06 = 480 ÷ 6 = 80}'},
+  x:['نقل الفاصلة في عدد واحد فقط.','Moving the point in only one of the numbers.'],
+  g:['انقل الفاصلة في العددين معًا، ثم اقسم.','Move the point in both numbers, then divide.']}]},
+n2:{spot:['كلمة «تقريبًا» أو «الأقرب إلى»، أو أعداد قريبة جدًا من أعداد صحيحة.','The words “approximately” or “closest to”, or numbers very near whole numbers.'], list:[
+ {base:1,n:['تقريب الأعداد','Rounding the numbers']},
+ {n:['العدد الأقرب','The closest number'], q:['أي الأعداد أقرب إلى {6.7}؟','Which number is closest to {6.7}?'], c:['6.69','6.72','6.77','6.5'],
+  h:['احسب الفرق بين كل خيار والعدد المطلوب. أصغر فرق هو الأقرب.','Find how far each choice is from the target. The smallest gap wins.'],
+  d:['{6.70 − 6.69 = 0.01}','{6.72 − 6.70 = 0.02}','{6.77 − 6.70 = 0.07}','{6.70 − 6.50 = 0.20}'],
+  y:[['الفرق {0.01} فقط، وهو الأصغر.','The gap is only {0.01}, the smallest.'],['الفرق {0.02}، ضعف فرق {6.69}.','The gap is {0.02}, twice the gap of {6.69}.'],['الفرق {0.07}.','The gap is {0.07}.'],['الفرق {0.2}، وهو الأكبر.','The gap is {0.2}, the biggest of all.']],
+  k:{q:['أي الأعداد أقرب إلى {35}؟','Which number is closest to {35}?'], c:['35.001','35.01','34.01','35.5'], s:['الفروق: {0.001} و{0.01} و{0.99} و{0.5}.','The gaps are {0.001}, {0.01}, {0.99} and {0.5}.']},
+  x:['اختيار العدد الذي يشبه المطلوب في الشكل دون حساب الفرق.','Choosing the number that looks similar without working out the gap.'],
+  g:['الأقرب هو صاحب أصغر فرق، أكبر كان أو أصغر.','The closest number has the smallest gap, above or below.']},
+ {n:['تقدير الجذر','Estimating a root'], q:['ما القيمة التقريبية لـ {√213}؟','What is the approximate value of {√213}?'], c:['14.6','14','14.9','15.2'],
+  h:['ضع العدد بين مربعين كاملين، ثم انظر إلى أيهما أقرب.','Place the number between two perfect squares, then see which one it is closer to.'],
+  d:['{14^2 = 196}','{15^2 = 225}',['{213} بينهما، وأقرب قليلًا إلى {225}','{213} is between them, a little closer to {225}']],
+  y:[['بين {14} و{15}، وبعد المنتصف بقليل.','Between {14} and {15}, just past halfway.'],['{14^2 = 196}، وهو أقل من {213} بكثير.','{14^2 = 196}, well below {213}.'],['{14.9} قريب جدًا من {15}، ومربعه نحو {222}.','{14.9} is almost {15}, and its square is about {222}.'],['{15^2 = 225}، فالجذر أقل من {15}.','{15^2 = 225}, so the root is less than {15}.']],
+  k:{a:'√80', b:'8.5', w:0, s:['{8.5^2 = 72.25}، وهو أقل من {80}.','{8.5^2 = 72.25}, which is less than {80}.']},
+  x:['اختيار عدد خارج المربعين المحيطين.','Choosing a number outside the two squares around it.'],
+  g:['الجذر محصور بين جذري المربعين المحيطين بالعدد.','A root lies between the roots of the perfect squares around the number.']}]},
+n6:{short:['مربعات كبيرة، وأقواس فيها جذور.','Big squares, and brackets with roots.'], list:[
+ {base:1,n:['فرق مربعين','Difference of two squares']},
+ {n:['مربع عدد كبير','Squaring a big number'], v:'999^2', c:['998001','999001','998000','999800'],
+  h:['اكتبه عددًا سهلًا ناقص {1}، ثم: مربع الأول، ناقص ضعف حاصل ضربهما، زائد مربع الثاني.','Write it as an easy number minus {1}, then: first squared, minus twice the product, plus second squared.'],
+  d:['{(1000 − 1)^2}','{= 1000000 − 2000 + 1}','{= 998001}'],
+  y:[['{1000000 − 2000 + 1}.','{1000000 − 2000 + 1}.'],['طرحت {1000} مرة واحدة، والمطلوب ضعفها.','You subtracted {1000} once; it must be taken twice.'],['نسيت إضافة مربع {1}.','You left out {1} squared.'],['طرحت {200} بدل {2000}، ونسيت مربع {1}.','You took away {200} instead of {2000} and left out {1} squared.']],
+  k:{v:'102^2', c:['10404','10004','10204','10400'], s:'{(100 + 2)^2 = 10000 + 400 + 4}'},
+  x:['نسيان الحد الأوسط، كأن الناتج {1000000 − 1}.','Losing the middle term, as if the answer were {1000000 − 1}.'],
+  g:'{(a − b)^2 = a^2 − 2ab + b^2}'},
+ {n:['أقواس فيها جذور','Brackets with roots'], v:'(√13 + 2√3)(√13 − 2√3)', c:['1','7','25','10'],
+  h:['القوسان متشابهان والإشارة مختلفة: الناتج مربع الأول ناقص مربع الثاني.','The brackets match except for the sign: the answer is the first squared minus the second squared.'],
+  d:['{(√13)^2 = 13}','{(2√3)^2 = 4 × 3 = 12}','{13 − 12 = 1}'],
+  y:[['{13 − 12 = 1}.','{13 − 12 = 1}.'],['حسبت {(2√3)^2 = 6}، والصحيح {4 × 3 = 12}.','You used {(2√3)^2 = 6}, but it is {4 × 3 = 12}.'],['جمعت المربعين، والمطلوب طرحهما.','You added the squares; they should be subtracted.'],['نسيت تربيع العدد {2} أمام الجذر.','You forgot to square the {2} in front of the root.']],
+  k:{v:'(√7 − 1)(√7 + 1)', c:['6','8','48','7'], s:'{7 − 1 = 6}'},
+  x:['تربيع الجذر ونسيان العدد الذي أمامه.','Squaring the root but not the number in front of it.'],
+  g:['قوسان متشابهان بإشارتين مختلفتين: الجذور تختفي.','Matching brackets with opposite signs: the roots disappear.']}]},
+n7:{vary:['رقم مفقود في عدد يقبل القسمة على {9}: اجمع الأرقام المعروفة، وانظر كم ينقصها لتصل إلى مضاعف للعدد {9}.','A missing digit in a number divisible by {9}: add the digits you know and see how much is missing to reach a multiple of {9}.'], list:[
+ {base:1,n:['قواعد القسمة','Divisibility rules']},
+ {n:['باقي حاصل الضرب','The remainder of a product'], q:['عدد باقي قسمته على {7} هو {4}، وعدد آخر باقي قسمته على {7} هو {3}. ما باقي قسمة حاصل ضربهما على {7}؟','One number leaves {4} when divided by {7}, and another leaves {3}. What does their product leave when divided by {7}?'], c:['5','12','1','0'],
+  h:['اضرب الباقيين بدل العددين، ثم خذ باقي الناتج.','Multiply the remainders instead of the numbers, then take the remainder of the result.'],
+  d:['{4 × 3 = 12}','{12 − 7 = 5}'], t:['جرّب: {11 × 10 = 110}، وباقي قسمته على {7} هو {5}.','Try it: {11 × 10 = 110}, which leaves {5} when divided by {7}.'],
+  y:[['{4 × 3 = 12}، وباقيها على {7} هو {5}.','{4 × 3 = 12}, which leaves {5}.'],['الباقي أصغر من {7} دائمًا، فاقسم {12} مرة أخرى.','A remainder is always less than {7}, so divide {12} again.'],['هذا طرح الباقيين، والمطلوب ضربهما.','That subtracts the remainders; multiply them instead.'],['هذا باقي المجموع {4 + 3}، والسؤال عن الضرب.','That is for the sum {4 + 3}; the question asks about the product.']],
+  k:{q:['عددان باقي قسمتهما على {6} هو {2} و{5}. ما باقي قسمة حاصل ضربهما على {6}؟','Two numbers leave {2} and {5} when divided by {6}. What does their product leave when divided by {6}?'], c:['4','10','1','3'], s:['{2 × 5 = 10}، و{10 − 6 = 4}.','{2 × 5 = 10}, and {10 − 6 = 4}.']},
+  x:['التوقف عند {12}، والباقي لا يصل إلى العدد الذي نقسم عليه.','Stopping at {12}: a remainder never reaches the number you divide by.'],
+  g:['في الجمع والضرب: استخدم البواقي بدل الأعداد.','For sums and products, use the remainders instead of the numbers.']},
+ {n:['باقٍ واحد دائمًا','Always the same remainder'], q:['أي عدد يبقى منه {2} إذا قُسم على {3} وعلى {4} وعلى {5}؟','Which number leaves {2} when divided by {3}, by {4} and by {5}?'], c:['62','52','42','72'],
+  h:['أوجد عددًا يقبل القسمة عليها كلها، ثم أضف الباقي.','Find a number that divides by all of them, then add the remainder.'],
+  d:[['أصغر عدد يقبل القسمة على {3} و{4} و{5}: {60}','The smallest number that divides by {3}, {4} and {5}: {60}'],'{60 + 2 = 62}'],
+  y:[['{62 − 2 = 60}، وهو يقبل القسمة عليها كلها.','{62 − 2 = 60}, which divides by all three.'],['{52 − 2 = 50}، وهو لا يقبل القسمة على {3}.','{52 − 2 = 50}, which does not divide by {3}.'],['{42 − 2 = 40}، وهو لا يقبل القسمة على {3}.','{42 − 2 = 40}, which does not divide by {3}.'],['{72 − 2 = 70}، وهو لا يقبل القسمة على {3}.','{72 − 2 = 70}, which does not divide by {3}.']],
+  k:{q:['أي عدد يبقى منه {1} إذا قُسم على {2} وعلى {3} وعلى {4}؟','Which number leaves {1} when divided by {2}, by {3} and by {4}?'], c:['25','14','15','21'], s:['{25 − 1 = 24}، وهو يقبل القسمة عليها كلها.','{25 − 1 = 24}, which divides by all of them.']},
+  x:['تجربة شرط واحد فقط: {42} ينجح مع {4} و{5} ويفشل مع {3}.','Testing only one condition: {42} works for {4} and {5} but fails for {3}.'],
+  g:['العدد = مضاعف مشترك + الباقي.','The number = a common multiple + the remainder.']}]},
+n8:{vary:['مجموع الأعداد الأولية في مدى معيّن، أو العوامل الأولية لعدد. وتذكّر: {1} ليس أوليًا، و{2} هو الأولي الزوجي الوحيد.','The sum of the primes in a range, or the prime factors of a number. Remember: {1} is not prime, and {2} is the only even prime.'], list:[
+ {base:1,n:['الزوجي والفردي','Even and odd']},
+ {n:['العدد الأولي','Prime numbers'], q:['أي الأعداد التالية ليس أوليًا؟','Which of these numbers is not prime?'], c:['91','97','89','83'],
+  h:['جرّب القسمة على {2} و{3} و{5} و{7} فقط. إن لم يقبل أيًّا منها فهو أولي (حتى {120}).','Try dividing by {2}, {3}, {5} and {7} only. If none works, the number is prime (up to {120}).'],
+  d:['{91 ÷ 7 = 13}',['{97} و{89} و{83}: لا تقبل أيًّا منها','{97}, {89} and {83}: none of them works']],
+  y:['{91 = 7 × 13}',['لا يقبل القسمة على {2} ولا {3} ولا {5} ولا {7}، فهو أولي.','It does not divide by {2}, {3}, {5} or {7}, so it is prime.'],['لا يقبل القسمة على {2} ولا {3} ولا {5} ولا {7}، فهو أولي.','It does not divide by {2}, {3}, {5} or {7}, so it is prime.'],['لا يقبل القسمة على {2} ولا {3} ولا {5} ولا {7}، فهو أولي.','It does not divide by {2}, {3}, {5} or {7}, so it is prime.']],
+  k:{q:['أي الأعداد التالية أولي؟','Which of these numbers is prime?'], c:['97','95','98','99'], s:['{95} يقبل القسمة على {5}، و{98} على {2}، و{99} على {3}.','{95} divides by {5}, {98} by {2} and {99} by {3}.']},
+  x:['الظن أن كل عدد فردي أولي: {91} فردي وليس أوليًا.','Thinking every odd number is prime: {91} is odd but not prime.'],
+  g:['جرّب {2} و{3} و{5} و{7}. لم ينجح أي منها؟ العدد أولي.','Try {2}, {3}, {5} and {7}. None works? The number is prime.']}]},
+n9:{short:['مجموعها وعددها وأوسطها.','Their sum, their count and their middle.'],spot:['«أعداد متتالية»، أو سلسلة طويلة فيها نقاط، أو «كم عددًا بين».','“Consecutive numbers”, a long sequence with dots, or “how many numbers between”.'], list:[
+ {base:1,n:['المجموع معلوم','The sum is known']},
+ {n:['جمع سلسلة طويلة','Adding a long sequence'], v:'2 + 3 + 4 + … + 41', c:['860','861','820','1720'],
+  h:['المجموع = (الأول + الأخير) × عدد الأعداد ÷ {2}.','Sum = (first + last) × how many ÷ {2}.'],
+  d:[['العدد: {41 − 2 + 1 = 40}','How many: {41 − 2 + 1 = 40}'],['الأول + الأخير: {2 + 41 = 43}','First + last: {2 + 41 = 43}'],'{43 × 40 ÷ 2 = 860}'],
+  y:[['{20} زوجًا، مجموع كل زوج {43}.','{20} pairs, each adding up to {43}.'],['هذا المجموع من {1}، والسلسلة تبدأ من {2}.','That starts from {1}, but the sequence starts from {2}.'],['ضربت في {41} بدل {43}: اجمع الأول والأخير.','You used {41} instead of {43}: add the first and the last.'],['نسيت القسمة على {2}.','You forgot to divide by {2}.']],
+  k:{v:'1 + 2 + 3 + … + 30', c:['465','450','930','435'], s:'{31 × 30 ÷ 2 = 465}'},
+  x:['الخطأ في العدد: من {2} إلى {41} أربعون عددًا، لا {39}.','Miscounting: from {2} to {41} there are {40} numbers, not {39}.'],
+  g:['(الأول + الأخير) × العدد ÷ {2}.','(First + last) × how many ÷ {2}.']},
+ {n:['العدّ في مدى','Counting in a range'], q:['كم عددًا فرديًا بين {19} و{79}؟','How many odd numbers are there between {19} and {79}?'], c:['29','30','31','60'],
+  h:['حدّد أول عدد مطلوب وآخر عدد، ثم: (الأخير − الأول) ÷ الخطوة + {1}.','Find the first and last numbers you want, then: (last − first) ÷ step + {1}.'],
+  d:[['الأول {21}، والأخير {77}، والخطوة {2}','First {21}, last {77}, step {2}'],'{(77 − 21) ÷ 2 = 28}','{28 + 1 = 29}'],
+  y:[['من {21} إلى {77} بخطوة {2}.','From {21} to {77} in steps of {2}.'],['عددت أحد الطرفين، وكلمة «بين» لا تشملهما.','You counted one of the ends; “between” leaves both out.'],['عددت الطرفين {19} و{79} معًا.','You counted both ends, {19} and {79}.'],['هذا الفرق بينهما، وفيه الأعداد الزوجية أيضًا.','That is the gap between them, which includes the even numbers too.']],
+  k:{q:['كم عددًا زوجيًا بين {3} و{15}؟','How many even numbers are there between {3} and {15}?'], c:['6','5','7','12'], s:['من {4} إلى {14}: {(14 − 4) ÷ 2 + 1 = 6}.','From {4} to {14}: {(14 − 4) ÷ 2 + 1 = 6}.']},
+  x:['نسيان إضافة {1}، أو عدّ الطرفين مع كلمة «بين».','Forgetting to add {1}, or counting the ends when the question says “between”.'],
+  g:['(الأخير − الأول) ÷ الخطوة + {1}.','(Last − first) ÷ step + {1}.']}]},
+n11:[
+ {base:1,n:['التفكيك حول {100}','Splitting near {100}']},
+ {n:['الاختصار أولًا','Cancelling first'], v:'[66 × 66|121]', c:['36','6','396','12'],
+  h:['فكّك المقام إلى عوامل، واختصر كل عامل مع البسط قبل أن تضرب.','Split the denominator into factors and cancel each one with the numerator before multiplying.'],
+  d:['{121 = 11 × 11}','{66 ÷ 11 = 6}','{6 × 6 = 36}'],
+  y:[['كل {66} اختُصر مع {11}، فبقي {6 × 6}.','Each {66} cancels with an {11}, leaving {6 × 6}.'],['بقي {6} من كل عدد، فاضربهما.','A {6} is left from each number, so multiply them.'],['اختصرت {11} مرة واحدة، وهو في {121} مرتان.','You cancelled {11} once, but {121} has it twice.'],['جمعت {6 + 6}، والعملية ضرب.','You added {6 + 6}; it should be multiplied.']],
+  k:{v:'99099 ÷ 99', c:['1001','101','111','1011'], s:['{99000 ÷ 99 = 1000}، و{99 ÷ 99 = 1}.','{99000 ÷ 99 = 1000}, and {99 ÷ 99 = 1}.']},
+  x:['حساب {66 × 66} أولًا، فتبدأ قسمة طويلة لا داعي لها.','Working out {66 × 66} first and starting a long division you do not need.'],
+  g:['اختصر أولًا، واضرب أخيرًا.','Cancel first, multiply last.']},
+ {n:['أزواج سهلة','Easy pairs'], v:'65 + 94 + 132 + 35 + 6 + 68', c:['400','390','300','410'],
+  h:['ابحث عن عددين مجموعهما أو حاصل ضربهما عدد مدوّر مثل {100}، وابدأ بهما.','Look for two numbers whose sum or product is a round number such as {100}, and start with them.'],
+  d:['{65 + 35 = 100}','{94 + 6 = 100}','{132 + 68 = 200}','{100 + 100 + 200 = 400}'],
+  y:[['ثلاثة أزواج: {100} و{100} و{200}.','Three pairs: {100}, {100} and {200}.'],['أحد الأزواج ناقص {10}. راجع {65 + 35 = 100}.','One pair is {10} short. Check {65 + 35 = 100}.'],['{132 + 68} تساوي {200} لا {100}.','{132 + 68} is {200}, not {100}.'],['أحد الأزواج زائد {10}. راجع {132 + 68 = 200}.','One pair is {10} too big. Check {132 + 68 = 200}.']],
+  k:{v:'25 × 37 × 4', c:['3700','370','925','1480'], s:['{25 × 4 = 100}، و{100 × 37 = 3700}.','{25 × 4 = 100}, and {100 × 37 = 3700}.']},
+  x:['الحساب بالترتيب المكتوب، فتطول الخطوات ويكثر الخطأ.','Working in the written order, which takes longer and invites mistakes.'],
+  g:['في الجمع وحده أو الضرب وحده، غيّر الترتيب كما تشاء.','In a pure sum or a pure product, change the order as you like.']}],
+n12:[
+ {base:1,n:['كسران','Two fractions']},
+ {n:['عددان عشريان','Two decimals'], a:'0.401', b:'0.41', w:1,
+  h:['أكمل المنازل الناقصة بأصفار حتى يتساوى عددها، ثم قارن.','Fill the missing places with zeros until both have the same number, then compare.'],
+  d:['{0.41 = 0.410}',['{410} أكبر من {401}','{410} is bigger than {401}']],
+  y:[['العدد الأطول ليس الأكبر بالضرورة.','A longer number is not always a bigger one.'],['{0.410} مقابل {0.401}.','{0.410} against {0.401}.'],['يختلفان في المنزلة الثانية: {0} و{1}.','They differ in the second place: {0} and {1}.'],NOD],
+  k:{a:'0.7', b:'0.698', w:0, s:['{0.700} أكبر من {0.698}.','{0.700} is bigger than {0.698}.']},
+  x:['قراءة {401} و{41} كأنهما عددان صحيحان.','Reading {401} and {41} as if they were whole numbers.'],
+  g:['ساوِ عدد المنازل بالأصفار، ثم قارن.','Even out the places with zeros, then compare.']}],
+r2:{name:['الجذور المتداخلة والأسس','Nested roots and powers'],short:['جذر داخل جذر، أو جذر مع أسّ.','A root inside a root, or a root with a power.'],spot:['جذر بداخله جذر آخر، أو جذر وأسّ في مقدار واحد.','A root with another root inside it, or a root and a power together.'], list:[
+ {base:1,n:['جذر داخل جذر','A root inside a root'],g:['ابدأ من الداخل إلى الخارج.','Work from the inside out.']},
+ {n:['الجذر أسّ كسري','A root as a power'], q:['أي مما يلي يساوي {x ÷ ∛x}؟','Which of these equals {x ÷ ∛x}?'], c:['x^([2|3])','x^([1|3])','x^([4|3])','x^3'],
+  h:['الجذر التربيعي أسّ {[1|2]}، والجذر التكعيبي أسّ {[1|3]}. وعند القسمة تُطرح الأسس.','A square root is the power {[1|2]} and a cube root is the power {[1|3]}. When dividing, subtract the powers.'],
+  d:['{∛x = x^([1|3])}','{1 − [1|3] = [2|3]}'],
+  y:[['أسّ {x} هو {1}، و{1 − [1|3] = [2|3]}.','{x} has the power {1}, and {1 − [1|3] = [2|3]}.'],['هذا أسّ الجذر وحده.','That is the power of the root on its own.'],['جمعت الأسّين، والقسمة تطرحهما.','You added the powers; division subtracts them.'],['الجذر التكعيبي أسّه {[1|3]} لا {3}.','A cube root is the power {[1|3]}, not {3}.']],
+  k:{q:['أي مما يلي يساوي {3^5 × √(3^10)}؟','Which of these equals {3^5 × √(3^10)}?'], c:['3^10','3^15','3^25','3^7'], s:['{√(3^10) = 3^5}، و{3^5 × 3^5 = 3^10}.','{√(3^10) = 3^5}, and {3^5 × 3^5 = 3^10}.']},
+  x:['معاملة الجذر التكعيبي كأنه أسّ {3}.','Treating a cube root as if it were the power {3}.'],
+  g:['الجذر التربيعي أسّ {[1|2]}، والتكعيبي أسّ {[1|3]}.','Square root: power {[1|2]}. Cube root: power {[1|3]}.']}]},
+r3:[
+ {base:1,n:['قيمة قوة معلومة','A power is known']},
+ {n:['إيجاد الأسّ','Finding the power'], q:['إذا كان {4^(x + 1) = 32}، فما قيمة {x}؟','If {4^(x + 1) = 32}, what is the value of {x}?'], c:['[3|2]','[5|2]','4','7'],
+  h:['اكتب الطرفين بالأساس نفسه. إذا تساوى الأساسان تساوى الأسّان.','Write both sides with the same base. When the bases are equal, the powers are equal.'],
+  d:['{4^(x + 1) = 2^(2x + 2)}','{32 = 2^5}','{2x + 2 = 5}','{x = [3|2]}'],
+  y:[['{2x + 2 = 5}، إذن {x = [3|2]}.','{2x + 2 = 5}, so {x = [3|2]}.'],['هذه قيمة {x + 1}، والمطلوب {x}.','That is {x + 1}; the question asks for {x}.'],['ساويت {x + 1} بـ {5} مع أن الأساسين مختلفان.','You set {x + 1} equal to {5} although the bases differ.'],['قسمت {32} على {4}، والأسّ ليس ضربًا.','You divided {32} by {4}, but a power is not a multiplication.']],
+  k:{q:['إذا كان {9^x × 3 = 27}، فما قيمة {x}؟','If {9^x × 3 = 27}, what is the value of {x}?'], c:['1','2','3','[3|2]'], s:['{3^(2x + 1) = 3^3}، إذن {2x + 1 = 3} و{x = 1}.','{3^(2x + 1) = 3^3}, so {2x + 1 = 3} and {x = 1}.']},
+  x:['نسيان ضرب الأسّ كله: {4^(x + 1)} تصبح {2^(2x + 2)} لا {2^(2x + 1)}.','Not doubling the whole power: {4^(x + 1)} becomes {2^(2x + 2)}, not {2^(2x + 1)}.'],
+  g:['أساسان متساويان يعني أسّين متساويين.','Equal bases mean equal powers.']}],
+r5:{vary:['القسمة أولًا ثم الإشارة: {(−6)^11 ÷ (−6)^3 = (−6)^8}، وهو موجب لأن الأسّ زوجي.','Divide first, then look at the sign: {(−6)^11 ÷ (−6)^3 = (−6)^8}, which is positive because the power is even.'], list:[
+ {base:1,n:['زوجي أم فردي؟','Even or odd?'],x:['اختيار {0} كأن عدد الحدود زوجي.','Choosing {0} as if the number of terms were even.'],g:['السالب بأسّ زوجي موجب، وبأسّ فردي سالب.','Negative to an even power is positive; to an odd power it is negative.']},
+ {n:['السالب والقوس','The minus and the bracket'], a:'−5^2', b:'(−5)^2', w:1,
+  h:['الأسّ يخص ما يلاصقه فقط. إذا كان السالب خارج القوس فلا يدخل في التربيع.','A power belongs only to what it touches. A minus outside the bracket is not squared.'],
+  d:[['دون قوس: {−5^2 = −25}','No bracket: {−5^2 = −25}'],['مع القوس: {(−5)^2 = 25}','With a bracket: {(−5)^2 = 25}']],
+  y:[['{−25} أصغر من {25}.','{−25} is less than {25}.'],['{25} مقابل {−25}.','{25} against {−25}.'],['القوس غيّر الإشارة: {−25} و{25}.','The bracket changes the sign: {−25} and {25}.'],NOD],
+  k:{v:'−2^4', c:['−16','16','−8','8'], s:['{2^4 = 16}، ثم نضع الإشارة: {−16}.','{2^4 = 16}, then put the sign back: {−16}.']},
+  x:['معاملة {−5^2} كأنها {(−5)^2}.','Treating {−5^2} as if it were {(−5)^2}.'],
+  g:['دون قوس: الأسّ للعدد وحده، لا لإشارته.','No bracket: the power is for the number, not its sign.']},
+ {n:['معادلة بأسّ زوجي','An equation with an even power'], q:['إذا كان {x^4 = 81}، قارن بين:','If {x^4 = 81}, compare:'], a:'x', b:'3', w:3,
+  h:['الأسّ الزوجي يعطي حلّين: موجبًا وسالبًا. جرّب الاثنين قبل أن تقارن.','An even power gives two solutions, one positive and one negative. Try both before comparing.'],
+  d:['{3^4 = 81}','{(−3)^4 = 81}',['إذن {x} هو {3} أو {−3}','So {x} is {3} or {−3}']],
+  y:[['{x} لا يكون أكبر من {3} في أي من الحلّين.','{x} is not bigger than {3} in either solution.'],['يصح مع {−3} فقط.','True for {−3} only.'],['يصح مع {3} فقط.','True for {3} only.'],['{x} قد يكون {3} أو {−3}، فلا يمكن الجزم.','{x} can be {3} or {−3}, so you cannot be sure.']],
+  k:{q:['إذا كان {x^3 = 27}، قارن بين:','If {x^3 = 27}, compare:'], a:'x', b:'3', w:2, s:['الأسّ فردي، فالحل واحد: {x = 3}.','The power is odd, so there is one solution: {x = 3}.']},
+  x:['الاكتفاء بالحل الموجب {3} ونسيان {−3}.','Keeping only the positive solution {3} and forgetting {−3}.'],
+  g:['أسّ زوجي: حلّان. أسّ فردي: حل واحد.','Even power: two solutions. Odd power: one.']}]},
+r8:[
+ {base:1,n:['الأسّ السالب','A negative power']},
+ {n:['الأسّ المشترك','A shared power'], v:'2^5 × 5^6', c:['500000','100000','1000000','2500000'],
+  h:['إذا تساوى الأسّان فاضرب الأساسين، وما زاد من الأسّ يبقى وحده.','When the powers match, multiply the bases. Anything extra stays on its own.'],
+  d:['{5^6 = 5^5 × 5}','{2^5 × 5^5 = 10^5}','{100000 × 5 = 500000}'],
+  y:['{10^5 × 5}',['نسيت الـ {5} الزائدة.','You forgot the extra {5}.'],['هذا {10^6}، لكن أسّ {2} هو {5} فقط.','That is {10^6}, but the {2} only has the power {5}.'],['بقيت {5} واحدة، لا {25}.','One {5} is left over, not {25}.']],
+  k:{v:'[2^10 × 50^10|100^9]', c:['100','1','10','1000'], s:['{2^10 × 50^10 = 100^10}، و{100^10 ÷ 100^9 = 100}.','{2^10 × 50^10 = 100^10}, and {100^10 ÷ 100^9 = 100}.']},
+  x:['جمع الأسّين مع أن الأساسين مختلفان، فتكتب {10^11}.','Adding the powers although the bases differ, and writing {10^11}.'],
+  g:['أسّ واحد: اضرب الأساسين. أساس واحد: اجمع الأسّين.','Same power: multiply the bases. Same base: add the powers.']}],
+a1:[
+ {base:1,n:['مقام واحد','One denominator']},
+ {n:['اجمع ثم اقلب','Add, then flip'], q:['إذا كان {[1|x] = [1|3] + [1|2]}، فما قيمة {x}؟','If {[1|x] = [1|3] + [1|2]}, what is the value of {x}?'], c:['[6|5]','[5|6]','5','[5|2]'],
+  h:['اجمع الكسرين في كسر واحد أولًا، ثم اقلب الطرفين.','Add the two fractions into one first, then flip both sides.'],
+  d:['{[1|3] + [1|2] = [2|6] + [3|6] = [5|6]}','{[1|x] = [5|6]}','{x = [6|5]}'],
+  y:[['مقلوب {[5|6]}.','{[5|6]} flipped.'],['هذه قيمة {[1|x]}، والمطلوب {x}.','That is {[1|x]}; the question asks for {x}.'],['قلبت كل كسر وحده ثم جمعت: {3 + 2}.','You flipped each fraction first and then added: {3 + 2}.'],['جمعت البسطين والمقامين، والجمع يحتاج مقامًا واحدًا.','You added the tops and the bottoms; adding needs one denominator.']],
+  k:{q:['إذا كان {[1|x] = [1|3] − [1|4]}، فما قيمة {x}؟','If {[1|x] = [1|3] − [1|4]}, what is the value of {x}?'], c:['12','[1|12]','7','1'], s:['{[4|12] − [3|12] = [1|12]}، ومقلوبه {12}.','{[4|12] − [3|12] = [1|12]}, and flipped it is {12}.']},
+  x:['قلب كل كسر وحده، فتختار {5}.','Flipping each fraction on its own and choosing {5}.'],
+  g:['اجمع أولًا، واقلب أخيرًا.','Add first, flip last.']},
+ {n:['طابِق الشكل','Match the shape'], q:['إذا كان {[3|x + 1] + [x + 1|3] = [3|8] + [8|3]}، فأي مما يلي قيمة لـ {x}؟','If {[3|x + 1] + [x + 1|3] = [3|8] + [8|3]}, which of these is a value of {x}?'], c:['7','8','9','3'],
+  h:['لا تحل المعادلة. انظر إلى العدد الذي يقع في مكان {x + 1} في الطرف الآخر.','Do not solve it. Look at the number that sits in the place of {x + 1} on the other side.'],
+  d:[['{8} في مكان {x + 1}','{8} sits in the place of {x + 1}'],'{x + 1 = 8}','{x = 7}'],
+  y:['{x + 1 = 8}',['هذه قيمة {x + 1}، والمطلوب {x}.','That is {x + 1}; the question asks for {x}.'],['أضفت {1}، والمطلوب طرحه.','You added {1}; it should be subtracted.'],['{3} في الطرفين، ولا علاقة له بـ {x}.','{3} is on both sides; it is not {x}.']],
+  k:{q:['إذا كان {x + [1|x] = 3 + [1|3]}، فأي مما يلي قيمة لـ {x}؟','If {x + [1|x] = 3 + [1|3]}, which of these is a value of {x}?'], c:['3','[10|3]','1','4'], s:['الشكل واحد، و{3} في مكان {x}.','The shape is the same, with {3} in the place of {x}.']},
+  x:['ضرب المقامات والدخول في معادلة طويلة.','Multiplying out the denominators and ending up in a long equation.'],
+  g:['شكل واحد في الطرفين: ساوِ ما يقابل المجهول.','Same shape on both sides: set the matching places equal.']}],
+a3:{spot:['أنواع مختلفة، وعددها أو قيمتها الكلية معلومة.','Different kinds, with a known total count or total value.'], vary:true, list:[
+ {base:1,n:['نوعان مختلفان','Two different kinds']},
+ {n:['عدد متساوٍ من كل نوع','The same number of each'], q:['مع فهد {195} ريالًا من فئات {50} و{10} و{5}، وعدد الأوراق متساوٍ في كل فئة. كم ورقة من كل فئة؟','Fahd has {195} riyals in notes of {50}, {10} and {5}, with the same number of each. How many of each note are there?'], c:['3','9','65','4'],
+  h:['اجمع ورقة واحدة من كل فئة في رزمة، ثم اقسم المبلغ على قيمة الرزمة.','Put one note of each kind in a bundle, then divide the amount by the value of the bundle.'],
+  d:[['الرزمة: {50 + 10 + 5 = 65}','A bundle: {50 + 10 + 5 = 65}'],'{195 ÷ 65 = 3}'],
+  y:['{3 × 65 = 195}',['هذا عدد الأوراق كلها.','That is the total number of notes.'],['هذه قيمة الرزمة الواحدة.','That is the value of one bundle.'],['{4 × 65 = 260}، وهو أكثر من المبلغ.','{4 × 65 = 260}, more than the amount.']],
+  k:{q:['مبلغ {224} ريالًا من فئات {10} و{5} و{1} بأعداد متساوية. كم ورقة من كل فئة؟','{224} riyals are made of {10}, {5} and {1} riyal notes in equal numbers. How many of each are there?'], c:['14','16','42','12'], s:['الرزمة {16}، و{224 ÷ 16 = 14}.','A bundle is {16}, and {224 ÷ 16 = 14}.']},
+  x:['اختيار {9}، وهو عدد الأوراق كلها لا عدد كل فئة.','Choosing {9}, the total number of notes, not the number of each.'],
+  g:['أعداد متساوية: اقسم على قيمة الرزمة.','Equal numbers: divide by the value of one bundle.']}]},
+a5:[
+ {base:1,n:['ترجمة الجملة','Translating the sentence']},
+ {n:['كسور من العدد','Fractions of the number'], q:['نصف عدد يزيد {4} على ثلثه. ما العدد؟','Half of a number is {4} more than a third of it. What is the number?'], c:['24','20','12','48'],
+  h:['اكتب الجملة بالكسور، ثم وحّد المقامات لتصل إلى كسر واحد من العدد.','Write the sentence with fractions, then match the denominators to get one fraction of the number.'],
+  d:['{[x|2] − [x|3] = 4}','{[3x − 2x|6] = [x|6] = 4}','{x = 6 × 4 = 24}'],
+  y:[['نصفه {12} وثلثه {8}، والفرق {4}.','Half is {12} and a third is {8}, a difference of {4}.'],['جمعت المقامين {2 + 3 = 5}، والصحيح توحيدهما.','You added the denominators, {2 + 3 = 5}; they must be matched instead.'],['نصفه {6} وثلثه {4}، والفرق {2} فقط.','Half is {6} and a third is {4}, a difference of only {2}.'],['نصفه {24} وثلثه {16}، والفرق {8}.','Half is {24} and a third is {16}, a difference of {8}.']],
+  k:{q:['ربع عدد وثلثه معًا {105}. ما العدد؟','A quarter of a number and a third of it add up to {105}. What is the number?'], c:['180','15','735','210'], s:['{[3|12] + [4|12] = [7|12]}، و{105 ÷ 7 × 12 = 180}.','{[3|12] + [4|12] = [7|12]}, and {105 ÷ 7 × 12 = 180}.']},
+  x:['جمع المقامات أو طرحها بدل توحيدها.','Adding or subtracting the denominators instead of matching them.'],
+  g:['وحّد المقامات، ثم اضرب لتصل إلى العدد كاملًا.','Match the denominators, then multiply up to the whole number.']},
+ {n:['كسر يتغير طرفاه','A fraction that changes'], q:['ما العدد الذي إذا أُضيف إلى بسط الكسر {[7|11]} ومقامه أصبح {[3|4]}؟','What number, added to both the top and the bottom of {[7|11]}, makes it {[3|4]}?'], c:['5','4','1','8'],
+  h:['إضافة العدد نفسه لا تغيّر الفرق بين المقام والبسط. كبّر الكسر الجديد حتى يصير فرقه مثل الأول.','Adding the same number keeps the gap between top and bottom. Scale the new fraction until its gap matches.'],
+  d:[['الفرق: {11 − 7 = 4}','The gap: {11 − 7 = 4}'],['{[3|4] = [12|16]}، وفرقه {4} أيضًا','{[3|4] = [12|16]}, and its gap is also {4}'],'{12 − 7 = 5}'],
+  y:['{[7 + 5|11 + 5] = [12|16] = [3|4]}',['{[11|15]} لا يساوي {[3|4]}.','{[11|15]} is not {[3|4]}.'],['{[8|12] = [2|3]}، وليس {[3|4]}.','{[8|12] = [2|3]}, not {[3|4]}.'],['{[15|19]} لا يساوي {[3|4]}.','{[15|19]} is not {[3|4]}.']],
+  k:{q:['ما العدد الذي إذا أُضيف إلى بسط الكسر {[3|8]} ومقامه أصبح {[2|3]}؟','What number, added to both the top and the bottom of {[3|8]}, makes it {[2|3]}?'], c:['7','2','5','3'], s:'{[3 + 7|8 + 7] = [10|15] = [2|3]}'},
+  x:['ترك الكسر الجديد مختصرًا، فلا يظهر العدد المضاف.','Leaving the new fraction simplified, so the added number stays hidden.'],
+  g:['الإضافة إلى الطرفين لا تغيّر الفرق بينهما.','Adding to both keeps the gap the same.']}],
+a7:[
+ {base:1,n:['اجعل طرفًا صفرًا','Make one side zero']},
+ {n:['العدد ومربعه','A number and its square'], q:['الفرق بين عدد موجب ومربعه {72}. ما العدد؟','A positive number and its square differ by {72}. What is the number?'], c:['9','8','10','12'],
+  h:['أخرج العدد عاملًا مشتركًا: {x^2 − x = x(x − 1)}. فالمطلوب عددان متتاليان حاصل ضربهما معلوم.','Take the number out as a common factor: {x^2 − x = x(x − 1)}. So you need two consecutive numbers with a known product.'],
+  d:['{x(x − 1) = 72}','{9 × 8 = 72}','{x = 9}'],
+  y:['{81 − 9 = 72}',['{64 − 8 = 56}، وليس {72}.','{64 − 8 = 56}, not {72}.'],['{100 − 10 = 90}، وليس {72}.','{100 − 10 = 90}, not {72}.'],['{144 − 12 = 132}، وليس {72}.','{144 − 12 = 132}, not {72}.']],
+  k:{q:['عدد موجب إذا أُضيف إلى مربعه كان الناتج {12}. ما العدد؟','A positive number plus its square is {12}. What is the number?'], c:['3','4','6','2'], s:['{x(x + 1) = 12}، و{3 × 4 = 12}، فالعدد {3}.','{x(x + 1) = 12}, and {3 × 4 = 12}, so the number is {3}.']},
+  x:['اختيار {8}: هو العدد الأصغر في {9 × 8}، والمطلوب الأكبر.','Choosing {8}: it is the smaller number in {9 × 8}, and you need the larger.'],
+  g:['عدد ومربعه: فكّر في عددين متتاليين.','A number and its square: think of two consecutive numbers.']}],
+q1:{vary:['مجموع لا يذكره السؤال: زوايا مثلث بنسبة {5 : 3 : 4} مجموعها {180°} دائمًا.','A total the question does not mention: the angles of a triangle in the ratio {5 : 3 : 4} always add up to {180°}.'], list:[
+ {base:1,n:['المجموع معلوم','The total is known']},
+ {n:['الفرق معلوم','The difference is known'], q:['قُسّم مبلغ على ثلاثة بنسبة {1 : 2 : 3}، ونصيب الثالث يزيد {120} ريالًا على نصيب الأول. كم نصيب الأول؟','An amount is shared among three people in the ratio {1 : 2 : 3}. The third gets {120} riyals more than the first. How much does the first get?'], c:['60','20','40','120'],
+  h:['الفرق المعلوم يقابل الفرق بين الأجزاء، فاطرح الأجزاء بدل جمعها.','The known difference matches the difference in parts, so subtract the parts instead of adding them.'],
+  d:[['فرق الأجزاء: {3 − 1 = 2}','Difference in parts: {3 − 1 = 2}'],['الجزء الواحد: {120 ÷ 2 = 60}','One part: {120 ÷ 2 = 60}'],['نصيب الأول جزء واحد: {60}','The first gets one part: {60}']],
+  y:[['{60} و{180}، والفرق {120}.','{60} and {180}, a difference of {120}.'],['قسمت على مجموع الأجزاء {6}، والمعلوم فرق لا مجموع.','You divided by all {6} parts, but you know a difference, not a total.'],['قسمت على {3}، وفرق الأجزاء {2}.','You divided by {3}, but the difference is {2} parts.'],['هذا الفرق نفسه، وهو جزآن.','That is the difference itself, which is {2} parts.']],
+  k:{q:['نسبة عمر خالد إلى عمر سعد {5 : 2}، وخالد أكبر من سعد بـ {12} سنة. كم عمر سعد؟','The ratio of Khalid’s age to Saad’s is {5 : 2}, and Khalid is {12} years older. How old is Saad?'], c:['8','4','20','24'], s:['الجزء {12 ÷ 3 = 4}، ولسعد جزآن: {8}.','One part is {12 ÷ 3 = 4}, and Saad has {2} parts: {8}.']},
+  x:['قسمة الفرق على مجموع الأجزاء {6}، فتختار {20}.','Dividing the difference by all {6} parts and choosing {20}.'],
+  g:['مجموع معلوم: اجمع الأجزاء. فرق معلوم: اطرحها.','Known total: add the parts. Known difference: subtract them.']},
+ {n:['ضعف وزيادة','Twice, plus extra'], q:['مع سعد ضعف ما مع حمد وزيادة {5} ريالات، ومعهما معًا {17} ريالًا. كم ريالًا مع حمد؟','Saad has twice what Hamad has, plus {5} riyals. Together they have {17} riyals. How much does Hamad have?'], c:['4','13','6','12'],
+  h:['اطرح الزيادة من المجموع أولًا، فيبقى عدد كامل من الأجزاء المتساوية.','Take the extra off the total first; what is left is a whole number of equal parts.'],
+  d:['{17 − 5 = 12}',['حمد جزء، وسعد جزآن: {3} أجزاء','Hamad one part, Saad two: {3} parts'],'{12 ÷ 3 = 4}'],
+  y:[['مع حمد {4} ومع سعد {13}، والمجموع {17}.','Hamad has {4} and Saad {13}: together {17}.'],['هذا ما مع سعد.','That is what Saad has.'],['قسمت على {2}، والأجزاء {3}.','You divided by {2}, but there are {3} parts.'],['هذا المبلغ دون الزيادة، ولم يُقسم بعد.','That is the total without the extra; it still has to be divided.']],
+  k:{q:['ثمن كتاب يزيد {13} ريالًا على ثمن قلم، وثمنهما معًا {61} ريالًا. كم ثمن الكتاب؟','A book costs {13} riyals more than a pen. Together they cost {61} riyals. How much is the book?'], c:['37','24','48','30'], s:['{61 − 13 = 48}، والقلم {48 ÷ 2 = 24}، والكتاب {24 + 13 = 37}.','{61 − 13 = 48}, the pen is {48 ÷ 2 = 24} and the book is {24 + 13 = 37}.']},
+  x:['قسمة المجموع على الأجزاء قبل طرح الزيادة.','Dividing the total into parts before taking off the extra.'],
+  g:['اطرح الزيادة أولًا، ثم وزّع الأجزاء.','Remove the extra first, then share the parts.']}]},
+q3:[
+ {base:1,n:['ماذا تقارن النسبة؟','What the ratio compares'],h:['من جزء إلى جزء: اجمع الأجزاء لتعرف الكل. من جزء إلى الكل: العدد الثاني هو الكل.','Part to part: add the parts to get the whole. Part to whole: the second number is the whole.']},
+ {n:['إبقاء النسبة','Keeping the ratio'], q:['في نادٍ {300} طفل، ونسبة البنات إلى الأولاد {4 : 1}. انضمت {20} بنتًا. كم ولدًا يجب أن ينضم لتبقى النسبة نفسها؟','A club has {300} children, with girls to boys {4 : 1}. {20} girls join. How many boys must join to keep the same ratio?'], c:['5','20','4','80'],
+  h:['لتبقى النسبة كما هي، يجب أن يكون المضاف بالنسبة نفسها.','To keep a ratio, what you add must be in that same ratio.'],
+  d:[['مقابل كل {4} بنات ولد واحد','One boy for every {4} girls'],'{20 ÷ 4 = 5}'], t:['العدد {300} لا نحتاجه هنا.','The {300} is not needed here.'],
+  y:[['{20 : 5} هي {4 : 1}.','{20 : 5} is {4 : 1}.'],['إضافة عددين متساويين تغيّر النسبة.','Adding equal numbers changes the ratio.'],['هذا طرف النسبة، لا عدد الأولاد.','That is a term of the ratio, not the number of boys.'],['ضربت في {4}، والأولاد أقل من البنات.','You multiplied by {4}, but there are fewer boys than girls.']],
+  k:{q:['خليط من الدقيق والسكر بنسبة {5 : 2}. أضفنا {15} كوبًا من الدقيق. كم كوبًا من السكر نضيف لتبقى النسبة نفسها؟','A mix has flour and sugar in the ratio {5 : 2}. We add {15} cups of flour. How many cups of sugar keep the same ratio?'], c:['6','15','3','10'], s:'{15 ÷ 5 × 2 = 6}'},
+  x:['إضافة العدد نفسه إلى الطرفين.','Adding the same number to both sides.'],
+  g:['أضف بالنسبة نفسها تبقَ النسبة نفسها.','Add in the same ratio and the ratio stays.']},
+ {n:['تغيير طرف واحد','Changing one side'], q:['صندوق فيه {30} كرة، خُمساها حمراء. كم كرة حمراء نضيف ليصبح نصف الكرات أحمر؟','A box has {30} balls and two fifths of them are red. How many red balls must be added so that half are red?'], c:['6','3','15','18'],
+  h:['أحد الطرفين لا يتغير. ابدأ منه، واحسب كم يجب أن يصبح الطرف الآخر.','One side does not change. Start from it and work out what the other side must become.'],
+  d:[['الحمراء {12}، وغير الحمراء {18}','Red {12}, not red {18}'],['ليصبح النصف أحمر: الحمراء {18}','For half to be red: red must be {18}'],'{18 − 12 = 6}'],
+  y:[['تصبح {18} حمراء من {36}.','That makes {18} red out of {36}.'],['حسبت نصف {30}، لكن العدد الكلي يزيد مع الإضافة.','You used half of {30}, but the total grows when you add balls.'],['هذا نصف العدد القديم، لا عدد المضاف.','That is half of the old total, not the number added.'],['هذا عدد الكرات الحمراء بعد الإضافة.','That is the number of red balls after adding.']],
+  k:{q:['في صف {5} أولاد و{8} بنات. كم بنتًا يجب أن تنضم لتصبح نسبة البنات إلى الأولاد {3 : 1}؟','A class has {5} boys and {8} girls. How many girls must join to make girls to boys {3 : 1}?'], c:['7','15','3','2'], s:['عدد الأولاد ثابت: {5 × 3 = 15}، و{15 − 8 = 7}.','The boys do not change: {5 × 3 = 15}, and {15 − 8 = 7}.']},
+  x:['نسيان أن الإضافة تزيد العدد الكلي أيضًا.','Forgetting that adding also makes the total bigger.'],
+  g:['ابدأ من الطرف الذي لا يتغير.','Start from the side that does not change.']}],
+q4:[
+ {n:['تناسب طردي','Direct proportion'], q:['يكتب أحمد {16} كلمة في {20} ثانية. كم كلمة يكتب في {45} ثانية بالسرعة نفسها؟','Ahmad types {16} words in {20} seconds. How many words does Ahmad type in {45} seconds at the same pace?'], c:['36','41','32','40'],
+  h:['إذا زادت الأولى زادت الثانية معها. أوجد قيمة وحدة صغيرة، ثم اضرب.','When one goes up, so does the other. Find the value for a small unit, then multiply.'],
+  d:[['كل {5} ثوانٍ: {16 ÷ 4 = 4} كلمات','Every {5} seconds: {16 ÷ 4 = 4} words'],['في {45} ثانية {9} مرات','{45} seconds holds {9} of these'],'{9 × 4 = 36}'],
+  y:['{9 × 4 = 36}',['أضفت الفرق {25}، والتناسب ضرب لا جمع.','You added the difference, {25}; proportion multiplies, it does not add.'],['هذا عدد الكلمات في {40} ثانية.','That is the number of words in {40} seconds.'],['هذا عدد الكلمات في {50} ثانية.','That is the number of words in {50} seconds.']],
+  k:{q:['ثمن {3} أقلام {12} ريالًا. كم ثمن {7} أقلام؟','{3} pens cost {12} riyals. How much do {7} pens cost?'], c:['28','16','21','84'], s:'{12 ÷ 3 × 7 = 28}'},
+  x:['إضافة الفرق {25} إلى {16} بدل الضرب.','Adding the difference, {25}, to {16} instead of multiplying.'],
+  g:['طردي: خارج القسمة ثابت.','Direct: the quotient stays fixed.']},
+ {base:1,n:['تناسب عكسي','Inverse proportion'],h:['إذا زادت الأولى قلّت الثانية، وحاصل الضرب ثابت. أوجده، ثم اقسم.','When one goes up the other goes down, and the product stays fixed. Find it, then divide.'],g:['عكسي: حاصل الضرب ثابت.','Inverse: the product stays fixed.']},
+ {n:['ثلاث كميات','Three quantities'], q:['ينتج {5} عمال {100} قطعة في {5} أيام. كم عاملًا يلزم لإنتاج {336} قطعة في {7} أيام؟','{5} workers make {100} pieces in {5} days. How many workers are needed to make {336} pieces in {7} days?'], c:['12','48','84','20'],
+  h:['أوجد إنتاج عامل واحد في يوم واحد، ثم ابنِ عليه.','Find what one worker makes in one day, then build from there.'],
+  d:[['عامل واحد في يوم: {100 ÷ 25 = 4}','One worker in one day: {100 ÷ 25 = 4}'],['المطلوب في اليوم: {336 ÷ 7 = 48}','Needed each day: {336 ÷ 7 = 48}'],['العمال: {48 ÷ 4 = 12}','Workers: {48 ÷ 4 = 12}']],
+  y:['{12 × 4 × 7 = 336}',['هذا عدد القطع المطلوبة كل يوم.','That is the number of pieces needed each day.'],['نسيت القسمة على {7} أيام.','You forgot to divide by the {7} days.'],['هذا إنتاج العمال الخمسة في اليوم.','That is what the {5} workers make in a day.']],
+  k:{q:['يصنع {4} طهاة {8} أطباق في ساعتين. كم طبقًا يصنع {6} طهاة في {5} ساعات؟','{4} cooks make {8} dishes in {2} hours. How many dishes do {6} cooks make in {5} hours?'], c:['30','12','20','60'], s:['كل طاهٍ يصنع طبقًا في الساعة: {6 × 5 = 30}.','Each cook makes one dish an hour: {6 × 5 = 30}.']},
+  x:['تغيير كميتين في خطوة واحدة.','Changing two quantities in one step.'],
+  g:['ارجع إلى الواحد: عامل واحد في يوم واحد.','Go back to one: one worker, one day.']}],
+q5:{spot:['نسبة أو كسر من شيء، والكل مجهول.','A percentage or fraction of something, and the whole is unknown.'], list:[
+ {base:1,n:['كمية غيّرت الكسر','An amount that changed the fraction']},
+ {n:['المعلوم هو الباقي','You know what is left'], q:['غاب {40%} من طلاب صف، وحضر {18} طالبًا. كم طالبًا في الصف؟','{40%} of a class were absent and {18} students came. How many students are in the class?'], c:['30','45','58','25'],
+  h:['اسأل: أي نسبة تقابل العدد المعلوم؟ اطرح من {100%} لتعرفها.','Ask which percentage goes with the number you know. Subtract from {100%} to find it.'],
+  d:[['الحاضرون: {100% − 40% = 60%}','Present: {100% − 40% = 60%}'],['{60%} هي {18}، إذن {10%} هي {3}','{60%} is {18}, so {10%} is {3}'],['{100%} هي {30}','{100%} is {30}']],
+  y:[['{60%} من {30} هي {18}.','{60%} of {30} is {18}.'],['قسمت على {40%}، وهي نسبة الغائبين.','You divided by {40%}, which is the absent students.'],['جمعت نسبة مع عدد طلاب.','You added a percentage to a number of students.'],['أضفت {40%} من {18}، والنسبة من الصف كله.','You added {40%} of {18}, but the percentage is of the whole class.']],
+  k:{q:['تبرع خالد بـ {20%} من راتبه، ثم صرف {5000} ريال، وبقي معه {200} ريال. كم راتبه؟','Khalid donated {20%} of a salary, then spent {5000} riyals and had {200} riyals left. How much was the salary?'], c:['6500','5200','26000','6240'], s:['{80%} هي {5200}، إذن {10%} هي {650}، والراتب {6500}.','{80%} is {5200}, so {10%} is {650} and the salary is {6500}.']},
+  x:['القسمة على {40%} فتختار {45}، مع أن {18} هم الحاضرون.','Dividing by {40%} and choosing {45}, although {18} is the students who came.'],
+  g:['اطرح من {100%} لتعرف نسبة العدد المعلوم.','Subtract from {100%} to get the percentage of the number you know.']}]},
+q6:[
+ {base:1,n:['خصم بعد خصم','One discount after another']},
+ {n:['جزء من الباقي','A part of what is left'], q:['صرف سالم ثلث راتبه، ثم ربع الباقي، فبقي معه {600} ريال. كم راتبه؟','Salem spent a third of a salary, then a quarter of what was left, and {600} riyals remain. How much was the salary?'], c:['1200','1440','900','800'],
+  h:['اكتب ما يبقى بعد كل خطوة، لا ما يُصرف، ثم اضرب.','Write what stays after each step, not what is spent, then multiply.'],
+  d:[['بعد الأولى يبقى {[2|3]}، وبعد الثانية {[3|4]} منه','After the first {[2|3]} stays, and after the second {[3|4]} of that'],'{[2|3] × [3|4] = [1|2]}','{600 × 2 = 1200}'],
+  y:[['صرف {400} ثم {200}، وبقي {600}.','Spent {400}, then {200}, and {600} is left.'],['جمعت {[1|3] + [1|4]} كأنهما من الراتب كله.','You added {[1|3] + [1|4]} as if both were taken from the whole salary.'],['حسبت الخطوة الأولى فقط.','You only undid the first step.'],['حسبت الخطوة الثانية فقط.','You only undid the second step.']],
+  k:{q:['قرأ طالب نصف كتاب، ثم ثلث الباقي، فبقي {40} صفحة. كم صفحة في الكتاب؟','A student read half of a book, then a third of what was left, and {40} pages remain. How many pages does the book have?'], c:['120','240','80','60'], s:['{[1|2] × [2|3] = [1|3]}، و{40 × 3 = 120}.','{[1|2] × [2|3] = [1|3]}, and {40 × 3 = 120}.']},
+  x:['جمع الكسرين كأنهما من الراتب كله، فتختار {1440}.','Adding the fractions as if both came from the whole salary, and choosing {1440}.'],
+  g:['اضرب ما يبقى بعد كل خطوة.','Multiply what stays after each step.']},
+ {n:['ترتيب الخصمين','The order of discounts'], q:['جهاز سعره {2000} ريال. قارن بين السعرين بعد الخصم:','A device costs {2000} riyals. Compare the two prices after the discounts:'], a:['خصم {20%} ثم {200} ريال','{20%} off, then {200} riyals off'], b:['خصم {200} ريال ثم {20%}','{200} riyals off, then {20%} off'], w:1,
+  h:['احسب كل ترتيب وحده. النسبة تخصم أكثر عندما تُؤخذ من سعر أكبر.','Work out each order on its own. A percentage takes off more when it comes from a bigger price.'],
+  d:[['الأولى: {2000 − 400 − 200 = 1400}','First: {2000 − 400 − 200 = 1400}'],['الثانية: {1800 − 360 = 1440}','Second: {1800 − 360 = 1440}']],
+  y:[['{1400} أقل من {1440}.','{1400} is less than {1440}.'],['{1440} مقابل {1400}.','{1440} against {1400}.'],['يتساويان لو كان الخصمان نسبتين.','They would be equal if both discounts were percentages.'],['السعر والخصمان معلومة، فالمقارنة ممكنة.','The price and both discounts are given, so you can compare.']],
+  k:{q:['قميص سعره {100} ريال. قارن بين السعرين بعد الخصم:','A shirt costs {100} riyals. Compare the two prices after the discounts:'], a:['خصم {10} ريالات ثم {50%}','{10} riyals off, then {50%} off'], b:['خصم {50%} ثم {10} ريالات','{50%} off, then {10} riyals off'], w:0, s:['{90 ÷ 2 = 45} مقابل {50 − 10 = 40}.','{90 ÷ 2 = 45} against {50 − 10 = 40}.']},
+  x:['الظن أن الترتيب لا يؤثر أبدًا.','Thinking the order never matters.'],
+  g:['نسبة مع مبلغ: الترتيب يغيّر النتيجة.','A percentage with an amount: the order changes the result.']}],
+q8:{spot:['سعر شراء وسعر بيع، أو زيادة يتبعها خصم.','A buying price and a selling price, or an increase followed by a discount.'], list:[
+ {base:1,n:['نسبة الربح أو الخسارة','The profit or loss percentage']},
+ {n:['العودة إلى السعر الأول','Back to the first price'], q:['يبيع تاجر سلعة بربح {50%}. ما أكبر نسبة خصم تقريبًا لا تجعله يخسر؟','A trader sells an item at a {50%} profit. Roughly, what is the largest discount that does not cause a loss?'], c:['33%','50%','25%','40%'],
+  h:['افترض أن سعر الشراء {100}، واحسب سعر البيع. الخصم يُؤخذ من سعر البيع.','Assume a buying price of {100} and work out the selling price. The discount comes off the selling price.'],
+  d:[['الشراء {100}، والبيع {150}','Bought at {100}, sold at {150}'],['أكبر خصم: {150 − 100 = 50}','Largest discount: {150 − 100 = 50}'],'{50 ÷ 150 ≈ 33%}'],
+  y:['{50 ÷ 150 ≈ 33%}',['نصف {150} هو {75}، وهذا أقل من سعر الشراء.','Half of {150} is {75}, below the buying price.'],['لا يخسر، لكنه ليس أكبر خصم.','No loss, but it is not the largest discount.'],['ينزل السعر إلى {90}، وهذه خسارة.','The price drops to {90}, which is a loss.']],
+  k:{q:['زاد سعر سلعة {25%}. ما نسبة الخصم التي تعيدها إلى سعرها الأول؟','A price went up by {25%}. What discount brings it back to the first price?'], c:['20%','25%','15%','30%'], s:['من {125} إلى {100}: {25 ÷ 125 = 20%}.','From {125} to {100}: {25 ÷ 125 = 20%}.']},
+  x:['اختيار {50%} كأن الخصم من سعر الشراء.','Choosing {50%} as if the discount came off the buying price.'],
+  g:['الزيادة من السعر الأول، والخصم من السعر بعد الزيادة.','The increase is taken from the first price, the discount from the increased price.']}]},
+s1:{spot:['وحدتان مختلفتان في سؤال واحد: دقائق وساعات، كم/س وم/ث، أو م³ وسم³.','Two different units in one question: minutes and hours, km/h and m/s, or m³ and cm³.'], list:[
+ {base:1,n:['دقائق وساعات','Minutes and hours']},
+ {n:['كم/س وم/ث','km/h and m/s'], a:['{36} كم/س','{36} km/h'], b:['{9} م/ث','{9} m/s'], w:0,
+  h:['من كم/س إلى م/ث: اضرب في {[5|18]}. ومن م/ث إلى كم/س: اضرب في {[18|5]}.','From km/h to m/s: multiply by {[5|18]}. From m/s to km/h: multiply by {[18|5]}.'],
+  d:[['{36 × [5|18] = 10} م/ث','{36 × [5|18] = 10} m/s'],['{10} أكبر من {9}','{10} is more than {9}']], t:['الكيلومتر {1000} متر، والساعة {3600} ثانية.','A kilometer is {1000} meters and an hour is {3600} seconds.'],
+  y:[['{10} م/ث مقابل {9} م/ث.','{10} m/s against {9} m/s.'],['{9} م/ث تساوي {32.4} كم/س فقط.','{9} m/s is only {32.4} km/h.'],['تتساويان لو كانت الثانية {10} م/ث.','They would be equal if the second were {10} m/s.'],['التحويل بين الوحدتين معروف، فالمقارنة ممكنة.','The units can be converted, so you can compare.']],
+  k:{q:['كم تساوي سرعة {20} م/ث بوحدة كم/س؟','What is {20} m/s in km/h?'], c:['72','56','90','120'], s:'{20 × [18|5] = 72}'},
+  x:['مقارنة العددين مباشرة مع اختلاف الوحدتين.','Comparing the numbers directly although the units differ.'],
+  g:['كم/س إلى م/ث: اضرب في {[5|18]}، والعكس في {[18|5]}.','km/h to m/s: multiply by {[5|18]}; the other way, by {[18|5]}.']},
+ {n:['المساحة والحجم','Area and volume'], a:['{5000} سم³','{5000} cm³'], b:['{1} م³','{1} m³'], w:1,
+  h:['المتر {100} سم. للمساحة اضرب في {100} مرتين، وللحجم ثلاث مرات.','A meter is {100} cm. For area multiply by {100} twice, for volume three times.'],
+  d:['{100 × 100 × 100 = 1000000}',['{1} م³ = {1000000} سم³','{1} m³ = {1000000} cm³']],
+  y:[['{5000} سم³ خمسة لترات فقط.','{5000} cm³ is only {5} liters.'],['{1000000} مقابل {5000}.','{1000000} against {5000}.'],['المتر المكعب أكبر بكثير: {1000000} سم³.','A cubic meter is far bigger: {1000000} cm³.'],['التحويل بين الوحدتين معروف، فالمقارنة ممكنة.','The units can be converted, so you can compare.']],
+  k:{q:['كم سم² في {3} م²؟','How many cm² are there in {3} m²?'], c:['30000','300','3000','3000000'], s:'{3 × 100 × 100 = 30000}'},
+  x:['الضرب في {100} مرة واحدة كأنها أطوال.','Multiplying by {100} only once, as if they were lengths.'],
+  g:['طول: {100} مرة واحدة. مساحة: مرتين. حجم: ثلاث مرات.','Length: {100} once. Area: twice. Volume: three times.']}]},
+s2:{spot:['رحلة على مرحلتين، والسؤال عن «متوسط السرعة».','A trip in two stages, and the question asks for the “average speed”.'], list:[
+ {base:1,n:['مسافتان متساويتان','Two equal distances']},
+ {n:['المسافة والزمن معلومان','Distance and time are known'], q:['قطع سائق {200} كم في {3} ساعات، وعاد من الطريق نفسه في ساعتين. ما متوسط سرعته بالكيلومتر في الساعة؟','A driver covers {200} km in {3} hours and returns the same way in {2} hours. What is the average speed in kilometers per hour?'], c:['80','40','83','100'],
+  h:['اجمع المسافات كلها، واجمع الأزمنة كلها، ثم اقسم مرة واحدة.','Add all the distances, add all the times, then divide once.'],
+  d:[['المسافة: {200 + 200 = 400}','Distance: {200 + 200 = 400}'],['الزمن: {3 + 2 = 5}','Time: {3 + 2 = 5}'],'{400 ÷ 5 = 80}'],
+  y:['{400 ÷ 5 = 80}',['حسبت الذهاب فقط: {200 ÷ 5}.','You counted only one way: {200 ÷ 5}.'],['هذا متوسط السرعتين {67} و{100} تقريبًا.','That is the average of the two speeds, about {67} and {100}.'],['هذه سرعة العودة وحدها.','That is the speed of the return trip only.']],
+  k:{q:['سارت سيارة ساعتين بسرعة {60} كم/س، ثم ساعة بسرعة {90} كم/س. ما متوسط سرعتها؟','A car drives {2} hours at {60} km/h, then {1} hour at {90} km/h. What is its average speed?'], c:['70','75','50','80'], s:'{(120 + 90) ÷ 3 = 70}'},
+  x:['حساب متوسط السرعتين بدل المسافة كلها على الزمن كله.','Averaging the speeds instead of dividing all the distance by all the time.'],
+  g:['المسافة كلها ÷ الزمن كله.','All the distance ÷ all the time.']}]},
+s3:[
+ {base:1,n:['التقابل','Meeting'],h:['متقابلتان أو في اتجاهين متعاكسين: اجمع السرعتين، ثم اقسم المسافة على المجموع.','Toward each other or in opposite directions: add the speeds, then divide the distance by the sum.'],g:['التقابل: المسافة ÷ مجموع السرعتين.','Meeting: distance ÷ sum of the speeds.']},
+ {n:['اللحاق','Catching up'], q:['انطلقت سيارة بسرعة {90} كم/س، وبعد ساعة انطلقت خلفها سيارة ثانية بسرعة {120} كم/س. بعد كم ساعة من انطلاق الثانية تلحق بالأولى؟','A car leaves at {90} km/h. One hour later a second car follows it at {120} km/h. How many hours after the second car leaves does it catch the first?'], c:['3','4','0.75','2'],
+  h:['احسب المسافة التي سبقت بها الأولى، ثم اقسمها على الفرق بين السرعتين.','Find the head start, then divide it by the difference between the speeds.'],
+  d:[['السبق: {90 × 1 = 90} كم','Head start: {90 × 1 = 90} km'],['فرق السرعتين: {120 − 90 = 30}','Difference in speeds: {120 − 90 = 30}'],'{90 ÷ 30 = 3}'],
+  y:[['بعد {3} ساعات قطعت الثانية {360} كم، والأولى {360} كم.','After {3} hours the second car has gone {360} km, and so has the first.'],['هذا الزمن من انطلاق الأولى.','That is the time since the first car left.'],['قسمت {90} على {120}، والمطلوب القسمة على الفرق.','You divided {90} by {120}; divide by the difference instead.'],['بعد ساعتين قطعت الثانية {240} كم والأولى {270} كم.','After {2} hours the second car has gone {240} km and the first {270} km.']],
+  k:{q:['يسبق عدّاء زميله بـ {60} مترًا. سرعته {4} م/ث، وسرعة زميله {6} م/ث. بعد كم ثانية يلحق به زميله؟','A runner is {60} meters ahead of another. The one ahead runs at {4} m/s and the one behind at {6} m/s. After how many seconds does the second catch the first?'], c:['30','10','15','6'], s:'{60 ÷ (6 − 4) = 30}'},
+  x:['جمع السرعتين مع أن الاتجاه واحد.','Adding the speeds although both go the same way.'],
+  g:['اللحاق: السبق ÷ فرق السرعتين.','Catching up: head start ÷ difference in speeds.']},
+ {n:['الفرق في الوصول','The gap in arrival'], q:['انطلقت سيارتان معًا إلى مدينة تبعد {480} كم، بسرعة {100} و{120} كم/س. كم دقيقة بين وصولهما؟','Two cars leave together for a city {480} km away, at {100} and {120} km/h. How many minutes apart do they arrive?'], c:['48','80','20','24'],
+  h:['احسب زمن كل سيارة وحدها، ثم اطرح الزمنين. لا تطرح السرعتين.','Work out each car’s time on its own, then subtract the times. Do not subtract the speeds.'],
+  d:['{480 ÷ 100 = 4.8}','{480 ÷ 120 = 4}',['{0.8 × 60 = 48} دقيقة','{0.8 × 60 = 48} minutes']],
+  y:[['{0.8} ساعة = {48} دقيقة.','{0.8} hours = {48} minutes.'],['قرأت {0.8} ساعة على أنها {80} دقيقة.','You read {0.8} hours as {80} minutes.'],['هذا فرق السرعتين، لا فرق الزمنين.','That is the difference in speeds, not in times.'],['قسمت المسافة على فرق السرعتين.','You divided the distance by the difference in speeds.']],
+  k:{q:['انطلقت حافلتان معًا إلى مدينة تبعد {180} كم، بسرعة {60} و{90} كم/س. كم دقيقة بين وصولهما؟','Two buses leave together for a city {180} km away, at {60} and {90} km/h. How many minutes apart do they arrive?'], c:['60','30','6','90'], s:['{3 − 2 = 1} ساعة، وهي {60} دقيقة.','{3 − 2 = 1} hour, which is {60} minutes.']},
+  x:['قراءة {0.8} ساعة على أنها {80} دقيقة.','Reading {0.8} hours as {80} minutes.'],
+  g:['زمن كل واحدة وحدها، ثم الفرق × {60}.','Each time on its own, then the difference × {60}.']}],
+t1:{vary:['عدد استُبدل بآخر: متوسط {4} أعداد {205}، ثم حلّ {99} محل أحدها فأصبح المتوسط {200}. نقص المجموع {20}، فالعدد القديم {119}.','One number replaced by another: {4} numbers have a mean of {205}, then {99} takes the place of one and the mean becomes {200}. The total fell by {20}, so the old number was {119}.'], list:[
+ {base:1,n:['قيمة تدخل أو تخرج','A value joins or leaves']},
+ {n:['دمج مجموعات','Joining groups'], q:['متوسط عددين {2}، ومتوسط {3} أعداد أخرى {3}، ومتوسط {4} أعداد أخرى {4}. ما متوسط الأعداد كلها تقريبًا؟','The mean of {2} numbers is {2}, of {3} other numbers is {3}, and of {4} others is {4}. Roughly, what is the mean of all of them?'], c:['3.2','3','9.7','2.9'],
+  h:['المجموعات مختلفة الحجم، فلا تأخذ متوسط المتوسطات. اجمع المجاميع، واقسم على العدد كله.','The groups differ in size, so do not average the averages. Add the totals and divide by the full count.'],
+  d:[['المجاميع: {4 + 9 + 16 = 29}','Totals: {4 + 9 + 16 = 29}'],['العدد: {2 + 3 + 4 = 9}','Count: {2 + 3 + 4 = 9}'],'{29 ÷ 9 ≈ 3.2}'],
+  y:['{29 ÷ 9 ≈ 3.2}',['هذا متوسط المتوسطات، والمجموعات ليست متساوية.','That averages the averages, but the groups are not equal.'],['قسمت على عدد المجموعات {3} بدل عدد الأعداد {9}.','You divided by the {3} groups instead of the {9} numbers.'],['قسمت {29} على {10}، والأعداد {9}.','You divided {29} by {10}, but there are {9} numbers.']],
+  k:{q:['متوسط درجات {10} طلاب {80}، ومتوسط درجات {20} طالبًا آخرين {95}. ما متوسط درجات الجميع؟','{10} students have a mean score of {80}, and {20} others have a mean of {95}. What is the mean score of all of them?'], c:['90','87.5','85','92'], s:'{(800 + 1900) ÷ 30 = 90}'},
+  x:['حساب متوسط المتوسطات، فتختار {3}.','Averaging the averages and choosing {3}.'],
+  g:['مجموع المجاميع ÷ العدد كله.','Sum of the totals ÷ the full count.']}]},
+t2:{short:['الوسيط والمنوال والمدى، والفرق بينها وبين المتوسط.','Median, mode and range, and how they differ from the mean.'], list:[
+ {base:1,n:['الوسيط','The median']},
+ {n:['المنوال والمدى','Mode and range'], q:['أضفنا قيمة جديدة إلى القيم {1} و{3} و{4} و{6} فتغيّر المدى. ما القيمة الجديدة؟','A new value joins {1}, {3}, {4} and {6}, and the range changes. What is the new value?'], c:['7','1','3','5'],
+  h:['المدى = أكبر قيمة − أصغر قيمة. والمنوال هو القيمة الأكثر تكرارًا.','Range = largest value − smallest value. The mode is the value that appears most often.'],
+  d:[['المدى الآن: {6 − 1 = 5}','Range now: {6 − 1 = 5}'],['مع {7} يصبح: {7 − 1 = 6}','With {7} it becomes: {7 − 1 = 6}']],
+  y:[['أكبر من {6}، فأصبح المدى {6}.','It is above {6}, so the range becomes {6}.'],['{1} هي أصغر قيمة أصلًا، فالمدى كما هو.','{1} is already the smallest value, so the range stays.'],['بين الطرفين، فالمدى كما هو.','Between the ends, so the range stays.'],['بين الطرفين، فالمدى كما هو.','Between the ends, so the range stays.']],
+  k:{q:['للقيم {4} و{9} و{4} و{7} و{2}: ما مجموع المنوال والمدى؟','For {4}, {9}, {4}, {7} and {2}: what is the mode plus the range?'], c:['11','4','7','13'], s:['المنوال {4}، والمدى {9 − 2 = 7}، والمجموع {11}.','The mode is {4}, the range is {9 − 2 = 7}, and the sum is {11}.']},
+  x:['الظن أن أي قيمة جديدة تغيّر المدى.','Thinking that any new value changes the range.'],
+  g:['المدى من الطرفين فقط، والمنوال من التكرار.','The range comes from the two ends, the mode from repetition.']},
+ {n:['المتوسط أم الوسيط؟','Mean or median?'], q:['درجات طالب {70} و{85} و{85} و{90}. حُذفت أقل درجة. قارن بعد الحذف بين:','A student’s scores are {70}, {85}, {85} and {90}. The lowest is removed. Compare after that:'], a:['المتوسط','The mean'], b:['الوسيط','The median'], w:0,
+  h:['كل قيمة تؤثر في المتوسط، أما الوسيط فيعتمد على المنتصف وحده. احسبهما بعد التغيير.','Every value affects the mean, but the median depends only on the middle. Work out both after the change.'],
+  d:[['بقي: {85} و{85} و{90}','Left: {85}, {85} and {90}'],['الوسيط {85}','Median {85}'],['المتوسط {260 ÷ 3 ≈ 86.7}','Mean {260 ÷ 3 ≈ 86.7}']],
+  y:[['{86.7} مقابل {85}.','{86.7} against {85}.'],['القيمة {90} ترفع المتوسط فوق {85}.','The {90} pulls the mean above {85}.'],['يتساويان لو كانت القيم كلها {85}.','They would be equal if every value were {85}.'],['القيم كلها معلومة، فالمقارنة ممكنة.','All the values are given, so you can compare.']],
+  k:{q:['للقيم {2} و{4} و{6} و{8} و{10} قارن بين:','For {2}, {4}, {6}, {8} and {10}, compare:'], a:['المتوسط','The mean'], b:['الوسيط','The median'], w:2, s:['القيم متباعدة بالتساوي، فالمتوسط والوسيط كلاهما {6}.','The values are evenly spaced, so the mean and the median are both {6}.']},
+  x:['استخدام القيم كما كانت قبل الحذف.','Using the values as they were before the change.'],
+  g:['قيمة متطرفة تحرّك المتوسط، ولا تكاد تحرّك الوسيط.','An extreme value moves the mean but hardly moves the median.']}]},
+t3:[
+ {base:1,n:['خطوات متتالية','One step after another']},
+ {n:['ترتيب الكل','Ordering them all'], q:['بكم طريقة يمكن ترتيب {6} مقالات مختلفة في مجلة؟','In how many ways can {6} different articles be ordered in a magazine?'], c:['720','36','21','120'],
+  h:['في كل مكان ينقص خيار واحد. اضرب نزولًا حتى {1}.','Each place has one choice fewer. Multiply all the way down to {1}.'],
+  d:['{6 × 5 × 4 × 3 × 2 × 1}','{= 720}'],
+  y:[['{6} خيارات للأول، ثم {5}، وهكذا.','{6} choices for the first, then {5}, and so on.'],['ضربت {6 × 6}، والمقال لا يتكرر.','You did {6 × 6}, but an article is not used twice.'],['جمعت الخيارات بدل ضربها.','You added the choices instead of multiplying.'],['هذا ترتيب {5} مقالات فقط.','That is for only {5} articles.']],
+  k:{q:['بكم طريقة يمكن ترتيب {4} كتب مختلفة على رف؟','In how many ways can {4} different books be placed in a row on a shelf?'], c:['24','16','10','12'], s:'{4 × 3 × 2 × 1 = 24}'},
+  x:['ضرب العدد في نفسه كأن التكرار مسموح.','Multiplying the number by itself as if repetition were allowed.'],
+  g:['ترتيب الكل: اضرب من العدد نزولًا إلى {1}.','Ordering all: multiply from the number down to {1}.']},
+ {n:['أزواج دون ترتيب','Pairs without order'], q:['التقى {6} أشخاص، وصافح كل واحد منهم الآخرين مرة واحدة. كم مصافحة حدثت؟','{6} people meet, and each shakes hands once with all the others. How many handshakes are there?'], c:['15','30','36','6'],
+  h:['مصافحة أحمد لخالد هي نفسها مصافحة خالد لأحمد. اضرب، ثم اقسم على {2}.','Ahmad shaking Khalid’s hand is the same handshake as Khalid shaking Ahmad’s. Multiply, then divide by {2}.'],
+  d:[['كل شخص يصافح {5}','Each person shakes {5} hands'],'{6 × 5 = 30}','{30 ÷ 2 = 15}'],
+  y:['{6 × 5 ÷ 2 = 15}',['عددت كل مصافحة مرتين.','You counted every handshake twice.'],['لا أحد يصافح نفسه.','Nobody shakes their own hand.'],['هذا عدد الأشخاص.','That is the number of people.']],
+  k:{q:['بكم طريقة نختار لاعبين اثنين من {5} لاعبين؟','In how many ways can we choose {2} players out of {5}?'], c:['10','20','25','5'], s:'{5 × 4 ÷ 2 = 10}'},
+  x:['نسيان القسمة على {2} عندما لا يهم الترتيب.','Forgetting to divide by {2} when order does not matter.'],
+  g:['زوج لا يهم ترتيبه: اضرب، ثم اقسم على {2}.','A pair in any order: multiply, then divide by {2}.']}],
+t4:[
+ {base:1,n:['عدّ الحالات','Counting the outcomes'],g:['الاحتمال = الحالات المطلوبة ÷ كل الحالات.','Probability = wanted outcomes ÷ all outcomes.']},
+ {n:['سحب مرتين','Drawing twice'], q:['في صندوق {5} كرات حمراء و{7} زرقاء. سُحبت كرتان دون إرجاع. ما احتمال أن تكونا زرقاوين؟','A box has {5} red balls and {7} blue. Two are drawn without putting the first back. What is the probability that both are blue?'], c:['[7|22]','[49|144]','[7|12]','[13|23]'],
+  h:['احسب احتمال كل سحبة، ثم اضرب. وفي السحبة الثانية تنقص كرة من الزرقاء ومن العدد كله.','Find the probability of each draw, then multiply. On the second draw there is one blue ball fewer and one ball fewer in all.'],
+  d:[['الأولى {[7|12]}، والثانية {[6|11]}','First {[7|12]}, second {[6|11]}'],'{[7|12] × [6|11] = [7|22]}'],
+  y:['{[42|132] = [7|22]}',['هذا إذا أُعيدت الكرة الأولى.','That is if the first ball were put back.'],['هذا احتمال السحبة الأولى وحدها.','That is the first draw only.'],['جمعت البسوط والمقامات، والمطلوب ضرب الاحتمالين.','You added the tops and the bottoms; multiply the probabilities instead.']],
+  k:{q:['رُميت قطعة نقد ونرد. ما احتمال ظهور الصورة والعدد {5} معًا؟','A coin and a die are thrown. What is the probability of getting heads and a {5}?'], c:['[1|12]','[2|3]','[1|4]','[1|6]'], s:'{[1|2] × [1|6] = [1|12]}'},
+  x:['ترك العدد كما هو في السحبة الثانية، فتختار {[49|144]}.','Leaving the numbers unchanged on the second draw and choosing {[49|144]}.'],
+  g:['«هذا ثم ذاك»: اضرب الاحتمالين.','“This and then that”: multiply the probabilities.']},
+ {n:['احتمال «لا»','The probability of “not”'], q:['في صندوق بطاقات حمراء وزرقاء وخضراء. احتمال سحب حمراء {[3|10]}، واحتمال سحب زرقاء {[1|2]}. ما احتمال سحب خضراء؟','A box holds red, blue and green cards. The probability of red is {[3|10]} and of blue is {[1|2]}. What is the probability of green?'], c:['[1|5]','[4|5]','[3|20]','[1|3]'],
+  h:['مجموع الاحتمالات كلها {1}. اطرح المعلوم من {1}.','All the probabilities add up to {1}. Subtract what you know from {1}.'],
+  d:['{[3|10] + [5|10] = [8|10]}','{1 − [8|10] = [2|10] = [1|5]}'],
+  y:['{[3|10] + [5|10] + [2|10] = 1}',['هذا احتمال حمراء أو زرقاء.','That is the probability of red or blue.'],['ضربت الاحتمالين، والسحبة واحدة.','You multiplied, but there is only one draw.'],['الألوان ثلاثة، لكن أعداد البطاقات غير متساوية.','There are three colors, but not the same number of each.']],
+  k:{q:['رُمي نردان. احتمال أن يكون مجموع العددين {8} هو {[5|36]}. ما احتمال ألا يكون {8}؟','Two dice are rolled. The probability that they add up to {8} is {[5|36]}. What is the probability that they do not?'], c:['[31|36]','[5|36]','[10|11]','[1|2]'], s:'{1 − [5|36] = [31|36]}'},
+  x:['التوقف عند مجموع الاحتمالين المعلومين {[4|5]}.','Stopping at the sum of the two known probabilities, {[4|5]}.'],
+  g:['احتمال «لا» = {1} − احتمال «نعم».','P(not) = {1} − P(yes).']}],
+c2:[
+ {base:1,n:['موجب أم سالب؟','Positive or negative?']},
+ {n:['أكبر من {1} أم أصغر؟','Above or below {1}?'], q:['إذا كان {0 &lt; x &lt; 1} و{y &gt; 1}، فأي المقادير أكبر؟','If {0 &lt; x &lt; 1} and {y &gt; 1}, which of these is the largest?'], c:['([y|x])^2','([x|y])^2','[y|x]','[x|y]'],
+  h:['جرّب عددين سهلين يحققان الشرط، مثل {x = [1|2]} و{y = 2}.','Try two easy numbers that meet the condition, such as {x = [1|2]} and {y = 2}.'],
+  d:['{[y|x] = 2 ÷ [1|2] = 4}','{([y|x])^2 = 16}',['{[x|y] = [1|4]}، ومربعه أصغر','{[x|y] = [1|4]}, and its square is smaller']],
+  y:[['{[y|x]} أكبر من {1}، والتربيع يكبّره.','{[y|x]} is above {1}, and squaring makes it bigger.'],['{[x|y]} أصغر من {1}، والتربيع يصغّره.','{[x|y]} is below {1}, and squaring makes it smaller.'],['أكبر من {1}، لكن مربعه أكبر منه.','It is above {1}, but its square is bigger still.'],['البسط أصغر من المقام، فقيمته أقل من {1}.','The top is smaller than the bottom, so it is below {1}.']],
+  k:{q:['إذا كان {0 &lt; x &lt; 1}، فأي المقادير أكبر؟','If {0 &lt; x &lt; 1}, which of these is the largest?'], c:['[1|x]','x','x^2','√x'], s:['مع {x = [1|4]}: {[1|x] = 4}، والباقي أقل من {1}.','With {x = [1|4]}: {[1|x] = 4}, and the rest are below {1}.']},
+  x:['الظن أن التربيع يكبّر العدد دائمًا.','Thinking that squaring always makes a number bigger.'],
+  g:['فوق {1}: التربيع يكبّر. بين {0} و{1}: التربيع يصغّر.','Above {1}, squaring makes it bigger. Between {0} and {1}, it makes it smaller.']}],
+g1:{vary:true, list:[
+ {base:1,n:['الكل ناقص الفراغ','The whole minus the gap']},
+ {n:['الأبعاد من الدوائر','Lengths from the circles'], q:['{4} دوائر متطابقة، نصف قطر كل منها {2} سم، متجاورة داخل مستطيل وتلامس أضلاعه. ما مساحة الجزء المظلل؟','{4} identical circles, each with radius {2} cm, sit side by side in a rectangle and touch its sides. What is the area of the shaded part?'], f:FP_G1, c:['64 − 16π','64 − 4π','32 − 16π','16π'],
+  h:['اقرأ أبعاد المستطيل من الدوائر: العرض قطر واحد، والطول {4} أقطار. ثم اطرح الدوائر كلها.','Read the rectangle from the circles: its width is one diameter and its length is {4} diameters. Then subtract all the circles.'],
+  d:[['القطر {4}، فالمستطيل {16 × 4 = 64}','The diameter is {4}, so the rectangle is {16 × 4 = 64}'],['الدوائر: {4 × 4π = 16π}','The circles: {4 × 4π = 16π}'],'{64 − 16π}'],
+  y:[['المستطيل {64} ناقص أربع دوائر.','The rectangle, {64}, minus four circles.'],['طرحت دائرة واحدة فقط.','You subtracted only one circle.'],['حسبت الطول من نصف القطر بدل القطر.','You worked out the length from the radius instead of the diameter.'],['هذه مساحة الدوائر، لا الجزء المظلل.','That is the area of the circles, not the shaded part.']],
+  k:{q:['{3} دوائر متطابقة، نصف قطر كل منها {1} سم، متجاورة داخل مستطيل وتلامس أضلاعه. ما مساحة المستطيل خارج الدوائر؟','{3} identical circles, each with radius {1} cm, sit side by side in a rectangle and touch its sides. What is the area of the rectangle outside the circles?'], c:['12 − 3π','6 − 3π','12 − π','12 − 6π'], s:['المستطيل {6 × 2 = 12}، والدوائر {3π}.','The rectangle is {6 × 2 = 12} and the circles are {3π}.']},
+  x:['استخدام نصف القطر بدل القطر في أبعاد المستطيل.','Using the radius instead of the diameter for the rectangle.'],
+  g:['عُدّ الأقطار لتعرف أبعاد المستطيل.','Count the diameters to get the sides of the rectangle.']}]},
+g15:[
+ {base:1,n:['نسبة المظلل','The shaded fraction']},
+ {n:['كم نظلل بعد؟','How many more to shade?'], q:['شكل من {12} مربعًا، {5} منها مظللة. كم مربعًا آخر نظلل لتصبح نسبة المظلل إلى الشكل كله {2 : 3}؟','A shape has {12} squares, {5} of them shaded. How many more must be shaded to make the shaded part to the whole {2 : 3}?'], f:FP_G15, c:['3','8','5','4'],
+  h:['احسب عدد المربعات المطلوب من الشكل كله، ثم اطرح المظلل الموجود.','Work out how many squares should be shaded in all, then subtract the ones already shaded.'],
+  d:[['المطلوب كله: {12 × [2|3] = 8}','Needed in all: {12 × [2|3] = 8}'],'{8 − 5 = 3}'],
+  y:['{5 + 3 = 8}',['هذا المطلوب كله، لا الإضافي.','That is the total needed, not the extra.'],['هذا المظلل الموجود الآن.','That is what is shaded now.'],['هذا عدد المربعات غير المظللة في النهاية.','That is how many stay unshaded in the end.']],
+  k:{q:['شكل من {18} مربعًا، {4} منها مظللة. كم مربعًا آخر نظلل لتصبح نسبة المظلل إلى غير المظلل {4 : 5}؟','A shape has {18} squares, {4} of them shaded. How many more must be shaded to make shaded to unshaded {4 : 5}?'], c:['4','8','10','6'], s:['الأجزاء {9}، فكل جزء مربعان، والمظلل {8}، و{8 − 4 = 4}.','There are {9} parts of {2} squares, so {8} shaded, and {8 − 4 = 4}.']},
+  x:['التوقف عند {8}، وهو العدد كله لا الإضافي.','Stopping at {8}, the total and not the extra.'],
+  g:['المطلوب كله − الموجود = الإضافي.','Needed in all − already there = the extra.']}],
+g16:{vary:['زاويتان متكاملتان مجموعهما {180°}، ومتتامتان مجموعهما {90°}، وزوايا حول نقطة مجموعها {360°}.','Supplementary angles add up to {180°}, complementary angles to {90°}, and angles around a point to {360°}.'], list:[
+ {base:1,n:['زوايا على مستقيم','Angles on a line']},
+ {n:['مستقيمان متقاطعان','Two crossing lines'], q:['مستقيمان متقاطعان، إحدى الزوايا {120°}، والزاوية المقابلة لها مقسومة إلى {2x} و{x}. ما قيمة {x}؟','Two lines cross. One angle is {120°}, and the angle opposite it is split into {2x} and {x}. What is the value of {x}?'], f:FP_G16, c:['40°','80°','20°','60°'],
+  h:['الزاويتان المتقابلتان عند التقاطع متساويتان.','At a crossing, the angles opposite each other are equal.'],
+  d:['{2x + x = 120}','{3x = 120}','{x = 40°}'],
+  y:['{80 + 40 = 120}',['هذه قيمة {2x}.','That is {2x}.'],['ساويت {3x} بالزاوية المجاورة {60°}، لا المقابلة.','You set {3x} equal to the {60°} next to it, not the opposite angle.'],['قسمت على {2}، والأجزاء {3}.','You divided by {2}, but there are {3} parts.']],
+  k:{q:['مستقيمان متقاطعان، وزاويتان متقابلتان قياسهما {5x} و{3x + 40}. ما قيمة {x}؟','Two lines cross, and two opposite angles are {5x} and {3x + 40}. What is the value of {x}?'], c:['20°','5°','40°','17.5°'], s:['{5x = 3x + 40}، إذن {2x = 40} و{x = 20°}.','{5x = 3x + 40}, so {2x = 40} and {x = 20°}.']},
+  x:['جمع المتقابلتين إلى {180°}، وهما متساويتان.','Adding opposite angles up to {180°}; they are equal instead.'],
+  g:['متقابلتان: متساويتان. متجاورتان على مستقيم: {180°}.','Opposite: equal. Side by side on a line: {180°}.']}]},
+g2:[
+ {base:1,n:['زاوية خارجية واحدة','One exterior angle']},
+ {n:['زاويتان خارجيتان','Two exterior angles'], q:['زاويتان خارجيتان لمثلث قياسهما {130°} و{125°}. ما قياس الزاوية الداخلية عند الرأس الثالث؟','Two exterior angles of a triangle are {130°} and {125°}. What is the interior angle at the third corner?'], f:FP_G2, c:['75°','105°','55°','50°'],
+  h:['حوّل كل خارجية إلى داخلية بطرحها من {180°}، ثم أكمل زوايا المثلث.','Turn each exterior angle into the interior one by subtracting it from {180°}, then complete the triangle.'],
+  d:['{180 − 130 = 50}','{180 − 125 = 55}','{180 − 50 − 55 = 75°}'],
+  y:['{50 + 55 + 75 = 180}',['هذه الزاوية الخارجية عند الرأس الثالث.','That is the exterior angle at the third corner.'],['هذه الداخلية المجاورة لـ {125°}.','That is the interior angle next to {125°}.'],['هذه الداخلية المجاورة لـ {130°}.','That is the interior angle next to {130°}.']],
+  k:{q:['زاويتان خارجيتان لمثلث قياسهما {110°} و{140°}. ما قياس الزاوية الداخلية عند الرأس الثالث؟','Two exterior angles of a triangle are {110°} and {140°}. What is the interior angle at the third corner?'], c:['70°','110°','40°','90°'], s:['الداخليتان {70} و{40}، والثالثة {180 − 110 = 70°}.','The interior angles are {70} and {40}, and the third is {180 − 110 = 70°}.']},
+  x:['طرح الزاويتين الخارجيتين من {180°} مباشرة.','Subtracting the exterior angles from {180°} directly.'],
+  g:['خارجية + داخلية عند رأس واحد = {180°}.','Exterior + interior at one corner = {180°}.']},
+ {n:['شكل فيه انحناء للداخل','A shape with a dent'], q:['في الشكل ثلاث زوايا قياسها {90°} و{36°} و{34°}. ما قياس الزاوية {x} عند الانحناء؟','The shape has angles of {90°}, {36°} and {34°}. What is the angle {x} at the dent?'], f:FDART(90,36,34), c:['160°','200°','70°','20°'],
+  h:['الزاوية عند الانحناء = مجموع الزوايا الثلاث الأخرى. وهي قاعدة الزاوية الخارجية مطبقة مرتين.','The angle at the dent = the other three angles added together. It is the exterior angle rule used twice.'],
+  d:['{90 + 36 = 126}','{126 + 34 = 160°}'],
+  y:['{90 + 36 + 34 = 160}',['هذه الزاوية الداخلية الكبيرة: {360 − 160}.','That is the large inner angle: {360 − 160}.'],['جمعت الزاويتين الصغيرتين ونسيت {90°}.','You added the two small angles and left out {90°}.'],['طرحت من {180°}، والمطلوب المجموع نفسه.','You subtracted from {180°}; the sum itself is the answer.']],
+  k:{q:['في الشكل ثلاث زوايا قياسها {70°} و{30°} و{25°}. ما قياس الزاوية {x} عند الانحناء؟','The shape has angles of {70°}, {30°} and {25°}. What is the angle {x} at the dent?'], f:FDART(70,30,25), c:['125°','55°','235°','95°'], s:'{70 + 30 + 25 = 125°}'},
+  x:['جعل الزوايا الأربع مجموعها {180°} كأن الشكل مثلث.','Making the angles add up to {180°} as if the shape were a triangle.'],
+  g:['زاوية الانحناء = مجموع الثلاث الأخرى.','The angle at the dent = the other three added.']}],
+g3:[
+ {base:1,n:['نصفا قطر','Two radii']},
+ {n:['مثلث متطابق الأضلاع','An equilateral triangle'], q:['مستقيم يقطع ضلعي مثلث متطابق الأضلاع، ويصنع مع الضلع الأيسر زاوية {150°}. ما قيمة {x} عند الضلع الأيمن؟','A line cuts two sides of an equilateral triangle and makes an angle of {150°} with the left side. What is {x}, at the right side?'], f:FP_G3, c:['90°','60°','30°','75°'],
+  h:['كل زاوية في المثلث متطابق الأضلاع {60°}، وهي معلومة حتى لو لم تُكتب.','Every angle of an equilateral triangle is {60°}, a given even when it is not written.'],
+  d:['{180 − 150 = 30}',['زاوية الرأس {60}','The top angle is {60}'],'{180 − 30 − 60 = 90°}'],
+  y:['{30 + 60 + 90 = 180}',['هذه زاوية الرأس.','That is the top angle.'],['هذه المجاورة لـ {150°} داخل المثلث الصغير.','That is the angle next to {150°} in the small triangle.'],['المثلث الصغير ليس متطابق الضلعين.','The small triangle is not isosceles.']],
+  k:{q:['ما قياس الزاوية الخارجية لمثلث متطابق الأضلاع؟','What is an exterior angle of an equilateral triangle?'], c:['120°','60°','90°','150°'], s:'{180 − 60 = 120°}'},
+  x:['عدم كتابة {60°} على الشكل، فيبدو أن المعطيات ناقصة.','Not writing {60°} on the figure, so something seems to be missing.'],
+  g:['ثلاثة أضلاع متساوية = ثلاث زوايا قياس كل منها {60°}.','Three equal sides = three angles of {60°}.']},
+ {n:['مثلثان متجاوران','Two triangles side by side'], q:['مثلثان متجاوران، كل منهما متطابق الضلعين. زاوية رأس الأول {20°}. ما قيمة {x}؟','Two isosceles triangles sit side by side. The top angle of the first is {20°}. What is the value of {x}?'], f:FCHAIN(20), c:['40°','80°','50°','20°'],
+  h:['انتقل من مثلث إلى الذي يليه: زاوية القاعدة، ثم المجاورة لها على المستقيم، ثم المثلث الثاني.','Move from one triangle to the next: the base angle, the angle next to it on the line, then the second triangle.'],
+  d:['{(180 − 20) ÷ 2 = 80}','{180 − 80 = 100}','{(180 − 100) ÷ 2 = 40°}'],
+  y:['{100 + 40 + 40 = 180}',['هذه زاوية القاعدة في المثلث الأول.','That is the base angle of the first triangle.'],['نقلت {80°} إلى المثلث الثاني، والصحيح {100°}.','You carried {80°} into the second triangle; it should be {100°}.'],['هذه زاوية رأس المثلث الأول.','That is the top angle of the first triangle.']],
+  k:{q:['في شكل مماثل، زاوية رأس المثلث الأول {40°}. ما قيمة {x}؟','In a similar figure, the top angle of the first triangle is {40°}. What is the value of {x}?'], f:FCHAIN(40), c:['35°','70°','55°','40°'], s:['{70}، ثم {110}، ثم {70 ÷ 2 = 35°}.','{70}, then {110}, then {70 ÷ 2 = 35°}.']},
+  x:['نقل زاوية القاعدة نفسها إلى المثلث الثاني بدل المجاورة لها.','Carrying the same base angle into the second triangle instead of the one next to it.'],
+  g:['الزاويتان المتجاورتان على المستقيم هما الجسر بين المثلثين.','The two angles on the line are the bridge between the triangles.']}],
+g5:{spot:['مثلث قائم، أو قطر، أو وتر في دائرة.','A right triangle, a diagonal, or a chord in a circle.'], list:[
+ {base:1,n:['ثلاثيات فيثاغورس','Pythagorean triples'],h:['احفظ الثلاثيات {(3, 4, 5)} و{(5, 12, 13)} و{(8, 15, 17)}، ومضاعفاتها.','Learn the triples {(3, 4, 5)}, {(5, 12, 13)} and {(8, 15, 17)}, and their multiples.']},
+ {n:['المثلثات الخاصة','Special triangles'], q:['مثلث قائم وتره {10} سم، وإحدى زواياه {30°}. ما طول الضلع المقابل للزاوية {30°}؟','A right triangle has a hypotenuse of {10} cm and an angle of {30°}. How long is the side opposite the {30°} angle?'], f:FP_G5, c:['5','5√3','5√2','20'],
+  h:['زوايا {30°} و{60°} و{90°}: الأضلاع {1 : √3 : 2}. وزوايا {45°} و{45°} و{90°}: الأضلاع {1 : 1 : √2}.','Angles {30°}, {60°} and {90°}: sides {1 : √3 : 2}. Angles {45°}, {45°} and {90°}: sides {1 : 1 : √2}.'],
+  d:[['الوتر يقابل {2}، والضلع المطلوب يقابل {1}','The hypotenuse goes with {2}, and the side you need with {1}'],'{10 ÷ 2 = 5}'],
+  y:[['نصف الوتر.','Half the hypotenuse.'],['هذا الضلع المقابل للزاوية {60°}.','That is the side opposite {60°}.'],['هذا في المثلث الذي زاويتاه {45°}.','That belongs to the triangle with two {45°} angles.'],['الوتر أطول الأضلاع، فلا يزيد عليه ضلع آخر.','The hypotenuse is the longest side, so no other side can be longer.']],
+  k:{q:['مربع طول ضلعه {4} سم. ما طول قطره؟','A square has sides of {4} cm. How long is its diagonal?'], c:['4√2','8','4√3','16'], s:['القطر يصنع مثلثًا زاويتاه {45°}: {4 × √2}.','The diagonal makes a triangle with two {45°} angles: {4 × √2}.']},
+  x:['إعطاء {√3} للضلع المقابل لـ {30°}، وهو للمقابل لـ {60°}.','Giving {√3} to the side opposite {30°}; it belongs opposite {60°}.'],
+  g:['الضلع المقابل للزاوية {30°} نصف الوتر.','The side opposite {30°} is half the hypotenuse.']},
+ {n:['مثلث مختفٍ في دائرة','A triangle hidden in a circle'], q:['دائرة نصف قطرها {5} سم، وفيها وتر يبعد عن المركز {3} سم. ما طول الوتر؟','A circle has a radius of {5} cm. A chord is {3} cm from the center. How long is the chord?'], f:FP_G5C, c:['8','4','6','10'],
+  h:['صِل المركز بطرف الوتر فيظهر مثلث قائم. والعمود من المركز يقسم الوتر نصفين.','Join the center to the end of the chord and a right triangle appears. The line from the center cuts the chord in half.'],
+  d:[['المثلث {(3, 4, 5)}، فنصف الوتر {4}','The triangle is {(3, 4, 5)}, so half the chord is {4}'],'{4 × 2 = 8}'],
+  y:['{4 × 2 = 8}',['هذا نصف الوتر فقط.','That is only half of the chord.'],['ضاعفت البُعد {3} بدل نصف الوتر.','You doubled the distance {3} instead of half the chord.'],['هذا القطر، والوتر أقصر منه.','That is the diameter; the chord is shorter.']],
+  k:{q:['دائرة نصف قطرها {13} سم، وفيها وتر يبعد عن المركز {5} سم. ما طول الوتر؟','A circle has a radius of {13} cm. A chord is {5} cm from the center. How long is the chord?'], c:['24','12','18','8'], s:['المثلث {(5, 12, 13)}، والوتر {12 × 2 = 24}.','The triangle is {(5, 12, 13)}, and the chord is {12 × 2 = 24}.']},
+  x:['التوقف عند {4}، وهو نصف الوتر.','Stopping at {4}, which is half of the chord.'],
+  g:['ارسم نصف القطر إلى طرف الوتر، فيظهر المثلث القائم.','Draw the radius to the end of the chord and the right triangle appears.']}]},
+g17:[
+ {base:1,n:['إيجاد الضلعين','Finding the two sides']},
+ {n:['مستطيل يصبح مربعًا','A rectangle becomes a square'], q:['مستطيل محيطه {48} سم. إذا نقص طوله {2} سم وزاد عرضه {2} سم أصبح مربعًا. ما مساحة المربع؟','A rectangle has a perimeter of {48} cm. If its length loses {2} cm and its width gains {2} cm, it becomes a square. What is the area of the square?'], c:['144','140','48','196'],
+  h:['ما نقص من ضلع زاد في الآخر، فالمحيط لم يتغير. وضلع المربع = المحيط ÷ {4}.','What one side lost the other gained, so the perimeter did not change. The square’s side = perimeter ÷ {4}.'],
+  d:['{48 ÷ 4 = 12}','{12 × 12 = 144}'],
+  y:['{12 × 12 = 144}',['هذه مساحة المستطيل قبل التغيير: {14 × 10}.','That is the rectangle before the change: {14 × 10}.'],['هذا المحيط، والمطلوب المساحة.','That is the perimeter; the question asks for the area.'],['استخدمت {14}، وهو طول المستطيل قبل أن ينقص.','You used {14}, the length of the rectangle before the change.']],
+  k:{q:['مستطيل محيطه {36} سم. إذا نقص طوله {3} سم وزاد عرضه {3} سم أصبح مربعًا. ما مساحة المربع؟','A rectangle has a perimeter of {36} cm. If its length loses {3} cm and its width gains {3} cm, it becomes a square. What is the area of the square?'], c:['81','72','36','144'], s:['{36 ÷ 4 = 9}، و{9 × 9 = 81}.','{36 ÷ 4 = 9}, and {9 × 9 = 81}.']},
+  x:['البحث عن طول المستطيل وعرضه، ولا حاجة إليهما.','Looking for the rectangle’s length and width, which you do not need.'],
+  g:['نقص وزيادة بالمقدار نفسه: المحيط ثابت.','The same amount off and on: the perimeter stays.']}],
+g18:{vary:['شكل حوافّه كالدرج: مجموع القطع الأفقية يساوي طول القاعدة، ومجموع الرأسية يساوي الارتفاع.','A shape with steps like stairs: the flat pieces add up to the base, and the upright pieces add up to the height.'], list:[
+ {base:1,n:['عدّ الأضلاع الخارجية','Counting the outer sides']},
+ {n:['محيط فيه مجهول','A perimeter with an unknown'], q:['مستطيل ارتفاعه {7} سم، فوقه مثلث متطابق الأضلاع ضلعه {x}. محيط الشكل كله {29} سم. ما قيمة {x}؟','A rectangle {7} cm high has an equilateral triangle with side {x} on top. The perimeter of the whole shape is {29} cm. What is the value of {x}?'], f:FP_G18, c:['5','3.75','7.5','15'],
+  h:['امشِ على حدود الشكل واكتب طول كل ضلع، ثم ساوِ المجموع بالمحيط.','Walk along the edge writing down each length, then set the total equal to the perimeter.'],
+  d:['{7 + 7 + x + x + x = 29}','{14 + 3x = 29}','{x = 5}'],
+  y:['{14 + 15 = 29}',['عددت الضلع المشترك أيضًا، وهو داخل الشكل.','You also counted the shared side, which is inside the shape.'],['عددت {x} مرتين، وهو على الحدود ثلاث مرات.','You counted {x} twice, but it is on the edge three times.'],['هذه قيمة {3x}.','That is {3x}.']],
+  k:{q:['مربع فوقه مثلث متطابق الأضلاع يشاركه الضلع العلوي، ومحيط الشكل كله {40} سم. ما طول ضلع المربع؟','A square has an equilateral triangle on top that shares its upper side. The perimeter of the whole shape is {40} cm. How long is a side of the square?'], c:['8','10','5','7'], s:['على الحدود {5} أضلاع متساوية: {40 ÷ 5 = 8}.','There are {5} equal sides on the edge: {40 ÷ 5 = 8}.']},
+  x:['عدّ الضلع المشترك بين الشكلين.','Counting the side the two shapes share.'],
+  g:['الضلع المشترك داخل الشكل، فلا يُحسب في المحيط.','A shared side is inside the shape, so it is not part of the perimeter.']}]},
+g19:{spot:['شكل رباعي غير المستطيل، والمطلوب مساحته أو أحد أطواله.','A four-sided shape that is not a rectangle, with its area or one of its lengths asked.'], list:[
+ {base:1,n:['شبه المنحرف','The trapezoid'],h:['المساحة = نصف مجموع القاعدتين المتوازيتين × الارتفاع.','Area = half the sum of the parallel bases × the height.']},
+ {n:['المعيّن','The rhombus'], q:['معيّن مساحته {6} سم²، وطول أحد قطريه {6} سم. ما طول القطر الآخر؟','A rhombus has an area of {6} cm², and one of its diagonals is {6} cm. How long is the other diagonal?'], f:FP_G19R, c:['2','1','12','4'],
+  h:['مساحة المعيّن = حاصل ضرب القطرين ÷ {2}.','Area of a rhombus = the product of the diagonals ÷ {2}.'],
+  d:['{6 × x ÷ 2 = 6}','{6x = 12}','{x = 2}'],
+  y:['{6 × 2 ÷ 2 = 6}',['نسيت القسمة على {2} في القانون.','You forgot the ÷ {2} in the formula.'],['هذا حاصل ضرب القطرين.','That is the product of the diagonals.'],['المساحة عندها {12} لا {6}.','That would make the area {12}, not {6}.']],
+  k:{q:['معيّن طولا قطريه {6} سم و{8} سم. ما مساحته؟','A rhombus has diagonals of {6} cm and {8} cm. What is its area?'], c:['24','48','14','20'], s:'{6 × 8 ÷ 2 = 24}'},
+  x:['ضرب القطرين ونسيان القسمة على {2}.','Multiplying the diagonals and forgetting to divide by {2}.'],
+  g:['المعيّن: القطر × القطر ÷ {2}.','Rhombus: diagonal × diagonal ÷ {2}.']},
+ {n:['متوازي الأضلاع','The parallelogram'], q:['متوازي أضلاع قاعدته {10} سم، وضلعه المائل {5} سم، وارتفاعه {4} سم. ما مساحته؟','A parallelogram has a base of {10} cm, a slanted side of {5} cm and a height of {4} cm. What is its area?'], f:FP_G19P, c:['40','50','20','30'],
+  h:['المساحة = القاعدة × الارتفاع. والارتفاع هو العمودي على القاعدة، لا الضلع المائل.','Area = base × height. The height stands at a right angle to the base; it is not the slanted side.'],
+  d:['{10 × 4 = 40}'], t:['الضلع المائل {5} لا نحتاجه في المساحة.','The slanted side, {5}, is not needed for the area.'],
+  y:['{10 × 4 = 40}',['ضربت في الضلع المائل بدل الارتفاع.','You multiplied by the slanted side instead of the height.'],['هذه مساحة مثلث، وهي نصف المطلوب.','That is a triangle’s area, half of what you need.'],['هذا المحيط: {2 × (10 + 5)}.','That is the perimeter: {2 × (10 + 5)}.']],
+  k:{q:['متوازي أضلاع مساحته {72} سم²، وارتفاعه {6} سم. ما طول قاعدته؟','A parallelogram has an area of {72} cm² and a height of {6} cm. How long is its base?'], c:['12','24','66','6'], s:'{72 ÷ 6 = 12}'},
+  x:['الضرب في الضلع المائل، فتختار {50}.','Multiplying by the slanted side and choosing {50}.'],
+  g:['متوازي الأضلاع: القاعدة × الارتفاع العمودي.','Parallelogram: base × upright height.']}]},
+g20:{short:['المحيط والمساحة، وشكل فيه نصف دائرة.','Circumference, area and shapes with a half circle.'], list:[
+ {base:1,n:['من المحيط والمساحة إلى نصف القطر','From either one to the radius']},
+ {n:['شكل فيه نصف دائرة','A shape with a half circle'], q:['نافذة على شكل مستطيل عرضه {50} سم وارتفاعه {98} سم، فوقه نصف دائرة. ما محيط النافذة؟','A window is a rectangle {50} cm wide and {98} cm high with a half circle on top. What is the perimeter of the window?'], f:FP_G20, c:['246 + 25π','296 + 25π','246 + 50π','196 + 25π'],
+  h:['امشِ على الحدود: الأضلاع المستقيمة الظاهرة، ثم نصف محيط الدائرة. القطر المشترك في الداخل لا يُحسب.','Walk along the edge: the straight sides you can see, then half the circumference. The shared diameter is inside, so it does not count.'],
+  d:[['الأضلاع: {98 + 50 + 98 = 246}','Straight sides: {98 + 50 + 98 = 246}'],['القوس: {50π ÷ 2 = 25π}','The arc: {50π ÷ 2 = 25π}'],'{246 + 25π}'],
+  y:[['ثلاثة أضلاع ونصف محيط دائرة.','Three sides and half a circumference.'],['حسبت الضلع العلوي، وهو داخل الشكل.','You counted the top side, which is inside the shape.'],['حسبت محيط الدائرة كاملًا.','You used the whole circumference.'],['نسيت الضلع السفلي {50}.','You left out the bottom side, {50}.']],
+  k:{a:['نصف محيط دائرة قطرها {10} سم','Half the circumference of a circle with diameter {10} cm'], b:['محيط شكل على هيئة نصف هذه الدائرة','The perimeter of a shape that is half of that circle'], w:1, s:['محيط الشكل = نصف المحيط + القطر {10}.','The perimeter of the shape = half the circumference + the diameter, {10}.']},
+  x:['حساب القطر المشترك ضمن المحيط.','Counting the shared diameter in the perimeter.'],
+  g:['القوس نصف المحيط، والقطر يُضاف فقط إذا كان ظاهرًا.','The arc is half the circumference; add the diameter only if it shows.']}]},
+g21:{name:['القطاع والقوس والحلقة','Sectors, arcs and rings'],short:['جزء من دائرة: مساحته أو طول قوسه.','Part of a circle: its area or its arc.'],spot:['زاوية عند مركز دائرة، أو دائرتان لهما المركز نفسه.','An angle at the center of a circle, or two circles with the same center.'], list:[
+ {base:1,n:['مساحة القطاع','The area of a sector'],h:['الكسر = الزاوية ÷ {360}. اضربه في مساحة الدائرة.','Fraction = angle ÷ {360}. Multiply it by the area of the circle.']},
+ {n:['طول القوس','The length of an arc'], q:['دائرة نصف قطرها {9} سم. ما طول القوس الذي زاويته المركزية {40°}؟','A circle has a radius of {9} cm. How long is the arc with a central angle of {40°}?'], f:FP_G21A, c:['2π','9π','18π','π'],
+  h:['الكسر نفسه، لكن اضربه في محيط الدائرة لا في مساحتها.','The same fraction, but multiply it by the circumference, not the area.'],
+  d:['{40 ÷ 360 = [1|9]}',['المحيط: {2 × 9 × π = 18π}','Circumference: {2 × 9 × π = 18π}'],'{18π ÷ 9 = 2π}'],
+  y:['{18π ÷ 9 = 2π}',['هذه مساحة القطاع: {81π ÷ 9}.','That is the area of the sector: {81π ÷ 9}.'],['هذا محيط الدائرة كاملًا.','That is the whole circumference.'],['استخدمت نصف القطر بدل القطر في المحيط.','You used the radius instead of the diameter.']],
+  k:{q:['دائرة نصف قطرها {12} سم. ما طول القوس الذي زاويته المركزية {90°}؟','A circle has a radius of {12} cm. How long is the arc with a central angle of {90°}?'], c:['6π','36π','24π','3π'], s:'{24π ÷ 4 = 6π}'},
+  x:['الضرب في المساحة والسؤال عن طول.','Multiplying by the area when the question asks for a length.'],
+  g:['طول القوس كسر من المحيط، ومساحة القطاع كسر من المساحة.','An arc is a fraction of the circumference; a sector is a fraction of the area.']},
+ {n:['حلقة أو نصفها','A ring, or half of one'], q:['نصفا دائرتين لهما المركز نفسه، ونصفا قطريهما {4} سم و{2} سم. ما مساحة الجزء المظلل بينهما؟','Two half circles share a center and have radii of {4} cm and {2} cm. What is the area of the shaded part between them?'], f:FP_G21R, c:['6π','12π','2π','4π'],
+  h:['اطرح مساحة الدائرة الصغيرة من الكبيرة، ثم خذ النصف.','Subtract the small circle’s area from the big one’s, then take half.'],
+  d:['{16π − 4π = 12π}','{12π ÷ 2 = 6π}'],
+  y:['{8π − 2π = 6π}',['هذه الحلقة كاملة، والشكل نصفها.','That is the whole ring; the shape is half of it.'],['طرحت نصفي القطرين قبل التربيع.','You subtracted the radii before squaring.'],['هذه مساحة الدائرة الصغيرة كاملة.','That is the area of the whole small circle.']],
+  k:{q:['حلقة كاملة بين دائرتين لهما المركز نفسه، نصفا قطريهما {5} سم و{3} سم. ما مساحتها؟','A full ring lies between two circles with the same center and radii of {5} cm and {3} cm. What is its area?'], c:['16π','4π','8π','34π'], s:'{25π − 9π = 16π}'},
+  x:['طرح نصفي القطرين قبل التربيع.','Subtracting the radii before squaring.'],
+  g:['الحلقة: ربّع كل نصف قطر، ثم اطرح.','Ring: square each radius, then subtract.']}]},
+g6:{spot:['مربع معلوم قطره، أو شكل رؤوسه على دائرة، أو مربع داخل مربع.','A square with a known diagonal, a shape with its corners on a circle, or a square inside a square.'], list:[
+ {base:1,n:['قطر المربع','The diagonal of a square'],h:['مساحة المربع = مربع قطره ÷ {2}.','Area of a square = its diagonal squared ÷ {2}.']},
+ {n:['شكل داخل دائرة','A shape inside a circle'], q:['مستطيل بُعداه {6} سم و{8} سم، ورؤوسه الأربعة على دائرة. ما مساحة الدائرة؟','A rectangle measures {6} cm by {8} cm, and its four corners are on a circle. What is the area of the circle?'], f:FP_G6C, c:['25π','100π','10π','48'],
+  h:['قطر المستطيل أو المربع الذي رؤوسه على الدائرة هو قطر الدائرة نفسها.','When the corners of a rectangle or square are on a circle, its diagonal is the diameter of the circle.'],
+  d:[['القطر: {(6, 8, 10)}، فهو {10}','The diagonal: {(6, 8, 10)}, so it is {10}'],['نصف القطر {5}، والمساحة {25π}','The radius is {5}, and the area is {25π}']],
+  y:['{π × 5^2 = 25π}',['استخدمت القطر {10} كأنه نصف قطر.','You used the diameter {10} as the radius.'],['هذا محيط الدائرة.','That is the circumference.'],['هذه مساحة المستطيل.','That is the area of the rectangle.']],
+  k:{q:['مربع مساحته {18} سم²، ورؤوسه الأربعة على دائرة. ما نصف قطر الدائرة؟','A square has an area of {18} cm², and its four corners are on a circle. What is the radius of the circle?'], c:['3','6','9','3√2'], s:['مربع القطر {18 × 2 = 36}، فالقطر {6} ونصف القطر {3}.','The diagonal squared is {18 × 2 = 36}, so the diameter is {6} and the radius is {3}.']},
+  x:['استخدام القطر كأنه نصف قطر.','Using the diameter as if it were the radius.'],
+  g:['قطر الشكل الداخلي = قطر الدائرة.','Diagonal of the inner shape = diameter of the circle.']},
+ {n:['مربع من المنتصفات','A square from the midpoints'], q:['وصلنا منتصفات أضلاع مربع مساحته {64} سم²، فتكوّن مربع بداخله. ما مساحة المربع الداخلي؟','The midpoints of the sides of a square with an area of {64} cm² are joined to make a square inside it. What is the area of the inner square?'], f:FP_G6M, c:['32','16','48','8'],
+  h:['المثلثات الأربعة في الزوايا تساوي معًا المربع الداخلي تمامًا، فهو نصف المربع الكبير.','The four corner triangles together equal the inner square exactly, so it is half of the big square.'],
+  d:['{64 ÷ 2 = 32}'], t:['اطوِ المثلثات إلى الداخل، فتغطي المربع الداخلي كله.','Fold the triangles inward and they cover the whole inner square.'],
+  y:[['نصف المربع الكبير.','Half of the big square.'],['هذا ربع الكبير، كأن الضلع الداخلي نصف الخارجي.','That is a quarter, as if the inner side were half of the outer one.'],['هذه ثلاثة أرباع الكبير.','That is three quarters of the big square.'],['هذا طول ضلع المربع الكبير.','That is the side of the big square.']],
+  k:{q:['وصلنا منتصفات أضلاع مربع كبير، فتكوّن مربع مساحته {50} سم². ما طول ضلع المربع الكبير؟','The midpoints of a big square’s sides are joined to make a square with an area of {50} cm². How long is a side of the big square?'], c:['10','100','25','5'], s:['مساحة الكبير {50 × 2 = 100}، فضلعه {10}.','The big square’s area is {50 × 2 = 100}, so its side is {10}.']},
+  x:['الظن أن المربع الداخلي ربع المربع الكبير.','Thinking the inner square is a quarter of the big one.'],
+  g:['مربع المنتصفات نصف المربع الأصلي.','The midpoint square is half of the original.']}]},
+g7:[
+ {base:1,n:['عدد الأضلاع','The number of sides'],h:['الخارجية = {180°} − الداخلية. وعدد الأضلاع = {360} ÷ الخارجية.','Exterior = {180°} − interior. Number of sides = {360} ÷ exterior.'],x:['قسمة {180} أو {360} على الزاوية الداخلية بدل الخارجية.','Dividing by the interior angle instead of the exterior one.']},
+ {n:['مجموع الزوايا الداخلية','The sum of interior angles'], q:['أربع زوايا من شكل خماسي قياسها {95°} و{115°} و{120°} و{100°}. ما قياس الزاوية الخامسة؟','Four angles of a pentagon are {95°}, {115°}, {120°} and {100°}. What is the fifth angle?'], c:['110°','290°','108°','86°'],
+  h:['مجموع الزوايا الداخلية = (عدد الأضلاع − {2}) × {180°}.','Sum of the interior angles = (number of sides − {2}) × {180°}.'],
+  d:['{(5 − 2) × 180 = 540}',['مجموع الأربع {430}','The four add up to {430}'],'{540 − 430 = 110°}'],
+  y:['{430 + 110 = 540}',['استخدمت مجموع زوايا السداسي {720°}.','You used the hexagon’s sum, {720°}.'],['هذه زاوية الخماسي المنتظم، وهذا ليس منتظمًا.','That is the angle of a regular pentagon; this one is not regular.'],['قسمت مجموع الأربع على {5}.','You divided the sum of the four by {5}.']],
+  k:{q:['ما مجموع الزوايا الداخلية لشكل سداسي؟','What do the interior angles of a hexagon add up to?'], c:['720°','1080°','540°','360°'], s:'{(6 − 2) × 180 = 720°}'},
+  x:['الضرب في عدد الأضلاع قبل طرح {2}.','Multiplying by the number of sides without taking away {2}.'],
+  g:['اطرح {2} من عدد الأضلاع، ثم اضرب في {180°}.','Take {2} from the number of sides, then multiply by {180°}.']},
+ {n:['مجموع الزوايا الخارجية','The sum of exterior angles'], q:['الزوايا الخارجية لشكل خماسي هي {x} و{x} و{3x} و{2x} و{x}. ما قيمة {x}؟','The exterior angles of a pentagon are {x}, {x}, {3x}, {2x} and {x}. What is the value of {x}?'], c:['45°','67.5°','22.5°','72°'],
+  h:['مجموع الزوايا الخارجية {360°} لأي مضلع، مهما كان عدد أضلاعه.','The exterior angles of any polygon add up to {360°}, however many sides it has.'],
+  d:['{x + x + 3x + 2x + x = 8x}','{8x = 360}','{x = 45°}'],
+  y:['{8 × 45 = 360}',['استخدمت مجموع الداخلية {540°}.','You used the interior sum, {540°}.'],['استخدمت {180°} بدل {360°}.','You used {180°} instead of {360°}.'],['قسمت على {5}، والأجزاء {8}.','You divided by {5}, but there are {8} parts.']],
+  k:{q:['ما قياس الزاوية الخارجية لشكل سداسي منتظم؟','What is each exterior angle of a regular hexagon?'], c:['60°','120°','45°','72°'], s:'{360 ÷ 6 = 60°}'},
+  x:['استخدام مجموع الزوايا الداخلية مع الخارجية.','Using the interior sum for exterior angles.'],
+  g:['مجموع الخارجية {360°} دائمًا.','Exterior angles always add up to {360°}.']}],
+g8:{spot:['مستقيمان عليهما أسهم توازٍ، وبينهما قاطع أو خط منكسر أو مثلث.','Two lines marked with parallel arrows, with a crossing line, a bent line or a triangle between them.'],short:['متوازيان بينهما قاطع أو خط منكسر أو مثلث.','Two parallels with a crossing line, a bent line or a triangle.'], list:[
+ {n:['مستقيم يقطع متوازيين','A line across two parallels'], q:['مستقيم يقطع متوازيين، ويصنع مع الأعلى زاوية {40°}. ما قياس الزاوية المنفرجة {x} عند الأسفل؟','A line crosses two parallel lines and makes an angle of {40°} with the upper one. What is the obtuse angle {x} at the lower one?'], f:FP_G8T, c:['140°','40°','50°','130°'],
+  h:['للزوايا هنا قياسان فقط: كل الحادة متساوية، وكل المنفرجة متساوية، وحادة + منفرجة = {180°}.','There are only two sizes here: all the acute angles are equal, all the obtuse ones are equal, and acute + obtuse = {180°}.'],
+  d:[['{x} منفرجة، والمعلومة حادة','{x} is obtuse and the known angle is acute'],'{180 − 40 = 140°}'],
+  y:['{140 + 40 = 180}',['هذا قياس الزوايا الحادة، و{x} منفرجة.','That is the size of the acute angles, but {x} is obtuse.'],['طرحت من {90°}، ولا زاوية قائمة هنا.','You subtracted from {90°}, but there is no right angle here.'],['أضفت إلى {90°}، والمجموع هنا {180°}.','You added to {90°}; the total here is {180°}.']],
+  k:{q:['مستقيم يقطع متوازيين. عند الأول زاوية حادة {2x + 10}، وعند الثاني زاوية حادة {50°}. ما قيمة {x}؟','A line crosses two parallel lines. One acute angle at the first is {2x + 10}, and an acute angle at the second is {50°}. What is the value of {x}?'], c:['20°','60°','40°','30°'], s:['حادة = حادة: {2x + 10 = 50}، إذن {x = 20°}.','Acute = acute: {2x + 10 = 50}, so {x = 20°}.']},
+  x:['مساواة زاويتين دون النظر: حادة أم منفرجة؟','Setting two angles equal without checking: acute or obtuse?'],
+  g:['حادة = حادة، وحادة + منفرجة = {180°}.','Acute = acute, and acute + obtuse = {180°}.']},
+ {base:1,n:['خط منكسر بينهما','A bent line between them']},
+ {n:['مثلث بين متوازيين','A triangle between them'], q:['مثلث قائم الزاوية بين متوازيين، والزاوية الخارجية عند قاعدته {130°}. ما قياس الزاوية {x} عند المستقيم العلوي؟','A right triangle sits between two parallel lines, and the exterior angle at its base is {130°}. What is the angle {x} at the upper line?'], f:FTRIP(130,90), c:['40°','50°','90°','45°'],
+  h:['أكمل زوايا المثلث أولًا، ثم انقل الزاوية إلى المستقيم الآخر، فالزاويتان المتبادلتان متساويتان.','Complete the triangle’s angles first, then carry the angle to the other line: alternate angles are equal.'],
+  d:['{180 − 130 = 50}','{180 − 90 − 50 = 40}',['بالتبادل: {x = 40°}','Alternate angles: {x = 40°}']],
+  y:[['تساوي زاوية القاعدة اليمنى {40°}.','It equals the right base angle, {40°}.'],['هذه زاوية القاعدة اليسرى.','That is the left base angle.'],['هذه الزاوية القائمة في رأس المثلث.','That is the right angle at the top.'],['لا شيء يدل على تساوي ضلعي المثلث.','Nothing says two sides of the triangle are equal.']],
+  k:{q:['مثلث بين متوازيين، زاوية رأسه {80°} والزاوية الخارجية عند قاعدته {110°}. ما قيمة {x}؟','A triangle sits between two parallel lines. Its top angle is {80°} and the exterior angle at its base is {110°}. What is the value of {x}?'], f:FTRIP(110,80), c:['30°','70°','50°','80°'], s:['{180 − 110 = 70}، ثم {180 − 80 − 70 = 30°}.','{180 − 110 = 70}, then {180 − 80 − 70 = 30°}.']},
+  x:['التوقف عند زاوية القاعدة القريبة، وهي {50°}.','Stopping at the nearest base angle, {50°}.'],
+  g:['أكمل المثلث، ثم انقل الزاوية بالتبادل.','Finish the triangle, then carry the angle across.']}]},
+g9:[
+ {base:1,n:['زاوية على القطر','An angle on the diameter'],h:['الزاوية المرسومة على قطر الدائرة قائمة دائمًا.','An angle drawn on a diameter is always a right angle.']},
+ {n:['مركزية ومحيطية','Central and inscribed'], q:['دائرة مركزها م، وقياس الزاوية المركزية أ م ب {100°}. ما قياس الزاوية المحيطية أ ج ب؟','A circle has center O, and the central angle AOB is {100°}. What is the inscribed angle ACB?'], f:FP_G9, c:['50°','100°','200°','80°'],
+  h:['الزاوية المحيطية نصف الزاوية المركزية المرسومة على القوس نفسه.','An inscribed angle is half of the central angle on the same arc.'],
+  d:['{100 ÷ 2 = 50°}'], t:['الزاويتان تفتحان على القوس أ ب نفسه.','Both angles open onto the same arc AB.'],
+  y:[['نصف المركزية.','Half of the central angle.'],['المحيطية أصغر من المركزية على القوس نفسه.','An inscribed angle is smaller than the central one on the same arc.'],['ضاعفت، والمطلوب النصف.','You doubled it; it should be halved.'],['طرحت من {180°}، ولا علاقة لها هنا.','You subtracted from {180°}, which does not apply here.']],
+  k:{q:['زاوية محيطية قياسها {35°}. ما قياس الزاوية المركزية على القوس نفسه؟','An inscribed angle is {35°}. What is the central angle on the same arc?'], c:['70°','35°','17.5°','145°'], s:'{35 × 2 = 70°}'},
+  x:['جعل المحيطية ضعف المركزية، والعكس هو الصحيح.','Making the inscribed angle twice the central one; it is the other way round.'],
+  g:['التي عند المركز ضعف التي على الدائرة.','The one at the center is twice the one on the circle.']}],
+g10:{name:['الساعة والوقت','Clocks and time'],short:['زاوية العقربين، ووقت الوصول.','The angle between the hands, and arrival times.'],spot:['عقربا ساعة، أو وقت انطلاق ووقت وصول.','The hands of a clock, or a leaving time and an arrival time.'], vary:true, list:[
+ {base:1,n:['الزاوية بين العقربين','The angle between the hands']},
+ {n:['حساب الوقت','Working out the time'], q:['انطلقت سيارة الساعة {6:00} صباحًا إلى مدينة تبعد {225} كم، بسرعة {100} كم/س. في أي ساعة تصل؟','A car leaves at {6:00} am for a city {225} km away, at {100} km/h. At what time does it arrive?'], c:['8:15','8:25','8:20','8:30'],
+  h:['الزمن = المسافة ÷ السرعة. ثم اضرب الجزء العشري في {60} ليصبح دقائق.','Time = distance ÷ speed. Then multiply the decimal part by {60} to get minutes.'],
+  d:['{225 ÷ 100 = 2.25}','{0.25 × 60 = 15}',['ساعتان و{15} دقيقة بعد {6:00}','{2} hours and {15} minutes after {6:00}']],
+  y:[['{2.25} ساعة هي ساعتان وربع.','{2.25} hours is two and a quarter hours.'],['قرأت {2.25} على أنها ساعتان و{25} دقيقة.','You read {2.25} as {2} hours and {25} minutes.'],['ربع الساعة {15} دقيقة لا {20}.','A quarter of an hour is {15} minutes, not {20}.'],['{0.25} ربع ساعة لا نصفها.','{0.25} is a quarter of an hour, not half.']],
+  k:{q:['المسافة إلى العمل {5} كم، والسرعة {10} كم/س. متى يكون الانطلاق للوصول الساعة {7:00}؟','Work is {5} km away and the speed is {10} km/h. When must you leave to arrive at {7:00}?'], c:['6:30','6:50','7:30','6:00'], s:['{5 ÷ 10 = 0.5} ساعة، أي {30} دقيقة قبل {7:00}.','{5 ÷ 10 = 0.5} hours, which is {30} minutes before {7:00}.']},
+  x:['قراءة الجزء العشري كأنه دقائق.','Reading the decimal part as minutes.'],
+  g:['الجزء العشري من الساعة × {60} = دقائق.','Decimal part of an hour × {60} = minutes.']}]},
+g12:{short:['مكعبات في صندوق، وبلاط على أرضية.','Cubes in a box, and tiles on a floor.'], list:[
+ {base:1,n:['مكعبات في صندوق','Cubes in a box']},
+ {n:['أكبر بلاطة مربعة','The largest square tile'], q:['أرضية بُعداها {18} م و{24} م. ما طول ضلع أكبر بلاطة مربعة تغطيها دون قص؟','A floor measures {18} m by {24} m. What is the side of the largest square tile that covers it without any cutting?'], c:['6','3','9','12'],
+  h:['ضلع البلاطة يجب أن يقسم البُعدين معًا. والأكبر هو القاسم المشترك الأكبر.','The side of the tile must divide both lengths. The largest one is the greatest common factor.'],
+  d:['{18 = 6 × 3}','{24 = 6 × 4}',['القاسم المشترك الأكبر {6}','The greatest common factor is {6}']],
+  y:[['يقسم {18} و{24}، ولا يوجد أكبر منه.','It divides {18} and {24}, and nothing bigger does.'],['يصلح، لكنه ليس الأكبر.','It works, but it is not the largest.'],['{24} لا يقبل القسمة على {9}.','{24} does not divide by {9}.'],['{18} لا يقبل القسمة على {12}.','{18} does not divide by {12}.']],
+  k:{q:['ورقة بُعداها {12} سم و{20} سم. ما طول ضلع أكبر مربع نقسم به الورقة كلها دون بقايا؟','A sheet measures {12} cm by {20} cm. What is the side of the largest square that divides the whole sheet with nothing left over?'], c:['4','2','6','8'], s:['القاسم المشترك الأكبر للعددين {12} و{20} هو {4}.','The greatest common factor of {12} and {20} is {4}.']},
+  x:['اختيار عدد يقسم أحد البُعدين فقط.','Choosing a number that divides only one of the lengths.'],
+  g:['أكبر مربع = القاسم المشترك الأكبر للبُعدين.','Largest square = the greatest common factor of the two lengths.']}]},
+g13:{name:['الحجم والسعة','Volume and capacity'],short:['ارتفاع الماء، وحجم الأسطوانة، وزمن الملء.','Water height, cylinder volume and time to fill.'],spot:['خزان أو أسطوانة، أو سائل يُصب أو يُضخ.','A tank or a cylinder, or a liquid poured or pumped in.'], list:[
+ {base:1,n:['ارتفاع الماء','The height of the water']},
+ {n:['حجم الأسطوانة','The volume of a cylinder'], q:['أسطوانة نصف قطر قاعدتها {3} سم وارتفاعها {10} سم. ما حجمها بالسنتيمترات المكعبة؟','A cylinder has a base radius of {3} cm and a height of {10} cm. What is its volume in cubic centimeters?'], f:FP_G13, c:['90π','30π','60π','900π'],
+  h:['الحجم = مساحة القاعدة × الارتفاع. وقاعدة الأسطوانة دائرة.','Volume = area of the base × height. The base of a cylinder is a circle.'],
+  d:[['القاعدة: {π × 3^2 = 9π}','The base: {π × 3^2 = 9π}'],'{9π × 10 = 90π}'],
+  y:['{9π × 10 = 90π}',['نسيت تربيع نصف القطر.','You forgot to square the radius.'],['هذه المساحة الجانبية، لا الحجم.','That is the area of the side, not the volume.'],['ربّعت الارتفاع أيضًا.','You squared the height as well.']],
+  k:{q:['أسطوانة مساحة قاعدتها {12} سم² وارتفاعها {5} سم. ما حجمها بالسنتيمترات المكعبة؟','A cylinder has a base area of {12} cm² and a height of {5} cm. What is its volume in cubic centimeters?'], c:['60','17','30','120'], s:'{12 × 5 = 60}'},
+  x:['ضرب نصف القطر في الارتفاع دون تربيعه.','Multiplying the radius by the height without squaring it.'],
+  g:['الحجم = مساحة القاعدة × الارتفاع.','Volume = area of the base × height.']},
+ {n:['زمن الملء','The time to fill'], q:['خزان أبعاده {1} م و{2} م و{3} م، تملؤه مضخة بمعدل {500} لتر في الدقيقة. كم دقيقة يحتاج ليمتلئ؟','A tank measures {1} m by {2} m by {3} m. A pump fills it at {500} liters a minute. How many minutes does it take to fill?'], c:['12','1.2','120','6'],
+  h:['احسب الحجم، وحوّله إلى لترات، ثم اقسم على المعدل. المتر المكعب {1000} لتر.','Find the volume, turn it into liters, then divide by the rate. A cubic meter is {1000} liters.'],
+  d:[['{1 × 2 × 3 = 6} م³','{1 × 2 × 3 = 6} m³'],['{6 × 1000 = 6000} لتر','{6 × 1000 = 6000} liters'],'{6000 ÷ 500 = 12}'],
+  y:['{12 × 500 = 6000}',['استخدمت {600} لتر، والمتر المكعب {1000} لا {100}.','You used {600} liters; a cubic meter is {1000}, not {100}.'],['أضفت صفرًا زائدًا عند التحويل.','You added one zero too many when converting.'],['هذا الحجم بالأمتار المكعبة.','That is the volume in cubic meters.']],
+  k:{q:['خزان سعته {4} م³، تملؤه مضخة بمعدل {200} لتر في الدقيقة. كم دقيقة يحتاج ليمتلئ؟','A tank holds {4} m³. A pump fills it at {200} liters a minute. How many minutes does it take to fill?'], c:['20','2','50','8'], s:'{4000 ÷ 200 = 20}'},
+  x:['القسمة قبل تحويل الأمتار المكعبة إلى لترات.','Dividing before turning cubic meters into liters.'],
+  g:['الزمن = الحجم ÷ المعدل، بالوحدة نفسها.','Time = volume ÷ rate, in the same unit.']}]},
+g14:{short:['أطوال تكبر: ماذا يحدث للمساحة والحجم؟','Lengths grow: what happens to area and volume?'], list:[
+ {base:1,n:['تكبير الحجم','How volume grows'],h:['إذا ضُربت الأطوال في {k}، يُضرب الحجم في {k^3}.','If the lengths are multiplied by {k}, the volume is multiplied by {k^3}.'],g:['الطول × {k} يعني الحجم × {k^3}.','Length × {k} means volume × {k^3}.']},
+ {n:['تكبير المساحة','How area grows'], q:['إذا ضوعف نصف قطر دائرة، فكم مرة تكبر مساحتها؟','If the radius of a circle is doubled, how many times bigger does its area become?'], c:['4','2','8','16'],
+  h:['المساحة طول في طول، فتكبر بمربع التكبير.','An area is one length times another, so it grows by the square of the scale.'],
+  d:[['نصف قطر {3}: المساحة {9π}','Radius {3}: area {9π}'],['نصف قطر {6}: المساحة {36π}','Radius {6}: area {36π}'],'{36 ÷ 9 = 4 = 2^2}'],
+  y:['{2 × 2 = 4}',['هذا تكبير المحيط، لا المساحة.','That is how the circumference grows, not the area.'],['هذا تكبير الحجم.','That is how a volume grows.'],['ربّعت مرتين.','You squared twice.']],
+  k:{q:['محيط دائرة {3} أمثال محيط دائرة أخرى. كم مرة تكبر مساحتها عنها؟','The circumference of one circle is {3} times that of another. How many times bigger is its area?'], c:['9','3','6','27'], s:'{3^2 = 9}'},
+  x:['الظن أن المساحة تتضاعف مرتين فقط مثل الطول.','Thinking the area only doubles, as the length does.'],
+  g:['الطول × {k} يعني المساحة × {k^2}.','Length × {k} means area × {k^2}.']}]},
+g22:[
+ {base:1,n:['المكعب','The cube']},
+ {n:['جانب الأسطوانة','The side of a cylinder'], q:['أنبوب محيط قاعدته {10} سم وطوله {40} سم. ما مساحة الورق اللازم لتغليف جانبه؟','A tube has a base circumference of {10} cm and a length of {40} cm. What area of paper covers its side?'], f:FP_G22T, c:['400','50','800','4000'],
+  h:['افرد الجانب فيصبح مستطيلًا، بُعداه محيط القاعدة والارتفاع.','Unroll the side and it becomes a rectangle: the base circumference by the height.'],
+  d:['{10 × 40 = 400}'],
+  y:['{10 × 40 = 400}',['جمعت البُعدين، والمساحة ضرب.','You added the two lengths; an area is a product.'],['ضاعفت الناتج، والجانب مستطيل واحد.','You doubled it, but the side is a single rectangle.'],['في الناتج صفر زائد.','There is one zero too many.']],
+  k:{q:['أسطوانة نصف قطر قاعدتها {5} سم وارتفاعها {7} سم. ما مساحة جانبها؟','A cylinder has a base radius of {5} cm and a height of {7} cm. What is the area of its side?'], c:['70π','35π','175π','140π'], s:['محيط القاعدة {10π}، و{10π × 7 = 70π}.','The base circumference is {10π}, and {10π × 7 = 70π}.']},
+  x:['إضافة القاعدتين والسؤال عن الجانب فقط.','Adding the two bases when the question asks only for the side.'],
+  g:['جانب الأسطوانة: محيط القاعدة × الارتفاع.','Side of a cylinder: base circumference × height.']},
+ {n:['الصندوق','The box'], q:['صندوق أبعاده {2} سم و{3} سم و{4} سم. ما مساحة سطحه؟','A box measures {2} cm by {3} cm by {4} cm. What is its surface area?'], f:FP_G22B, c:['52','26','24','36'],
+  h:['للصندوق ثلاثة أوجه مختلفة، وكل وجه يقابله وجه مثله. احسب الثلاثة، ثم اضرب في {2}.','A box has three different faces, each with a matching one opposite. Find the three, then double.'],
+  d:[['الأوجه الثلاثة: {6 + 8 + 12 = 26}','The three faces: {6 + 8 + 12 = 26}'],'{26 × 2 = 52}'],
+  y:['{2 × (6 + 8 + 12) = 52}',['هذه ثلاثة أوجه فقط.','That is only three faces.'],['هذا الحجم.','That is the volume.'],['هذا مجموع أطوال الأحرف.','That is the total length of the edges.']],
+  k:{q:['صندوق أبعاده {x} و{x} و{y}، ومساحة سطحه {14x^2}. ما قيمة {y}؟','A box measures {x} by {x} by {y}, and its surface area is {14x^2}. What is {y}?'], c:['3x','x','4x','12x'], s:['{2x^2 + 4xy = 14x^2}، إذن {4xy = 12x^2} و{y = 3x}.','{2x^2 + 4xy = 14x^2}, so {4xy = 12x^2} and {y = 3x}.']},
+  x:['حساب ثلاثة أوجه ونسيان الثلاثة المقابلة.','Finding three faces and forgetting the three opposite.'],
+  g:['الصندوق: مجموع ثلاثة أوجه مختلفة × {2}.','Box: the sum of three different faces × {2}.']}],
+g23:{short:['ضلع مجهول في مثلثين متشابهين.','A missing side in two similar triangles.'], vary:['قطعة تصل منتصفي ضلعين في مثلث طولها نصف الضلع الثالث. وتكبير صورة يحافظ على النسبة بين بُعديها.','A segment joining the midpoints of two sides of a triangle is half the third side. Enlarging a photo keeps the ratio of its two sides.'], list:[
+ {base:1,n:['مثلث صغير داخل كبير','A small triangle inside a big one']},
+ {n:['مثلثان يلتقيان في نقطة','Two triangles meeting at a point'], q:['مثلثان بين متوازيين يلتقيان في نقطة. قاعدتاهما {8} و{12}، والضلعان المتناظران {x + 1} و{2x − 3}. ما قيمة {x}؟','Two triangles between parallel lines meet at a point. Their bases are {8} and {12}, and two matching sides are {x + 1} and {2x − 3}. What is the value of {x}?'], f:FP_G23, c:['9','10','15','4'],
+  h:['المستقيمان متوازيان، فالمثلثان متشابهان. ساوِ بين النسبتين، ثم اضرب ضربًا تبادليًا.','The lines are parallel, so the triangles are similar. Set the two ratios equal, then cross-multiply.'],
+  d:['{[x + 1|2x − 3] = [8|12] = [2|3]}','{3x + 3 = 4x − 6}','{x = 9}'],
+  y:['{[10|15] = [2|3]}',['هذه قيمة {x + 1}.','That is {x + 1}.'],['هذه قيمة {2x − 3}.','That is {2x − 3}.'],['ساويت بين الضلعين، والمثلثان متشابهان لا متطابقان.','You set the sides equal, but the triangles are similar, not identical.']],
+  k:{q:['مثلثان بين متوازيين يلتقيان في نقطة، قاعدتاهما {6} و{9}. ضلع في المثلث الصغير طوله {4}. ما طول نظيره في الكبير؟','Two triangles between parallel lines meet at a point. Their bases are {6} and {9}. A side of the small one is {4}. How long is the matching side of the big one?'], c:['6','7','12','5'], s:['النسبة {6 : 9 = 2 : 3}، فالضلع {4 ÷ 2 × 3 = 6}.','The ratio is {6 : 9 = 2 : 3}, so the side is {4 ÷ 2 × 3 = 6}.']},
+  x:['مقارنة ضلع بضلع لا يناظره. النظير على الخط نفسه، في الجهة الأخرى من نقطة الالتقاء.','Comparing sides that do not match. The match is on the same line, across the meeting point.'],
+  g:['متوازيان ونقطة التقاء = مثلثان متشابهان.','Parallel lines and a meeting point = similar triangles.']}]},
+g24:[
+ {base:1,n:['نقطة من شكل','A point of a shape']},
+ {n:['مساحة من النقاط','An area from points'], q:['ما مساحة المثلث الذي رؤوسه {(1, 1)} و{(5, 1)} و{(5, 4)}؟','What is the area of the triangle with corners {(1, 1)}, {(5, 1)} and {(5, 4)}?'], f:FP_G24T, c:['6','12','10','3.5'],
+  h:['إذا اتفقت نقطتان في عدد، فطول الضلع بينهما هو الفرق بين العددين الآخرين.','If two points share one number, the side between them is the difference between the other two numbers.'],
+  d:[['القاعدة: {5 − 1 = 4}','Base: {5 − 1 = 4}'],['الارتفاع: {4 − 1 = 3}','Height: {4 − 1 = 3}'],'{4 × 3 ÷ 2 = 6}'],
+  y:['{4 × 3 ÷ 2 = 6}',['نسيت القسمة على {2}.','You forgot to divide by {2}.'],['استخدمت {5} و{4} نفسيهما بدل الفرق.','You used {5} and {4} themselves instead of the differences.'],['جمعت القاعدة والارتفاع بدل ضربهما.','You added the base and the height instead of multiplying.']],
+  k:{q:['ما مساحة المستطيل الذي رؤوسه {(2, 1)} و{(7, 1)} و{(7, 4)} و{(2, 4)}؟','What is the area of the rectangle with corners {(2, 1)}, {(7, 1)}, {(7, 4)} and {(2, 4)}?'], c:['15','28','16','8'], s:['{7 − 2 = 5} و{4 − 1 = 3}، و{5 × 3 = 15}.','{7 − 2 = 5} and {4 − 1 = 3}, and {5 × 3 = 15}.']},
+  x:['استخدام الإحداثي نفسه طولًا بدل الفرق.','Using a coordinate as a length instead of the difference.'],
+  g:['الطول = الفرق بين الإحداثيين.','Length = the difference between the coordinates.']}],
+d1:{vary:['اتجاه البيانات: يزيد أو ينقص أو يتذبذب. أو قراءة نقطة والمقارنة بين خطين في رسم بياني.','The trend in the data: rising, falling, or up and down. Or reading a point and comparing two lines on a graph.'], list:[
+ {base:1,n:['جدول','A table']},
+ {n:['قطاع دائري','A pie chart'], q:['يوضح الرسم حضور {200} طالب: {40%} حضروا مبكرين، و{25%} متأخرين، والباقي غائبون. كم عدد الغائبين؟','The chart shows {200} students: {40%} came early, {25%} came late and the rest were absent. How many were absent?'], f:FP_D1, c:['70','35','130','80'],
+  h:['الدائرة كلها {100%}. اطرح المعلوم لتعرف الجزء الناقص، ثم خذ نسبته من العدد كله.','The whole circle is {100%}. Subtract what you know to find the missing part, then take that percentage of the total.'],
+  d:['{100% − 40% − 25% = 35%}','{200 × 35% = 70}'],
+  y:[['{35%} من {200}.','{35%} of {200}.'],['هذه النسبة المئوية، لا عدد الطلاب.','That is the percentage, not the number of students.'],['هذا عدد الحاضرين.','That is the number who came.'],['هذا عدد المبكرين.','That is the number who came early.']],
+  k:{q:['جزء من رسم دائري زاويته {45°}. ما نسبته المئوية؟','A slice of a pie chart has an angle of {45°}. What percentage is it?'], c:['12.5%','45%','25%','8%'], s:'{45 ÷ 360 = [1|8] = 12.5%}'},
+  x:['التوقف عند النسبة {35%} والسؤال عن عدد.','Stopping at {35%} when the question asks for a number.'],
+  g:['الدائرة {100%} أو {360°}، فكل {1%} يقابل {3.6°}.','The circle is {100%} or {360°}, so each {1%} is {3.6°}.']}]}
+};
+Object.keys(PARTS).forEach((id,li)=>{
+  const p=PAT[id], D=PARTS[id];
+  p.vary=D.vary===true?p.vary:D.vary?TXT(D.vary):'';
+  if(D.short) p.short=TXT(D.short); if(D.spot) p.card.spot=TXT(D.spot); if(D.name) p.name=TXT(D.name);
+  p.parts=(D.list||D).map((o,j)=>{
+    const name=TXT(o.n);
+    if(o.base) return {name, kind:'math', tryQ:p.tryQ, fb:p.fb, rule:o.h?TXT(o.h):p.rule, demo:p.demo, demoNote:p.demoNote, chk:p.chk, trap:o.x?TXT(o.x):p.card.traps, gold:o.g?TXT(o.g):p.card.gold};
+    const r=(li+2*j+1)%4;
+    return {name, kind:'math', tryQ:shortQ(o,r), fb:o.a?o.y.map(TXT):rot(o.y.map(TXT),r), rule:TXT(o.h), demo:shortDemo(o.d),
+      demoNote:o.t?TXT(o.t):'', chk:Object.assign(shortQ(o.k,(li+j+2)%4),{sol:TXT(o.k.s)}), trap:TXT(o.x), gold:TXT(o.g)};
+  });
+  p.card.gold=p.parts.map(x=>x.gold).join('<br>');
+});
 /* math areas: each area holds patterns that never repeat a solving idea */
 const AREAS=[
-  {id:'num',  name:tr('الأعداد والعمليات','Numbers and operations'), n:11},
-  {id:'root', name:tr('الجذور والأسس','Roots and powers'), n:7},
-  {id:'alg',  name:tr('الجبر','Algebra'), n:6},
+  {id:'num',  name:tr('الأعداد والعمليات','Numbers and operations'), n:13},
+  {id:'root', name:tr('الجذور والأسس','Roots and powers'), n:8},
+  {id:'alg',  name:tr('الجبر','Algebra'), n:7},
   {id:'ratio',name:tr('النسبة والتناسب والنسب المئوية','Ratio and percentages'), n:8},
   {id:'speed',name:tr('السرعة والمسافة والزمن','Speed, distance and time'), n:3},
   {id:'stat', name:tr('الإحصاء والاحتمالات','Statistics and probability'), n:4},
   {id:'cmpx', name:tr('المقارنات بالحروف','Comparisons with letters'), n:2},
-  {id:'geo',  name:tr('الهندسة','Geometry'), n:23},
+  {id:'geo',  name:tr('الهندسة','Geometry'), n:24},
   {id:'data', name:tr('تحليل البيانات','Data analysis'), n:1}
 ];
 const inArea=id=>PATTERNS.filter(p=>p.area===id);
@@ -2556,7 +3419,7 @@ function glue(html){
   tpl.innerHTML=html;
   tpl.content.querySelectorAll('.m').forEach(e=>{
     const a=e.nextSibling, b=e.previousSibling;
-    const after=a&&a.nodeType===3&&/^[.،؛:؟!»)]+/.exec(a.data), before=b&&b.nodeType===3&&/[(«]+$/.exec(b.data);
+    const after=a&&a.nodeType===3&&/^[.،؛:؟!»)]+/.exec(a.data), pre=b&&b.nodeType===3&&/(?:^|\s)([(«]*[وفبلك])$/.exec(b.data), before=pre?[pre[1]]:b&&b.nodeType===3&&/[(«]+$/.exec(b.data);
     if(!after&&!before) return;
     const w=document.createElement('span'); w.className='nw'; e.replaceWith(w);
     if(before){ b.data=b.data.slice(0,-before[0].length); w.append(before[0]); }
@@ -2564,7 +3427,7 @@ function glue(html){
     if(after){ a.data=a.data.slice(after[0].length); w.append(after[0]); }
   });
   /* a number and its unit stay on one line */
-  tpl.content.querySelectorAll('.m').forEach(e=>{ const a=e.nextSibling;
+  tpl.content.querySelectorAll('.m').forEach(e=>{ if(!e.nextSibling&&e.parentNode.className==='nw') e=e.parentNode; const a=e.nextSibling;
     const u=a&&a.nodeType===3&&/^ (?:سم|م|كم|لترًا|لتر|ريالًا|ريالات|ريال|دقيقة|دقائق|ساعة|ساعات|سنة|سنوات|أيام|يومًا|شخصًا|طلاب|عمال)(?![\u0621-\u064A])|^ (?:cm|km|km\/h|m\/s|ml|g|liters?|riyals?|minutes?|hours?|years?|days?|people|students|workers|sides|cubes?|parts?|outcomes?)\b/.exec(a.data);
     if(!u) return;
     const w=document.createElement('span'); w.className='nw'; e.replaceWith(w); a.data=a.data.slice(u[0].length); w.append(e,'\u00a0'+u[0].slice(1)); });
@@ -2663,9 +3526,10 @@ const chPats=c=>c.id==='verb'?PATTERNS.filter(p=>p.sec==='لفظي'):inArea(c.id
 const chOf=p=>CHAPTERS.find(c=>c.id===(p.area||'verb'));
 const trackOf=p=>p.area?'math':'verb';
 const nextIn=track=>PATTERNS.find(p=>trackOf(p)===track&&!S.learned[p.id]);
-const started=p=>!S.learned[p.id]&&S.resume[p.id]&&S.resume[p.id].k>0;
+const resOf=p=>{ const r=S.resume[p.id]; return r&&r.k<stepsOf(p).length&&(p.parts?r.n===stepsOf(p).length:!r.n||r.n===stepsOf(p).length)?r:null; };
+const started=p=>{ const r=!S.learned[p.id]&&resOf(p); return !!r&&r.k>0; };
 function openPattern(pid){
-  const r=!S.learned[pid]&&S.resume[pid];
+  const r=!S.learned[pid]&&resOf(PAT[pid]);
   go({name:'lesson',pid,k:r?r.k:0,rev:r?!!r.rev:false,t0:Date.now(),dir:'fwd'});
 }
 
@@ -2682,7 +3546,7 @@ function path(){
       <div class="nodes">${ps.map((p,i)=>{
         const x=ZZ[(k++)%ZZ.length], done=S.learned[p.id], cur=nx&&p.id===nx.id;
         const node=`<button class="node ${done?'done':cur?'cur':'todo'} ${p.id===sel?'sel':''}" style="transform:translateX(${x}px)" data-node="${p.id}" aria-label="${esc(plain(p.name))}">${done?CHECK:num(i+1)}</button>`;
-        const bub=p.id!==sel?'':`<div class="bub" style="--ax:${x}px"${EN&&p.kind==='verb'?' dir="rtl" lang="ar"':''}><b>${fx(p,p.name)}</b><div class="s">${fx(p,p.short)}</div>
+        const bub=p.id!==sel?'':`<div class="bub" style="--ax:${x}px"${EN&&p.kind==='verb'?' dir="rtl" lang="ar"':''}><b>${fx(p,p.name)}</b><div class="s">${fx(p,p.short)}${p.parts?` <span class="nw">(${partsLabel(p)})</span>`:''}</div>${hasNew(p)?`<div class="s new">${tr('أُضيفت أجزاء جديدة إلى هذا الدرس','New parts were added to this lesson')}</div>`:''}
           <button class="btn ${done?'again':''}" data-open="${p.id}">${done?tr('أعد الدرس','Redo lesson'):started(p)?tr('تابع','Continue'):tr('ابدأ','Start')}</button></div>`;
         return node+bub;}).join('')}</div>`;
   }).join('');
@@ -2698,7 +3562,19 @@ function path(){
 }
 
 /* ---------- a lesson: one idea per screen ---------- */
-const stepsOf=p=>['intro','q','method','apply','trap',...(p.vary?['vary']:[]),'rule','check'];
+/* A lesson with several ways of solving is split into parts. Each part has its own question, method and check;
+   the traps and the rules come once, at the end. partAt() gives the part a step belongs to. */
+const stepsOf=p=>p.parts
+  ?[{s:'intro'},...p.parts.flatMap((_,i)=>[{s:'q',i},{s:'how',i},{s:'check',i}]),{s:'trap'},...(p.vary?[{s:'vary'}]:[]),{s:'rule'}]
+  :['intro','q','method','apply','trap',...(p.vary?['vary']:[]),'rule','check'].map(s=>({s,i:0}));
+const partAt=(p,i)=>p.parts?p.parts[i||0]:p;
+const ORD=[tr('الأول','1'),tr('الثاني','2'),tr('الثالث','3')], CNT={2:tr('جزأين','2'),3:tr('ثلاثة أجزاء','3')};
+const partsLabel=p=>p.parts?(ENV()?`${p.parts.length} parts`:p.parts.length===2?'جزآن':`${num(p.parts.length)} أجزاء`):'';
+const partChip=(p,i)=>p.parts?`<span class="chip">${ENV()?`Part ${i+1} of ${p.parts.length}`:`الجزء ${ORD[i]} من ${CNT[p.parts.length]}`} · ${fx(p,p.parts[i].name)}</span>`:`<span class="chip">${chOf(p).name}</span>`;
+const partList=(p,key)=>`<div class="pls">${p.parts.map(x=>`<div class="pl"><b>${fx(p,x.name)}</b><span>${fx(p,x[key])}</span></div>`).join('')}</div>`;
+/* a lesson that gained parts after it was finished says so on the path */
+const lvl=p=>p.parts?p.parts.length:1;
+const hasNew=p=>!!S.learned[p.id]&&!!p.parts&&(S.learned[p.id]===true?1:S.learned[p.id])<lvl(p);
 function answerBox(p){
   const q=p.tryQ, why=p.fb?p.fb.map((t,i)=>i===q.ans?'':`<div class="why"><b>${Lx()[i]}</b> <span class="wv">${fx(p,q.choices[i])}</span> ${fx(p,t)}</div>`).join(''):'';
   return `<div class="fb ok"><b>${tr('الإجابة','Answer')}: ${Lx()[q.ans]}</b>${p.fb?fx(p,p.fb[q.ans].replace(/^(صحيح|Correct): /,'')):''}
@@ -2706,43 +3582,52 @@ function answerBox(p){
 }
 function fitStep(){
   const st=app.querySelector('.step'), inn=st&&st.querySelector('.stin'); if(!inn) return;
-  app.classList.remove('f1','f2'); inn.style.zoom='';
+  app.classList.remove('f1','f2','f3','f4'); inn.style.zoom='';
   const over=()=>inn.getBoundingClientRect().height>st.clientHeight+1;
   if(!over()) return; app.classList.add('f1');
   if(!over()) return; app.classList.add('f2');
-  let lo=.5, hi=1;
-  for(let i=0;i<8;i++){ const z=(lo+hi)/2; inn.style.zoom=z; if(over()) hi=z; else lo=z; }
-  inn.style.zoom=Math.floor(lo*1000)/1000;
+  if(!over()) return;
+  const shrink=()=>{ let lo=.5, hi=1;
+    for(let i=0;i<8;i++){ const z=(lo+hi)/2; inn.style.zoom=z; if(over()) hi=z; else lo=z; }
+    inn.style.zoom=Math.floor(lo*1000)/1000; return lo; };
+  /* a very small screen: keep only the right choice on the answer screen instead of shrinking the text further */
+  let z=shrink();
+  if(z<.9&&inn.querySelector('.q.small .fig')){ app.classList.add('f4'); inn.style.zoom=''; if(!over()) return; z=shrink(); }
+  if(z<.86&&inn.querySelector('.opt.dim')){ app.classList.add('f3'); inn.style.zoom=''; if(over()) shrink(); }
 }
 addEventListener('resize',()=>{ if(view.name==='lesson') fitStep(); });
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(view.name==='lesson') fitStep(); });
 function lesson(){
-  const p=PAT[view.pid], st=stepsOf(p), s=st[view.k], q=p.tryQ;
-  S.resume[p.id]={k:view.k,rev:view.rev}; save();
+  const p=PAT[view.pid], st=stepsOf(p), {s,i=0}=st[view.k], pt=partAt(p,i), q=pt.tryQ, last=view.k===st.length-1;
+  /* a solved check counts as done: coming back later opens the next part */
+  S.resume[p.id]=s==='check'&&view.ok&&!last?{k:view.k+1,rev:false,n:st.length}:{k:view.k,rev:view.rev,n:st.length}; save();
   const tag=(t,c='')=>`<span class="vtag ${c}">${t}</span>`;
   let h='', label=tr('متابعة','Continue');
-  if(s==='intro') h=`${tag(tr('النمط','Pattern'))}<div class="vtitle">${fx(p,p.name)}</div><div style="color:var(--muted)">${chOf(p).name}</div>${tag(tr('كيف تعرفه','How to spot it'))}<div class="vline">${fx(p,p.card.spot)}</div>`;
-  if(s==='q'){ h=`<span class="chip">${chOf(p).name}</span><h2>${tr('فكّر في السؤال','Think it through')}</h2>
-      ${view.rev?'':`<p class="hint">${tr('خذ وقتك وخمّن الإجابة في ذهنك، ثم اعرضها متى شئت.','Take your time and pick an answer in your head, then show it when you are ready.')}</p>`}${qView(p,q,!!view.why,view.rev)}${view.rev&&view.why?`<div class="list"><div class="opt ok"><span class="n">${Lx()[q.ans]}</span><span>${fx(p,q.choices[q.ans])}</span></div></div>`:choicesHTML(p,q)}<div id="fb">${view.rev?answerBox(p):''}</div>`;
+  if(s==='intro') h=`${tag(tr('النمط','Pattern'))}<div class="vtitle">${fx(p,p.name)}</div><div style="color:var(--muted)">${chOf(p).name}</div>${tag(tr('كيف تعرفه','How to spot it'))}<div class="vline">${fx(p,p.card.spot)}</div>`
+    +(p.parts?`${tag(tr('أجزاء الدرس','In this lesson'))}<div class="plist">${p.parts.map((x,j)=>`<${S.learned[p.id]?'button':'div'} class="pi" data-part="${j}"><i>${num(j+1)}</i><span>${fx(p,x.name)}</span></${S.learned[p.id]?'button':'div'}>`).join('')}</div>`:'');
+  if(s==='q'){ h=`${partChip(p,i)}<h2>${tr('فكّر في السؤال','Think it through')}</h2>
+      ${view.rev?'':`<p class="hint">${tr('خذ وقتك وخمّن الإجابة في ذهنك، ثم اعرضها متى شئت.','Take your time and pick an answer in your head, then show it when you are ready.')}</p>`}${qView(p,q,!!view.why,view.rev)}${view.rev&&view.why?`<div class="list"><div class="opt ok"><span class="n">${Lx()[q.ans]}</span><span>${fx(p,q.choices[q.ans])}</span></div></div>`:choicesHTML(p,q)}<div id="fb">${view.rev?answerBox(pt):''}</div>`;
     if(!view.rev) label=tr('اعرض الإجابة','Show the answer'); }
+  if(s==='how')    h=qRef(pt,true)+tag(tr('الطريقة','Method'))+`<div class="vline">${fx(p,pt.rule)}</div><div class="vdemo how">${fx(p,pt.demo())}</div>${pt.demoNote?`<div class="soft">${fx(p,pt.demoNote)}</div>`:''}`;
   if(s==='method') h=qRef(p,false)+tag(tr('الطريقة','Method'))+`<div class="vline">${fx(p,p.rule)}</div>`;
   if(s==='apply')  h=qRef(p,true)+tag(tr('التطبيق على سؤالك','Applied to your question'))+`<div class="vdemo">${fx(p,p.demo())}</div><div class="soft">${fx(p,p.demoNote)}</div>`;
-  if(s==='trap')   h=qRef(p,false)+tag(tr('الفخ','The trap'),'trap')+`<div class="vline">${fx(p,p.card.traps)}</div>`;
-  if(s==='vary')   h=qRef(p,false)+tag(tr('كيف يأتي بشكل مختلف','How else it appears'))+`<div class="vline">${fx(p,p.vary)}</div>`;
-  if(s==='rule')   h=tag(tr('القاعدة','The rule'),'gold')+`<div class="vgold">${fx(p,p.card.gold)}</div>`;
-  if(s==='check'){ const c=p.chk, ok=view.ok;
-    h=`${tag(tr('تحقق من فهمك','Check yourself'))}<h2>${tr('النمط نفسه بأرقام جديدة','Same pattern, new numbers')}</h2>
+  if(s==='trap')   h=p.parts?tag(tr('الفخ في كل جزء','The trap in each part'),'trap')+partList(p,'trap'):qRef(p,false)+tag(tr('الفخ','The trap'),'trap')+`<div class="vline">${fx(p,p.card.traps)}</div>`;
+  if(s==='vary')   h=(p.parts?'':qRef(p,false))+tag(tr('كيف يأتي بشكل مختلف','How else it appears'))+`<div class="vline">${fx(p,p.vary)}</div>`;
+  if(s==='rule')   h=p.parts?tag(tr('القواعد','The rules'),'gold')+partList(p,'gold').replace('class="pls"','class="pls gold"'):tag(tr('القاعدة','The rule'),'gold')+`<div class="vgold">${fx(p,p.card.gold)}</div>`;
+  if(s==='check'){ const c=pt.chk, ok=view.ok, more=p.parts&&i<p.parts.length-1;
+    h=`${p.parts?partChip(p,i):tag(tr('تحقق من فهمك','Check yourself'))}<h2>${p.parts?tr('تحقق من فهمك','Check yourself'):tr('النمط نفسه بأرقام جديدة','Same pattern, new numbers')}</h2>
       <p class="hint">${tr('طبّق ما تعلمته، ثم اضغط على إجابتك.','Use what you just learned, then tap your answer.')}</p>${qView(p,c,false,ok)}
-      <div class="list ${shortCh(c.choices)&&!ok?'grid2':''}">${c.choices.map((x,i)=>ok&&i!==c.ans?'':`<button class="opt ${ok?'ok':''}" data-k="${i}" ${ok?'disabled':''}><span class="n">${Lx()[i]}</span><span>${fx(p,x)}</span></button>`).join('')}</div>
-      <div id="ck">${ok?`<div class="fb ok"><b>${tr('أحسنت','Well done')}</b>${fx(p,c.sol)}</div>`:''}</div>`;
-    label=tr('إنهاء الدرس','Finish lesson'); }
+      <div class="list ${shortCh(c.choices)&&!ok?'grid2':''}">${c.choices.map((x,j)=>ok&&j!==c.ans?'':`<button class="opt ${ok?'ok':''}" data-k="${j}" ${ok?'disabled':''}><span class="n">${Lx()[j]}</span><span>${fx(p,x)}</span></button>`).join('')}</div>
+      <div id="ck">${ok?`<div class="fb ok"><b>${tr('أحسنت','Well done')}</b>${fx(p,c.sol)}</div>${more?`<div class="soft">${tr('يمكنك التوقف هنا، وسيُحفظ مكانك.','You can stop here. Your place is saved.')}</div>`:''}`:''}</div>`;
+    if(more) label=tr('الجزء التالي','Next part'); }
+  if(last) label=tr('إنهاء الدرس','Finish lesson');
   app.innerHTML=`<div class="ltop"><button class="x" id="x" aria-label="${tr('خروج','Exit')}">✕</button><div class="prog"><i style="width:${(view.k+1)/st.length*100}%"></i></div></div>
     <div class="step ${view.dir?'go-'+view.dir:''}"><div class="stin">${h}</div></div>
     ${s!=='intro'&&(s!=='q'||view.rev)?`<button class="askb" id="askb">${SVGI('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 16.5h.01"/>')}${tr('لم أفهم المسألة بعد','I still don\'t understand the problem')}</button>`:''}
     <div class="foot">${view.k>0?`<button class="back" id="back" aria-label="${tr('الخطوة السابقة','Previous step')}">${tr('→','←')}</button>`:''}<button class="btn" id="next" ${s==='check'&&!view.ok?'disabled':''}>${label}</button></div>`;
   view.dir='';
   if(s==='check'&&!view.ok) app.querySelectorAll('[data-k]').forEach(o=>o.onclick=()=>{
-    if(+o.dataset.k===p.chk.ans){ view.ok=true; snd('right'); render(); return; }
+    if(+o.dataset.k===pt.chk.ans){ view.ok=true; snd('right'); render(); return; }
     snd('again'); o.classList.remove('nudge'); void o.offsetWidth; o.classList.add('nudge');
   });
   if(s==='q'&&view.rev&&!view.why){
@@ -2750,16 +3635,17 @@ function lesson(){
     const wb=document.getElementById('whyb'); if(wb) wb.onclick=()=>{ view.why=true; render(); };
   }
   fitStep();
-  const ab=document.getElementById('askb'); if(ab) ab.onclick=()=>{ if(ME) openTutor(p,s); else needAccount('tutor',Object.assign({},view,{tutor:true})); };
+  app.querySelectorAll('button[data-part]').forEach(b=>b.onclick=()=>{ view.k=1+3*b.dataset.part; view.rev=false; view.ok=false; view.why=false; view.dir='fwd'; render(); scrollTo(0,0); });
+  const ab=document.getElementById('askb'); if(ab) ab.onclick=()=>{ if(ME) openTutor(p,s,i); else needAccount('tutor',Object.assign({},view,{tutor:true})); };
   document.getElementById('x').onclick=()=>go({name:'path',sel:p.id});
-  const bk=document.getElementById('back'); if(bk) bk.onclick=()=>{ view.k--; view.ok=false; view.why=false; view.dir='back'; render(); scrollTo(0,0); };
+  const bk=document.getElementById('back'); if(bk) bk.onclick=()=>{ view.k--; const b=st[view.k].s; view.rev=b==='q'; view.ok=b==='check'; view.why=false; view.dir='back'; render(); scrollTo(0,0); };
   document.getElementById('next').onclick=()=>{
     if(s==='q'&&!view.rev){ view.rev=true; render(); snd('right'); return; }
-    if(view.k===st.length-1){
-      S.learned[p.id]=true; delete S.resume[p.id]; logLesson(); snd('done');
+    if(last){
+      S.learned[p.id]=p.parts?lvl(p):true; delete S.resume[p.id]; logLesson(); snd('done');
       go({name:'done',pid:p.id,mins:Math.max(1,Math.round((Date.now()-view.t0)/60000)),hit:doneToday()===S.goal}); return;
     }
-    view.k++; view.ok=false; view.why=false; view.dir='fwd'; render(); scrollTo(0,0);
+    view.k++; view.rev=false; view.ok=false; view.why=false; view.dir='fwd'; render(); scrollTo(0,0);
   };
 }
 
@@ -2818,7 +3704,7 @@ function done(){
   app.innerHTML=`<div class="badge"><i>${CHECK.replace('stroke="currentColor"','stroke="#fff"').replace(/width="26" height="26"/,'width="34" height="34"')}</i></div>
     <div class="center"><h2 style="font-size:25px;margin:0">${tr('اكتمل الدرس','Lesson complete')}</h2><div style="color:var(--muted)">${fx(p,p.name)}</div></div>
     ${view.hit?`<span class="goalhit">${tr('حققت هدف اليوم','Daily goal reached')}</span>`:''}
-    <div class="vgold" style="margin-top:20px;font-size:18px;padding:14px 16px"><small style="display:block;color:var(--gold);font-size:13px">${tr('القاعدة','The rule')}</small>${fx(p,p.card.gold)}</div>
+    <div class="vgold" style="margin-top:20px;font-size:18px;padding:14px 16px"><small style="display:block;color:var(--gold);font-size:13px">${p.parts?tr('القواعد','The rules'):tr('القاعدة','The rule')}</small>${fx(p,p.card.gold)}</div>
     <div class="stats"><div class="stat"><b>${dayLabel(streak())}</b><span>${tr('متتالية','streak')}</span></div>
       <div class="stat"><b>${num(Math.min(doneToday(),S.goal))}${tr(' من ',' of ')}${num(S.goal)}</b><span>${tr('هدف اليوم','daily goal')}</span></div>
       <div class="stat"><b>${num(view.mins)} ${tr('د','min')}</b><span>${tr('مدة الدرس','lesson time')}</span></div></div>
@@ -2894,12 +3780,17 @@ function me(){
 /* ---------- lesson tutor: "I still don't understand the problem" ---------- */
 const TUTS={};   // one conversation per lesson while the app is open
 const TUT_MAX=29;
-function txt(h){ const d=document.createElement('div'); d.innerHTML=String(h==null?'':h); d.querySelectorAll('svg').forEach(x=>x.remove()); return d.textContent.replace(/\s+/g,' ').trim(); }
-function tutorCtx(p,step){
+function txt(h){ const d=document.createElement('div'); d.innerHTML=String(h==null?'':h); d.querySelectorAll('svg').forEach(x=>x.remove());
+  [...d.querySelectorAll('.fr,sup')].reverse().forEach(x=>{ const [a,b]=x.children; if(x.tagName==='SUP') x.replaceWith('^('+x.textContent+')'); else if(a&&b) x.replaceWith('('+a.textContent+')/('+b.textContent+')'); });
+  d.querySelectorAll('br,tr').forEach(x=>x.after(' ; ')); d.querySelectorAll('td,th').forEach(x=>x.append(' ')); return d.textContent.replace(/\s+/g,' ').trim(); }
+function tutorCtx(p,step,i){
+  if(p.parts&&i===undefined) return p.parts.map((_,j)=>tutorCtx(p,step,j)).join('\n\n').slice(0,7900);
+  const one=p.parts&&['q','how','check'].includes(step), whole=p, pt=partAt(p,i);
+  if(p.parts) p=Object.assign({},p,pt,{name:p.name,card:{spot:one?p.card.spot:'',traps:pt.trap,gold:pt.gold},vary:''});
   const q=p.tryQ, L=['A','B','C','D'], out=[];
   const add=(k,v)=>{ v=txt(v); if(v) out.push(k+': '+v); };
   add('Section', (p.kind==='verb'?'Verbal (Arabic)':'Math')+' / '+txt(chOf(p).name));
-  add('Pattern', p.name);
+  add('Pattern', p.name); if(whole.parts) add('Part '+((i||0)+1)+' of '+whole.parts.length, pt.name);
   if(p.card) add('How to spot this pattern', p.card.spot);
   add('Reading passage', q.passage);
   add('Question stem', q.stem); add('Question', q.text); add('Word pair', q.pair);
@@ -2913,6 +3804,7 @@ function tutorCtx(p,step){
   add('Note on the solution', p.demoNote);
   if(p.card){ add('Common trap', p.card.traps); add('Rule to remember', p.card.gold); }
   add('Other ways it appears', p.vary);
+  if(step==='check'&&whole.parts){ const c=p.chk; out.push('Practice question the student is answering now: '+txt((c.stem||'')+' '+(c.text||''))+(c.a?' Quantity 1: '+txt(c.a)+'. Quantity 2: '+txt(c.b)+'.':'')+' Choices: '+c.choices.map((x,j)=>L[j]+') '+txt(x)).join(' | ')+' Correct: '+L[c.ans]+'. Guide the student to it; do not give this answer straight away.'); }
   out.push('(Answer letters in the app are shown as '+Lx().join(' ')+'.) The student pressed the button on this lesson step: '+step+'.');
   return out.join('\n');
 }
@@ -2921,9 +3813,10 @@ function tutorText(t){
   if(AD()) h=h.replace(/(\d)\.(\d)/g,'$1٫$2').replace(/[0-9]/g,d=>AR[d]).replace(/%/g,'٪');
   return `<p>${h}</p>`;
 }
-function openTutor(p,step){
-  const T=TUTS[p.id]||(TUTS[p.id]={msgs:[]});
-  const lang=ENV()?'en':'ar', context=tutorCtx(p,step);
+function openTutor(p,step,i){
+  const part=p.parts&&['q','how','check'].includes(step)?i:undefined, key=p.parts?p.id+'.'+(part===undefined?'all':part):p.id;
+  const T=TUTS[key]||(TUTS[key]={msgs:[]});   // each part keeps its own conversation
+  const lang=ENV()?'en':'ar', context=tutorCtx(p,step,part);
   closeTutor();
   const back=document.createElement('div'); back.className='tback'; back.id='tback';
   const el=document.createElement('div'); el.className='tsheet'; el.id='tutor';
@@ -3024,7 +3917,7 @@ const dnum=s=>{ const p=String(s||'').split('-').map(Number); return p.length===
 function mergeProgress(r){
   if(!r||typeof r!=='object') return;
   const hadLocal=Object.keys(S.learned).length>0;
-  S.learned=Object.assign({},r.learned||{},S.learned);
+  const L=Object.assign({},r.learned||{}); for(const k in S.learned) L[k]=Math.max(+L[k]||0,+S.learned[k]||0)===1?true:Math.max(+L[k]||0,+S.learned[k]||0); S.learned=L;
   const days=Object.assign({},r.days||{}); for(const k in S.days) days[k]=Math.max(days[k]||0,S.days[k]); S.days=days;
   const a=S.st||{n:0,best:0,last:''}, b=r.st||{n:0,best:0,last:''}, later=dnum(b.last)>dnum(a.last)?b:a;
   S.st={n:later.n||0,last:later.last||'',best:Math.max(a.best||0,b.best||0)};
@@ -3127,7 +4020,7 @@ function render(){
   else applyTheme(S.theme);
   const V={path,rules,me,lesson,done,welcome,account};
   if(!V[view.name]) view={name:'path'};
-  const fit=view.name==='lesson'; app.classList.toggle('fit',fit); if(!fit) app.classList.remove('f1','f2'); document.body.classList.toggle('noscroll',fit);
+  const fit=view.name==='lesson'; app.classList.toggle('fit',fit); if(!fit) app.classList.remove('f1','f2','f3','f4'); document.body.classList.toggle('noscroll',fit);
   V[view.name]();
   wireTgl();
 }
