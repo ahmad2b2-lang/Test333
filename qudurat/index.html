@@ -106,6 +106,8 @@
   .cmp > div + div{border-inline-start:1.5px solid var(--line)}
   .cmp small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid var(--line)}
   .cmp .v{font-size:22px;font-weight:700;line-height:1.9}
+  .cmp .cmpt{display:block;font-size:16px;line-height:1.6}
+  .q.small .cmp .cmpt{font-size:14px;line-height:1.5}
   .q.small{padding:12px 14px}
   .q.small .stem{font-size:13.5px;line-height:1.7;margin-bottom:4px}
   .q.small .qtext{font-size:15px;line-height:1.8}
@@ -286,7 +288,8 @@
   #app.f2 .q .pair{font-size:24px}
   #app.f2 .opt{min-height:40px;font-size:15.5px}
   #app.f2 .q:not(.small) .fig svg{max-height:112px;width:auto}
-  #app.f2 .q.small .fig svg{max-height:70px;width:auto}
+  #app.f1 .q.small .fig svg{max-height:118px;width:auto}
+  #app.f2 .q.small .fig svg{max-height:84px;width:auto}
   #app.f2 .q .passage{max-height:150px;font-size:14px;margin-bottom:8px}
   #app.f2 .why{font-size:13.5px;line-height:1.65;padding:2px 0}
   #app.f2 .vline{font-size:17px}
@@ -696,6 +699,31 @@ const FIG_G13=SV('0 0 240 150',215,PG('30,98 66,70 206,70 170,98','#c9d9fb','non
 /* g14: cubes with edges 2 and 6 */
 const FIG_G14=SV('0 0 240 132',210,CUBE(152,88,22,8)+TX(163,128,'2')+CUBE(20,44,66,22)+TX(53,128,'6'));
 
+/* g15: a square cut into four, one quarter shaded and half of another */
+const FIG_G15=SV('0 0 170 160',145,`<rect x="15" y="10" width="70" height="70" fill="#c9d9fb"/>`+PG('85,80 155,80 85,150','#c9d9fb')
+  +`<rect x="15" y="10" width="140" height="140" fill="none" stroke="${GC}" stroke-width="2"/>`+LN(85,10,85,150)+LN(15,80,155,80));
+/* g16: three angles on a line, drawn to size (35° + 75° + 70° = 180°) */
+const FIG_G16=SV('0 0 250 150',225,LN(15,130,235,130)+LN(125,130,211,69.8)+LN(125,130,89.1,31.3)
+  +ARC(125,130,24,-35,0,GC,2.2)+ARC(125,130,18,-110,-35)+ARC(125,130,24,-180,-110)
+  +TX(170,121,'x',GC)+TX(140,94,'75°')+TX(86,107,'2x'));
+/* g17: a rectangle three times as long as it is wide */
+const FIG_G17=SV('0 0 230 95',210,`<rect x="15" y="10" width="165" height="55" fill="${SOFT2}" stroke="${GC}" stroke-width="2"/>`+TX(97,86,'3x')+TX(199,43,'x'));
+/* g18: five equal squares joined in a cross */
+const FIG_G18=SV('0 0 140 140',135,[[52,16],[16,52],[52,52],[88,52],[52,88]].map(([x,y])=>`<rect x="${x}" y="${y}" width="36" height="36" fill="${SOFT2}" stroke="${GC}" stroke-width="2"/>`).join(''));
+/* g19: trapezoid 4 and 6, height 3 */
+const FIG_G19=SV('0 0 220 145',200,PG('35,115 185,115 160,40 60,40',SOFT2)
+  +`<line x1="60" y1="40" x2="60" y2="115" stroke="${INK}" stroke-width="1.6" stroke-dasharray="5 4"/><polyline points="60,105 70,105 70,115" fill="none" stroke="${INK}" stroke-width="1.4"/>`
+  +TX(110,31,'4 سم')+TX(110,135,'6 سم')+TX(84,83,'3 سم'));
+/* g21: circle of radius 6 with a 120° sector */
+const FIG_G21=SV('0 0 190 190',160,`<circle cx="95" cy="95" r="75" fill="#fff" stroke="${GC}" stroke-width="2"/>`
+  +`<path d="M95 95 L30 57.5 A75 75 0 0 1 160 57.5 Z" fill="#c9d9fb" stroke="${GC}" stroke-width="2" stroke-linejoin="round"/><circle cx="95" cy="95" r="3" fill="${INK}"/>`
+  +ARC(95,95,17,-150,-30)+TX(95,68,'120°')+TX(137,92,'6'));
+/* g22: a cube with a ribbon along every edge */
+const FIG_G22=SV('0 0 150 145',135,CUBE(16,44,84,30));
+/* g23: triangle cut by a line parallel to its base; upper part 4, whole side 10, 3 against 7.5 */
+const FIG_G23=SV('0 0 175 156',185,PG('15,130 142.5,130 145.2,20.7')+LN(93.1,64.4,144.1,64.4,INK)
+  +TX(108,38,'4')+TX(43,92,'x',GC)+TX(122,81,'3')+TX(79,149,'7.5'));
+
 const PATTERNS=[
 /* ===== لفظي ===== */
 {
@@ -868,6 +896,17 @@ const PATTERNS=[
         gold:'العدد لا يكون كسرًا: قرّر لأعلى أم لأسفل من معنى السؤال.'},
   vary:'«كم كأسًا نملأ من '+m('900')+' مل والكأس '+m('75')+' مل»، أو «كم حافلة تكفي '+m('130')+' طالبًا والحافلة تتسع لـ'+m('40')+'».'
 },
+{
+  id:'n11', kind:'math', sec:'كمي', area:'num', name:'اختصارات الحساب', short:'أعداد كبيرة قريبة من 100 أو لها عوامل مشتركة.',
+  tryQ:{stem:'قارن بين:', a:m('101 × 27'), b:m('102 × 26'), choices:CMP, ans:0},
+  rule:'لا تضرب مباشرة: فكّك العدد القريب من '+m('100')+' إلى '+m('100 + 1')+' أو '+m('100 − 1')+'، ووزّع الضرب. وفي القسمة اختصر قبل أن تضرب.',
+  demo:()=>`<div class="steps-math">${m('100 × 27 + 27 = 2727')}<br>${m('100 × 26 + 52 = 2652')}<br>${m('2727 > 2652')}</div>`,
+  demoNote:m('102 × 26')+' = '+m('100 × 26')+' زائد '+m('2 × 26')+'.',
+  card:{spot:'ضرب أو قسمة أعداد كبيرة، أحدها قريب من '+m('100')+' أو '+m('1000')+'، أو بينها عوامل مشتركة.',
+        traps:'الظن أن زيادة عدد بمقدار '+m('1')+' ونقص الآخر بمقدار '+m('1')+' تحفظ حاصل الضرب، فتختار «متساويتان».',
+        gold:'فكّك أو اختصر أولًا، ثم احسب.'},
+  vary:m('99099 ÷ 99 = 1001')+'، أو '+m('66 × 66 ÷ 121 = 36')+' (اختصر '+m('11')+' من كل عدد)، أو '+m('25 × 37 × 4')+' (اضرب '+m('25 × 4')+' أولًا).'
+},
 /* ===== كمي: الجذور والأسس ===== */
 {
   id:'r1', kind:'math', sec:'كمي', area:'root', name:'جذر المجموع', short:'الجذر لا يتوزع على الجمع.',
@@ -935,6 +974,17 @@ const PATTERNS=[
         gold:'الأسّ أقوى من الأساس عادة؛ وعند الشك احسب أو وحّد الأسّين.'},
   vary:m('6<sup>3</sup>')+' مقابل '+m('3<sup>6</sup>')+'، أو '+m('20<sup>6</sup>')+' مقابل '+m('30<sup>3</sup>')+' (اكتب '+m('20<sup>6</sup> = 400<sup>3</sup>')+')، أو '+m('9<sup>3</sup>')+' مقابل '+m('8<sup>4</sup>')+'.'
 },
+{
+  id:'r7', kind:'math', sec:'كمي', area:'root', name:'معادلات الجذور', short:'المجهول تحت الجذر.',
+  tryQ:{text:'إذا كان '+m('√(39 + x) = 9')+'، فما قيمة '+m('x')+'؟', choices:[m('42'),m('120'),m('81'),m('48')], ans:0},
+  rule:'اجعل الجذر وحده في طرف، ثم ربّع الطرفين، ثم حل المعادلة.',
+  demo:()=>`<div class="steps-math">${m('39 + x = 9<sup>2</sup> = 81')}<br>${m('x = 81 − 39 = 42')}</div>`,
+  demoNote:'تحقّق: '+m('√(39 + 42) = √81 = 9')+'.',
+  card:{spot:'مجهول تحت الجذر، وفي الطرف الآخر عدد.',
+        traps:'التوقف عند '+m('81')+' بعد التربيع، أو إضافة '+m('39')+' بدل طرحها.',
+        gold:'التربيع يلغي الجذر، بشرط أن يكون الجذر وحده.'},
+  vary:m('√x + 3 = 8')+' (اطرح '+m('3')+' قبل التربيع)، أو '+m('∛x = 4')+' (كعّب الطرفين)، أو جذر يساوي جذرًا فتتساوى الكميتان تحتهما.'
+},
 /* ===== كمي: الجبر ===== */
 {
   id:'a1', kind:'math', sec:'كمي', area:'alg', name:'المجهول في المقام', short:'كسور مقامها حرف.',
@@ -990,6 +1040,18 @@ const PATTERNS=[
         traps:'التوقف عند '+m('27')+' ونسيان القسمة على '+m('3')+'.',
         gold:'اكتب المعادلة بترتيب الجملة، أو اعكس العمليات من آخرها.'},
   vary:'«عدد ومربعه مجموعهما '+m('12')+'»، أو «ثلث عدد زائد '+m('4')+' يساوي نصفه»، أو «كسر إذا أضفنا لبسطه '+m('2')+'…».'
+},
+{
+  id:'a6', kind:'math', sec:'كمي', area:'alg', name:'تجربة الخيارات', short:'الحل بالخيارات أسرع من المعادلة.',
+  tryQ:{text:'دفع شخص '+m('38')+' ريالًا ثمن شطائر وعلب عصير. ثمن الشطيرة '+m('5')+' ريالات، وثمن علبة العصير '+m('7')+' ريالات. كم علبة عصير اشترى؟', choices:[m('4'),m('2'),m('3'),m('5')], ans:0},
+  rule:'ضع كل خيار مكان المجهول، وتابع خطوات السؤال. الخيار الذي يحقق كل الشروط هو الإجابة.',
+  demo:()=>`${sent(0,m('2 × 7 = 14')+'، والباقي '+m('24')+' لا يقبل القسمة على '+m('5')+'.')}${sent(0,m('3 × 7 = 21')+'، والباقي '+m('17')+' لا يقبل القسمة على '+m('5')+'.')}
+    ${sent(1,m('4 × 7 = 28')+'، والباقي '+m('10')+' ثمن شطيرتين.')}`,
+  demoNote:'مجهولان وشرط واحد: الخيارات هي أقصر طريق.',
+  card:{spot:'المطلوب عدد صحيح، والمعادلة طويلة أو فيها مجهولان، والخيارات أعداد بسيطة.',
+        traps:'اختيار عدد يحقق جزءًا من السؤال فقط، مثل '+m('3')+': ثمنها أقل من '+m('38')+'، لكن الباقي لا يشتري شطائر كاملة.',
+        gold:'الإجابة موجودة أمامك: جرّب الخيارات قبل أن تكتب معادلة.'},
+  vary:'«ما العدد الذي يساوي ثلاثة أمثال جذره؟»، أو كتاب من '+m('330')+' صفحة يُقرأ '+m('30')+' صفحة في أيام و'+m('70')+' في أيام أخرى، أو أوراق نقدية من فئات عددها متساوٍ.'
 },
 /* ===== كمي: النسبة والتناسب والنسب المئوية ===== */
 {
@@ -1199,6 +1261,30 @@ const PATTERNS=[
   vary:'مستطيل مطروح منه مثلثات، أو أرباع دوائر في زوايا مربع، أو إطار حول صورة.'
 },
 {
+  id:'g15', kind:'math', sec:'كمي', area:'geo', name:'الأجزاء المتساوية', short:'ما نسبة المظلل إلى الشكل كله؟',
+  tryQ:{text:'مربع مقسم إلى أربعة مربعات متساوية. ما نسبة الجزء المظلل إلى الشكل كله؟',
+        fig:FIG_G15, choices:[m(fr(3,8)),m(fr(2,5)),m(fr(1,4)),m(fr(1,2))], ans:0},
+  rule:'قسّم الشكل كله إلى أجزاء متساوية بحجم أصغر جزء، ثم عُدّ: المظلل ÷ الكل.',
+  demo:()=>`<div class="steps-math">أصغر جزء مثلث، وفي الشكل ${m('8')} مثلثات مثله<br>المظلل: ${m('2 + 1 = 3')}<br>النسبة: ${m(fr(3,8))}</div>`,
+  demoNote:'المربع المظلل يساوي مثلثين.',
+  card:{spot:'شكل مقسم إلى أجزاء، والمطلوب نسبة أو كسر لا مساحة بالسنتيمترات.',
+        traps:'عدّ الأجزاء كما رُسمت: جزآن من خمسة '+m(fr(2,5))+'، مع أنها غير متساوية.',
+        gold:'لا تعُدّ إلا أجزاء متساوية.'},
+  vary:'مثلثات متطابقة داخل شكل، أو «كم مربعًا نظلل لتصبح النسبة '+m('2 : 3')+'»، أو مساحة المظلل معلومة والمطلوب مساحة الشكل كله.'
+},
+{
+  id:'g16', kind:'math', sec:'كمي', area:'geo', name:'الزوايا على مستقيم وحول نقطة', short:'زوايا متجاورة على خط واحد.',
+  tryQ:{text:'في الشكل، ثلاث زوايا على مستقيم واحد. ما قيمة '+m('x')+'؟', fig:FIG_G16,
+        choices:[m('35°'),m('95°'),m('5°'),m('70°')], ans:0},
+  rule:'الزوايا على مستقيم مجموعها '+m('180°')+'، وحول نقطة '+m('360°')+'. والزاويتان المتقابلتان بالرأس متساويتان.',
+  demo:()=>`<div class="steps-math">${m('2x + 75 + x = 180')}<br>${m('3x = 105')}<br>${m('x = 35°')}</div>`,
+  demoNote:'تحقّق: '+m('70 + 75 + 35 = 180')+'.',
+  card:{spot:'زوايا متجاورة رأسها نقطة على مستقيم، أو مستقيمان متقاطعان.',
+        traps:'استخدام '+m('360°')+' مع زوايا تقع كلها على جهة واحدة من المستقيم، أو التوقف عند '+m('2x = 70°')+'.',
+        gold:'نصف دورة '+m('180°')+'، ودورة كاملة '+m('360°')+'.'},
+  vary:'زاويتان متكاملتان (مجموعهما '+m('180°')+') مثل '+m('2x − 7')+' و'+m('4x − 5')+'، أو متتامتان (مجموعهما '+m('90°')+')، أو زوايا تكمل دورة حول نقطة.'
+},
+{
   id:'g2', kind:'math', sec:'كمي', area:'geo', name:'الزاوية الخارجية للمثلث', short:'زاوية خارج المثلث عند أحد رؤوسه.',
   tryQ:{text:'في الشكل، ما قياس الزاوية '+m('x')+'؟',
         fig:FIG_G2,
@@ -1249,6 +1335,65 @@ const PATTERNS=[
         traps:'جمع الضلعين '+m('9 + 12 = 21')+'.',
         gold:'اقسم على العامل المشترك فتظهر الثلاثية.'},
   vary:'سلم على حائط، أو قطر مستطيل '+m('6 × 8')+'، أو مثلث زواياه '+m('30°')+' و'+m('60°')+' و'+m('90°')+' وتره '+m('10')+'.'
+},
+{
+  id:'g17', kind:'math', sec:'كمي', area:'geo', name:'أبعاد المستطيل والمربع', short:'المساحة أو المحيط معلوم، والضلع مجهول.',
+  tryQ:{text:'مستطيل مساحته '+m('75')+' سم²، وطوله ثلاثة أمثال عرضه. ما محيطه؟', fig:FIG_G17,
+        choices:[m('40'),m('20'),m('30'),m('60')], ans:0},
+  rule:'سمِّ العرض '+m('x')+' واكتب الطول بدلالته. المساحة = الطول × العرض، والمحيط = '+m('2')+' × (الطول + العرض).',
+  demo:()=>`<div class="steps-math">${m('3x × x = 75')} ← ${m('x<sup>2</sup> = 25')} ← ${m('x = 5')}<br>الطول ${m('15')} والعرض ${m('5')}<br>المحيط: ${m('2 × (15 + 5) = 40')}</div>`,
+  demoNote:'تحقّق: '+m('15 × 5 = 75')+'.',
+  card:{spot:'مستطيل أو مربع معلوم مساحته أو محيطه، وعلاقة بين ضلعيه.',
+        traps:'جمع الطول والعرض مرة واحدة فقط: '+m('15 + 5 = 20')+'.',
+        gold:'أوجد الضلعين أولًا، وبعدهما كل شيء سهل.'},
+  vary:'مربع معلوم محيطه والمطلوب مساحته (الضلع = المحيط ÷ '+m('4')+')، أو مستطيل محيطه '+m('100')+' وأحد ضلعيه '+m('2')+'، أو مستطيل تغيّر ضلعاه فأصبح مربعًا.'
+},
+{
+  id:'g18', kind:'math', sec:'كمي', area:'geo', name:'محيط الأشكال المركبة', short:'مربعات أو مثلثات متلاصقة.',
+  tryQ:{text:'الشكل مكوّن من خمسة مربعات متطابقة، مساحة كل منها '+m('9')+' سم². ما محيط الشكل؟', fig:FIG_G18,
+        choices:[m('36'),m('60'),m('45'),m('108')], ans:0},
+  rule:'المحيط هو الأضلاع الخارجية فقط. أوجد طول الضلع الواحد، ثم عُدّ الأضلاع على حدود الشكل.',
+  demo:()=>`<div class="steps-math">ضلع المربع: ${m('√9 = 3')}<br>الأضلاع الخارجية: ${m('12')}<br>المحيط: ${m('12 × 3 = 36')}</div>`,
+  demoNote:'كل ضلع مشترك بين مربعين داخلي، فلا يُحسب.',
+  card:{spot:'شكل مكوّن من مربعات أو مثلثات متلاصقة، والمطلوب محيطه.',
+        traps:'جمع محيطات المربعات كلها '+m('5 × 12 = 60')+'، فتدخل الأضلاع الداخلية.',
+        gold:'امشِ على حدود الشكل وعُدّ ما تمر به فقط.'},
+  vary:'مربع فوقه مثلث متطابق الأضلاع مثل البيت، أو شكل مدرّج كالسلم، أو صف مثلثات متطابقة.'
+},
+{
+  id:'g19', kind:'math', sec:'كمي', area:'geo', name:'شبه المنحرف والمعين والمتوازي', short:'مساحة شكل رباعي غير المستطيل.',
+  tryQ:{text:'شبه منحرف طولا قاعدتيه '+m('4')+' سم و'+m('6')+' سم، وارتفاعه '+m('3')+' سم. ما مساحته؟', fig:FIG_G19,
+        choices:[m('15'),m('30'),m('12'),m('18')], ans:0},
+  rule:'شبه المنحرف: نصف مجموع القاعدتين × الارتفاع. المعين: نصف حاصل ضرب القطرين. متوازي الأضلاع: القاعدة × الارتفاع.',
+  demo:()=>`<div class="steps-math">نصف مجموع القاعدتين: ${m('(4 + 6) ÷ 2 = 5')}<br>المساحة: ${m('5 × 3 = 15')}</div>`,
+  demoNote:m('5')+' هو متوسط القاعدتين، فالمساحة بين '+m('12')+' و'+m('18')+'.',
+  card:{spot:'شكل رباعي فيه ضلعان متوازيان، أو معين معلوم قطراه.',
+        traps:'نسيان القسمة على '+m('2')+' فتختار '+m('30')+'، أو استخدام قاعدة واحدة فقط.',
+        gold:'شبه المنحرف مستطيل عرضه متوسط القاعدتين.'},
+  vary:'معين قطراه '+m('6')+' و'+m('8')+': مساحته '+m('24')+' وضلعه '+m('5')+'، أو متوازي أضلاع يُذكر فيه الضلع المائل ليشتتك عن الارتفاع، أو مساحة معلومة والمطلوب قطر.'
+},
+{
+  id:'g20', kind:'math', sec:'كمي', area:'geo', name:'محيط الدائرة ومساحتها', short:'من المحيط أو المساحة إلى نصف القطر.',
+  tryQ:{stem:'قارن بين:', a:`<span class="cmpt">نصف قطر دائرة مساحتها ${m('81ط')}</span>`, b:`<span class="cmpt">قطر دائرة محيطها ${m('9ط')}</span>`, choices:CMP, ans:2},
+  rule:'المحيط = ط × القطر. المساحة = ط × نق'+m('<sup>2</sup>')+'، ونق هو نصف القطر.',
+  demo:()=>`<div class="steps-math">الأولى: نق${m('<sup>2</sup> = 81')} ← نق ${m('= 9')}<br>الثانية: القطر ${m('= 9ط ÷ ط = 9')}<br>${m('9 = 9')}</div>`,
+  demoNote:'الدائرتان مختلفتان، لكن السؤال قارن نصف قطر بقطر.',
+  card:{spot:'دائرة معلوم محيطها أو مساحتها، والمطلوب شيء آخر عنها.',
+        traps:'الخلط بين القطر ونصف القطر، أو نسيان الجذر بعد '+m('81')+'.',
+        gold:'من المحيط تخرج بالقطر، ومن المساحة تخرج بمربع نصف القطر.'},
+  vary:'محيط معلوم والمطلوب المساحة، أو محيط نصف دائرة (نصف المحيط + القطر)، أو نافذة على شكل مستطيل فوقه نصف دائرة.'
+},
+{
+  id:'g21', kind:'math', sec:'كمي', area:'geo', name:'القطاع الدائري', short:'جزء من دائرة بزاوية معلومة.',
+  tryQ:{text:'دائرة نصف قطرها '+m('6')+' سم. ما مساحة الجزء المظلل إذا كانت زاويته '+m('120°')+'؟', fig:FIG_G21,
+        choices:[m('12ط'),m('36ط'),m('24ط'),m('4ط')], ans:0},
+  rule:'الكسر = الزاوية ÷ '+m('360')+'. اضربه في مساحة الدائرة لتحصل على مساحة القطاع، أو في محيطها لتحصل على طول القوس.',
+  demo:()=>`<div class="steps-math">الكسر: ${m('120 ÷ 360 = '+fr(1,3))}<br>مساحة الدائرة: ${m('ط × 6<sup>2</sup> = 36ط')}<br>القطاع: ${m('36ط ÷ 3 = 12ط')}</div>`,
+  demoNote:'غير المظلل ثلثا الدائرة: '+m('24ط')+'.',
+  card:{spot:'جزء من دائرة على شكل شريحة، وزاويته عند المركز معلومة.',
+        traps:'حساب طول القوس '+m('4ط')+' بدل المساحة، أو حساب الجزء غير المظلل.',
+        gold:'القطاع كسر من الدائرة: الزاوية ÷ '+m('360')+'.'},
+  vary:'ربع دائرة (زاويته '+m('90°')+')، أو طول قوس، أو مساحة القطاع معلومة والمطلوب زاويته، أو دائرة حُذف منها ربعها.'
 },
 {
   id:'g6', kind:'math', sec:'كمي', area:'geo', name:'المربع والدائرة', short:'قطر المربع، ودائرة داخله أو حوله.',
@@ -1347,6 +1492,18 @@ const PATTERNS=[
   vary:'أسطوانة (القاعدة = ط نق²)، أو زمن ملء خزان بمضخة، أو حجم ماء يملأ ثلث خزان مكعب.'
 },
 {
+  id:'g22', kind:'math', sec:'كمي', area:'geo', name:'مساحة سطح المجسمات', short:'أوجه مكعب أو صندوق أو أسطوانة.',
+  tryQ:{text:'هدية على شكل مكعب، وُضع شريط على أحرفها كلها فكان طوله '+m('120')+' سم. ما مساحة سطح الهدية بالسنتيمتر المربع؟', fig:FIG_G22,
+        choices:[m('600'),m('100'),m('1000'),m('2400')], ans:0},
+  rule:'للمكعب '+m('12')+' حرفًا و'+m('6')+' أوجه: الحرف = مجموع الأحرف ÷ '+m('12')+'، ومساحة السطح = '+m('6')+' × مربع الحرف.',
+  demo:()=>`<div class="steps-math">الحرف: ${m('120 ÷ 12 = 10')}<br>الوجه: ${m('10 × 10 = 100')}<br>السطح: ${m('6 × 100 = 600')}</div>`,
+  demoNote:'الحجم '+m('1000')+' سم³، وهو غير مساحة السطح.',
+  card:{spot:'مكعب أو صندوق أو أسطوانة، والمطلوب تغليف أو طلاء أو مساحة أوجه.',
+        traps:'حساب وجه واحد '+m('100')+'، أو الخلط بين الحجم ومساحة السطح.',
+        gold:'مساحة السطح = مجموع مساحات الأوجه كلها.'},
+  vary:'صندوق: كل وجهين متقابلين متساويان، أو أنبوب أسطواني: مساحته الجانبية = محيط القاعدة × الارتفاع.'
+},
+{
   id:'g14', kind:'math', sec:'كمي', area:'geo', name:'تكبير الأشكال', short:'أطوال تتضاعف: ماذا يحدث للمساحة والحجم؟',
   tryQ:{text:'مكعب طول حرفه '+m('2')+' سم، ومكعب آخر طول حرفه '+m('6')+' سم. ما نسبة حجم الصغير إلى حجم الكبير؟', fig:FIG_G14, choices:[m('1 : 27'),m('1 : 3'),m('1 : 9'),m('1 : 6')], ans:0},
   rule:'إذا ضُربت الأطوال في '+m('k')+': المحيط × '+m('k')+'، المساحة × '+m('k<sup>2</sup>')+'، الحجم × '+m('k<sup>3</sup>')+'.',
@@ -1356,6 +1513,18 @@ const PATTERNS=[
         traps:'استخدام نسبة الأطوال '+m('1 : 3')+' للحجم مباشرة.',
         gold:'طول ← '+m('k')+'، مساحة ← '+m('k<sup>2</sup>')+'، حجم ← '+m('k<sup>3</sup>')+'.'},
   vary:'مضاعفة نصف قطر دائرة تجعل مساحتها '+m('4')+' أمثالها، أو مثلثان متشابهان بنسبة '+m('1 : 2')+'، أو أسطوانة ضوعف نصف قطرها.'
+},
+{
+  id:'g23', kind:'math', sec:'كمي', area:'geo', name:'المثلثات المتشابهة', short:'قطعة توازي قاعدة المثلث وضلع مجهول.',
+  tryQ:{text:'في الشكل، القطعة التي طولها '+m('3')+' توازي قاعدة المثلث. ما قيمة '+m('x')+'؟', fig:FIG_G23,
+        choices:[m('6'),m('10'),m('4.5'),m('8.5')], ans:0},
+  rule:'القطعة الموازية للقاعدة تصنع مثلثًا صغيرًا يشبه الكبير، فتكون نسبة كل ضلعين متناظرين واحدة.',
+  demo:()=>`<div class="steps-math">الكبير ÷ الصغير: ${m('7.5 ÷ 3 = 2.5')}<br>الضلع الأيسر كاملًا: ${m('4 × 2.5 = 10')}<br>${m('x = 10 − 4 = 6')}</div>`,
+  demoNote:'ضلع المثلث الصغير '+m('4')+'، وضلع الكبير '+m('4 + x')+'.',
+  card:{spot:'خط يوازي ضلعًا داخل مثلث، أو مثلثان زواياهما متساوية.',
+        traps:'اختيار '+m('10')+'، وهو طول الضلع كاملًا، بينما '+m('x')+' الجزء السفلي فقط.',
+        gold:'قارن المثلث الصغير كاملًا بالمثلث الكبير كاملًا.'},
+  vary:'قطعة تصل منتصفي ضلعين (طولها نصف الضلع الثالث)، أو مثلثان متقابلان بالرأس بين متوازيين، أو تكبير صورة مع حفظ نسبة بُعديها.'
 },
 /* ===== كمي: تحليل البيانات ===== */
 {
@@ -1441,6 +1610,18 @@ const FB={
  g13:['صحيح: '+m('30000 ÷ 2000 = 15')+'.','اعتبرت اللتر '+m('100')+' سم³، واللتر '+m('1000')+' سم³.','اعتبرت اللتر '+m('10000')+' سم³، واللتر '+m('1000')+' سم³.','قسمت على '+m('30 × 40')+'، والقاعدة '+m('50 × 40')+'.'],
  g14:['صحيح: '+m('1<sup>3</sup> : 3<sup>3</sup> = 1 : 27')+'.','هذه نسبة الأطوال، والحجم يُكعَّب.','هذه نسبة المساحات، والحجم يُكعَّب لا يُربَّع.','النسبة تُكعَّب، لا تُضاعف.'],
 
+ n11:['صحيح: '+m('2727')+' أكبر من '+m('2652')+' بمقدار '+m('75')+'.',m('102')+' أكبر من '+m('101')+'، لكن '+m('26')+' أصغر من '+m('27')+': احسب الناتجين.','زيادة عامل بمقدار '+m('1')+' ونقص الآخر بمقدار '+m('1')+' لا تحفظ حاصل الضرب.','لا يوجد حرف، فالمعطيات كافية.'],
+ r7:['صحيح: '+m('81 − 39 = 42')+'.','أضفت '+m('39')+' إلى '+m('81')+'، والصحيح طرحها.','ربّعت '+m('9')+' وتوقفت: اطرح '+m('39')+' من الناتج.','جمعت '+m('9 + 39')+' دون تربيع.'],
+ a6:['صحيح: '+m('28')+' ريالًا للعصير، و'+m('10')+' ريالات لشطيرتين.','يبقى '+m('24')+' ريالًا، وهذا المبلغ لا يقبل القسمة على '+m('5')+'.','يبقى '+m('17')+' ريالًا، وهذا المبلغ لا يقبل القسمة على '+m('5')+'.','ثمنها '+m('35')+' ريالًا، ويبقى '+m('3')+' ريالات لا تكفي شطيرة.'],
+ g15:['صحيح: '+m('3')+' مثلثات من '+m('8')+' متساوية.','عددت الأجزاء كما رُسمت، وهي غير متساوية.','حسبت المربع المظلل وحده وتركت المثلث.','عددت المثلث كأنه مربع كامل، وهو نصف مربع.'],
+ g16:['صحيح: '+m('105 ÷ 3 = 35°')+'.','استخدمت '+m('360°')+'، والزوايا هنا على مستقيم: '+m('180°')+'.','استخدمت '+m('90°')+'، والزوايا على مستقيم مجموعها '+m('180°')+'.','هذه الزاوية '+m('2x')+'، والمطلوب '+m('x')+'.'],
+ g17:['صحيح: '+m('2 × (15 + 5) = 40')+'.','جمعت الطول والعرض مرة واحدة، والمحيط ضعف ذلك.','ضاعفت الطول وحده وتركت العرض.','ضربت الطول في '+m('4')+' كأنه مربع.'],
+ g18:['صحيح: '+m('12')+' ضلعًا خارجيًا طول كل منها '+m('3')+'.','جمعت محيطات المربعات الخمسة، فدخلت الأضلاع المشتركة.','هذه مساحة الشكل: '+m('5 × 9 = 45')+'.','استخدمت المساحة '+m('9')+' كأنها طول الضلع، والضلع '+m('3')+'.'],
+ g19:['صحيح: '+m('5 × 3 = 15')+'.','نسيت القسمة على '+m('2')+'.','استخدمت القاعدة الصغرى وحدها: '+m('4 × 3')+'.','استخدمت القاعدة الكبرى وحدها: '+m('6 × 3')+'.'],
+ g20:['المساحة '+m('81ط')+' تعني أن مربع نصف القطر '+m('81')+'، فنصف القطر '+m('9')+' لا '+m('81')+'.','المحيط ÷ ط يعطي القطر مباشرة: '+m('9')+'، فلا تضاعفه.','صحيح: كلاهما '+m('9')+'.','المساحة والمحيط معلومان، فكل طول يُحسب منهما.'],
+ g21:['صحيح: ثلث '+m('36ط')+' = '+m('12ط')+'.','هذه مساحة الدائرة كلها.','هذه مساحة الجزء غير المظلل.','هذا طول القوس: ثلث المحيط '+m('12ط')+'.'],
+ g22:['صحيح: '+m('6 × 100 = 600')+'.','هذه مساحة وجه واحد، وللمكعب '+m('6')+' أوجه.','هذا الحجم: '+m('10 × 10 × 10')+'.','قسمت الشريط على '+m('6')+'، وللمكعب '+m('12')+' حرفًا.'],
+ g23:['صحيح: '+m('10 − 4 = 6')+'.','هذا الضلع كاملًا، و'+m('x')+' الجزء السفلي منه.','طرحت القاعدتين '+m('7.5 − 3')+'، والتشابه نسبة لا فرق.','أضفت فرق القاعدتين إلى '+m('4')+'، والتشابه نسبة لا فرق.'],
  d1:['صحيح: الزيادة '+m('90')+' من أصل '+m('90')+'.','قسمت على '+m('180')+'، والنسبة من قيمة البداية '+m('90')+'.',m('90')+' هي الزيادة نفسها، لا نسبتها.',m('180')+' تساوي '+m('200%')+' من '+m('90')+'، أما الزيادة فـ'+m('100%')+'.']
 };
 /* ---------- English lessons: same questions, same answer order, written for English readers ---------- */
@@ -1927,6 +2108,112 @@ g14:{name:'Scaling shapes', short:'Lengths multiply: what happens to area and vo
         gold:'Length → '+m('k')+', area → '+m('k<sup>2</sup>')+', volume → '+m('k<sup>3</sup>')+'.'},
   vary:'Doubling a circle’s radius makes its area '+m('4')+' times bigger, two similar triangles in the ratio '+m('1 : 2')+', or a cylinder whose radius is doubled.'},
 
+n11:{name:'Calculation shortcuts', short:'Big numbers close to 100, or with common factors.',
+  tryQ:{stem:'Compare:'},
+  rule:'Do not multiply directly: split the number near '+m('100')+' into '+m('100 + 1')+' or '+m('100 − 1')+' and distribute. In a division, cancel before you multiply.',
+  demoNote:m('102 × 26')+' is '+m('100 × 26')+' plus '+m('2 × 26')+'.',
+  card:{spot:'Multiplying or dividing big numbers, where one is close to '+m('100')+' or '+m('1000')+', or they share factors.',
+        traps:'Thinking that adding '+m('1')+' to one number and taking '+m('1')+' from the other keeps the product the same, and choosing “equal”.',
+        gold:'Split or cancel first, then calculate.'},
+  vary:m('99099 ÷ 99 = 1001')+', or '+m('66 × 66 ÷ 121 = 36')+' (cancel '+m('11')+' from each number), or '+m('25 × 37 × 4')+' (do '+m('25 × 4')+' first).'},
+r7:{name:'Equations with a root', short:'The unknown is under the root.',
+  tryQ:{text:'If '+m('√(39 + x) = 9')+', what is the value of '+m('x')+'?'},
+  rule:'Get the root alone on one side, square both sides, then solve.',
+  demoNote:'Check: '+m('√(39 + 42) = √81 = 9')+'.',
+  card:{spot:'An unknown under a root, with a number on the other side.',
+        traps:'Stopping at '+m('81')+' after squaring, or adding '+m('39')+' instead of subtracting it.',
+        gold:'Squaring removes the root, as long as the root is alone.'},
+  vary:m('√x + 3 = 8')+' (subtract '+m('3')+' before squaring), or '+m('∛x = 4')+' (cube both sides), or one root equal to another, so what is under them is equal.'},
+a6:{name:'Trying the choices', short:'Testing the choices is faster than an equation.',
+  tryQ:{text:'Someone paid '+m('38')+' riyals for sandwiches and juice. A sandwich costs '+m('5')+' riyals and a juice costs '+m('7')+' riyals. How many juices did they buy?'},
+  rule:'Put each choice in place of the unknown and follow the question. The choice that meets every condition is the answer.',
+  demo:()=>`${sent(0,m('2 × 7 = 14')+', and the '+m('24')+' left does not divide by '+m('5')+'.')}${sent(0,m('3 × 7 = 21')+', and the '+m('17')+' left does not divide by '+m('5')+'.')}
+    ${sent(1,m('4 × 7 = 28')+', and the '+m('10')+' left buys two sandwiches.')}`,
+  demoNote:'Two unknowns and one condition: the choices are the shortest way.',
+  card:{spot:'The answer is a whole number, the equation is long or has two unknowns, and the choices are simple numbers.',
+        traps:'Picking a number that fits only part of the question, such as '+m('3')+': it costs less than '+m('38')+', but the money left does not buy whole sandwiches.',
+        gold:'The answer is in front of you: try the choices before you write an equation.'},
+  vary:'“Which number equals three times its square root?”, or a '+m('330')+'-page book read at '+m('30')+' pages on some days and '+m('70')+' on others, or banknotes with the same number of each kind.'},
+g15:{name:'Equal parts', short:'What fraction of the shape is shaded?',
+  tryQ:{text:'A square is divided into four equal squares. What fraction of the whole shape is shaded?'},
+  rule:'Split the whole shape into equal parts the size of the smallest part, then count: shaded ÷ all.',
+  demo:()=>`<div class="steps-math">The smallest part is a triangle, and ${m('8')} of them fill the shape<br>Shaded: ${m('2 + 1 = 3')}<br>Fraction: ${m(fr(3,8))}</div>`,
+  demoNote:'The shaded square equals two triangles.',
+  card:{spot:'A shape divided into parts, with a question about a ratio or a fraction, not an area in centimeters.',
+        traps:'Counting the parts as drawn: two out of five, '+m(fr(2,5))+', although they are not equal.',
+        gold:'Only count equal parts.'},
+  vary:'Identical triangles inside a shape, or “how many squares must be shaded to make the ratio '+m('2 : 3')+'”, or the shaded area given and the whole area asked.'},
+g16:{name:'Angles on a line and around a point', short:'Angles side by side on one line.',
+  tryQ:{text:'In the figure, three angles lie on one straight line. What is the value of '+m('x')+'?'},
+  rule:'Angles on a line add up to '+m('180°')+', and around a point '+m('360°')+'. Opposite angles where two lines cross are equal.',
+  demoNote:'Check: '+m('70 + 75 + 35 = 180')+'.',
+  card:{spot:'Angles side by side at a point on a line, or two lines that cross.',
+        traps:'Using '+m('360°')+' for angles that are all on one side of the line, or stopping at '+m('2x = 70°')+'.',
+        gold:'Half a turn is '+m('180°')+', and a full turn is '+m('360°')+'.'},
+  vary:'Supplementary angles (they add up to '+m('180°')+') such as '+m('2x − 7')+' and '+m('4x − 5')+', complementary angles (they add up to '+m('90°')+'), or angles that make a full turn around a point.'},
+g17:{name:'Sides of rectangles and squares', short:'The area or perimeter is known, and a side is missing.',
+  tryQ:{text:'A rectangle has an area of '+m('75')+' cm², and its length is three times its width. What is its perimeter?'},
+  rule:'Call the width '+m('x')+' and write the length in terms of it. Area = length × width, and perimeter = '+m('2')+' × (length + width).',
+  demo:()=>`<div class="steps-math">${m('3x × x = 75')} → ${m('x<sup>2</sup> = 25')} → ${m('x = 5')}<br>Length ${m('15')}, width ${m('5')}<br>Perimeter: ${m('2 × (15 + 5) = 40')}</div>`,
+  demoNote:'Check: '+m('15 × 5 = 75')+'.',
+  card:{spot:'A rectangle or square with a known area or perimeter, and a relation between its sides.',
+        traps:'Adding the length and width only once: '+m('15 + 5 = 20')+'.',
+        gold:'Find the two sides first; everything after that is easy.'},
+  vary:'A square with a known perimeter and its area asked (side = perimeter ÷ '+m('4')+'), a rectangle with perimeter '+m('100')+' and one side '+m('2')+', or a rectangle whose sides change until it is a square.'},
+g18:{name:'Perimeter of joined shapes', short:'Squares or triangles joined together.',
+  tryQ:{text:'The shape is made of five identical squares, each with an area of '+m('9')+' cm². What is the perimeter of the shape?'},
+  rule:'The perimeter is the outer sides only. Find the length of one side, then count the sides along the edge of the shape.',
+  demo:()=>`<div class="steps-math">Side of a square: ${m('√9 = 3')}<br>Outer sides: ${m('12')}<br>Perimeter: ${m('12 × 3 = 36')}</div>`,
+  demoNote:'A side shared by two squares is inside the shape, so it is not counted.',
+  card:{spot:'A shape made of squares or triangles joined together, with its perimeter asked.',
+        traps:'Adding the perimeters of all the squares, '+m('5 × 12 = 60')+', which counts the inside sides.',
+        gold:'Walk along the edge of the shape and count only what you pass.'},
+  vary:'A square with an equilateral triangle on top, like a house, a shape with steps like stairs, or a row of identical triangles.'},
+g19:{name:'Trapezoid, rhombus and parallelogram', short:'The area of a four-sided shape that is not a rectangle.',
+  tryQ:{text:'A trapezoid has bases of '+m('4')+' cm and '+m('6')+' cm, and a height of '+m('3')+' cm. What is its area?'},
+  rule:'Trapezoid: half the sum of the bases × height. Rhombus: half the product of the diagonals. Parallelogram: base × height.',
+  demo:()=>`<div class="steps-math">Half the sum of the bases: ${m('(4 + 6) ÷ 2 = 5')}<br>Area: ${m('5 × 3 = 15')}</div>`,
+  demoNote:m('5')+' is the average of the bases, so the area is between '+m('12')+' and '+m('18')+'.',
+  card:{spot:'A four-sided shape with two parallel sides, or a rhombus with known diagonals.',
+        traps:'Forgetting to divide by '+m('2')+' and choosing '+m('30')+', or using only one base.',
+        gold:'A trapezoid is a rectangle whose width is the average of the bases.'},
+  vary:'A rhombus with diagonals '+m('6')+' and '+m('8')+': its area is '+m('24')+' and its side is '+m('5')+', a parallelogram that gives the slanted side to distract you from the height, or a known area with a diagonal asked.'},
+g20:{name:'Circumference and area of a circle', short:'From the circumference or area to the radius.',
+  tryQ:{stem:'Compare:', a:`<span class="cmpt">Radius of a circle with area ${m('81π')}</span>`, b:`<span class="cmpt">Diameter of a circle with circumference ${m('9π')}</span>`},
+  rule:'Circumference = π × diameter. Area = π × radius'+m('<sup>2</sup>')+'.',
+  demo:()=>`<div class="steps-math">First: radius${m('<sup>2</sup> = 81')} → radius ${m('= 9')}<br>Second: diameter ${m('= 9π ÷ π = 9')}<br>${m('9 = 9')}</div>`,
+  demoNote:'The circles are different, but the question compares a radius with a diameter.',
+  card:{spot:'A circle with a known circumference or area, and something else about it asked.',
+        traps:'Mixing up the diameter and the radius, or forgetting the root after '+m('81')+'.',
+        gold:'The circumference gives you the diameter; the area gives you the radius squared.'},
+  vary:'A known circumference with the area asked, the perimeter of a half circle (half the circumference + the diameter), or a window shaped like a rectangle with a half circle on top.'},
+g21:{name:'Sector of a circle', short:'Part of a circle with a known angle.',
+  tryQ:{text:'A circle has a radius of '+m('6')+' cm. What is the area of the shaded part if its angle is '+m('120°')+'?', choices:[m('12π'),m('36π'),m('24π'),m('4π')]},
+  rule:'Fraction = angle ÷ '+m('360')+'. Multiply it by the area of the circle for the sector’s area, or by the circumference for the arc length.',
+  demo:()=>`<div class="steps-math">Fraction: ${m('120 ÷ 360 = '+fr(1,3))}<br>Circle: ${m('π × 6<sup>2</sup> = 36π')}<br>Sector: ${m('36π ÷ 3 = 12π')}</div>`,
+  demoNote:'The unshaded part is two thirds of the circle: '+m('24π')+'.',
+  card:{spot:'A slice of a circle with a known angle at the center.',
+        traps:'Working out the arc length '+m('4π')+' instead of the area, or the area of the unshaded part.',
+        gold:'A sector is a fraction of the circle: angle ÷ '+m('360')+'.'},
+  vary:'A quarter circle (angle '+m('90°')+'), an arc length, a known sector area with its angle asked, or a circle with a quarter removed.'},
+g22:{name:'Surface area of solids', short:'The faces of a cube, box or cylinder.',
+  tryQ:{text:'A gift is shaped like a cube. A ribbon placed along all of its edges is '+m('120')+' cm long. What is the surface area of the gift in square centimeters?'},
+  rule:'A cube has '+m('12')+' edges and '+m('6')+' faces: edge = total of the edges ÷ '+m('12')+', and surface area = '+m('6')+' × edge squared.',
+  demo:()=>`<div class="steps-math">Edge: ${m('120 ÷ 12 = 10')}<br>Face: ${m('10 × 10 = 100')}<br>Surface: ${m('6 × 100 = 600')}</div>`,
+  demoNote:'The volume is '+m('1000')+' cm³, which is not the surface area.',
+  card:{spot:'A cube, box or cylinder, with a question about wrapping, painting or the area of the faces.',
+        traps:'Working out one face only, '+m('100')+', or mixing up volume and surface area.',
+        gold:'Surface area = the areas of all the faces added up.'},
+  vary:'A box: opposite faces are equal in pairs, or a tube: its side area = circumference of the base × height.'},
+g23:{name:'Similar triangles', short:'A line parallel to the base, and a missing side.',
+  tryQ:{text:'In the figure, the segment of length '+m('3')+' is parallel to the base of the triangle. What is the value of '+m('x')+'?'},
+  rule:'A segment parallel to the base makes a small triangle similar to the big one, so every pair of matching sides has the same ratio.',
+  demo:()=>`<div class="steps-math">Big ÷ small: ${m('7.5 ÷ 3 = 2.5')}<br>The whole left side: ${m('4 × 2.5 = 10')}<br>${m('x = 10 − 4 = 6')}</div>`,
+  demoNote:'The small triangle’s side is '+m('4')+', and the big one’s is '+m('4 + x')+'.',
+  card:{spot:'A line parallel to a side inside a triangle, or two triangles with equal angles.',
+        traps:'Choosing '+m('10')+', the whole side, when '+m('x')+' is only the lower part.',
+        gold:'Compare the whole small triangle with the whole big triangle.'},
+  vary:'A segment joining the midpoints of two sides (half the third side), two triangles meeting at a point between parallel lines, or enlarging a photo while keeping its proportions.'},
 /* ===== data analysis ===== */
 d1:{name:'Reading tables and charts', short:'A table or chart before the choices.',
   tryQ:{text:'The table shows the number of visitors to an exhibition over four days. What is the percentage increase in visitors from Monday to Tuesday?',
@@ -2003,6 +2290,18 @@ const EN_FB={
  g13:['Correct: '+m('30000 ÷ 2000 = 15')+'.','You took a liter as '+m('100')+' cm³; it is '+m('1000')+' cm³.','You took a liter as '+m('10000')+' cm³; it is '+m('1000')+' cm³.','You divided by '+m('30 × 40')+'; the base is '+m('50 × 40')+'.'],
  g14:['Correct: '+m('1<sup>3</sup> : 3<sup>3</sup> = 1 : 27')+'.','That is the length ratio; volume is cubed.','That is the area ratio; volume is cubed, not squared.','The ratio is cubed, not doubled.'],
 
+ n11:['Correct: '+m('2727')+' is bigger than '+m('2652')+' by '+m('75')+'.',m('102')+' is bigger than '+m('101')+', but '+m('26')+' is smaller than '+m('27')+': work out both products.','Adding '+m('1')+' to one factor and taking '+m('1')+' from the other does not keep the product the same.','There is no letter, so the information is enough.'],
+ r7:['Correct: '+m('81 − 39 = 42')+'.','You added '+m('39')+' to '+m('81')+'; subtract it.','You squared '+m('9')+' and stopped: now subtract '+m('39')+'.','You added '+m('9 + 39')+' without squaring.'],
+ a6:['Correct: '+m('28')+' riyals for juice and '+m('10')+' riyals for two sandwiches.','That leaves '+m('24')+' riyals, which does not divide by '+m('5')+'.','That leaves '+m('17')+' riyals, which does not divide by '+m('5')+'.','The juice costs '+m('35')+' riyals, and the '+m('3')+' left are not enough for a sandwich.'],
+ g15:['Correct: '+m('3')+' of '+m('8')+' equal triangles.','You counted the parts as drawn, but they are not equal.','You counted only the shaded square and left out the triangle.','You counted the triangle as a whole square; it is half of one.'],
+ g16:['Correct: '+m('105 ÷ 3 = 35°')+'.','You used '+m('360°')+'; these angles are on a line, so use '+m('180°')+'.','You used '+m('90°')+'; angles on a line add up to '+m('180°')+'.','That is the angle '+m('2x')+'; the question asks for '+m('x')+'.'],
+ g17:['Correct: '+m('2 × (15 + 5) = 40')+'.','You added length and width once; the perimeter is twice that.','You doubled the length only and left out the width.','You multiplied the length by '+m('4')+' as if it were a square.'],
+ g18:['Correct: '+m('12')+' outer sides, each '+m('3')+' long.','You added the perimeters of all five squares, so the shared sides were counted.','That is the area of the shape: '+m('5 × 9 = 45')+'.','You used the area '+m('9')+' as the side; the side is '+m('3')+'.'],
+ g19:['Correct: '+m('5 × 3 = 15')+'.','You forgot to divide by '+m('2')+'.','You used only the short base: '+m('4 × 3')+'.','You used only the long base: '+m('6 × 3')+'.'],
+ g20:['An area of '+m('81π')+' means the radius squared is '+m('81')+', so the radius is '+m('9')+', not '+m('81')+'.','Circumference ÷ π gives the diameter directly: '+m('9')+'. Do not double it.','Correct: both are '+m('9')+'.','The area and the circumference are given, so both lengths can be worked out.'],
+ g21:['Correct: a third of '+m('36π')+' is '+m('12π')+'.','That is the area of the whole circle.','That is the area of the unshaded part.','That is the arc length: a third of the circumference '+m('12π')+'.'],
+ g22:['Correct: '+m('6 × 100 = 600')+'.','That is one face; a cube has '+m('6')+'.','That is the volume: '+m('10 × 10 × 10')+'.','You divided the ribbon by '+m('6')+'; a cube has '+m('12')+' edges.'],
+ g23:['Correct: '+m('10 − 4 = 6')+'.','That is the whole side; '+m('x')+' is only its lower part.','You subtracted the bases, '+m('7.5 − 3')+'; similar triangles share a ratio, not a difference.','You added the difference of the bases to '+m('4')+'; similar triangles share a ratio, not a difference.'],
  d1:['Correct: an increase of '+m('90')+' on a starting value of '+m('90')+'.','You divided by '+m('180')+'; the percentage is of the starting value, '+m('90')+'.',m('90')+' is the increase itself, not its percentage.',m('180')+' is '+m('200%')+' of '+m('90')+'; the increase is '+m('100%')+'.']
 };
 if(EN){
@@ -2131,6 +2430,30 @@ const CHK={
      sol:m('20000')+' سم³ ÷ '+m('1000')+' سم² = '+m('20')+' سم'},
  g14:{text:'مكعب طول حرفه '+m('3')+' سم، ومكعب آخر طول حرفه '+m('6')+' سم. ما نسبة حجم الصغير إلى حجم الكبير؟', choices:C('1 : 2','1 : 4','1 : 8','1 : 6'), ans:2,
      sol:m('1<sup>3</sup> : 2<sup>3</sup> = 1 : 8')},
+ n11:{stem:'ما قيمة:', text:'<div style="text-align:center">'+m('99 × 45')+'</div>', choices:C('4500','4455','4545','4355'), ans:1,
+     sol:m('100 × 45 − 45 = 4500 − 45 = 4455')},
+ r7:{text:'إذا كان '+m('√(x − 7) = 5')+'، فما قيمة '+m('x')+'؟', choices:C('18','12','32','25'), ans:2,
+     sol:m('x − 7 = 25')+' ← '+m('x = 25 + 7 = 32')},
+ a6:{text:'مبلغ '+m('2300')+' ريال مكوّن من أوراق من فئتي '+m('200')+' و'+m('500')+' ريال. كم ورقة من فئة '+m('200')+'؟', choices:C('3','5','2','4'), ans:3,
+     sol:m('4 × 200 = 800')+'، والباقي '+m('1500 = 3 × 500')+'. أما الخيارات الأخرى فباقيها لا يقبل القسمة على '+m('500')+'.'},
+ g15:{text:'مستطيل مقسم إلى '+m('6')+' مربعات متساوية. ظُلّل مربعان كاملان ونصف مربع ثالث. ما نسبة المظلل إلى الشكل كله؟', choices:[m(fr(1,2)),m(fr(1,3)),m(fr(5,12)),m(fr(5,6))], ans:2,
+     sol:'في الشكل '+m('12')+' نصف مربع، والمظلل منها '+m('4 + 1 = 5')+'.'},
+ g16:{text:'زاويتان متتامتان (مجموعهما '+m('90°')+')، قياساهما '+m('2x')+' و'+m('3x + 10')+'. ما قيمة '+m('x')+'؟', choices:C('16°','34°','20°','42°'), ans:0,
+     sol:m('5x + 10 = 90')+' ← '+m('5x = 80')+' ← '+m('x = 16°')},
+ g17:{text:'مستطيل محيطه '+m('36')+' سم، وطوله ضعف عرضه. ما مساحته بالسنتيمتر المربع؟', choices:C('18','144','72','54'), ans:2,
+     sol:'الطول + العرض = '+m('18')+'، فالعرض '+m('6')+' والطول '+m('12')+' ← '+m('12 × 6 = 72')},
+ g18:{text:'ثلاثة مربعات متطابقة متلاصقة في صف واحد، مساحة كل منها '+m('25')+' سم². ما محيط الشكل؟', choices:C('60','40','75','30'), ans:1,
+     sol:'الضلع '+m('5')+'، والأضلاع الخارجية '+m('8')+' ← '+m('8 × 5 = 40')},
+ g19:{text:'شبه منحرف طولا قاعدتيه '+m('5')+' سم و'+m('9')+' سم، وارتفاعه '+m('4')+' سم. ما مساحته؟', choices:C('56','36','20','28'), ans:3,
+     sol:m('(5 + 9) ÷ 2 = 7')+' ← '+m('7 × 4 = 28')},
+ g20:{text:'دائرة محيطها '+m('12ط')+' سم. ما مساحتها بالسنتيمتر المربع؟', choices:C('144ط','36ط','12ط','24ط'), ans:1,
+     sol:'القطر '+m('12')+'، ونصف القطر '+m('6')+' ← '+m('ط × 6<sup>2</sup> = 36ط')},
+ g21:{text:'دائرة نصف قطرها '+m('4')+' سم. ما مساحة قطاع منها زاويته '+m('90°')+'؟', choices:C('16ط','2ط','4ط','8ط'), ans:2,
+     sol:m('90 ÷ 360 = '+fr(1,4))+' ← '+m('16ط ÷ 4 = 4ط')},
+ g22:{text:'مكعب مجموع أطوال أحرفه '+m('60')+' سم. ما مساحة سطحه بالسنتيمتر المربع؟', choices:C('25','125','600','150'), ans:3,
+     sol:m('60 ÷ 12 = 5')+' ← '+m('6 × 25 = 150')},
+ g23:{text:'مثلثان متشابهان. أضلاع الصغير '+m('3')+' و'+m('4')+' و'+m('5')+' سم، وأقصر ضلع في الكبير '+m('9')+' سم. ما طول أطول ضلع في الكبير؟', choices:C('11','15','12','20'), ans:1,
+     sol:m('9 ÷ 3 = 3')+' ← '+m('5 × 3 = 15')},
  d1:{text:'يبين الجدول مبيعات متجر في أربعة أيام. ما النسبة المئوية لانخفاض المبيعات من السبت إلى الأحد؟',
      fig:table(['اليوم','السبت','الأحد','الاثنين','الثلاثاء'],[['المبيعات','200','160','120','150']]), choices:C('25%','20%','40%','80%'), ans:1,
      sol:m('200 − 160 = 40')+' → '+m('40 ÷ 200 = 20%')}
@@ -2185,6 +2508,18 @@ const CHK_EN={
  g12:{text:'A box measures '+m('9')+' cm by '+m('6')+' cm by '+m('4')+' cm. How many cubes with edge '+m('2')+' cm fit inside it?', sol:m('9 ÷ 2 → 4')+', '+m('6 ÷ 2 = 3')+', '+m('4 ÷ 2 = 2')+' → '+m('4 × 3 × 2 = 24')},
  g13:{text:'A tank has a base of '+m('40')+' cm × '+m('25')+' cm. '+m('20')+' liters of water are poured in. How high is the water, in centimeters?', sol:m('20000')+' cm³ ÷ '+m('1000')+' cm² = '+m('20')+' cm'},
  g14:{text:'One cube has edge '+m('3')+' cm and another has edge '+m('6')+' cm. What is the ratio of the smaller volume to the larger?'},
+ n11:{stem:'What is the value of:'},
+ r7:{text:'If '+m('√(x − 7) = 5')+', what is the value of '+m('x')+'?', sol:m('x − 7 = 25')+' → '+m('x = 25 + 7 = 32')},
+ a6:{text:'An amount of '+m('2300')+' riyals is made of '+m('200')+'-riyal and '+m('500')+'-riyal notes. How many '+m('200')+'-riyal notes are there?', sol:m('4 × 200 = 800')+', and the rest is '+m('1500 = 3 × 500')+'. With the other choices, the rest does not divide by '+m('500')+'.'},
+ g15:{text:'A rectangle is divided into '+m('6')+' equal squares. Two whole squares and half of a third are shaded. What fraction of the whole shape is shaded?', sol:'The shape has '+m('12')+' half squares, and '+m('4 + 1 = 5')+' of them are shaded.'},
+ g16:{text:'Two complementary angles (they add up to '+m('90°')+') measure '+m('2x')+' and '+m('3x + 10')+'. What is the value of '+m('x')+'?', sol:m('5x + 10 = 90')+' → '+m('5x = 80')+' → '+m('x = 16°')},
+ g17:{text:'A rectangle has a perimeter of '+m('36')+' cm, and its length is twice its width. What is its area in square centimeters?', sol:'Length + width = '+m('18')+', so the width is '+m('6')+' and the length is '+m('12')+' → '+m('12 × 6 = 72')},
+ g18:{text:'Three identical squares are joined in one row, each with an area of '+m('25')+' cm². What is the perimeter of the shape?', sol:'The side is '+m('5')+' and there are '+m('8')+' outer sides → '+m('8 × 5 = 40')},
+ g19:{text:'A trapezoid has bases of '+m('5')+' cm and '+m('9')+' cm, and a height of '+m('4')+' cm. What is its area?', sol:m('(5 + 9) ÷ 2 = 7')+' → '+m('7 × 4 = 28')},
+ g20:{text:'A circle has a circumference of '+m('12π')+' cm. What is its area in square centimeters?', choices:C('144π','36π','12π','24π'), sol:'The diameter is '+m('12')+' and the radius is '+m('6')+' → '+m('π × 6<sup>2</sup> = 36π')},
+ g21:{text:'A circle has a radius of '+m('4')+' cm. What is the area of a sector of it with an angle of '+m('90°')+'?', choices:C('16π','2π','4π','8π'), sol:m('90 ÷ 360 = '+fr(1,4))+' → '+m('16π ÷ 4 = 4π')},
+ g22:{text:'The edges of a cube add up to '+m('60')+' cm. What is its surface area in square centimeters?', sol:m('60 ÷ 12 = 5')+' → '+m('6 × 25 = 150')},
+ g23:{text:'Two triangles are similar. The small one has sides '+m('3')+', '+m('4')+' and '+m('5')+' cm, and the shortest side of the big one is '+m('9')+' cm. How long is the longest side of the big one?', sol:m('9 ÷ 3 = 3')+' → '+m('5 × 3 = 15')},
  d1:{text:'The table shows a shop’s sales over four days. What is the percentage decrease in sales from Saturday to Sunday?',
      fig:table(['Day','Sat','Sun','Mon','Tue'],[['Sales','200','160','120','150']])}
 };
@@ -2197,14 +2532,14 @@ PATTERNS.filter(p=>p.area).forEach((p,i)=>{const q=p.tryQ, r=i%4; if(q.choices==
   q.choices=rot(q.choices,r); if(p.fb) p.fb=rot(p.fb,r); q.ans=(q.ans-r+4)%4;});
 /* math areas: each area holds patterns that never repeat a solving idea */
 const AREAS=[
-  {id:'num',  name:tr('الأعداد والعمليات','Numbers and operations'), n:10},
-  {id:'root', name:tr('الجذور والأسس','Roots and powers'), n:6},
-  {id:'alg',  name:tr('الجبر','Algebra'), n:5},
+  {id:'num',  name:tr('الأعداد والعمليات','Numbers and operations'), n:11},
+  {id:'root', name:tr('الجذور والأسس','Roots and powers'), n:7},
+  {id:'alg',  name:tr('الجبر','Algebra'), n:6},
   {id:'ratio',name:tr('النسبة والتناسب والنسب المئوية','Ratio and percentages'), n:8},
   {id:'speed',name:tr('السرعة والمسافة والزمن','Speed, distance and time'), n:3},
   {id:'stat', name:tr('الإحصاء والاحتمالات','Statistics and probability'), n:4},
   {id:'cmpx', name:tr('المقارنات بالحروف','Comparisons with letters'), n:2},
-  {id:'geo',  name:tr('الهندسة','Geometry'), n:14},
+  {id:'geo',  name:tr('الهندسة','Geometry'), n:23},
   {id:'data', name:tr('تحليل البيانات','Data analysis'), n:1}
 ];
 const inArea=id=>PATTERNS.filter(p=>p.area===id);
@@ -2230,7 +2565,9 @@ function glue(html){
   });
   /* a number and its unit stay on one line */
   tpl.content.querySelectorAll('.m').forEach(e=>{ const a=e.nextSibling;
-    if(a&&a.nodeType===3) a.data=a.data.replace(/^ (?=(سم|م|كم|لترًا|لتر|ريالًا|ريالات|ريال|دقيقة|دقائق|ساعة|ساعات|سنة|سنوات|أيام|يومًا|شخصًا|طلاب|عمال)(?![\u0621-\u064A])|(cm|km|km\/h|m\/s|ml|g|liters?|riyals?|minutes?|hours?|years?|days?|people|students|workers|sides|cubes?|parts?|outcomes?)\b)/,'\u00a0'); });
+    const u=a&&a.nodeType===3&&/^ (?:سم|م|كم|لترًا|لتر|ريالًا|ريالات|ريال|دقيقة|دقائق|ساعة|ساعات|سنة|سنوات|أيام|يومًا|شخصًا|طلاب|عمال)(?![\u0621-\u064A])|^ (?:cm|km|km\/h|m\/s|ml|g|liters?|riyals?|minutes?|hours?|years?|days?|people|students|workers|sides|cubes?|parts?|outcomes?)\b/.exec(a.data);
+    if(!u) return;
+    const w=document.createElement('span'); w.className='nw'; e.replaceWith(w); a.data=a.data.slice(u[0].length); w.append(e,'\u00a0'+u[0].slice(1)); });
   return tpl.innerHTML;
 }
 const fx=(p,html)=>p.kind==='math'?glue(M(html)):html;
