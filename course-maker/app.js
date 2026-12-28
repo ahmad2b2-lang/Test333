@@ -266,12 +266,40 @@ A.stop=el=>{
   openStopSheet(i,S[i],null,0)};
 const paras=x=>String(x||'').split(/\n\s*\n/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
 function stopPages(s){return Array.isArray(s.pages)&&s.pages.length?s.pages:[{text:s.text,ex:s.ex,key:s.key}]}
+/* A lesson is cut into slides that each fit the phone screen, so nobody has to scroll. */
+const blockHTML=b=>b.k==='p'?'<p>'+esc(b.v).replace(/\n/g,'<br>')+'</p>':b.k==='ex'?`<div class="exm"><small>${t('exm')}</small>${paras(b.v)}</div>`:`<div class="key">💡 ${esc(b.v)}</div>`;
+function slideHTML(title,blocks,idx,total,i,withBtns){
+  return `<div class="segs sg">${Array.from({length:total},(_,k)=>`<i class="${k<=idx?'on':''}"></i>`).join('')}</div><h3>${esc(title)}</h3><div class="rd">${blocks.map(blockHTML).join('')}</div>${withBtns?`<div class="row">${idx?`<button class="btn l" style="flex:1" data-act="spg" data-i="${i}" data-pg="${idx-1}">${t('back')}</button>`:''}<button class="btn" style="flex:2" data-act="spg" data-i="${i}" data-pg="${idx+1}">${idx===total-1?t('qtime'):t('next')}</button></div>`:''}`}
+function overflows(html){layer.innerHTML='<div class="ov" style="visibility:hidden"><div class="sheet">'+html+'</div></div>';const e=layer.querySelector('.sheet'),r=e.scrollHeight>e.clientHeight+1;layer.innerHTML='';return r}
+function splitSentences(txt){const m=txt.match(/[^.؟!?]+[.؟!?]*\s*/g)||[txt];if(m.length<2)return null;const h=Math.ceil(m.length/2);return [m.slice(0,h).join('').trim(),m.slice(h).join('').trim()]}
+function buildSlides(s){
+  const out=[];
+  stopPages(s).forEach(p=>{
+    const title=p.title||s.title;
+    let q=String(p.text||'').split(/\n\s*\n/).filter(x=>x.trim()).map(v=>({k:'p',v}));
+    if(p.ex)q.push({k:'ex',v:p.ex});
+    if(p.key)q.push({k:'key',v:p.key});
+    let cur=[];
+    const fits=bl=>!overflows(slideHTML(title,bl,0,9,0,true));
+    while(q.length){
+      const b=q.shift(),test=cur.concat([b]);
+      if(fits(test)){cur=test;continue}
+      if(cur.length){out.push({title,blocks:cur});cur=[];q.unshift(b);continue}
+      const sp=b.k==='p'&&splitSentences(b.v);
+      if(sp){q.unshift({k:'p',v:sp[0]},{k:'p',v:sp[1]});continue}
+      out.push({title,blocks:[b]})
+    }
+    if(cur.length)out.push({title,blocks:cur})
+  });
+  return out}
 function openStopSheet(i,s,pick,pg){
-  const P=stopPages(s),q=s.q;
-  if(pg!=null&&pg<P.length){const p=P[pg],last=pg===P.length-1;
-    return sheet(`<div class="segs sg">${P.map((_,k)=>`<i class="${k<=pg?'on':''}"></i>`).join('')}</div><h3>${esc(p.title||s.title)}</h3><div class="rd">${paras(p.text)}${p.ex?`<div class="exm"><small>${t('exm')}</small>${paras(p.ex)}</div>`:''}${p.key?`<div class="key">💡 ${esc(p.key)}</div>`:''}</div><div class="row">${pg?`<button class="btn l" style="flex:1" data-act="spg" data-i="${i}" data-pg="${pg-1}">${t('back')}</button>`:''}<button class="btn" style="flex:2" data-act="spg" data-i="${i}" data-pg="${pg+1}">${last?t('qtime'):t('next')}</button></div>`)}
+  const q=s.q;
+  if(pg!=null){CV.sl=CV.sl||{};const sl=CV.sl[i]||(CV.sl[i]=buildSlides(s));
+    if(pg<sl.length){const x=sl[pg];return sheet(slideHTML(x.title,x.blocks,pg,sl.length,i,true))}}
   const ans=pick!=null,ok=ans&&pick===q.a;
-  sheet(`<h3>${t('qtime')}</h3>${q.sc?`<div class="exm">${paras(q.sc)}</div>`:''}<div class="chh" style="margin-top:0">${esc(q.q)}</div>${q.o.map((o,j)=>`<button class="opt ${ans?(j===q.a?'ok':j===pick?'no':'dim'):''}" ${ans?'':`data-act="sans" data-i="${i}" data-j="${j}"`}>${esc(o)}</button>`).join('')}${ans?`<div class="fb ${ok?'ok':'no'}"><b>${ok?t('correct'):t('notq')}</b>${q.why?'<br>'+esc(q.why):''}</div><button class="btn ${ok?'g':''}" data-act="${ok?'sdone':'sretry'}" data-i="${i}">${ok?t('cont'):t('again')}</button>`:''}`)}
+  if(ans)return sheet(`<h3 class="rs ${ok?'ok':'no'}">${ok?t('correct'):t('notq')}</h3><button class="opt ${ok?'ok':'no'}" disabled>${esc(q.o[pick])}</button>${ok?'':`<div class="opt ok" style="margin-top:-2px">${esc(q.o[q.a])}</div>`}${q.why?`<div class="fb ${ok?'ok':'no'}">${esc(q.why)}</div>`:''}<button class="btn ${ok?'g':''}" data-act="${ok?'sdone':'sretry'}" data-i="${i}">${ok?t('cont'):t('again')}</button>`);
+  const body=tight=>`<h3>${t('qtime')}</h3>${q.sc?`<div class="exm">${paras(q.sc)}</div>`:''}<div class="chh" style="margin-top:0">${esc(q.q)}</div>${q.o.map((o,j)=>`<button class="opt" data-act="sans" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join('')}`;
+  sheet(body());const sh=layer.querySelector('.sheet');if(sh.scrollHeight>sh.clientHeight+1)sh.classList.add('tight')}
 A.spg=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],null,+el.dataset.pg)};
 A.sans=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],+el.dataset.j)};
 A.sretry=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],null)};

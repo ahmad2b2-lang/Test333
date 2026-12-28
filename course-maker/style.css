@@ -158,3 +158,9 @@ h1{font-size:30px;line-height:1.2;margin:0}h2{font-size:26px;line-height:1.2;mar
 .sheet .sg{display:flex;gap:5px;margin-bottom:14px}.sheet .sg i{flex:1;height:7px;border-radius:5px;background:var(--line)}.sheet .sg i.on{background:var(--pri)}
 .exm{background:var(--bg);border-inline-start:5px solid var(--pri);border-radius:14px;padding:12px 14px;margin:0 0 16px}.exm small{display:block;color:var(--pri);font-weight:800;font-size:13px;margin-bottom:6px}.exm p{font-size:16.5px!important;line-height:1.85!important;margin:0 0 8px!important}
 .sheet .row{margin-top:8px}
+
+.sheet.tight .opt{padding:9px 12px;font-size:15px;margin-bottom:7px}.sheet.tight .exm p{font-size:15px!important;line-height:1.6!important}.sheet.tight h3{font-size:19px}
+.sheet .rs{font-size:26px;margin-bottom:12px}.sheet .rs.ok{color:var(--ok)}.sheet .rs.no{color:var(--bad)}
+.sheet .rd .key,.sheet .rd .exm{margin-bottom:14px}
+.lbody p{font-size:clamp(15px,2.3dvh,17.5px)}
+.nd{--nd:min(58px,6.2dvh)}
