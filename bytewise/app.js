@@ -29,7 +29,7 @@ const ICONS={
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
  palette:'<path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/>',
  pen:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2V5zM19 18v3H6a2 2 0 0 1-2-2"/>',
- plus:'<path d="M12 5v14M5 12h14"/>',mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="M15 5l-7 7 7 7"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',share:'<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="M15 5l-7 7 7 7"/>',
  gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',
  bell:'<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'
 };
@@ -166,7 +166,7 @@ function savedPage(){
   let h=`<header class="head"><h1>Saved</h1><p>Cards you bookmarked while reading.</p></header>`;
   const L=S.saved.map(s=>({s,t:topicOf(s.t)})).filter(x=>x.t&&x.t.cards[x.s.i]).reverse();
   if(!L.length)return h+`<p class="empty">Tap the bookmark on any card to keep it here.</p>`;
-  return h+`<div class="list">${L.map(({s,t})=>{const q=t.cards[s.i];return `<article class="saved" style="${cvar(catOf(t))}"><span class="cn">${esc(t.title)}</span>${q.h?`<h3>${esc(q.h)}</h3>`:''}<p>${esc(q.t)}</p><div class="row"><button class="btn" data-a="read" data-id="${esc(t.id)}" data-step="${s.i+1}">Open</button><button class="btn" data-a="unsave" data-k="${esc(s.k)}">Remove</button></div></article>`}).join('')}</div>`;
+  return h+`<div class="list">${L.map(({s,t})=>{const q=t.cards[s.i];return `<article class="saved" style="${cvar(catOf(t))}"><span class="cn">${esc(t.title)}</span>${q.h?`<h3>${esc(q.h)}</h3>`:''}<p>${esc(q.t)}</p><div class="row"><button class="btn" data-a="read" data-id="${esc(t.id)}" data-step="${s.i+1}">Open</button><button class="btn" data-a="share" data-id="${esc(t.id)}" data-i="${s.i}">Share</button><button class="btn" data-a="unsave" data-k="${esc(s.k)}">Remove</button></div></article>`}).join('')}</div>`;
 }
 function createPage(){
   let h=`<header class="head"><h1>Create</h1><p>Write a topic of your own. It joins the others in Learn.</p></header><button class="btn main" data-a="new">${icon('plus')}New topic</button>`;
@@ -239,10 +239,10 @@ function drawReader(){
     body=`<article class="card try${side}"><span class="k">${icon('spark')}Try it today</span><p class="body">${esc(t.try_it)}</p></article>`;
     bot=`<button class="btn" data-a="prev">Back</button><button class="btn go" data-a="next">Finish</button>`;
   }else{const v=S.votes[t.id],more=allTopics().some(x=>!isDone(x));
-    body=`<article class="card${side}"><span class="badge">${icon('check')}</span><h2>Done</h2><div class="col"><span class="small">Your answer decides what gets added next.</span><div class="vote"><button class="btn" data-a="vote" data-v="1" aria-pressed="${v===1}">More like this</button><button class="btn" data-a="vote" data-v="-1" aria-pressed="${v===-1}">Not for me</button></div></div><div class="col">${more?`<button class="btn c" data-a="read-next">Read another</button>`:''}<button class="btn" data-a="close">That\u2019s enough for now</button><button class="btn" data-a="unread">Keep as unread</button></div>${t.source?`<p class="src"><b>Where this comes from:</b> ${esc(t.source)}</p>`:''}</article>`;
+    body=`<article class="card${side}"><span class="badge">${icon('check')}</span><h2>Done</h2><div class="col"><span class="small">Your answer decides what gets added next.</span><div class="vote"><button class="btn" data-a="vote" data-v="1" aria-pressed="${v===1}">More like this</button><button class="btn" data-a="vote" data-v="-1" aria-pressed="${v===-1}">Not for me</button></div></div><div class="col">${more?`<button class="btn c" data-a="read-next">Read another</button>`:''}<button class="btn" data-a="share" data-id="${esc(t.id)}">${icon('share')}Share this topic</button><button class="btn" data-a="close">That\u2019s enough for now</button><button class="btn" data-a="unread">Keep as unread</button></div>${t.source?`<p class="src"><b>Where this comes from:</b> ${esc(t.source)}</p>`:''}</article>`;
   }
   const saved=S.saved.some(x=>x.k===k);
-  rin.innerHTML=`<div class="rtop"><button class="icon-btn" data-a="close" aria-label="Close">${icon('close')}</button><div class="segs" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>${isCard?`<button class="icon-btn" data-a="bookmark" aria-pressed="${saved}" aria-label="${saved?'Remove bookmark':'Bookmark this card'}">${icon('mark')}</button>`:'<span style="width:44px"></span>'}</div><div class="stage" id="stage">${body}</div><div class="rbot">${bot}</div>`;
+  rin.innerHTML=`<div class="rtop"><button class="icon-btn" data-a="close" aria-label="Close">${icon('close')}</button><div class="segs" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>${isCard?`<button class="icon-btn" data-a="bookmark" aria-pressed="${saved}" aria-label="${saved?'Remove bookmark':'Bookmark this card'}">${icon('mark')}</button>`:''}<button class="icon-btn" data-a="share" data-id="${esc(t.id)}" ${isCard?`data-i="${s-1}"`:''} aria-label="${isCard?'Share this card':'Share this topic'}">${icon('share')}</button></div><div class="stage" id="stage">${body}</div><div class="rbot">${bot}</div>`;
 }
 function step(d){
   if(!R)return;const t=topicOf(R.id),n=steps(t);
@@ -263,6 +263,24 @@ addEventListener('popstate',e=>{
   if(todayId&&topicOf(todayId)&&isDone(topicOf(todayId)))pickNew();
   render();
 });
+
+/* ---------- sharing ---------- */
+// Shares a topic, or one card of it (i), with a link that opens the topic.
+// Topics you wrote yourself exist only on your devices, so they go out as full text instead of a link.
+async function share(id,i){
+  const t=topicOf(id);if(!t)return;
+  const q=i===undefined?null:t.cards[+i], one=c=>[c.h,c.t].filter(Boolean).join('\n'), home=location.origin+location.pathname;
+  const url=t.mine?'':home+'?t='+encodeURIComponent(t.id);
+  const text=q?`${one(q)}\n\nFrom \u201c${t.title}\u201d on Bytewise`
+    :t.mine?[t.title,t.hook,...t.cards.map(one),t.try_it&&'Try it today: '+t.try_it].filter(Boolean).join('\n\n')
+    :[t.title,t.hook].filter(Boolean).join('\n');
+  if(navigator.share){
+    try{await navigator.share(url?{title:t.title,text,url}:{title:t.title,text});return}
+    catch(e){if(e.name==='AbortError')return}
+  }
+  try{await navigator.clipboard.writeText(text+(url?'\n'+url:''));toast('Copied. Paste it into any chat.')}
+  catch(e){toast('Sharing isn\u2019t available in this browser.')}
+}
 
 /* ---------- reminders ---------- */
 const b64=s=>Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -307,6 +325,7 @@ const A={
   unread:()=>{delete S.done[R.id];save();toast('Kept as unread');closeReader()},
   vote:d=>{const v=+d.v;if(S.votes[R.id]===v)delete S.votes[R.id];else S.votes[R.id]=v;save();R.dir=0;drawReader()},
   bookmark:()=>{const i=R.step-1,k=R.id+':'+i,j=S.saved.findIndex(x=>x.k===k);if(j<0)S.saved.push({k,t:R.id,i,at:Date.now()});else S.saved.splice(j,1);save();toast(j<0?'Saved':'Removed from saved');const b=rin.querySelector('[data-a="bookmark"]');b.setAttribute('aria-pressed',j<0);b.setAttribute('aria-label',j<0?'Remove bookmark':'Bookmark this card')},
+  share:d=>share(d.id,d.i),
   unsave:d=>{S.saved=S.saved.filter(x=>x.k!==d.k);save();render()},
   'show-done':()=>{S.showCompleted=!S.showCompleted;save();render()},
   new:d=>{draft=newDraft(d.cat);errs=[];keepDraft();go({name:'create'})},
