@@ -32,7 +32,7 @@ list:'Chapter List',listd:'Simple and clear',path:'Learning Path',pathd:'A line 
 stop:'Stop',locked:'Finish the one before first',cont:'Continue',again:'Try again',correct:'Correct! 🎉',notq:'Not quite',complete:'Course complete! 🎉',chdone:'Chapter complete! 🎉',
 tap:'👆 Tap to flip',gotit:'✓ Got it',notyet:'✗ Again',cardof:'Card',of:'of',alldone:'All done!',studyagain:'Study again',known:'You know',cards:'cards',
 box1:'New',box2:'Learning',box3:'Almost',box4:'Known',tries:'Tries',pairs:'pairs matched',playagain:'Next round',
-chapter:'Chapter',lesson:'Lesson',quiz:'Quiz',back:'Back',finish:'Finish',startquiz:'Start the quiz',prevp:'Previous',aib:'Ask the AI',exm:'Example',tip:'Remember',qtime:'Test yourself',fl_go:"Let's go",fl_look:'Have another look.',fl_goal:'In a few minutes you will be able to:',fl_idea:'The idea',fl_cmp:'Compare',fl_weak:'Hard to answer',fl_good:'Easy to answer',fl_turn:'Your turn',fl_think:'Think of your answer first. Then tap to compare.',fl_sample:'Show a sample answer',fl_have:'I have my answer',fl_check:'Quick check',fl_ok:'Correct',fl_no:'Not quite',fl_why:'Why',fl_mis:'Mission for today',fl_try:"I'll try it today",fl_rcp:'Lesson complete',fl_rem:'Remember',fl_fin:'Finish lesson',fl_close:'Close',fl_next:'Next',score:'Score',nextch:'Next chapter',review:'Back to chapters',locked2:'Locked',qof:'Question',youarehere:'YOU ARE HERE',
+chapter:'Chapter',lesson:'Lesson',quiz:'Quiz',back:'Back',finish:'Finish',startquiz:'Start the quiz',prevp:'Previous',aib:'Ask the AI',exm:'Example',tip:'Remember',qtime:'Test yourself',fl_go:"Let's go",fl_revt:'Review',fl_revh:'Quick review',fl_revd:'Three questions from your earlier lessons. Remembering gets stronger with a little spacing.',fl_revok:'Review complete',fl_revp:'Each time you recall something, it stays with you longer.',fl_look:'Have another look.',fl_goal:'In a few minutes you will be able to:',fl_idea:'The idea',fl_cmp:'Compare',fl_weak:'Hard to answer',fl_good:'Easy to answer',fl_turn:'Your turn',fl_think:'Think of your answer first. Then tap to compare.',fl_sample:'Show a sample answer',fl_have:'I have my answer',fl_check:'Quick check',fl_ok:'Correct',fl_no:'Not quite',fl_why:'Why',fl_mis:'Mission for today',fl_try:"I'll try it today",fl_rcp:'Lesson complete',fl_rem:'Remember',fl_fin:'Finish lesson',fl_close:'Close',fl_next:'Next',score:'Score',nextch:'Next chapter',review:'Back to chapters',locked2:'Locked',qof:'Question',youarehere:'YOU ARE HERE',
 edit:'Fix the lessons',editd:'Tap ✏️ to change one',aiask:'Ask the AI to fix something',aiph:'e.g. Make lesson 2 easier',aigo:'Ask',aiok:'Done! Check the lessons.',save:'Save',saved:'Saved',del:'Delete',cancel:'Cancel',delq:'Delete this?',delcourse:'Delete this course',delcq:'Delete the whole course?',coursetitle:'Course title',front:'Front',backs:'Back',ltitle:'Title',ltext:'Lesson text',lkey:'Remember',
 setname:'Name',lang2:'Language',colors:'Colors',auto:'Auto',light:'Light',dark:'Dark',logout:'Log out',
 },ar:{
@@ -52,7 +52,7 @@ list:'قائمة الفصول',listd:'بسيطة وواضحة',path:'مسار ا
 stop:'محطة',locked:'أنهِ التي قبلها أولًا',cont:'متابعة',again:'حاول مرة أخرى',correct:'صحيح! 🎉',notq:'ليس تمامًا',complete:'اكتملت الدورة! 🎉',chdone:'اكتمل الفصل! 🎉',
 tap:'👆 اضغط للقلب',gotit:'✓ عرفتها',notyet:'✗ مرة أخرى',cardof:'بطاقة',of:'من',alldone:'انتهيت!',studyagain:'ادرس من جديد',known:'تعرف',cards:'بطاقات',
 box1:'جديدة',box2:'تتعلم',box3:'تقريبًا',box4:'معروفة',tries:'المحاولات',pairs:'أزواج مطابقة',playagain:'الجولة التالية',
-chapter:'الفصل',lesson:'الدرس',quiz:'اختبار',back:'رجوع',finish:'إنهاء',startquiz:'ابدأ الاختبار',prevp:'السابق',aib:'اطلب من الذكاء',exm:'مثال',tip:'تذكّر',qtime:'اختبر نفسك',fl_go:'هيا بنا',fl_look:'ألقِ نظرة أخرى.',fl_goal:'بعد دقائق ستكون قادرًا على:',fl_idea:'الفكرة',fl_cmp:'قارن',fl_weak:'صعب الإجابة',fl_good:'سهل الإجابة',fl_turn:'دورك',fl_think:'فكّر في إجابتك أولًا ثم اضغط للمقارنة.',fl_sample:'أرني إجابة نموذجية',fl_have:'عندي إجابتي',fl_check:'اختبار سريع',fl_ok:'صحيح',fl_no:'ليس تمامًا',fl_why:'السبب',fl_mis:'مهمة اليوم',fl_try:'سأجرّب اليوم',fl_rcp:'اكتمل الدرس',fl_rem:'تذكّر',fl_fin:'إنهاء الدرس',fl_close:'إغلاق',fl_next:'التالي',score:'النتيجة',nextch:'الفصل التالي',review:'العودة للفصول',locked2:'مقفل',qof:'سؤال',youarehere:'أنت هنا',
+chapter:'الفصل',lesson:'الدرس',quiz:'اختبار',back:'رجوع',finish:'إنهاء',startquiz:'ابدأ الاختبار',prevp:'السابق',aib:'اطلب من الذكاء',exm:'مثال',tip:'تذكّر',qtime:'اختبر نفسك',fl_go:'هيا بنا',fl_revt:'مراجعة',fl_revh:'مراجعة سريعة',fl_revd:'ثلاثة أسئلة من دروسك السابقة. التذكّر يقوى بقليل من التباعد.',fl_revok:'اكتملت المراجعة',fl_revp:'كلما استرجعت المعلومة بقيت معك أطول.',fl_look:'ألقِ نظرة أخرى.',fl_goal:'بعد دقائق ستكون قادرًا على:',fl_idea:'الفكرة',fl_cmp:'قارن',fl_weak:'صعب الإجابة',fl_good:'سهل الإجابة',fl_turn:'دورك',fl_think:'فكّر في إجابتك أولًا ثم اضغط للمقارنة.',fl_sample:'أرني إجابة نموذجية',fl_have:'عندي إجابتي',fl_check:'اختبار سريع',fl_ok:'صحيح',fl_no:'ليس تمامًا',fl_why:'السبب',fl_mis:'مهمة اليوم',fl_try:'سأجرّب اليوم',fl_rcp:'اكتمل الدرس',fl_rem:'تذكّر',fl_fin:'إنهاء الدرس',fl_close:'إغلاق',fl_next:'التالي',score:'النتيجة',nextch:'الفصل التالي',review:'العودة للفصول',locked2:'مقفل',qof:'سؤال',youarehere:'أنت هنا',
 edit:'عدّل الدروس',editd:'اضغط ✏️ للتعديل',aiask:'اطلب من الذكاء الاصطناعي إصلاح شيء',aiph:'مثال: اجعل الدرس ٢ أسهل',aigo:'اطلب',aiok:'تم! راجع الدروس.',save:'حفظ',saved:'تم الحفظ',del:'حذف',cancel:'إلغاء',delq:'حذف هذا؟',delcourse:'حذف هذه الدورة',delcq:'حذف الدورة كلها؟',coursetitle:'اسم الدورة',front:'الوجه',backs:'الخلف',ltitle:'العنوان',ltext:'نص الدرس',lkey:'تذكّر',
 setname:'الاسم',lang2:'اللغة',colors:'الألوان',auto:'تلقائي',light:'فاتح',dark:'داكن',logout:'تسجيل الخروج',
 }};
@@ -286,6 +286,7 @@ function storyBody(c,st,pv){
 A.stop=el=>{
   const i=+el.dataset.i,done=CV.st.done,S=CV.c.data.stops;
   if(i>done)return toast(t('locked'));
+  if(!CV.rvSkip&&dueReview())return;
   if(Array.isArray(S[i].flow)&&S[i].flow.length)return openFlow(i,0,{});
   openStopSheet(i,S[i],null,0)};
 const paras=x=>String(x||'').split(/\n\s*\n/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
@@ -328,7 +329,7 @@ function openStopSheet(i,s,pick,pg){
 /* ----- new lesson flow: situation, ideas, compare, recall, 1-3 quick checks, mission, recap. One idea per screen, never scrolls. ----- */
 function flowHTML(i,k,x,S){
   const F=S[i].flow,n=F.length,sl=F[k],pct=Math.round((k+1)/n*100),last=k===n-1;
-  const top=`<div class="ftop"><div class="fbar"><i style="width:${pct}%"></i></div><button class="fx" data-act="close">${t('fl_close')}</button></div>`;
+  const top=`<div class="ftop"><div class="fbar"><i style="width:${pct}%"></i></div><button class="fx" data-act="${CV.rv&&i===S.length-1?'rvclose':'close'}">${t('fl_close')}</button></div>`;
   const lab=l=>`<div class="flab">${esc(l)}</div>`;
   const nx=(l,c)=>`<button class="btn" data-act="flnext" data-i="${i}" data-k="${k}">${esc(l||t('fl_next'))}</button>`;
   let b='',btn=nx();
@@ -348,7 +349,7 @@ function flowHTML(i,k,x,S){
   if(last&&ty!=='rcp')btn=btn.replace('flnext','flnext');
   return top+'<div class="fbody">'+b+'</div>'+btn}
 function openFlow(i,k,x){
-  const S=CV.c.data.stops;CV.fl={i,k,x};
+  const S=CV.c.data.stops.slice();if(CV.rv)S[S.length]=CV.rv;CV.fl={i,k,x};
   sheet(flowHTML(i,k,x,S),'fl');
   const sh=layer.querySelector('.sheet');if(sh.scrollHeight>sh.clientHeight+1)sh.classList.add('tight');
   if(sh.scrollHeight>sh.clientHeight+1)sh.classList.add('tighter')}
@@ -356,10 +357,22 @@ A.flnext=el=>openFlow(+el.dataset.i,+el.dataset.k+1,{});
 A.flrev=el=>openFlow(+el.dataset.i,+el.dataset.k,{rev:1});
 A.flans=el=>openFlow(+el.dataset.i,+el.dataset.k,{pick:+el.dataset.j});
 A.flretry=el=>openFlow(+el.dataset.i,+el.dataset.k,{});
+/* Next-day review: 3 quick questions from lessons finished at least a day ago. */
+function dueReview(){
+  const pr=CV.c.progress||{},lt=pr.lt||{},S=CV.c.data.stops,now=Date.now(),qs=[];
+  Object.keys(lt).forEach(k=>{if(lt[k]>(pr.rv||0)&&now-lt[k]>20*36e5&&S[k]&&Array.isArray(S[k].flow)){const q=S[k].flow.filter(x=>x.t==='quiz');if(q.length)qs.push(q[(Date.now()+(+k))%q.length])}});
+  if(!qs.length)return false;
+  const pick=qs.slice(0,3);
+  CV.rv={title:t('fl_revt'),flow:[{t:'sit',title:t('fl_revh'),text:t('fl_revd')}].concat(pick,[{t:'rcp',title:t('fl_revok'),points:[t('fl_revp')]}])};
+  openFlow(S.length,0,{});return true}
+A.rvclose=()=>{CV.rvSkip=1;CV.rv=null;closeSheet()};
 A.spg=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],null,+el.dataset.pg)};
 A.sans=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],+el.dataset.j)};
 A.sretry=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],null)};
-A.sdone=el=>{const i=+el.dataset.i;closeSheet();if(i===CV.st.done){CV.st.done++;CV.c.progress=Object.assign({},CV.c.progress,{done:CV.st.done});saveProgress(CV.c);draw()}};
+A.sdone=el=>{const i=+el.dataset.i;closeSheet();
+  if(CV.rv&&i===CV.c.data.stops.length){CV.rv=null;CV.c.progress=Object.assign({},CV.c.progress,{rv:Date.now()});saveProgress(CV.c);return draw()}
+  if(Array.isArray(CV.c.data.stops[i].flow)){const lt=Object.assign({},CV.c.progress.lt);if(!lt[i])lt[i]=Date.now();CV.c.progress=Object.assign({},CV.c.progress,{lt})}
+if(i===CV.st.done){CV.st.done++;CV.c.progress=Object.assign({},CV.c.progress,{done:CV.st.done});saveProgress(CV.c);draw()}};
 
 /* ----- flash ----- */
 const shuffle=(a,seed)=>{a=a.slice();let s=seed*9301+49297;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
