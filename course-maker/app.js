@@ -32,7 +32,7 @@ list:'Chapter List',listd:'Simple and clear',path:'Learning Path',pathd:'A line 
 stop:'Stop',locked:'Finish the one before first',cont:'Continue',again:'Try again',correct:'Correct! 🎉',notq:'Not quite',complete:'Course complete! 🎉',chdone:'Chapter complete! 🎉',
 tap:'👆 Tap to flip',gotit:'✓ Got it',notyet:'✗ Again',cardof:'Card',of:'of',alldone:'All done!',studyagain:'Study again',known:'You know',cards:'cards',
 box1:'New',box2:'Learning',box3:'Almost',box4:'Known',tries:'Tries',pairs:'pairs matched',playagain:'Next round',
-chapter:'Chapter',lesson:'Lesson',quiz:'Quiz',back:'Back',finish:'Finish',startquiz:'Start the quiz',exm:'Example',tip:'Remember',qtime:'Test yourself',score:'Score',nextch:'Next chapter',review:'Back to chapters',locked2:'Locked',qof:'Question',youarehere:'YOU ARE HERE',
+chapter:'Chapter',lesson:'Lesson',quiz:'Quiz',back:'Back',finish:'Finish',startquiz:'Start the quiz',prevp:'Previous',aib:'Ask the AI',exm:'Example',tip:'Remember',qtime:'Test yourself',score:'Score',nextch:'Next chapter',review:'Back to chapters',locked2:'Locked',qof:'Question',youarehere:'YOU ARE HERE',
 edit:'Fix the lessons',editd:'Tap ✏️ to change one',aiask:'Ask the AI to fix something',aiph:'e.g. Make lesson 2 easier',aigo:'Ask',aiok:'Done! Check the lessons.',save:'Save',saved:'Saved',del:'Delete',cancel:'Cancel',delq:'Delete this?',delcourse:'Delete this course',delcq:'Delete the whole course?',coursetitle:'Course title',front:'Front',backs:'Back',ltitle:'Title',ltext:'Lesson text',lkey:'Remember',
 setname:'Name',lang2:'Language',colors:'Colors',auto:'Auto',light:'Light',dark:'Dark',logout:'Log out',
 },ar:{
@@ -52,7 +52,7 @@ list:'قائمة الفصول',listd:'بسيطة وواضحة',path:'مسار ا
 stop:'محطة',locked:'أنهِ التي قبلها أولًا',cont:'متابعة',again:'حاول مرة أخرى',correct:'صحيح! 🎉',notq:'ليس تمامًا',complete:'اكتملت الدورة! 🎉',chdone:'اكتمل الفصل! 🎉',
 tap:'👆 اضغط للقلب',gotit:'✓ عرفتها',notyet:'✗ مرة أخرى',cardof:'بطاقة',of:'من',alldone:'انتهيت!',studyagain:'ادرس من جديد',known:'تعرف',cards:'بطاقات',
 box1:'جديدة',box2:'تتعلم',box3:'تقريبًا',box4:'معروفة',tries:'المحاولات',pairs:'أزواج مطابقة',playagain:'الجولة التالية',
-chapter:'الفصل',lesson:'الدرس',quiz:'اختبار',back:'رجوع',finish:'إنهاء',startquiz:'ابدأ الاختبار',exm:'مثال',tip:'تذكّر',qtime:'اختبر نفسك',score:'النتيجة',nextch:'الفصل التالي',review:'العودة للفصول',locked2:'مقفل',qof:'سؤال',youarehere:'أنت هنا',
+chapter:'الفصل',lesson:'الدرس',quiz:'اختبار',back:'رجوع',finish:'إنهاء',startquiz:'ابدأ الاختبار',prevp:'السابق',aib:'اطلب من الذكاء',exm:'مثال',tip:'تذكّر',qtime:'اختبر نفسك',score:'النتيجة',nextch:'الفصل التالي',review:'العودة للفصول',locked2:'مقفل',qof:'سؤال',youarehere:'أنت هنا',
 edit:'عدّل الدروس',editd:'اضغط ✏️ للتعديل',aiask:'اطلب من الذكاء الاصطناعي إصلاح شيء',aiph:'مثال: اجعل الدرس ٢ أسهل',aigo:'اطلب',aiok:'تم! راجع الدروس.',save:'حفظ',saved:'تم الحفظ',del:'حذف',cancel:'إلغاء',delq:'حذف هذا؟',delcourse:'حذف هذه الدورة',delcq:'حذف الدورة كلها؟',coursetitle:'اسم الدورة',front:'الوجه',backs:'الخلف',ltitle:'العنوان',ltext:'نص الدرس',lkey:'تذكّر',
 setname:'الاسم',lang2:'اللغة',colors:'الألوان',auto:'تلقائي',light:'فاتح',dark:'داكن',logout:'تسجيل الخروج',
 }};
@@ -85,7 +85,30 @@ const V={}, AF={}, A={};
 function go(name,arg,o){if(!(o&&o.replace))STACK.push(CUR);CUR={name,arg};draw()}
 function back(){CUR=STACK.pop()||{name:'home'};draw()}
 function reset(name,arg){STACK=[];CUR={name,arg};draw()}
-function draw(){const f=V[CUR.name];app.innerHTML='<section class="s">'+f(CUR.arg)+'</section>';const a=AF[CUR.name];if(a)a(CUR.arg)}
+function draw(){const f=V[CUR.name];app.innerHTML='<section class="s">'+f(CUR.arg)+'</section>';fitLists();const a=AF[CUR.name];if(a)a(CUR.arg)}
+/* Long lists are cut into pages that fit the screen, with Previous / Next buttons, so nobody has to scroll. */
+const PGI={};
+function fitLists(){
+  document.querySelectorAll('#app .list,#app .tl').forEach(box=>{
+    if(box.closest('.frame,.scr,.pager'))return;
+    box.style.overflowY='hidden';
+    const kids=[...box.children];kids.forEach(k=>k.style.display='');
+    if(box.scrollHeight<=box.clientHeight+1)return;
+    const key=CUR.name+(CV&&CV.c?CV.c.id:'')+(EDIT&&EDIT.c?EDIT.c.id:'')+(CV&&CV.st&&CV.st.mode||'');
+    const bar=document.createElement('div');bar.className='pgr';bar.innerHTML=`<button class="btn l sm" data-act="pgp">${t('prevp')}</button><span></span><button class="btn l sm" data-act="pgn">${t('next')}</button>`;
+    box.after(bar);
+    const units=[];for(let i=0;i<kids.length;i++){if(kids[i].classList.contains('chh')&&kids[i+1]){units.push([kids[i],kids[i+1]]);i++}else units.push([kids[i]])}
+    const pages=[];let cur=[];kids.forEach(k=>k.style.display='none');
+    units.forEach(u=>{u.forEach(k=>k.style.display='');if(box.scrollHeight>box.clientHeight+1&&cur.length){pages.push(cur);cur.forEach(v=>v.forEach(k=>k.style.display='none'));cur=[u]}else cur.push(u)});
+    if(cur.length)pages.push(cur);
+    const ix=Math.max(0,Math.min((PGI[key]||0),pages.length-1));PGI[key]=ix;
+    kids.forEach(k=>k.style.display='none');pages[ix].forEach(u=>u.forEach(k=>k.style.display=''));
+    bar.querySelector('span').textContent=num(ix+1)+' / '+num(pages.length);
+    bar.dataset.k=key;bar.dataset.n=pages.length;
+    const [pb,nb]=bar.querySelectorAll('button');pb.disabled=ix===0;nb.disabled=ix===pages.length-1;
+  })}
+A.pgp=el=>{const k=el.parentNode.dataset.k;PGI[k]=Math.max(0,(PGI[k]||0)-1);draw()};
+A.pgn=el=>{const k=el.parentNode.dataset.k;PGI[k]=(PGI[k]||0)+1;draw()};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f)f(el,e)});
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 function sheet(html){layer.innerHTML='<div class="ov"><div class="sheet">'+html+'</div></div>'}
@@ -340,7 +363,21 @@ A.tile=el=>{
   if(a.k===b.k){a.m=b.m=true;st.m++;st.sel=null;draw()}
   else{st.bad=[st.sel,i];st.sel=null;draw();setTimeout(()=>{st.bad=[];if(CUR.name==='course')draw()},450)}};
 A.mnext=()=>{CV.st.round++;buildRound(CV.c,CV.st);draw()};
+function measureLesson(){
+  const st=CV.st,x=CV.c.data.chapters[st.ci],l=x.lessons[st.li],key=st.ci+'.'+st.li;CV.chunks=CV.chunks||{};
+  if(key in CV.chunks)return;
+  const lb=document.querySelector('.lbody'),p=lb&&lb.querySelector('p');if(!p)return;
+  const over=()=>lb.scrollHeight>lb.clientHeight+1;
+  if(!over()){CV.chunks[key]=null;return}
+  const sents=String(l.text).match(/[^.؟!?\n]+[.؟!?]*\s*/g)||[l.text],chunks=[];let cur='',kb=lb.querySelector('.key');
+  if(kb)kb.style.display='none';
+  for(const sn of sents){const test=cur+sn;p.innerHTML=nl(test.trim());if(over()&&cur){chunks.push(cur.trim());cur=sn}else cur=test}
+  if(cur.trim())chunks.push(cur.trim());
+  if(kb){kb.style.display='';p.innerHTML=nl(chunks[chunks.length-1]);if(over()){chunks.push(' ')}}
+  CV.chunks[key]=chunks.length>1?chunks:null;
+  if(chunks.length>1){st.sub=st.sub<0?chunks.length-1:0;draw()}}
 AF.course=()=>{
+  if(CV&&CV.c.type==='steps'&&CV.st.mode==='lesson')measureLesson();
   if(!CV||CV.c.type!=='flash'||CV.c.look!=='swipek')return;
   const el=$('#topc');if(!el)return;let x0=0,dx=0,drag=false;
   el.addEventListener('pointerdown',e=>{drag=true;x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId)});
@@ -368,16 +405,17 @@ function stepsBody(c,st,pv){
     return head+`<div class="list" style="padding:4px 0">${ch.map((x,ci)=>{const lk=!chOpen(c,ci),dn=chDone(c,ci),lv=(P[ci]&&P[ci].l)||0;
       return `<button class="chp ${dn?'dn':''} ${lk?'lk':''} ${ci===cur?'cu':''}" data-act="schap" data-ci="${ci}" data-li="${Math.min(lv,x.lessons.length)}"><div class="hd"><div class="nb">${dn?'✓':lk?'🔒':num(ci+1)}</div><div><b>${esc(x.title)}</b><span>${num(x.lessons.length)} ${t('lessons')} · ${t('quiz')}</span></div></div>${ci===cur&&!pv||ci===cur?`<div class="ls">${x.lessons.map((l,li)=>`<div class="${li<lv?'d':''}">${li<lv?'✓':'○'} ${esc(l.title)}</div>`).join('')}<div class="q">★ ${t('quiz')}</div></div>`:''}</button>`}).join('')}</div>`}
   const x=ch[st.ci],tot=x.lessons.length;
-  if(st.mode==='lesson'){const l=x.lessons[st.li];
-    return `<div class="wh"><button class="back" data-act="cback"><span class="ar">‹</span></button><div class="ttl">${esc(x.title)}</div></div><div class="lp"><div class="segs">${[...Array(tot+1).keys()].map(i=>`<i class="${i<=st.li?'on':''}"></i>`).join('')}</div><div class="tag2">${t('lesson').toUpperCase()} ${num(st.li+1)} ${t('of')} ${num(tot)}</div><h2>${esc(l.title)}</h2><div class="lbody"><p>${nl(l.text)}</p>${l.key?`<div class="key">💡 ${esc(l.key)}</div>`:''}</div></div><div class="wf row"><button class="btn l" style="flex:1" data-act="slprev" ${st.li?'':'disabled'}>${t('back')}</button><button class="btn" style="flex:2" data-act="slnext">${st.li<tot-1?t('next'):t('startquiz')}</button></div>`}
+  if(st.mode==='lesson'){const l=x.lessons[st.li],ck=lessonChunks(st),sub=ck?(st.sub<0?ck.length-1:st.sub||0):0,body=ck?ck[sub]:l.text,showKey=!ck||sub===ck.length-1;
+    return `<div class="wh"><button class="back" data-act="cback"><span class="ar">‹</span></button><div class="ttl">${esc(x.title)}</div></div><div class="lp"><div class="segs">${[...Array(tot+1).keys()].map(i=>`<i class="${i<=st.li?'on':''}"></i>`).join('')}</div><div class="tag2">${t('lesson').toUpperCase()} ${num(st.li+1)} ${t('of')} ${num(tot)}</div><h2>${esc(l.title)}</h2><div class="lbody"><p>${nl(body)}</p>${l.key&&showKey?`<div class="key">💡 ${esc(l.key)}</div>`:''}</div></div><div class="wf row"><button class="btn l" style="flex:1" data-act="slprev" ${st.li||sub?'':'disabled'}>${t('back')}</button><button class="btn" style="flex:2" data-act="slnext">${ck&&sub<ck.length-1?t('next'):st.li<tot-1?t('next'):t('startquiz')}</button></div>`}
   if(st.mode==='quiz'){const q=x.quiz[st.qi],ans=st.pick!=null,ok=ans&&st.pick===q.a;
     return `<div class="wh"><button class="back" data-act="cback"><span class="ar">‹</span></button><div class="ttl">${t('quiz')} · ${esc(x.title)}</div></div><div class="lp"><div class="segs">${x.quiz.map((_,i)=>`<i class="${i<=st.qi?'on':''}"></i>`).join('')}</div><div class="tag2" style="color:#e08a1e">${t('qof').toUpperCase()} ${num(st.qi+1)} ${t('of')} ${num(x.quiz.length)}</div><h2 style="font-size:23px">${esc(q.q)}</h2><div class="lbody">${q.o.map((o,j)=>`<button class="opt ${ans?(j===q.a?'ok':j===st.pick?'no':'dim'):''}" ${ans?'':`data-act="sq" data-j="${j}"`}>${esc(o)}</button>`).join('')}${ans?`<div class="fb ${ok?'ok':'no'}"><b>${ok?t('correct'):t('notq')}</b>${q.why?'<br>'+esc(q.why):''}</div>`:''}</div></div>${ans?`<div class="wf"><button class="btn g" data-act="sqnext">${t('cont')}</button></div>`:''}`}
   const p=Math.round(100*st.score/x.quiz.length),stars=p>=90?3:p>=60?2:1;
   return `<div class="wh"><button class="back" data-act="cback"><span class="ar">‹</span></button><div class="ttl">${esc(x.title)}</div></div><div class="res"><div class="stars">${'⭐'.repeat(stars)}</div><h2>${t('chdone')}</h2><div class="sc2">${num(p)}%</div><p class="sub">${num(st.score)} ${t('of')} ${num(x.quiz.length)}</p></div><div class="wf"><button class="btn g" data-act="sdone2">${st.ci<ch.length-1?t('nextch'):t('review')}</button></div>`}
 A.schap=el=>{const ci=+el.dataset.ci,li=+el.dataset.li,c=CV.c,x=c.data.chapters[ci];if(!chOpen(c,ci))return toast(t('locked'));
-  Object.assign(CV.st,{ci,pick:null,score:0,qi:0});if(li>=x.lessons.length){CV.st.mode='quiz'}else{CV.st.mode='lesson';CV.st.li=li}draw()};
-A.slprev=()=>{CV.st.li--;draw()};
-A.slnext=()=>{const c=CV.c,st=CV.st,x=c.data.chapters[st.ci],P=Object.assign({},stp(c)),cur=Object.assign({},P[st.ci]);cur.l=Math.max(cur.l||0,st.li+1);P[st.ci]=cur;c.progress=Object.assign({},c.progress,{ch:P});saveProgress(c);
+  Object.assign(CV.st,{ci,pick:null,score:0,qi:0,sub:0});if(li>=x.lessons.length){CV.st.mode='quiz'}else{CV.st.mode='lesson';CV.st.li=li}draw()};
+const lessonChunks=st=>(CV.chunks||{})[st.ci+'.'+st.li]||null;
+A.slprev=()=>{const st=CV.st,ck=lessonChunks(st),sub=ck?(st.sub<0?ck.length-1:st.sub||0):0;if(ck&&sub>0){st.sub=sub-1}else{st.li--;st.sub=-1}draw()};
+A.slnext=()=>{const c=CV.c,st=CV.st,x=c.data.chapters[st.ci],ck=lessonChunks(st);if(ck){const sub=st.sub<0?ck.length-1:st.sub||0;if(sub<ck.length-1){st.sub=sub+1;return draw()}}st.sub=0;P=Object.assign({},stp(c)),cur=Object.assign({},P[st.ci]);cur.l=Math.max(cur.l||0,st.li+1);P[st.ci]=cur;c.progress=Object.assign({},c.progress,{ch:P});saveProgress(c);
   if(st.li<x.lessons.length-1)st.li++;else{st.mode='quiz';st.qi=0;st.score=0;st.pick=null}draw()};
 A.sq=el=>{const st=CV.st,q=CV.c.data.chapters[st.ci].quiz[st.qi];st.pick=+el.dataset.j;if(st.pick===q.a)st.score++;draw()};
 A.sqnext=()=>{const c=CV.c,st=CV.st,x=c.data.chapters[st.ci];st.pick=null;
@@ -392,29 +430,29 @@ function items(type,d){
   const out=[];d.chapters.forEach((c,ci)=>{out.push({h:c.title,ci});c.lessons.forEach((l,li)=>out.push({t:l.title,p:['chapters',ci,'lessons',li]}))});return out}
 const at=(o,p)=>p.reduce((a,k)=>a[k],o);
 V.edit=()=>{const e=EDIT;return `<div class="wh"><button class="back" data-act="ebackbtn"><span class="ar">‹</span></button><h1 style="font-size:22px;flex:1">${t('edit')}</h1></div><div class="list">
-<label class="fld"><b>${t('coursetitle')}</b><input id="et" value="${esc(e.title)}" maxlength="120"></label><p class="sub" style="margin:0 0 6px;font-size:14px">${t('editd')}</p>
-${items(e.c.type,e.data).map((x,i)=>x.h!=null?`<div class="chh">${t('chapter')} ${num(x.ci+1)}: ${esc(x.h)}</div>`:`<div class="lsn"><div class="t">${esc(x.t)}</div><div class="e"><button data-act="eitem" data-p="${x.p.join('.')}">✏️</button><button data-act="edel" data-p="${x.p.join('.')}">🗑️</button></div></div>`).join('')}
-<label class="fld" style="border-color:var(--pri);margin-top:14px"><b>${t('aiask')}</b><textarea id="ai" rows="2" placeholder="${esc(t('aiph'))}"></textarea></label><button class="btn l sm" id="aigo" data-act="eai">${t('aigo')}</button>
-<div class="lnk" style="color:var(--bad);margin-bottom:10px" data-act="edelc">${t('delcourse')}</div></div><div class="wf"><button class="btn g" data-act="esave">${t('save')}</button></div>`};
+${items(e.c.type,e.data).map((x,i)=>x.h!=null?`<div class="chh">${t('chapter')} ${num(x.ci+1)}: ${esc(x.h)}</div>`:`<div class="lsn"><div class="t">${esc(x.t)}</div><div class="e"><button data-act="eitem" data-p="${x.p.join('.')}">✏️</button><button data-act="edel" data-p="${x.p.join('.')}">🗑️</button></div></div>`).join('')}</div><div class="wf"><div class="row" style="margin-bottom:8px"><button class="btn l sm" style="flex:1" data-act="etitle">${t('coursetitle')}</button><button class="btn l sm" style="flex:1" data-act="eaisheet">${t('aib')}</button></div><button class="btn g" data-act="esave">${t('save')}</button></div>`};
+A.etitle=()=>sheet(`<label class="fld"><b>${t('coursetitle')}</b><input id="et" value="${esc(EDIT.title)}" maxlength="120"></label><div class="row"><button class="btn l sm" data-act="close">${t('cancel')}</button><button class="btn sm" data-act="etitleok">${t('save')}</button></div><div class="lnk" style="color:var(--bad);margin-top:12px" data-act="edelc">${t('delcourse')}</div>`);
+A.etitleok=()=>{EDIT.title=($('#et').value||'').trim()||EDIT.title;closeSheet()};
+A.eaisheet=()=>sheet(`<label class="fld" style="border-color:var(--pri)"><b>${t('aiask')}</b><textarea id="ai" rows="3" placeholder="${esc(t('aiph'))}"></textarea></label><div class="row"><button class="btn l sm" data-act="close">${t('cancel')}</button><button class="btn sm" id="aigo" data-act="eai">${t('aigo')}</button></div>`);
 A.editc=el=>{const c=COURSES.find(x=>x.id===el.dataset.id)||CV&&CV.c;EDIT={c,title:c.title,data:JSON.parse(JSON.stringify(c.data))};go('edit')};
 A.ebackbtn=()=>{EDIT=null;back()};
 const P=s=>s.split('.').map(x=>/^\d+$/.test(x)?+x:x);
 A.eitem=el=>{
   const p=P(el.dataset.p),o=at(EDIT.data,p),ty=EDIT.c.type;
-  const fields=ty==='flash'?[['f',t('front'),o.f],['b',t('backs'),o.b]]:[['title',t('ltitle'),o.title],['text',t('ltext'),o.text]].concat(ty==='steps'?[['key',t('lkey'),o.key||'']]:[]);
+  const fields=ty==='flash'?[['f',t('front'),o.f],['b',t('backs'),o.b]]:(o.pages&&o.pages.length?[['title',t('ltitle'),o.title]].concat(...o.pages.map((pg,k)=>[['pages.'+k+'.text',t('ltext')+' '+num(k+1),pg.text]].concat(pg.ex?[['pages.'+k+'.ex',t('exm'),pg.ex]]:[]).concat(pg.key?[['pages.'+k+'.key',t('tip'),pg.key]]:[]))):[['title',t('ltitle'),o.title],['text',t('ltext'),o.text]].concat(ty==='steps'?[['key',t('lkey'),o.key||'']]:[]));
   sheet(`<h3>✏️</h3>${fields.map(f=>`<label class="fld"><b>${f[1]}</b><textarea data-f="${f[0]}" rows="${f[0]==='text'?5:2}">${esc(f[2])}</textarea></label>`).join('')}<div class="row"><button class="btn l sm" data-act="close">${t('cancel')}</button><button class="btn sm" data-act="eitemok" data-p="${el.dataset.p}">${t('save')}</button></div>`)};
-A.eitemok=el=>{const o=at(EDIT.data,P(el.dataset.p));layer.querySelectorAll('[data-f]').forEach(f=>{const v=f.value.trim();if(v||f.dataset.f==='key')o[f.dataset.f]=v});closeSheet();draw()};
+A.eitemok=el=>{const o=at(EDIT.data,P(el.dataset.p));layer.querySelectorAll('[data-f]').forEach(f=>{const v=f.value.trim(),pp=P(f.dataset.f),last=pp.pop(),tgt=at(o,pp);if(v||last==='key')tgt[last]=v});closeSheet();draw()};
 A.edel=async el=>{
   const p=P(el.dataset.p),ty=EDIT.c.type,arr=at(EDIT.data,p.slice(0,-1)),min=ty==='story'?3:ty==='flash'?4:1;
   if(arr.length<=min)return toast(t('locked2'));
   if(await ask(t('delq'),t('del'),true)){arr.splice(p[p.length-1],1);draw()}};
 A.eai=async()=>{
-  const ins=$('#ai').value.trim();if(!ins||BUSY)return;BUSY=true;const b=$('#aigo');b.disabled=true;b.textContent=t('wait');EDIT.title=$('#et').value;
-  try{EDIT.data=await callBuild({mode:'edit',type:EDIT.c.type,lang:EDIT.c.lang,data:EDIT.data,instruction:ins});draw();toast(t('aiok'))}
+  const ins=$('#ai').value.trim();if(!ins||BUSY)return;BUSY=true;const b=$('#aigo');b.disabled=true;b.textContent=t('wait');
+  try{EDIT.data=await callBuild({mode:'edit',type:EDIT.c.type,lang:EDIT.c.lang,data:EDIT.data,instruction:ins});closeSheet();draw();toast(t('aiok'))}
   catch(e){toast(t('e_'+(['limit','busy','signin'].includes(e.message)?e.message:'api')));b.disabled=false;b.textContent=t('aigo')}
   finally{BUSY=false}};
 A.esave=async()=>{
-  const title=($('#et').value||'').trim()||EDIT.c.title,c=EDIT.c;
+  const title=EDIT.title||EDIT.c.title,c=EDIT.c;
   const {error}=await sb.from('cm_courses').update({title,data:EDIT.data,updated_at:new Date().toISOString()}).eq('id',c.id);
   if(error)return toast(t('e_api'));
   c.title=title;c.data=EDIT.data;if(CV&&CV.c.id===c.id){CV.c=c;CV.st=initState(c)}toast(t('saved'));EDIT=null;
