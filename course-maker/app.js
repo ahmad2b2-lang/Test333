@@ -32,7 +32,7 @@ list:'Chapter List',listd:'Simple and clear',path:'Learning Path',pathd:'A line 
 stop:'Stop',locked:'Finish the one before first',cont:'Continue',again:'Try again',correct:'Correct! 🎉',notq:'Not quite',complete:'Course complete! 🎉',chdone:'Chapter complete! 🎉',
 tap:'👆 Tap to flip',gotit:'✓ Got it',notyet:'✗ Again',cardof:'Card',of:'of',alldone:'All done!',studyagain:'Study again',known:'You know',cards:'cards',
 box1:'New',box2:'Learning',box3:'Almost',box4:'Known',tries:'Tries',pairs:'pairs matched',playagain:'Next round',
-chapter:'Chapter',lesson:'Lesson',quiz:'Quiz',back:'Back',finish:'Finish',startquiz:'Start the quiz',prevp:'Previous',aib:'Ask the AI',exm:'Example',tip:'Remember',qtime:'Test yourself',score:'Score',nextch:'Next chapter',review:'Back to chapters',locked2:'Locked',qof:'Question',youarehere:'YOU ARE HERE',
+chapter:'Chapter',lesson:'Lesson',quiz:'Quiz',back:'Back',finish:'Finish',startquiz:'Start the quiz',prevp:'Previous',aib:'Ask the AI',exm:'Example',tip:'Remember',qtime:'Test yourself',fl_go:"Let's go",fl_look:'Have another look.',fl_goal:'In a few minutes you will be able to:',fl_idea:'The idea',fl_cmp:'Compare',fl_weak:'Hard to answer',fl_good:'Easy to answer',fl_turn:'Your turn',fl_think:'Think of your answer first. Then tap to compare.',fl_sample:'Show a sample answer',fl_have:'I have my answer',fl_check:'Quick check',fl_ok:'Correct',fl_no:'Not quite',fl_why:'Why',fl_mis:'Mission for today',fl_try:"I'll try it today",fl_rcp:'Lesson complete',fl_rem:'Remember',fl_fin:'Finish lesson',fl_close:'Close',fl_next:'Next',score:'Score',nextch:'Next chapter',review:'Back to chapters',locked2:'Locked',qof:'Question',youarehere:'YOU ARE HERE',
 edit:'Fix the lessons',editd:'Tap ✏️ to change one',aiask:'Ask the AI to fix something',aiph:'e.g. Make lesson 2 easier',aigo:'Ask',aiok:'Done! Check the lessons.',save:'Save',saved:'Saved',del:'Delete',cancel:'Cancel',delq:'Delete this?',delcourse:'Delete this course',delcq:'Delete the whole course?',coursetitle:'Course title',front:'Front',backs:'Back',ltitle:'Title',ltext:'Lesson text',lkey:'Remember',
 setname:'Name',lang2:'Language',colors:'Colors',auto:'Auto',light:'Light',dark:'Dark',logout:'Log out',
 },ar:{
@@ -52,7 +52,7 @@ list:'قائمة الفصول',listd:'بسيطة وواضحة',path:'مسار ا
 stop:'محطة',locked:'أنهِ التي قبلها أولًا',cont:'متابعة',again:'حاول مرة أخرى',correct:'صحيح! 🎉',notq:'ليس تمامًا',complete:'اكتملت الدورة! 🎉',chdone:'اكتمل الفصل! 🎉',
 tap:'👆 اضغط للقلب',gotit:'✓ عرفتها',notyet:'✗ مرة أخرى',cardof:'بطاقة',of:'من',alldone:'انتهيت!',studyagain:'ادرس من جديد',known:'تعرف',cards:'بطاقات',
 box1:'جديدة',box2:'تتعلم',box3:'تقريبًا',box4:'معروفة',tries:'المحاولات',pairs:'أزواج مطابقة',playagain:'الجولة التالية',
-chapter:'الفصل',lesson:'الدرس',quiz:'اختبار',back:'رجوع',finish:'إنهاء',startquiz:'ابدأ الاختبار',prevp:'السابق',aib:'اطلب من الذكاء',exm:'مثال',tip:'تذكّر',qtime:'اختبر نفسك',score:'النتيجة',nextch:'الفصل التالي',review:'العودة للفصول',locked2:'مقفل',qof:'سؤال',youarehere:'أنت هنا',
+chapter:'الفصل',lesson:'الدرس',quiz:'اختبار',back:'رجوع',finish:'إنهاء',startquiz:'ابدأ الاختبار',prevp:'السابق',aib:'اطلب من الذكاء',exm:'مثال',tip:'تذكّر',qtime:'اختبر نفسك',fl_go:'هيا بنا',fl_look:'ألقِ نظرة أخرى.',fl_goal:'بعد دقائق ستكون قادرًا على:',fl_idea:'الفكرة',fl_cmp:'قارن',fl_weak:'صعب الإجابة',fl_good:'سهل الإجابة',fl_turn:'دورك',fl_think:'فكّر في إجابتك أولًا ثم اضغط للمقارنة.',fl_sample:'أرني إجابة نموذجية',fl_have:'عندي إجابتي',fl_check:'اختبار سريع',fl_ok:'صحيح',fl_no:'ليس تمامًا',fl_why:'السبب',fl_mis:'مهمة اليوم',fl_try:'سأجرّب اليوم',fl_rcp:'اكتمل الدرس',fl_rem:'تذكّر',fl_fin:'إنهاء الدرس',fl_close:'إغلاق',fl_next:'التالي',score:'النتيجة',nextch:'الفصل التالي',review:'العودة للفصول',locked2:'مقفل',qof:'سؤال',youarehere:'أنت هنا',
 edit:'عدّل الدروس',editd:'اضغط ✏️ للتعديل',aiask:'اطلب من الذكاء الاصطناعي إصلاح شيء',aiph:'مثال: اجعل الدرس ٢ أسهل',aigo:'اطلب',aiok:'تم! راجع الدروس.',save:'حفظ',saved:'تم الحفظ',del:'حذف',cancel:'إلغاء',delq:'حذف هذا؟',delcourse:'حذف هذه الدورة',delcq:'حذف الدورة كلها؟',coursetitle:'اسم الدورة',front:'الوجه',backs:'الخلف',ltitle:'العنوان',ltext:'نص الدرس',lkey:'تذكّر',
 setname:'الاسم',lang2:'اللغة',colors:'الألوان',auto:'تلقائي',light:'فاتح',dark:'داكن',logout:'تسجيل الخروج',
 }};
@@ -79,7 +79,7 @@ const LOOKCLASS={swipek:'swipe'};
 const TICON={story:'🧬',flash:'🃏',steps:'📐'},TCOL={story:'#dbe8ff',flash:'#ffe3ef',steps:'#e2f7ea'};
 
 /* ---------- state + router ---------- */
-let USER=null, COURSES=[], WIZ={photos:[],type:null,look:null,name:'',lang:LANG}, CV=null, EDIT=null, BUSY=false;
+let USER=null, COURSES=[], WIZ={photos:[],type:null,look:null,name:'',lang:'en'}, CV=null, EDIT=null, BUSY=false;
 let CUR={name:'splash'}, STACK=[];
 const V={}, AF={}, A={};
 function go(name,arg,o){if(!(o&&o.replace))STACK.push(CUR);CUR={name,arg};draw()}
@@ -111,7 +111,7 @@ A.pgp=el=>{const k=el.parentNode.dataset.k;PGI[k]=Math.max(0,(PGI[k]||0)-1);draw
 A.pgn=el=>{const k=el.parentNode.dataset.k;PGI[k]=(PGI[k]||0)+1;draw()};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f)f(el,e)});
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
-function sheet(html){layer.innerHTML='<div class="ov"><div class="sheet">'+html+'</div></div>'}
+function sheet(html,cls){layer.innerHTML='<div class="ov"><div class="sheet '+(cls||'')+'">'+html+'</div></div>'}
 function closeSheet(){layer.innerHTML=''}
 A.close=closeSheet;
 function ask(msg,okLabel,danger){return new Promise(res=>{sheet(`<h3>${esc(msg)}</h3><div class="row"><button class="btn l sm" data-act="no">${t('cancel')}</button><button class="btn sm ${danger?'r':''}" data-act="yes">${esc(okLabel)}</button></div>`);A.yes=()=>{closeSheet();res(true)};A.no=()=>{closeSheet();res(false)}})}
@@ -158,7 +158,7 @@ A.tohome=()=>reset('home');A.tosettings=()=>reset('settings');
 V.home=()=>{
   if(!COURSES.length)return `<div class="wh"><h1 style="font-size:26px;padding:6px 2px">${t('mycourses')}</h1></div><div class="wc center"><div class="logo" style="font-size:90px">📚</div><h2>${t('nocourses')}</h2><p class="sub">${nl(t('nocoursesd'))}</p></div><div class="wf"><button class="btn g" data-act="newc">${t('firstc')}</button></div>${navbar('h')}`;
   return `<div class="wh"><h1 style="font-size:26px;padding:6px 2px">${t('mycourses')}</h1></div><div class="list">${COURSES.map(c=>`<button class="cc" data-act="open" data-id="${c.id}"><div class="ic" style="background:${TCOL[c.type]}">${TICON[c.type]}</div><div class="tx"><b>${esc(c.title)}</b><span class="pill">${t(c.type)}</span><div class="pb"><i style="width:${pct(c)}%"></i></div></div></button>`).join('')}</div><div class="wf"><button class="btn g" data-act="newc">${t('newc')}</button></div>${navbar('h')}`};
-A.newc=()=>{WIZ={photos:[],type:null,look:null,name:'',lang:LANG};STACK=[{name:'home'}];CUR={name:'w1'};draw()};
+A.newc=()=>{WIZ={photos:[],type:null,look:null,name:'',lang:'en'};STACK=[{name:'home'}];CUR={name:'w1'};draw()};
 A.open=el=>{const c=COURSES.find(x=>x.id===el.dataset.id);if(c)openCourse(c)};
 
 /* ---------- wizard ---------- */
@@ -286,6 +286,7 @@ function storyBody(c,st,pv){
 A.stop=el=>{
   const i=+el.dataset.i,done=CV.st.done,S=CV.c.data.stops;
   if(i>done)return toast(t('locked'));
+  if(Array.isArray(S[i].flow)&&S[i].flow.length)return openFlow(i,0,{});
   openStopSheet(i,S[i],null,0)};
 const paras=x=>String(x||'').split(/\n\s*\n/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
 function stopPages(s){return Array.isArray(s.pages)&&s.pages.length?s.pages:[{text:s.text,ex:s.ex,key:s.key}]}
@@ -323,6 +324,38 @@ function openStopSheet(i,s,pick,pg){
   if(ans)return sheet(`<h3 class="rs ${ok?'ok':'no'}">${ok?t('correct'):t('notq')}</h3><button class="opt ${ok?'ok':'no'}" disabled>${esc(q.o[pick])}</button>${ok?'':`<div class="opt ok" style="margin-top:-2px">${esc(q.o[q.a])}</div>`}${q.why?`<div class="fb ${ok?'ok':'no'}">${esc(q.why)}</div>`:''}<button class="btn ${ok?'g':''}" data-act="${ok?'sdone':'sretry'}" data-i="${i}">${ok?t('cont'):t('again')}</button>`);
   const body=tight=>`<h3>${t('qtime')}</h3>${q.sc?`<div class="exm">${paras(q.sc)}</div>`:''}<div class="chh" style="margin-top:0">${esc(q.q)}</div>${q.o.map((o,j)=>`<button class="opt" data-act="sans" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join('')}`;
   sheet(body());const sh=layer.querySelector('.sheet');if(sh.scrollHeight>sh.clientHeight+1)sh.classList.add('tight')}
+
+/* ----- new lesson flow: situation, ideas, compare, recall, 1-3 quick checks, mission, recap. One idea per screen, never scrolls. ----- */
+function flowHTML(i,k,x,S){
+  const F=S[i].flow,n=F.length,sl=F[k],pct=Math.round((k+1)/n*100),last=k===n-1;
+  const top=`<div class="ftop"><div class="fbar"><i style="width:${pct}%"></i></div><button class="fx" data-act="close">${t('fl_close')}</button></div>`;
+  const lab=l=>`<div class="flab">${esc(l)}</div>`;
+  const nx=(l,c)=>`<button class="btn" data-act="flnext" data-i="${i}" data-k="${k}">${esc(l||t('fl_next'))}</button>`;
+  let b='',btn=nx();
+  const ty=sl.t;
+  if(ty==='sit'){b=lab(S[i].title)+`<h2>${esc(sl.title)}</h2><div class="fbig">${esc(sl.text)}</div>`+(sl.goal?`<div class="fsp"></div><div class="fbox"><b>${t('fl_goal')}</b><br>${esc(sl.goal)}</div>`:'<div class="fsp"></div>');btn=nx(t('fl_go'))}
+  else if(ty==='idea'){b=lab(t('fl_idea'))+`<h2>${esc(sl.title)}</h2><div class="fbig">${esc(sl.text)}</div>`+(sl.say?`<div class="fsay">${esc(sl.say)}</div>`:'')+'<div class="fsp"></div>'}
+  else if(ty==='cmp'){b=lab(t('fl_cmp'))+`<h2>${esc(sl.title)}</h2><div class="fsay weak"><small>${t('fl_weak')}</small>${esc(sl.weak)}</div><div class="fsay"><small>${t('fl_good')}</small>${esc(sl.good)}</div>`+(sl.note?`<div class="fmid">${esc(sl.note)}</div>`:'')+'<div class="fsp"></div>'}
+  else if(ty==='rec'){b=lab(t('fl_turn'))+`<h2>${esc(sl.title||sl.q)}</h2>`+(sl.title&&sl.q?`<div class="fbig">${esc(sl.q)}</div>`:'')+`<div class="fmid">${t('fl_think')}</div>`+(x.rev?`<div class="fsay" style="margin-top:14px">${esc(sl.sample)}</div>`:'')+'<div class="fsp"></div>';
+    btn=x.rev?nx():`<button class="btn l" data-act="flrev" data-i="${i}" data-k="${k}" style="margin-bottom:8px">${t('fl_sample')}</button>`+nx(t('fl_have'))}
+  else if(ty==='quiz'){
+    if(x.pick!=null){const ok=x.pick===sl.a;
+      b=`<div class="flab ${ok?'ok':'no'}">${ok?t('fl_ok'):t('fl_no')}</div><h2>${ok?esc(sl.o[x.pick]):t('fl_look')}</h2>`+(sl.why?`<div class="fbox"><b>${t('fl_why')}</b><br>${esc(sl.why)}</div>`:'')+'<div class="fsp"></div>';
+      btn=ok?nx():`<button class="btn" data-act="flretry" data-i="${i}" data-k="${k}">${t('again')}</button>`}
+    else{b=lab(t('fl_check'))+(sl.sc?`<div class="fmid" style="margin-bottom:10px">${esc(sl.sc)}</div>`:'')+`<div class="fq">${esc(sl.q)}</div>`+sl.o.map((o,j)=>`<button class="fopt" data-act="flans" data-i="${i}" data-k="${k}" data-j="${j}">${esc(o)}</button>`).join('')+'<div class="fsp"></div>';btn=''}}
+  else if(ty==='mis'){b=lab(t('fl_mis'))+`<h2>${esc(sl.title)}</h2><div class="fbig">${esc(sl.text)}</div>`+(sl.note?`<div class="fbox">${esc(sl.note)}</div>`:'')+'<div class="fsp"></div>';btn=nx(t('fl_try'))}
+  else{b=lab(t('fl_rcp'))+`<h2>${esc(sl.title)}</h2><div class="fbox">${(sl.points||[]).map((p,j)=>`<div class="fpt"><span>${num(j+1)}</span>${esc(p)}</div>`).join('')}</div><div class="fsp"></div>`;btn=`<button class="btn g" data-act="sdone" data-i="${i}">${t('fl_fin')}</button>`}
+  if(last&&ty!=='rcp')btn=btn.replace('flnext','flnext');
+  return top+'<div class="fbody">'+b+'</div>'+btn}
+function openFlow(i,k,x){
+  const S=CV.c.data.stops;CV.fl={i,k,x};
+  sheet(flowHTML(i,k,x,S),'fl');
+  const sh=layer.querySelector('.sheet');if(sh.scrollHeight>sh.clientHeight+1)sh.classList.add('tight');
+  if(sh.scrollHeight>sh.clientHeight+1)sh.classList.add('tighter')}
+A.flnext=el=>openFlow(+el.dataset.i,+el.dataset.k+1,{});
+A.flrev=el=>openFlow(+el.dataset.i,+el.dataset.k,{rev:1});
+A.flans=el=>openFlow(+el.dataset.i,+el.dataset.k,{pick:+el.dataset.j});
+A.flretry=el=>openFlow(+el.dataset.i,+el.dataset.k,{});
 A.spg=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],null,+el.dataset.pg)};
 A.sans=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],+el.dataset.j)};
 A.sretry=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],null)};
@@ -439,7 +472,7 @@ A.ebackbtn=()=>{EDIT=null;back()};
 const P=s=>s.split('.').map(x=>/^\d+$/.test(x)?+x:x);
 A.eitem=el=>{
   const p=P(el.dataset.p),o=at(EDIT.data,p),ty=EDIT.c.type;
-  const fields=ty==='flash'?[['f',t('front'),o.f],['b',t('backs'),o.b]]:(o.pages&&o.pages.length?[['title',t('ltitle'),o.title]].concat(...o.pages.map((pg,k)=>[['pages.'+k+'.text',t('ltext')+' '+num(k+1),pg.text]].concat(pg.ex?[['pages.'+k+'.ex',t('exm'),pg.ex]]:[]).concat(pg.key?[['pages.'+k+'.key',t('tip'),pg.key]]:[]))):[['title',t('ltitle'),o.title],['text',t('ltext'),o.text]].concat(ty==='steps'?[['key',t('lkey'),o.key||'']]:[]));
+  const fields=o.flow?[['title',t('ltitle'),o.title]]:ty==='flash'?[['f',t('front'),o.f],['b',t('backs'),o.b]]:(o.pages&&o.pages.length?[['title',t('ltitle'),o.title]].concat(...o.pages.map((pg,k)=>[['pages.'+k+'.text',t('ltext')+' '+num(k+1),pg.text]].concat(pg.ex?[['pages.'+k+'.ex',t('exm'),pg.ex]]:[]).concat(pg.key?[['pages.'+k+'.key',t('tip'),pg.key]]:[]))):[['title',t('ltitle'),o.title],['text',t('ltext'),o.text]].concat(ty==='steps'?[['key',t('lkey'),o.key||'']]:[]));
   sheet(`<h3>✏️</h3>${fields.map(f=>`<label class="fld"><b>${f[1]}</b><textarea data-f="${f[0]}" rows="${f[0]==='text'?5:2}">${esc(f[2])}</textarea></label>`).join('')}<div class="row"><button class="btn l sm" data-act="close">${t('cancel')}</button><button class="btn sm" data-act="eitemok" data-p="${el.dataset.p}">${t('save')}</button></div>`)};
 A.eitemok=el=>{const o=at(EDIT.data,P(el.dataset.p));layer.querySelectorAll('[data-f]').forEach(f=>{const v=f.value.trim(),pp=P(f.dataset.f),last=pp.pop(),tgt=at(o,pp);if(v||last==='key')tgt[last]=v});closeSheet();draw()};
 A.edel=async el=>{

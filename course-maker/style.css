@@ -167,3 +167,20 @@ h1{font-size:30px;line-height:1.2;margin:0}h2{font-size:26px;line-height:1.2;mar
 
 .pgr{display:flex;align-items:center;gap:10px;padding:6px 20px 0;flex:none}.pgr span{flex:1;text-align:center;font-weight:800;color:var(--mut)}.pgr .btn{width:auto;min-width:96px;margin:0}
 @media (max-height:620px){.opt{padding:9px 12px;font-size:15px;margin-bottom:6px}.fb{font-size:14px;padding:9px 12px}.lp h2{font-size:20px!important}.chp{padding:10px 12px}}
+
+/* new lesson flow: calm, warm, big text, always fits the phone */
+.sheet.fl{height:94dvh;max-height:94dvh;overflow:hidden;display:flex;flex-direction:column;background:#FBF7F0;color:#1F2933;font-family:Georgia,'Iowan Old Style',serif;padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
+.fl .ftop{display:flex;align-items:center;gap:12px;flex:none;margin-bottom:12px}.fl .fbar{flex:1;height:8px;border-radius:8px;background:#E7E0D3;overflow:hidden}.fl .fbar i{display:block;height:100%;background:#2F6F5E;border-radius:8px}
+.fl .fx{border:0;background:none;font:600 14px system-ui;color:#6B7280;padding:6px 0;cursor:pointer}
+.fl .fbody{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.fl .fsp{flex:1}
+.fl .flab{font:700 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#2F6F5E;margin-bottom:10px}.fl .flab.no{color:#B4533C}
+.fl h2{font-size:28px;line-height:1.15;margin:0 0 12px}.fl .fbig{font-size:21px;line-height:1.45;margin-bottom:14px}.fl .fmid{font-size:17px;line-height:1.5;color:#374151}
+.fl .fq{font-size:20px;line-height:1.35;font-weight:700;margin-bottom:14px}
+.fl .fsay{background:#E3F0EB;border-inline-start:5px solid #2F6F5E;border-radius:12px;padding:13px 15px;font-size:19px;line-height:1.4;font-style:italic;margin-bottom:12px}.fl .fsay.weak{background:#F8E6E0;border-color:#B4533C}
+.fl .fsay small{display:block;font:700 12px system-ui;letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:#2F6F5E;margin-bottom:5px}.fl .fsay.weak small{color:#B4533C}
+.fl .fbox{background:#fff;border:1px solid #E7E0D3;border-radius:16px;padding:14px 16px;font:15.5px/1.5 system-ui;margin-bottom:12px}
+.fl .fopt{display:block;width:100%;text-align:start;background:#fff;border:2px solid #E7E0D3;border-radius:14px;padding:13px 15px;margin-bottom:9px;font:500 16.5px/1.4 system-ui;color:#1F2933;cursor:pointer}
+.fl .fpt{display:flex;gap:12px;margin-bottom:9px;font-size:16px;line-height:1.4}.fl .fpt span{flex:none;width:24px;height:24px;border-radius:50%;background:#2F6F5E;color:#fff;font:700 13px/24px system-ui;text-align:center}
+.fl .btn{background:#2F6F5E;border-bottom:4px solid #1F5446;border-radius:14px;padding:14px;font:700 17px system-ui;flex:none}.fl .btn.g{background:#2F6F5E}.fl .btn.l{background:transparent;color:#2F6F5E;border:2px solid #E7E0D3;border-bottom-width:2px;padding:12px}
+.fl.tight h2{font-size:23px;margin-bottom:8px}.fl.tight .fbig{font-size:18px;line-height:1.35;margin-bottom:10px}.fl.tight .fmid{font-size:15.5px}.fl.tight .fsay{font-size:17px;padding:10px 13px;margin-bottom:8px}.fl.tight .fopt{padding:10px 13px;font-size:15px;margin-bottom:7px}.fl.tight .fq{font-size:18px;margin-bottom:9px}.fl.tight .fbox{font-size:14.5px;padding:10px 13px}
+.fl.tighter h2{font-size:20px}.fl.tighter .fbig{font-size:16px}.fl.tighter .fsay{font-size:15.5px}.fl.tighter .fopt{font-size:14px;padding:8px 11px}.fl.tighter .fbox,.fl.tighter .fpt{font-size:13.5px}

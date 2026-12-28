@@ -21,8 +21,18 @@ function cors(req: Request) {
 }
 
 const SHAPES: Record<string, string> = {
-  story: `{"title":"course title","intro":"one or two sentences that set up the journey","stops":[{"title":"short stop title","text":"the lesson for this stop, 40-90 words, simple and clear","q":{"q":"a check question","o":["option","option","option","option"],"a":0,"why":"one sentence explaining the right answer"}}]}
-Write 6 to 9 stops, in a sensible learning order. "a" is the index (0-3) of the right option.`,
+  story: `{"title":"course title","intro":"one or two sentences that set up the journey","stops":[{"title":"short lesson title","flow":[
+ {"t":"sit","title":"a real situation the learner recognises, as a short headline","text":"2-3 sentences that put the learner in it","goal":"what they will be able to do after this lesson, one sentence"},
+ {"t":"idea","title":"one idea as a short headline","text":"2-3 short sentences explaining it","say":"optional: a concrete example (a sentence they could say or a worked example)"},
+ {"t":"idea","title":"...","text":"...","say":"..."},
+ {"t":"cmp","title":"question that frames the comparison","weak":"a weak example","good":"a better example","note":"one sentence on what makes the better one better"},
+ {"t":"rec","title":"a prompt that makes the learner produce their own answer","sample":"a good sample answer, shown only after they think"},
+ {"t":"quiz","sc":"optional one-sentence scenario","q":"question","o":["option","option","option"],"a":0,"why":"one or two sentences on why the right answer works and why the others do not"},
+ {"t":"mis","title":"one small real-life thing to try today","text":"clear, specific, doable in a day","note":"one reassuring sentence"},
+ {"t":"rcp","title":"short headline","points":["takeaway","takeaway","takeaway"]}
+]}]}
+Write 5 to 8 lessons in a sensible learning order. Every lesson uses this flow in this order: one "sit", then 2 or 3 "idea" slides, one "cmp", one "rec", then 1 to 3 "quiz" slides (never more than 3; use 1 for small lessons), one "mis", one "rcp". Each quiz has exactly 3 options and "a" is the index (0-2) of the right one. Keep every text short, because each slide is one phone screen without scrolling: titles under 10 words, "text" under 40 words, examples under 25 words.
+Teaching principles: one idea per slide; plain words; start from a real situation; show before telling; make the learner think of their own answer before revealing one; use realistic scenarios in quizzes, not trivia; end with a real-world action.`,
   flash: `{"title":"course title","cards":[{"f":"front of the card: a term or short question","b":"back of the card: a short answer or meaning"}]}
 Write 14 to 24 cards. Keep fronts and backs short (under 20 words).`,
   steps: `{"title":"course title","chapters":[{"title":"chapter title","lessons":[{"title":"lesson title","text":"the lesson, 50-110 words, simple and clear","key":"one short sentence to remember"}],"quiz":[{"q":"question","o":["option","option","option","option"],"a":0,"why":"one sentence explaining the right answer"}]}]}
@@ -122,7 +132,11 @@ function check(type: string, d: any): string | null {
   if (!d || !str(d.title, 200)) return "title";
   if (type === "story") {
     if (!Array.isArray(d.stops) || d.stops.length < 3 || d.stops.length > 14) return "stops";
-    for (const s of d.stops) if (!str(s.title, 200) || !str(s.text) || !qok(s.q)) return "stop";
+    for (const s of d.stops) {
+      if (!str(s.title, 200)) return "stop";
+      if (Array.isArray(s.flow)) { const f = flowErr(s.flow); if (f) return f; }
+      else if (!str(s.text) || !qok(s.q)) return "stop";
+    }
   } else if (type === "flash") {
     if (!Array.isArray(d.cards) || d.cards.length < 4 || d.cards.length > 60) return "cards";
     for (const c of d.cards) if (!str(c.f, 600) || !str(c.b, 1200)) return "card";
@@ -135,4 +149,26 @@ function check(type: string, d: any): string | null {
     }
   }
   return null;
+}
+
+function flowErr(f: any[]): string | null {
+  if (f.length < 6 || f.length > 16) return "flow";
+  let quizzes = 0;
+  for (const x of f) {
+    if (!x || typeof x.t !== "string") return "flow";
+    const T = x.t;
+    if (T === "sit") { if (!str(x.title, 300) || !str(x.text, 800)) return "sit"; }
+    else if (T === "idea") { if (!str(x.title, 300) || !str(x.text, 800)) return "idea"; }
+    else if (T === "cmp") { if (!str(x.weak, 400) || !str(x.good, 400)) return "cmp"; }
+    else if (T === "rec") { if (!str(x.title, 500) || !str(x.sample, 800)) return "rec"; }
+    else if (T === "quiz") {
+      quizzes++;
+      if (!str(x.q, 400) || !Array.isArray(x.o) || x.o.length < 2 || x.o.length > 4 || !x.o.every((o: unknown) => str(o, 300)) ||
+        !Number.isInteger(x.a) || x.a < 0 || x.a >= x.o.length) return "quiz";
+    }
+    else if (T === "mis") { if (!str(x.title, 300) || !str(x.text, 800)) return "mis"; }
+    else if (T === "rcp") { if (!str(x.title, 300) || !Array.isArray(x.points) || x.points.length < 1 || !x.points.every((p: unknown) => str(p, 300))) return "rcp"; }
+    else return "flow";
+  }
+  return quizzes >= 1 && quizzes <= 3 ? null : "quizcount";
 }
