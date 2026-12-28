@@ -1,0 +1,1290 @@
+{
+ "categories": [
+  {
+   "id": "ai",
+   "name": "AI Tips",
+   "blurb": "Ask better, build better, and stay in control of the code.",
+   "color": "tech",
+   "icon": "chip",
+   "sort": 7
+  },
+  {
+   "id": "thinking",
+   "name": "Clear Thinking",
+   "blurb": "The tricks your own mind plays, and how to catch them.",
+   "color": "arts",
+   "icon": "eye",
+   "sort": 8
+  },
+  {
+   "id": "people",
+   "name": "Family & Friends",
+   "blurb": "Small habits that bring you closer to the people you love.",
+   "color": "world",
+   "icon": "people",
+   "sort": 9
+  }
+ ],
+ "topics": [
+  {
+   "id": "ai-say-done",
+   "category_id": "ai",
+   "title": "Tell it what finished looks like",
+   "hook": "“Make it better” is a wish. AI needs to know when to stop.",
+   "motif": "star",
+   "cards": [
+    {
+     "h": "The vague order",
+     "t": "Imagine telling a contractor to build something nice. He’ll build something, but it won’t be what you pictured. AI works the same way. It fills every gap with a guess, and it doesn’t tell you where it guessed."
+    },
+    {
+     "h": "Describe the end, not the work",
+     "t": "You don’t need to know how the code is written. Say what a person will see and do: I tap Save, the form closes, and the new item appears at the top of the list."
+    },
+    {
+     "h": "Give it something to check",
+     "t": "Add two or three tests in plain words. An empty name shows a message. It works on a phone 390 pixels wide. My old data is still there. Now it can check itself before it answers."
+    },
+    {
+     "h": "Say what must not change",
+     "t": "Half of all frustration comes from things that changed when nobody asked. One line prevents it: keep the colours, the menu and the saved data exactly as they are."
+    },
+    {
+     "h": "A shape you can reuse",
+     "t": "Goal, what I’ll see, what must stay the same, how to check it. Four short lines are usually better than a long paragraph, for you as much as for the machine."
+    },
+    {
+     "h": "A bonus for you",
+     "t": "Writing the finish line shows you what you haven’t decided yet. It’s cheaper to find that gap in a sentence now than in a finished app later."
+    }
+   ],
+   "try_it": "Take your next request to an AI and add one line that starts with: “It’s finished when…”",
+   "source": "Anthropic, Claude Code best practices, on giving the AI a way to check its own work.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1768055104910-8c8d213835fb?auto=format&fit=crop&q=70&w=1080",
+    "by": "Jakub Żerdzicki",
+    "page": "https://unsplash.com/photos/hand-writing-a-checklist-in-a-notebook-TB7aNN4blTQ"
+   },
+   "sort": 1,
+   "batch": 4
+  },
+  {
+   "id": "ai-show-it",
+   "category_id": "ai",
+   "title": "One sketch beats ten sentences",
+   "hook": "You can see it in your head. The AI can’t, until you show it.",
+   "motif": "sun",
+   "cards": [
+    {
+     "h": "Words are slippery",
+     "t": "Clean, modern, simple. Ten designers would draw ten different screens from those words. The AI picks one of them and hopes that it was yours."
+    },
+    {
+     "h": "Use your phone camera",
+     "t": "Draw boxes on paper: title here, big button there, list below. Take a photo and attach it. Your drawing can be ugly. The positions are what matter."
+    },
+    {
+     "h": "Screenshots fix things faster",
+     "t": "When something looks wrong, don’t describe it. Send the screenshot and point: the button on the right is cut off. Now you’re both looking at the same thing."
+    },
+    {
+     "h": "Examples work for data too",
+     "t": "Want a certain kind of table or report? Paste two finished rows, made by hand, exactly as you’d like them. A model copies a pattern more reliably than it follows a description."
+    },
+    {
+     "h": "Say what you like about it",
+     "t": "If you show an app that you admire, name the part you mean: the big numbers and the empty space, not the colours. Otherwise it may copy the wrong thing."
+    },
+    {
+     "h": "Watch what’s in the picture",
+     "t": "A screenshot can hold names, prices or a client’s email. Crop it or cover those parts first, especially with anything from work."
+    }
+   ],
+   "try_it": "Draw your next screen on paper in two minutes, photograph it, and send it with your request.",
+   "source": "Anthropic’s prompting guides, on using examples and images.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1646617747563-4f080bddf282?auto=format&fit=crop&q=70&w=1080",
+    "by": "Kelly Sikkema",
+    "page": "https://unsplash.com/photos/a-person-drawing-a-diagram-on-a-piece-of-paper-lFtttcsx5Vk"
+   },
+   "sort": 2,
+   "batch": 4
+  },
+  {
+   "id": "ai-one-change",
+   "category_id": "ai",
+   "title": "One change at a time",
+   "hook": "Five requests in one message make one very confusing bug.",
+   "motif": "gear",
+   "cards": [
+    {
+     "h": "The tempting list",
+     "t": "New colours, a search box, a faster start, a login, and please fix that button. It feels efficient. Then something breaks, and you can’t tell which of the five broke it."
+    },
+    {
+     "h": "Small steps are easy to judge",
+     "t": "With one change, you open the app, look at one thing, and know in ten seconds if it’s right. That’s the only test many of us can do, so make it easy."
+    },
+    {
+     "h": "Order matters",
+     "t": "Start with what everything else stands on. First where the data is saved, then the screens, then the colours. Paint goes on after the walls."
+    },
+    {
+     "h": "When a list is fine",
+     "t": "Tiny, unrelated edits can travel together: three spelling mistakes, two colours. The rule is for changes that touch how the app works."
+    },
+    {
+     "h": "Ask for the plan first",
+     "t": "For something big, ask for the steps before any code. Read them, remove what you don’t need, then say: do step one only, and stop."
+    },
+    {
+     "h": "You know this from site",
+     "t": "Nobody pours the foundation, builds the roof and paints on the same day. You inspect, you accept, then you continue. Software likes the same discipline."
+    }
+   ],
+   "try_it": "Next time you write a request with “and also” in it, split it there and send only the first half.",
+   "source": "A common rule in software teams: small changes are easier to review, test and undo.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1638802538115-041e14d28d6a?auto=format&fit=crop&q=70&w=1080",
+    "by": "Karl Abuid",
+    "page": "https://unsplash.com/photos/a-multicolored-building-made-of-wooden-blocks-7ezVb0oTQ6M"
+   },
+   "sort": 3,
+   "batch": 4
+  },
+  {
+   "id": "ai-interview-me",
+   "category_id": "ai",
+   "title": "Let it interview you first",
+   "hook": "The best prompt may be the one that makes the AI ask the questions.",
+   "motif": "bolt",
+   "cards": [
+    {
+     "h": "You don’t know what you forgot",
+     "t": "Every idea has holes. Who can see this? What happens when two people edit it? What if there’s no internet? You’ll meet those questions anyway, now or after it’s built."
+    },
+    {
+     "h": "Turn the table",
+     "t": "Write: I want to build this. Before you start, ask me the questions that would change what you build. Then answer them like a client in a first meeting."
+    },
+    {
+     "h": "Ask for good questions",
+     "t": "Add a limit: at most five, numbered, the most important first, each with the answer you’d suggest. Then replying takes a minute, not an evening."
+    },
+    {
+     "h": "“You decide” is an answer",
+     "t": "For small things, let it choose and tell you what it chose. Keep your energy for the decisions that are hard to reverse, such as where your data lives."
+    },
+    {
+     "h": "Then write it down",
+     "t": "When the questions are finished, ask for a one-page summary of what you agreed. Start the building from that page, ideally in a new chat."
+    },
+    {
+     "h": "Skip it for small jobs",
+     "t": "If you can describe the change in one clear sentence, just ask for it. An interview for a spelling mistake is a meeting that should have been a message."
+    }
+   ],
+   "try_it": "Take one app idea you have and send: “Ask me five questions that would change how you’d build this.”",
+   "source": "Anthropic, Claude Code best practices, on interviews and when to skip planning.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&q=70&w=1080",
+    "by": "Christin Hume",
+    "page": "https://unsplash.com/photos/person-using-laptop-computer-Hcfwew744z4"
+   },
+   "sort": 4,
+   "batch": 4
+  },
+  {
+   "id": "ai-exact-error",
+   "category_id": "ai",
+   "title": "“It doesn’t work” helps nobody",
+   "hook": "The red text you want to close is the most useful thing on the screen.",
+   "motif": "bolt",
+   "cards": [
+    {
+     "h": "Think of a doctor",
+     "t": "I feel bad gives the doctor nothing. My knee hurts when I climb stairs, since Tuesday, gives a place to start. A bug is the same kind of visit."
+    },
+    {
+     "h": "Copy, don’t retell",
+     "t": "Paste the whole error message, even the ugly part. File names and line numbers look like noise to you, but they’re the address of the problem."
+    },
+    {
+     "h": "Three lines are enough",
+     "t": "What I did. What I expected. What happened instead. I tapped Save, I expected the list, I got a white screen. That story removes most of the guessing."
+    },
+    {
+     "h": "When did it last work?",
+     "t": "This is the strongest clue of all. It worked yesterday, before we added the search box. Now there’s one suspect instead of a whole city."
+    },
+    {
+     "h": "Ask for the cause",
+     "t": "Say: find out why before you change anything, and tell me in plain words. Otherwise you may get a patch that hides the message and keeps the problem."
+    },
+    {
+     "h": "After two failed tries, stop",
+     "t": "If the second fix fails too, more of the same rarely helps. Start a fresh chat with the three lines, the error, and what has already been tried."
+    }
+   ],
+   "try_it": "Save this in your notes: “I did… I expected… I got… It last worked when…” Use it for the next bug.",
+   "source": "Standard bug report practice; Anthropic, Claude Code best practices, on fixing the root cause.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1770734360042-676ef707d022?auto=format&fit=crop&q=70&w=1080",
+    "by": "Harshit Katiyar",
+    "page": "https://unsplash.com/photos/computer-screen-displaying-lines-of-code-5sLNGV2EFRM"
+   },
+   "sort": 5,
+   "batch": 4
+  },
+  {
+   "id": "ai-fresh-chat",
+   "category_id": "ai",
+   "title": "Long chats get tired",
+   "hook": "When it starts forgetting what you said, it’s time for a clean page.",
+   "motif": "wave",
+   "cards": [
+    {
+     "h": "A desk with limited space",
+     "t": "An AI has a fixed amount of text it can hold at once, called the context window. Every message, file and failed attempt lies on that desk and takes up room."
+    },
+    {
+     "h": "What it looks like",
+     "t": "It repeats a mistake you corrected. It forgets a rule from the beginning. It brings back a button you removed. It isn’t being stubborn. The desk is just too full."
+    },
+    {
+     "h": "One job, one chat",
+     "t": "Start a new chat when the subject changes. The login problem doesn’t need to hear an hour of talk about colours, and old wrong answers can pull new ones off course."
+    },
+    {
+     "h": "Write a handover note",
+     "t": "Before you leave, ask: write a short handover for a new chat, with what we built, what we decided and why, what’s left, and what failed. Paste it as your first message."
+    },
+    {
+     "h": "Read the note yourself",
+     "t": "You’ll often find something wrong in it, a decision it misunderstood. That’s useful. You’ve just corrected an error before it was copied into the next chat."
+    },
+    {
+     "h": "Fresh eyes are honest eyes",
+     "t": "A new chat can also review the work better. It didn’t write the code, so it has no old reasoning to defend."
+    }
+   ],
+   "try_it": "In your longest open chat, ask for a handover note of ten lines, then continue in a new one.",
+   "source": "Anthropic, Claude Code best practices, on managing the context window.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1614790871804-fe037bdc1214?auto=format&fit=crop&q=70&w=1080",
+    "by": "Diego Gennaro",
+    "page": "https://unsplash.com/photos/black-and-white-ceramic-mug-on-brown-wooden-table-RSvJQ-IP_pk"
+   },
+   "sort": 6,
+   "batch": 4
+  },
+  {
+   "id": "ai-standing-rules",
+   "category_id": "ai",
+   "title": "Stop repeating yourself",
+   "hook": "If you’ve said it three times, it belongs in the instructions.",
+   "motif": "book",
+   "cards": [
+    {
+     "h": "The same sentence again",
+     "t": "Make it work on a phone. Add a dark theme. Don’t rename my files. If you type these in every project, you’re doing the memory work for a machine."
+    },
+    {
+     "h": "Give it a place to live",
+     "t": "Most AI tools have one: saved instructions, project instructions, a skill, or a file in the project that’s read at the start. Put your rules there once."
+    },
+    {
+     "h": "Short rules get followed",
+     "t": "Ten clear lines beat three pages. When everything is important, nothing is. If a rule hasn’t mattered for a month, take it out."
+    },
+    {
+     "h": "Write rules you can check",
+     "t": "Be professional can mean anything. Buttons are at least 44 pixels high can be measured. The easier a rule is to test, the more often it’s kept."
+    },
+    {
+     "h": "Add the reason",
+     "t": "Never delete old records, because the auditor asks for them. With the reason, the AI can also handle the case you didn’t think of."
+    },
+    {
+     "h": "Let mistakes write the list",
+     "t": "Don’t invent rules on a quiet afternoon. Each time you correct the same thing twice, add one line. After a few weeks, you’ll have a guide made only of real problems."
+    }
+   ],
+   "try_it": "Find one thing you told an AI twice this week, and save it as a standing instruction today.",
+   "source": "Anthropic, Claude Code best practices, on short project instruction files.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1759296844873-e0c694c24284?auto=format&fit=crop&q=70&w=1080",
+    "by": "Jakub Żerdzicki",
+    "page": "https://unsplash.com/photos/notebook-with-pen-and-smartphone-on-wooden-table-zVraN8Nnc4c"
+   },
+   "sort": 7,
+   "batch": 4
+  },
+  {
+   "id": "ai-save-point",
+   "category_id": "ai",
+   "title": "Save before you jump",
+   "hook": "Every game has save points. Your projects need them too.",
+   "motif": "mountain",
+   "cards": [
+    {
+     "h": "The worst sentence in building",
+     "t": "It was working an hour ago. Without a saved copy from that hour, you’re asking the AI to remember its way back, and it may not find it."
+    },
+    {
+     "h": "What a save point is",
+     "t": "On GitHub it’s called a commit: a photo of all your files at one moment, with a short note. You can look at any old photo, or go back to it."
+    },
+    {
+     "h": "When to take one",
+     "t": "Every time something works, however small. Before anything risky. Before bed. Just say: save this as a commit, with a note about what changed."
+    },
+    {
+     "h": "It makes you brave",
+     "t": "With a safe place behind you, you can try the strange idea. If it fails, you lose twenty minutes, not a month. Fear of breaking things is mostly a lack of copies."
+    },
+    {
+     "h": "Going back is not failing",
+     "t": "After three bad fixes, the code is full of leftovers. Returning to the last good version and explaining the problem better is often the faster road."
+    },
+    {
+     "h": "Code isn’t your data",
+     "t": "A commit saves files, not what people typed into your app. Before a change to the database, ask for a separate backup, and ask how you’d restore it."
+    }
+   ],
+   "try_it": "Open your most important project and ask: “When was the last save point, and how would I go back to it?”",
+   "source": "Git and GitHub documentation on commits and restoring earlier versions.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1707528041466-83a325f01a3c?auto=format&fit=crop&q=70&w=1080",
+    "by": "Michel Isamuna",
+    "page": "https://unsplash.com/photos/a-desk-with-a-laptop-and-a-potted-plant-on-it-kL-EAXnMAp0"
+   },
+   "sort": 8,
+   "batch": 4
+  },
+  {
+   "id": "ai-keep-keys",
+   "category_id": "ai",
+   "title": "Don’t leave the key in the door",
+   "hook": "Some lines of code are passwords wearing a disguise.",
+   "motif": "globe",
+   "cards": [
+    {
+     "h": "What a key does",
+     "t": "An API key lets a program use a service in your name. Whoever holds it can spend your credit or read your data. It looks like random letters, so it’s easy to paste without thinking."
+    },
+    {
+     "h": "A web page has no secrets",
+     "t": "Everything in a page’s code can be read by any visitor, with two clicks. If a secret key is in there, it’s already public, even if nobody has noticed yet."
+    },
+    {
+     "h": "Not all keys are equal",
+     "t": "Some are made to be seen. Supabase, for example, has a publishable key for the page and a secret one for the server. The public one is safe only when the table rules are switched on."
+    },
+    {
+     "h": "The question to ask",
+     "t": "You don’t need to read code for this. Ask: is there any secret key or password in the files that visitors can open? Show me where, and move it to the server."
+    },
+    {
+     "h": "Chats and screenshots count",
+     "t": "Don’t paste passwords into a chat, and check screenshots before you send them. If a service needs a key, put it in that service’s own settings page."
+    },
+    {
+     "h": "If one gets out",
+     "t": "Deleting the line isn’t enough, because old versions keep it. Cancel the key, create a new one, and then look at the bill for anything strange."
+    }
+   ],
+   "try_it": "Ask your AI to check one of your live apps for secret keys, and to tell you what a stranger could read.",
+   "source": "Supabase documentation on API keys and row level security; GitHub guidance on leaked secrets.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1762010232095-ee2ec308add0?auto=format&fit=crop&q=70&w=1080",
+    "by": "Jun Ren",
+    "page": "https://unsplash.com/photos/keys-hang-near-partially-open-door-light-shining-through-M8IZIf5m3x8"
+   },
+   "sort": 9,
+   "batch": 4
+  },
+  {
+   "id": "ai-prove-it",
+   "category_id": "ai",
+   "title": "Sounding sure isn’t being right",
+   "hook": "It says “done” in the same calm voice whether it’s done or not.",
+   "motif": "chart",
+   "cards": [
+    {
+     "h": "The voice never shakes",
+     "t": "When people aren’t sure, you can hear it. AI writes a wrong answer as smoothly as a right one, so its tone tells you nothing. Only evidence does."
+    },
+    {
+     "h": "We misjudge it as well",
+     "t": "In a 2025 trial, 16 experienced programmers felt that AI had made them about 20% faster. The clock said 19% slower. Tools have changed since, but the lesson stays: measure, don’t feel."
+    },
+    {
+     "h": "Ask for proof",
+     "t": "Swap is it working? for show me. What did you test? What was the result? What did you not test? The last question is often the most valuable one."
+    },
+    {
+     "h": "Try to break it yourself",
+     "t": "Leave the box empty. Type a very long name. Tap the button twice. Turn off the internet. You need no code for this, only a little mischief."
+    },
+    {
+     "h": "Get a second opinion",
+     "t": "Open a new chat, paste the work and say: find what’s wrong with this. Asking is this good? invites a compliment. Asking for faults invites work."
+    },
+    {
+     "h": "Match the check to the risk",
+     "t": "A birthday page needs a quick look. Prices, a customer’s data or anything from work need real testing, and sometimes a person who knows."
+    }
+   ],
+   "try_it": "The next time an AI says it’s done, reply: “What did you test, and what didn’t you test?”",
+   "source": "METR, 2025 trial with experienced open-source developers using early-2025 AI tools.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1754548930574-6a995e5eb5a7?auto=format&fit=crop&q=70&w=1080",
+    "by": "Olivie Strauss",
+    "page": "https://unsplash.com/photos/a-hand-marks-off-items-on-a-checklist-yKnIbJV0RbY"
+   },
+   "sort": 10,
+   "batch": 4
+  },
+  {
+   "id": "worries-list",
+   "category_id": "thinking",
+   "title": "Most of it never arrives",
+   "hook": "People wrote down their worries, then waited to see what came true.",
+   "motif": "sun",
+   "cards": [
+    {
+     "h": "The night cinema",
+     "t": "What if the client leaves? What if the test is bad? What if they’re angry with me? The mind plays the film so well that it feels like a memory, not a guess."
+    },
+    {
+     "h": "Somebody checked",
+     "t": "At Penn State, 29 people with an anxiety disorder wrote their worries down as they came, for ten days. Then they followed them for a month, to see which ones happened."
+    },
+    {
+     "h": "Nine out of ten",
+     "t": "About 91% of the worries didn’t come true. For about one person in four, not a single one did. And when a worry did happen, it was better than feared about a third of the time."
+    },
+    {
+     "h": "Why worry survives",
+     "t": "We remember the one that came true and forget the ninety that didn’t. Worse, when nothing happens, it can feel as if the worrying had protected us."
+    },
+    {
+     "h": "Paper beats the head",
+     "t": "On paper, a worry has to become a clear sentence with a date. Many of them can’t survive that. The ones that do are now problems, and problems can have a next step."
+    },
+    {
+     "h": "A fair warning",
+     "t": "It was a small study, and some worries are right. If worry takes over most of your days, that’s a good reason to speak to a doctor or a therapist."
+    }
+   ],
+   "try_it": "Write down today’s three biggest worries with a date beside each one. Look at the list again in a month.",
+   "source": "LaFreniere and Newman, Behavior Therapy, 2020 (Penn State).",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1595661671412-e20c4a3e65cc?auto=format&fit=crop&q=70&w=1080",
+    "by": "Bing Hui Yau",
+    "page": "https://unsplash.com/photos/storm-clouds-with-bright-light-Y2VbSbX49R0"
+   },
+   "sort": 1,
+   "batch": 4
+  },
+  {
+   "id": "heard-it-before",
+   "category_id": "thinking",
+   "title": "Heard twice isn’t true twice",
+   "hook": "Your brain mistakes “I know this sentence” for “I know this is right.”",
+   "motif": "wave",
+   "cards": [
+    {
+     "h": "A quiet experiment",
+     "t": "In 1977, researchers showed students a list of believable statements, some true and some false. Two weeks later they did it again, and then a third time. A few statements were repeated."
+    },
+    {
+     "h": "The repeated ones grew",
+     "t": "Each time, people became more sure of the sentences they’d seen before. Nothing had been proven. They had simply been said again."
+    },
+    {
+     "h": "Knowledge isn’t a full shield",
+     "t": "A later study found the same effect with facts people already knew. After seeing a false version, some moved towards it, although the right answer was in their heads."
+    },
+    {
+     "h": "Easy feels true",
+     "t": "A sentence you’ve met before is easier to read. The brain notices that ease and misreads it as a sign of truth. Slogans, rumours and advertising all live from this."
+    },
+    {
+     "h": "It works at home and at work",
+     "t": "That supplier is always late. He never listens. Say it often enough, and nobody checks any more. Some of what everyone knows was one person’s bad day."
+    },
+    {
+     "h": "One small question",
+     "t": "Before you pass something on, ask: do I know this, or have I only heard it often? Where did it come from the first time?"
+    }
+   ],
+   "try_it": "Pick one thing “everyone knows” at work or in your family, and look for where it started.",
+   "source": "Hasher, Goldstein and Toppino, 1977; Fazio and colleagues, 2015, on the illusory truth effect.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1573812195421-50a396d17893?auto=format&fit=crop&q=70&w=1080",
+    "by": "Utsav Srestha",
+    "page": "https://unsplash.com/photos/pile-of-newspapers-HeNrEdA4Zp4"
+   },
+   "sort": 2,
+   "batch": 4
+  },
+  {
+   "id": "vivid-not-likely",
+   "category_id": "thinking",
+   "title": "The loud danger and the quiet one",
+   "hook": "We fear what makes a good story, not what happens most.",
+   "motif": "bolt",
+   "cards": [
+    {
+     "h": "Tornado or asthma?",
+     "t": "In the 1970s, psychologists asked people which kills more. Many chose tornadoes. In the records of that time, asthma killed about twenty times as many."
+    },
+    {
+     "h": "Why we got it wrong",
+     "t": "A tornado is on the news, with pictures. Asthma happens in one bedroom at a time. When something comes to mind quickly, we take that as a sign that it’s common."
+    },
+    {
+     "h": "It has a name",
+     "t": "Daniel Kahneman and Amos Tversky called it availability. We answer how often does it happen? with a much easier question: how fast can I think of an example?"
+    },
+    {
+     "h": "It bends our decisions",
+     "t": "One bad story about a brand outweighs a thousand quiet, happy customers. After a colleague’s accident we drive carefully for a week, then the picture fades and so does the care."
+    },
+    {
+     "h": "Ask for the boring number",
+     "t": "Out of how many? is the question that lets the air out of a scary story. Two failures out of five is a warning. Two out of five thousand is Tuesday."
+    },
+    {
+     "h": "Fear the quiet things a little more",
+     "t": "A seat belt, blood pressure, a backup copy, a smoke alarm. None of them makes a good story, and that’s why they need a place in your calendar."
+    }
+   ],
+   "try_it": "Think of one thing you fear from the news and one quiet risk you ignore. Do one small thing about the second.",
+   "source": "Lichtenstein, Slovic and colleagues, 1978; Kahneman, Thinking, Fast and Slow.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1508697014387-db70aad34f4d?auto=format&fit=crop&q=70&w=1080",
+    "by": "Max LaRochelle",
+    "page": "https://unsplash.com/photos/lightning-strike-at-night-uu-Jw5SunYI"
+   },
+   "sort": 3,
+   "batch": 4
+  },
+  {
+   "id": "all-or-nothing",
+   "category_id": "thinking",
+   "title": "There’s a lot of room between 0 and 100",
+   "hook": "One missed day isn’t the end. The thought after it can be.",
+   "motif": "mountain",
+   "cards": [
+    {
+     "h": "A mind with two buttons",
+     "t": "Perfect or useless. Success or failure. He’s with me or he’s against me. Therapists call this all-or-nothing thinking, and it’s one of the most common bends in human thought."
+    },
+    {
+     "h": "How it does its damage",
+     "t": "You miss one walk, so the week is ruined, so you’ll start again next month. The missed walk cost you twenty minutes. The thought cost you thirty days."
+    },
+    {
+     "h": "What the data says",
+     "t": "In London, 96 people tried to build a new daily habit while researchers followed them for twelve weeks. Missing a single day made no real difference to whether the habit formed."
+    },
+    {
+     "h": "Listen for the words",
+     "t": "Always, never, everything, nobody, completely. They’re small alarms. When you hear one in your own head, look for a single exception. There’s nearly always one."
+    },
+    {
+     "h": "Use a scale",
+     "t": "Don’t ask was it good or bad? Ask: from 0 to 100, how did it go? A meeting that felt like a disaster often turns out to be a 60, and a 60 can be improved."
+    },
+    {
+     "h": "Kinder to people too",
+     "t": "A friend who let you down once isn’t a bad friend. He may be an 85 who had a 20 day. You’d want the same calculation for yourself."
+    }
+   ],
+   "try_it": "Take something you called a failure this week and give it an honest number from 0 to 100.",
+   "source": "Cognitive therapy (Aaron Beck, David Burns); Lally and colleagues, University College London, 2010.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1491824989090-cc2d0b57eb0d?auto=format&fit=crop&q=70&w=1080",
+    "by": "Ricardo Gomez Angel",
+    "page": "https://unsplash.com/photos/silhouette-of-mountains-during-daytime-dTSaC-S-7fs"
+   },
+   "sort": 4,
+   "batch": 4
+  },
+  {
+   "id": "coin-no-memory",
+   "category_id": "thinking",
+   "title": "The coin has no memory",
+   "hook": "Five heads in a row. What comes next? Your gut is wrong.",
+   "motif": "coin",
+   "cards": [
+    {
+     "h": "It must be tails now",
+     "t": "After five heads, tails feels due. But the coin doesn’t know what it did before. The chance is still one half, exactly as it was on the first throw."
+    },
+    {
+     "h": "Why it feels unfair",
+     "t": "We expect luck to look mixed, even in a short row. Real chance is lumpy. Throw a coin a hundred times, and a run of six or more is more likely than not."
+    },
+    {
+     "h": "Judges and bankers too",
+     "t": "Researchers studied judges deciding asylum cases and loan officers deciding on credit. After saying yes, they were slightly less likely to say yes to the next person, whoever it was."
+    },
+    {
+     "h": "Think about that",
+     "t": "The next person paid for the one before. No one was cruel. Two approvals in a row just felt like too many. The error is small, and it’s invisible from the inside."
+    },
+    {
+     "h": "Where you’ll meet it",
+     "t": "Three good candidates in a row, so you’re harder on the fourth. Two late deliveries, so the third must arrive on time. Neither of these follows."
+    },
+    {
+     "h": "When the past does matter",
+     "t": "A coin has no memory, but people and machines do. A supplier who’s late three times is telling you something. Ask if one event really affects the next."
+    }
+   ],
+   "try_it": "Throw a coin twenty times and write down the results. Notice how “not random” real chance looks.",
+   "source": "Chen, Moskowitz and Shue, Quarterly Journal of Economics, 2016.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1586974710160-55f48f417990?auto=format&fit=crop&q=70&w=1080",
+    "by": "Dan Dennis",
+    "page": "https://unsplash.com/photos/brown-round-coins-on-brown-wooden-surface-pZ56pVKd_6c"
+   },
+   "sort": 5,
+   "batch": 4
+  },
+  {
+   "id": "feelings-arent-facts",
+   "category_id": "thinking",
+   "title": "A feeling is a messenger, not a judge",
+   "hook": "“I feel stupid” and “I am stupid” are very different sentences.",
+   "motif": "heart",
+   "cards": [
+    {
+     "h": "The hidden step",
+     "t": "I feel guilty, so I must have done something wrong. I feel nervous, so this must be dangerous. The mind jumps from the feeling to the fact and doesn’t mention the jump."
+    },
+    {
+     "h": "It has a name",
+     "t": "Therapists call it emotional reasoning. In a Dutch study, people with anxiety problems judged a situation as more dangerous when a story said that they felt afraid, even if nothing in it was unsafe."
+    },
+    {
+     "h": "Feelings are still useful",
+     "t": "Don’t throw them away. Fear says look here. Anger says something matters to me. They’re good at asking for attention and bad at giving evidence."
+    },
+    {
+     "h": "Change one word",
+     "t": "Say: I’m having the feeling that this will fail. It sounds a little silly, and it works like a step backwards. Now you can look at the thought, not only from inside it."
+    },
+    {
+     "h": "Check the body first",
+     "t": "Hungry, tired, in pain, or on your fourth coffee? The same email reads differently after lunch. Many disasters at eleven at night are only problems at eight in the morning."
+    },
+    {
+     "h": "Then ask for evidence",
+     "t": "What would I show a friend to prove this? What would I tell him if it were his thought? We’re often fairer lawyers for others than for ourselves."
+    }
+   ],
+   "try_it": "Next time a strong feeling arrives, finish two sentences: “I feel…” and “What I actually know is…”",
+   "source": "Arntz, Rauner and van den Hout, 1995; cognitive therapy (Aaron Beck).",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1634244034783-b776d7a7b89b?auto=format&fit=crop&q=70&w=1080",
+    "by": "TopSphere Media",
+    "page": "https://unsplash.com/photos/a-foggy-road-with-a-yellow-sign-on-the-side-Wa7n0RT3I_8"
+   },
+   "sort": 6,
+   "batch": 4
+  },
+  {
+   "id": "third-door",
+   "category_id": "thinking",
+   "title": "There’s usually a third door",
+   "hook": "“Should I or shouldn’t I?” is a trap with only two exits.",
+   "motif": "star",
+   "cards": [
+    {
+     "h": "The narrow question",
+     "t": "Should I leave this job or stay? Should we buy it or not? It feels like a choice. In fact you’re looking at one option and holding a stamp that says yes or no."
+    },
+    {
+     "h": "A professor counted",
+     "t": "Paul Nutt of Ohio State University studied 168 decisions in organisations. In only 29% of them did people seriously look at more than one option."
+    },
+    {
+     "h": "The price of one option",
+     "t": "The yes-or-no decisions failed about 52% of the time in the long run. When two or more options had been compared, the figure was about 32%."
+    },
+    {
+     "h": "Make the options disappear",
+     "t": "Try this from the book Decisive: imagine that none of your current options is possible. What would you do then? The mind hates an empty room and starts to build."
+    },
+    {
+     "h": "Look for the “and”",
+     "t": "Stay and change the role. Rent it for three months, then decide. Buy half. Many hard choices are hard only because someone wrote “or” in the middle."
+    },
+    {
+     "h": "Three is enough",
+     "t": "You don’t need twenty options. That brings its own headache. Two or three real ones, different from each other, already change the quality of the thinking."
+    }
+   ],
+   "try_it": "Take a yes-or-no question you’re stuck on and write down two more options before tonight.",
+   "source": "Paul Nutt, Ohio State University, 1993; Chip and Dan Heath, Decisive.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1519984280670-1833119da5d1?auto=format&fit=crop&q=70&w=1080",
+    "by": "Marco Bianchetti",
+    "page": "https://unsplash.com/photos/photo-of-four-closed-doors-0JV2z7Ko2m4"
+   },
+   "sort": 7,
+   "batch": 4
+  },
+  {
+   "id": "knew-it-all-along",
+   "category_id": "thinking",
+   "title": "No, you didn’t know it all along",
+   "hook": "After the result, everybody saw it coming. Before it, nobody wrote it down.",
+   "motif": "globe",
+   "cards": [
+    {
+     "h": "A clever test",
+     "t": "In 1972, before two famous state visits, students guessed how likely different outcomes were. Later, they were asked to remember their own guesses."
+    },
+    {
+     "h": "Memory had been edited",
+     "t": "For things that had happened, they remembered being more sure than they were. The new knowledge had quietly rewritten the old opinion, and they didn’t notice."
+    },
+    {
+     "h": "The road looks straight in the mirror",
+     "t": "Looking back, only the path that was taken is visible. The other ten that seemed just as possible that morning have disappeared. This is called hindsight bias."
+    },
+    {
+     "h": "It makes us unfair",
+     "t": "How could he not see it? At the time, it was one signal among fifty. We punish people for missing what became clear only afterwards, and we do it to ourselves too."
+    },
+    {
+     "h": "It also stops us learning",
+     "t": "If you always knew it, there’s nothing to learn. The surprise is the lesson, and hindsight removes the surprise."
+    },
+    {
+     "h": "The cure costs a minute",
+     "t": "Write the decision down with a date: what I expect, how sure I am, and why. In six months, you’ll meet your real past self, who is more interesting than the edited one."
+    }
+   ],
+   "try_it": "Write one prediction about this month with a percentage beside it. Put a reminder to check it.",
+   "source": "Fischhoff and Beyth, 1975, on remembered probabilities of once-future things.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1471412601832-f360947f6d68?auto=format&fit=crop&q=70&w=1080",
+    "by": "Kalle Kortelainen",
+    "page": "https://unsplash.com/photos/black-wing-mirror-showing-road-HnWoAM0bMec"
+   },
+   "sort": 8,
+   "batch": 4
+  },
+  {
+   "id": "youll-change-more",
+   "category_id": "thinking",
+   "title": "You aren’t finished yet",
+   "hook": "At every age, people think that they’ve just become who they’ll always be.",
+   "motif": "sprout",
+   "cards": [
+    {
+     "h": "Look back ten years",
+     "t": "What did you worry about? What did you love? What did you believe about work? Most of us smile a little. That person was quite different."
+    },
+    {
+     "h": "Now look forward",
+     "t": "How different will you be in ten years? Here most people say: not much. I’ve grown up now. This is more or less the final version."
+    },
+    {
+     "h": "Over 19,000 people",
+     "t": "Researchers asked adults from 18 to 68 both questions, about personality, values and tastes. At every age, people reported more change behind them than they expected ahead."
+    },
+    {
+     "h": "They can’t all be right",
+     "t": "The thirty-year-olds expected little change, but the forty-year-olds looked back and reported a lot. The researchers called it the end of history illusion."
+    },
+    {
+     "h": "Why it matters",
+     "t": "I’m just not a patient person. I’m bad with technology. I’ll always want this. These sound like facts, but they’re photos of today with the word always written underneath."
+    },
+    {
+     "h": "Leave a door open",
+     "t": "Before a big, permanent decision, ask if you’d still want it if your tastes moved as much as they did in the last ten years. And be patient with others. They aren’t finished either."
+    }
+   ],
+   "try_it": "Name one thing you believed firmly ten years ago and don’t believe now. Then doubt one “always” of today.",
+   "source": "Quoidbach, Gilbert and Wilson, Science, 2013.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1508165821229-7be282c31b6e?auto=format&fit=crop&q=70&w=1080",
+    "by": "Jakub Kriz",
+    "page": "https://unsplash.com/photos/person-standing-on-misty-ground-arOyDPUAJzc"
+   },
+   "sort": 9,
+   "batch": 4
+  },
+  {
+   "id": "best-version",
+   "category_id": "thinking",
+   "title": "Say it better than they did",
+   "hook": "Before you disagree, make their point so well that they thank you.",
+   "motif": "book",
+   "cards": [
+    {
+     "h": "The easy target",
+     "t": "In an argument, we like to answer the weakest thing the other person said. It’s quick, it feels like winning, and nobody has moved a centimetre."
+    },
+    {
+     "h": "It’s called a straw man",
+     "t": "You build a doll out of their words, a little sillier than the original, and knock it down. They feel misunderstood, because they were."
+    },
+    {
+     "h": "Rapoport’s rule",
+     "t": "The thinker Anatol Rapoport suggested the opposite, and the philosopher Daniel Dennett made it famous. First, state their view so clearly and fairly that they wish they’d said it like that."
+    },
+    {
+     "h": "Then find the common ground",
+     "t": "Next, list what you agree on, and what you’ve learned from them. Only after that do you say where you differ. By then, someone is listening."
+    },
+    {
+     "h": "It protects you too",
+     "t": "If you can’t explain why a sensible person would think this, you don’t understand it yet. You may still be right, but at the moment you’re only lucky."
+    },
+    {
+     "h": "Fair doesn’t mean soft",
+     "t": "You don’t have to agree, and some ideas are simply wrong. But a strong answer to their best point lasts. A clever answer to their worst one lasts until the next meeting."
+    }
+   ],
+   "try_it": "In your next disagreement, start with “So your point is…” and don’t continue until they say yes.",
+   "source": "Daniel Dennett, Intuition Pumps and Other Tools for Thinking, 2013.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1531851243379-1524c00c0545?auto=format&fit=crop&q=70&w=1080",
+    "by": "Griest Projects",
+    "page": "https://unsplash.com/photos/brown-wooden-armchairs-near-wall-fmKLeqFUXiY"
+   },
+   "sort": 10,
+   "batch": 4
+  },
+  {
+   "id": "small-bids",
+   "category_id": "people",
+   "title": "“Look at that bird”",
+   "hook": "It isn’t about the bird. It’s a small question: are you with me?",
+   "motif": "heart",
+   "cards": [
+    {
+     "h": "The tiny knock",
+     "t": "Listen to this. Are you tired? Look what he drew. These are little knocks on your door all day long. The psychologist John Gottman calls them bids for connection."
+    },
+    {
+     "h": "Three ways to answer",
+     "t": "You can turn towards it: oh, show me. You can turn away: silence, eyes on the screen. Or you can turn against it: can’t you see I’m busy?"
+    },
+    {
+     "h": "Six years later",
+     "t": "Gottman watched newly married couples and met them again after six years. Those who were still together had answered 86% of these small bids. Those who had separated: 33%."
+    },
+    {
+     "h": "Love is mostly small change",
+     "t": "We save our effort for birthdays and big trips. But closeness seems to be built from hundreds of moments of three seconds, on an ordinary Tuesday."
+    },
+    {
+     "h": "When you really are busy",
+     "t": "You don’t have to stop everything. I want to see it, give me five minutes is turning towards. Then the important part is to come back in five minutes."
+    },
+    {
+     "h": "It’s for everyone",
+     "t": "A mother who tells the same story, a son who wants to explain his game, a friend who sends a silly picture. The subject may be small. The person isn’t."
+    }
+   ],
+   "try_it": "Tonight, notice three small knocks from someone at home, and answer each one with your eyes, not only your voice.",
+   "source": "John Gottman and The Gottman Institute, research on newlywed couples.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1558160074-4d7d8bdf4256?auto=format&fit=crop&q=70&w=1080",
+    "by": "Manki Kim",
+    "page": "https://unsplash.com/photos/clear-glass-cup-with-tea-near-brown-ceramic-teapot-L82-kkEBOd0"
+   },
+   "sort": 1,
+   "batch": 4
+  },
+  {
+   "id": "good-news",
+   "category_id": "people",
+   "title": "What do you say when it goes well?",
+   "hook": "Anyone can be kind on a bad day. Watch what you do with good news.",
+   "motif": "sun",
+   "cards": [
+    {
+     "h": "“I got the project!”",
+     "t": "Your brother comes in with shining eyes. You have about two seconds. What you say next will either double his joy or fold it up and put it away."
+    },
+    {
+     "h": "Four possible answers",
+     "t": "Wow, tell me everything. Or: that’s nice. Or: won’t that be a lot of work? Or: did you buy the bread? Psychologist Shelly Gable studied all four."
+    },
+    {
+     "h": "Only one of them helps",
+     "t": "In her research with couples, the warm, curious answer went together with more closeness and trust. The quiet nice didn’t do the same job, though it was meant kindly."
+    },
+    {
+     "h": "The careful friend’s mistake",
+     "t": "Pointing out problems can feel like love. You want to protect them. But at that moment they hear: I’m not happy for you. The warning can wait until tomorrow."
+    },
+    {
+     "h": "How to do it",
+     "t": "Put the phone down, and ask one question that lets them live it again. How did they tell you? What did you say? Who did you call first?"
+    },
+    {
+     "h": "If you feel a little envy",
+     "t": "That’s human, and it passes. Ask a question anyway. It’s hard to stay jealous of a story that you’re helping someone to tell."
+    }
+   ],
+   "try_it": "The next time someone shares good news, ask two questions about it before you say anything about yourself.",
+   "source": "Gable, Reis, Impett and Asher, Journal of Personality and Social Psychology, 2004.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1759530539989-79b011a7c7a1?auto=format&fit=crop&q=70&w=1080",
+    "by": "Bronty Woodard",
+    "page": "https://unsplash.com/photos/table-set-with-tea-pastries-and-snacks-for-a-gathering-TFcegkwX-2E"
+   },
+   "sort": 2,
+   "batch": 4
+  },
+  {
+   "id": "gentle-start",
+   "category_id": "people",
+   "title": "The first three minutes",
+   "hook": "How a hard talk begins says a lot about how it will end.",
+   "motif": "wave",
+   "cards": [
+    {
+     "h": "A study with a stopwatch",
+     "t": "Researchers filmed 124 newly married couples discussing a disagreement. From the first three minutes alone, they could already see signs of which marriages would last the next six years."
+    },
+    {
+     "h": "The hard start",
+     "t": "You never help. You always forget. The other person hears a judgement of who they are, so they defend themselves. Now there are two lawyers in the kitchen and no one to solve it."
+    },
+    {
+     "h": "The soft start",
+     "t": "Say what happened, how you feel, and what you’d like. The bags are still in the hall, I’m worn out, could you take them up? It’s the same problem with a different door."
+    },
+    {
+     "h": "Complain about the thing",
+     "t": "The bill wasn’t paid is a complaint, and that’s fair. You’re careless is an attack on a person. One can be fixed this evening. The other can only be denied."
+    },
+    {
+     "h": "Choose the moment",
+     "t": "Not in front of guests, not when someone has just come home, not when either of you is hungry. Is now a good time? is a small key that opens many doors."
+    },
+    {
+     "h": "If it starts badly",
+     "t": "Stop and say so: that came out wrong, let me start again. It costs a little pride and saves an evening. Nearly everyone respects it."
+    }
+   ],
+   "try_it": "Take one complaint you’re carrying and rewrite it in this shape: “When… I feel… could we…?”",
+   "source": "Carrère and Gottman, Family Process, 1999; The Gottman Institute on gentle start-up.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1531969179221-3946e6b5a5e7?auto=format&fit=crop&q=70&w=1080",
+    "by": "五玄土 ORIENTO",
+    "page": "https://unsplash.com/photos/person-pouring-hot-water-on-white-cup-gy_DN08336U"
+   },
+   "sort": 3,
+   "batch": 4
+  },
+  {
+   "id": "reach-out",
+   "category_id": "people",
+   "title": "Send the message",
+   "hook": "That friend you haven’t called in two years would like it more than you think.",
+   "motif": "bolt",
+   "cards": [
+    {
+     "h": "The silence grows by itself",
+     "t": "First you’re busy. Then it’s been a while. Then it’s been so long that writing feels strange. Nobody was angry. The silence just started to look like a decision."
+    },
+    {
+     "h": "We guess too low",
+     "t": "In a series of experiments with more than 5,900 people, some reached out to a friend with a note or a small gift. They consistently underestimated how much it would be appreciated."
+    },
+    {
+     "h": "Surprise is part of the gift",
+     "t": "The less expected the contact was, the happier people were to get it. The long silence that makes you hesitate is the very thing that makes your message special."
+    },
+    {
+     "h": "Keep it light",
+     "t": "You don’t need a reason or an excuse. I passed our old school today and thought of you. How are you? No apology for the years, and no request at the end."
+    },
+    {
+     "h": "Don’t count the answer",
+     "t": "Some will reply in a minute, some in a week, and one may never reply. You gave someone a good moment. That was the whole job."
+    },
+    {
+     "h": "Make it a small habit",
+     "t": "One message a week is fifty people a year. Relatives far away, an old teacher, the colleague who helped you in your first job. Most of them are still there."
+    }
+   ],
+   "try_it": "Send one message now to someone you’ve been thinking about. Two lines are enough.",
+   "source": "Liu, Rim, Min and Min, Journal of Personality and Social Psychology, 2022.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1447069387593-a5de0862481e?auto=format&fit=crop&q=70&w=1080",
+    "by": "Joanna Kosinska",
+    "page": "https://unsplash.com/photos/brown-paper-and-black-pen-B6yDtYs2IgY"
+   },
+   "sort": 4,
+   "batch": 4
+  },
+  {
+   "id": "phone-off-table",
+   "category_id": "people",
+   "title": "The guest nobody invited",
+   "hook": "It’s silent and face down, and still it sits between you.",
+   "motif": "star",
+   "cards": [
+    {
+     "h": "A test in a restaurant",
+     "t": "More than 300 people went out for a meal with friends or family. Some were asked to keep their phones on the table, and others to put them away. Afterwards, everyone described how the meal had felt."
+    },
+    {
+     "h": "A small but real loss",
+     "t": "Those with a phone on the table felt more distracted, and enjoyed the time with their people less. The difference wasn’t huge. But how many meals do you have in a year?"
+    },
+    {
+     "h": "What the other person sees",
+     "t": "Each glance down says: something else might be better than this. You don’t mean it. They notice it anyway, and children notice it first."
+    },
+    {
+     "h": "Out of sight works better",
+     "t": "Willpower at the table is tiring. A basket by the door or a drawer in another room does the work for you. If you can’t see it, you don’t have to resist it."
+    },
+    {
+     "h": "Keep it kind",
+     "t": "Don’t make it a law for others that you break yourself. Put yours away first, without a speech. It’s one of the few rules that spreads by being watched."
+    },
+    {
+     "h": "When you have to look",
+     "t": "Say it out loud: I’m waiting for a call from the hospital. One sentence turns an insult into information. Then look, answer, and come back."
+    }
+   ],
+   "try_it": "Choose one meal today, and leave your phone in another room until the last plate is cleared.",
+   "source": "Dwyer, Kushlev and Dunn, Journal of Experimental Social Psychology, 2018.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1585060544812-6b45742d762f?auto=format&fit=crop&q=70&w=1080",
+    "by": "Vojtech Bruzek",
+    "page": "https://unsplash.com/photos/smartphone-with-blank-screen-on-wood-J82GxqnwKSs"
+   },
+   "sort": 5,
+   "batch": 4
+  },
+  {
+   "id": "ten-minutes-child",
+   "category_id": "people",
+   "title": "Ten minutes with one child",
+   "hook": "No lessons, no corrections. For ten minutes, the child is the boss.",
+   "motif": "sprout",
+   "cards": [
+    {
+     "h": "Present, but not there",
+     "t": "We’re often in the same room as our children and somewhere else at the same time. They don’t need the whole evening. They need a piece of it that is really theirs."
+    },
+    {
+     "h": "A small daily dose",
+     "t": "The US health agency CDC advises parents of young children to give five to ten minutes of special playtime every day. It’s short on purpose, so you can keep it up."
+    },
+    {
+     "h": "The child leads",
+     "t": "They choose the game and you follow. If the car flies, it flies. Try to hold back orders and even questions, because both of them quietly take over the game."
+    },
+    {
+     "h": "Say what you see",
+     "t": "You’re building it very high. You gave the bear a blanket. It feels odd at first. To a child it means: someone is watching me, and likes what he sees."
+    },
+    {
+     "h": "One at a time",
+     "t": "With several children, take turns, even if each one gets less. A child who has you alone for ten minutes may stop fighting for you during the other hours."
+    },
+    {
+     "h": "Older ones too",
+     "t": "A teenager won’t want blocks. Drive somewhere, cook, or ask to be taught the game, and be bad at it. The rule is the same: their subject, your attention."
+    }
+   ],
+   "try_it": "Today, give one child ten minutes by the clock, with your phone in another room. Let them choose.",
+   "source": "CDC, Essentials for Parenting Toddlers and Preschoolers, on special playtime.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&q=70&w=1080",
+    "by": "Vanessa Bucceri",
+    "page": "https://unsplash.com/photos/multicolored-learning-toys-gDiRwIYAMA8"
+   },
+   "sort": 6,
+   "batch": 4
+  },
+  {
+   "id": "kind-no",
+   "category_id": "people",
+   "title": "A kind no",
+   "hook": "You said yes with your mouth and no with your face. They saw both.",
+   "motif": "coin",
+   "cards": [
+    {
+     "h": "We’ve all done it",
+     "t": "In one survey, 77% of people said they’d accepted an invitation they didn’t want, because they were afraid of what would happen if they refused."
+    },
+    {
+     "h": "The fear is too big",
+     "t": "Researchers then compared both sides. Those who said no expected more anger and disappointment than the person who had invited them really felt."
+    },
+    {
+     "h": "What they notice",
+     "t": "You imagine that they hear only the no. In fact, people also think about what went through your mind before it. They give you more credit than you expect."
+    },
+    {
+     "h": "How to say it",
+     "t": "Be quick, be warm, be clear. Thank you for thinking of us. We can’t come on Thursday. Could we visit you next week instead? No long story, and no invented illness."
+    },
+    {
+     "h": "Maybe is not kinder",
+     "t": "I’ll try, when you already know the answer, keeps a chair empty and a host waiting. An early no lets them plan. A late one is what really hurts."
+    },
+    {
+     "h": "Don’t refuse everything",
+     "t": "Some doors matter more than your evening: a wedding, a funeral, a sick relative, a friend who seldom asks. Save your energy on the small ones, so you can be there for these."
+    }
+   ],
+   "try_it": "Answer one invitation or request that you’ve left hanging. A clear, warm no is better than silence.",
+   "source": "Givi and Kirk, Journal of Personality and Social Psychology, 2023.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1518881922778-bacb4debc3d7?auto=format&fit=crop&q=70&w=1080",
+    "by": "Sixteen Miles Out",
+    "page": "https://unsplash.com/photos/aerial-photography-of-ceramic-cup-and-saucer-lzQCA9sWpw0"
+   },
+   "sort": 7,
+   "batch": 4
+  },
+  {
+   "id": "hours-to-friend",
+   "category_id": "people",
+   "title": "A friend takes 200 hours",
+   "hook": "You aren’t bad at making friends. You may just be short of hours.",
+   "motif": "mountain",
+   "cards": [
+    {
+     "h": "Why it was easy at school",
+     "t": "You sat beside the same people every day for years. Nobody tried to make friends. The hours piled up by themselves, and friendship grew on top of them."
+    },
+    {
+     "h": "Someone did the sum",
+     "t": "Jeffrey Hall at the University of Kansas followed people who had moved to a new city, and new students. He asked how much time they spent together, and how close they felt."
+    },
+    {
+     "h": "The rough numbers",
+     "t": "It took around 50 hours to go from acquaintance to casual friend, about 90 to become a friend, and more than 200 to become a close one. These are averages, not a rule."
+    },
+    {
+     "h": "Work hours count less",
+     "t": "You can sit near someone for a year and stay strangers. Time you choose to spend, such as a meal, a walk or a joke, did more than time you were paid for."
+    },
+    {
+     "h": "So repeat, don’t impress",
+     "t": "One great dinner is four hours. A walk every Friday is fifty hours a year, and nobody has to organise it again. A regular slot beats a perfect plan."
+    },
+    {
+     "h": "Old friends as well",
+     "t": "Closeness needs maintenance. If you want to keep someone, give the friendship a place in the week, as you’d do with anything that matters to you."
+    }
+   ],
+   "try_it": "Turn one “we should meet some time” into a fixed day: same person, same hour, every week or every month.",
+   "source": "Jeffrey Hall, University of Kansas, Journal of Social and Personal Relationships, 2018.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1710344062492-3317c79f2848?auto=format&fit=crop&q=70&w=1080",
+    "by": "Tatiana Reusche",
+    "page": "https://unsplash.com/photos/two-people-walking-on-a-bridge-in-the-fog-3r0gAuih0tY"
+   },
+   "sort": 8,
+   "batch": 4
+  },
+  {
+   "id": "they-liked-you",
+   "category_id": "people",
+   "title": "They liked you more than you think",
+   "hook": "You went home and replayed every silly thing you said. So did they.",
+   "motif": "globe",
+   "cards": [
+    {
+     "h": "The drive home",
+     "t": "Why did I tell that story? Did I talk too much? After meeting new people, many of us hold a small trial in the car, with ourselves as the accused."
+    },
+    {
+     "h": "Both sides guess low",
+     "t": "Researchers let strangers talk and then asked each one two things: how much did you like them, and how much did they like you? The second number was regularly lower than it should have been."
+    },
+    {
+     "h": "It’s called the liking gap",
+     "t": "Both people walked away thinking: I liked them more than they liked me. Of course, both can’t be right. It was found in a laboratory, and in workshops for the public too."
+    },
+    {
+     "h": "It can last for months",
+     "t": "Among students who shared rooms, the gap was still there after several months. You can live beside someone and still not know that they’re glad you’re there."
+    },
+    {
+     "h": "Why it happens",
+     "t": "You hear your own inner critic at full volume. They can’t hear it. They were probably busy listening to theirs, and had little time left to judge you."
+    },
+    {
+     "h": "Use it twice",
+     "t": "First, make the second call. They most likely enjoyed it. Second, tell people that you like their company, because there’s a good chance that they don’t know."
+    }
+   ],
+   "try_it": "Tell someone you met recently: “I really enjoyed talking to you.” You’ll be answering a question they had.",
+   "source": "Boothby, Cooney, Sandstrom and Clark, Psychological Science, 2018.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1611764403354-c86f82b9049f?auto=format&fit=crop&q=70&w=1080",
+    "by": "Zhuo Cheng you",
+    "page": "https://unsplash.com/photos/white-plastic-chairs-in-front-of-green-table-VkFFup0WXEg"
+   },
+   "sort": 9,
+   "batch": 4
+  },
+  {
+   "id": "family-stories",
+   "category_id": "people",
+   "title": "Do you know how your parents met?",
+   "hook": "The old stories at the table may be doing more than passing the time.",
+   "motif": "book",
+   "cards": [
+    {
+     "h": "Twenty questions",
+     "t": "Where did your grandparents grow up? What was hard for your father at your age? Psychologists at Emory University asked children questions like these, about things they couldn’t have seen themselves."
+    },
+    {
+     "h": "What went together",
+     "t": "Children who knew more of their family’s stories tended to have a stronger sense of control over their lives, and higher self-esteem. It’s a link, not proof that stories cause it."
+    },
+    {
+     "h": "Not only the victories",
+     "t": "The most useful stories seem to go up and down. We had a shop, we lost it, we started again. A child learns: hard times come to us, and we get through them."
+    },
+    {
+     "h": "Somebody has to ask",
+     "t": "Older people often think that nobody is interested. Ask for one scene, not for a whole life: what did your street smell like? Who made you laugh? What trouble did you give your mother?"
+    },
+    {
+     "h": "Catch it while you can",
+     "t": "Put your phone on the table and record, with permission. A voice, with its pauses and its laughter, is something that no photograph can keep."
+    },
+    {
+     "h": "Then pass it on",
+     "t": "Tell one of the stories to a younger person this week, at dinner or in the car. A story that’s told only once belongs to one person. Told twice, it belongs to the family."
+    }
+   ],
+   "try_it": "Call an older relative and ask one question you’ve never asked before. Write down the answer.",
+   "source": "Marshall Duke and Robyn Fivush, Emory University, the “Do You Know?” scale.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1528569937393-ee892b976859?auto=format&fit=crop&q=70&w=1080",
+    "by": "Laura Fuhrman",
+    "page": "https://unsplash.com/photos/person-opening-photo-album-displaying-grayscale-photos-73OJLcahQHg"
+   },
+   "sort": 10,
+   "batch": 4
+  }
+ ]
+}
