@@ -32,7 +32,7 @@ list:'Chapter List',listd:'Simple and clear',path:'Learning Path',pathd:'A line 
 stop:'Stop',locked:'Finish the one before first',cont:'Continue',again:'Try again',correct:'Correct! 🎉',notq:'Not quite',complete:'Course complete! 🎉',chdone:'Chapter complete! 🎉',
 tap:'👆 Tap to flip',gotit:'✓ Got it',notyet:'✗ Again',cardof:'Card',of:'of',alldone:'All done!',studyagain:'Study again',known:'You know',cards:'cards',
 box1:'New',box2:'Learning',box3:'Almost',box4:'Known',tries:'Tries',pairs:'pairs matched',playagain:'Next round',
-chapter:'Chapter',lesson:'Lesson',quiz:'Quiz',back:'Back',finish:'Finish',startquiz:'Start the quiz',score:'Score',nextch:'Next chapter',review:'Back to chapters',locked2:'Locked',qof:'Question',youarehere:'YOU ARE HERE',
+chapter:'Chapter',lesson:'Lesson',quiz:'Quiz',back:'Back',finish:'Finish',startquiz:'Start the quiz',exm:'Example',tip:'Remember',qtime:'Test yourself',score:'Score',nextch:'Next chapter',review:'Back to chapters',locked2:'Locked',qof:'Question',youarehere:'YOU ARE HERE',
 edit:'Fix the lessons',editd:'Tap ✏️ to change one',aiask:'Ask the AI to fix something',aiph:'e.g. Make lesson 2 easier',aigo:'Ask',aiok:'Done! Check the lessons.',save:'Save',saved:'Saved',del:'Delete',cancel:'Cancel',delq:'Delete this?',delcourse:'Delete this course',delcq:'Delete the whole course?',coursetitle:'Course title',front:'Front',backs:'Back',ltitle:'Title',ltext:'Lesson text',lkey:'Remember',
 setname:'Name',lang2:'Language',colors:'Colors',auto:'Auto',light:'Light',dark:'Dark',logout:'Log out',
 },ar:{
@@ -52,7 +52,7 @@ list:'قائمة الفصول',listd:'بسيطة وواضحة',path:'مسار ا
 stop:'محطة',locked:'أنهِ التي قبلها أولًا',cont:'متابعة',again:'حاول مرة أخرى',correct:'صحيح! 🎉',notq:'ليس تمامًا',complete:'اكتملت الدورة! 🎉',chdone:'اكتمل الفصل! 🎉',
 tap:'👆 اضغط للقلب',gotit:'✓ عرفتها',notyet:'✗ مرة أخرى',cardof:'بطاقة',of:'من',alldone:'انتهيت!',studyagain:'ادرس من جديد',known:'تعرف',cards:'بطاقات',
 box1:'جديدة',box2:'تتعلم',box3:'تقريبًا',box4:'معروفة',tries:'المحاولات',pairs:'أزواج مطابقة',playagain:'الجولة التالية',
-chapter:'الفصل',lesson:'الدرس',quiz:'اختبار',back:'رجوع',finish:'إنهاء',startquiz:'ابدأ الاختبار',score:'النتيجة',nextch:'الفصل التالي',review:'العودة للفصول',locked2:'مقفل',qof:'سؤال',youarehere:'أنت هنا',
+chapter:'الفصل',lesson:'الدرس',quiz:'اختبار',back:'رجوع',finish:'إنهاء',startquiz:'ابدأ الاختبار',exm:'مثال',tip:'تذكّر',qtime:'اختبر نفسك',score:'النتيجة',nextch:'الفصل التالي',review:'العودة للفصول',locked2:'مقفل',qof:'سؤال',youarehere:'أنت هنا',
 edit:'عدّل الدروس',editd:'اضغط ✏️ للتعديل',aiask:'اطلب من الذكاء الاصطناعي إصلاح شيء',aiph:'مثال: اجعل الدرس ٢ أسهل',aigo:'اطلب',aiok:'تم! راجع الدروس.',save:'حفظ',saved:'تم الحفظ',del:'حذف',cancel:'إلغاء',delq:'حذف هذا؟',delcourse:'حذف هذه الدورة',delcq:'حذف الدورة كلها؟',coursetitle:'اسم الدورة',front:'الوجه',backs:'الخلف',ltitle:'العنوان',ltext:'نص الدرس',lkey:'تذكّر',
 setname:'الاسم',lang2:'اللغة',colors:'الألوان',auto:'تلقائي',light:'فاتح',dark:'داكن',logout:'تسجيل الخروج',
 }};
@@ -263,10 +263,16 @@ function storyBody(c,st,pv){
 A.stop=el=>{
   const i=+el.dataset.i,done=CV.st.done,S=CV.c.data.stops;
   if(i>done)return toast(t('locked'));
-  openStopSheet(i,S[i],null)};
-function openStopSheet(i,s,pick){
-  const q=s.q,ans=pick!=null,ok=ans&&pick===q.a;
-  sheet(`<h3>${esc(s.title)}</h3><p>${nl(s.text)}</p><div class="chh" style="margin-top:0">${esc(q.q)}</div>${q.o.map((o,j)=>`<button class="opt ${ans?(j===q.a?'ok':j===pick?'no':'dim'):''}" ${ans?'':`data-act="sans" data-i="${i}" data-j="${j}"`}>${esc(o)}</button>`).join('')}${ans?`<div class="fb ${ok?'ok':'no'}"><b>${ok?t('correct'):t('notq')}</b>${q.why?'<br>'+esc(q.why):''}</div><button class="btn ${ok?'g':''}" data-act="${ok?'sdone':'sretry'}" data-i="${i}">${ok?t('cont'):t('again')}</button>`:''}`)}
+  openStopSheet(i,S[i],null,0)};
+const paras=x=>String(x||'').split(/\n\s*\n/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
+function stopPages(s){return Array.isArray(s.pages)&&s.pages.length?s.pages:[{text:s.text,ex:s.ex,key:s.key}]}
+function openStopSheet(i,s,pick,pg){
+  const P=stopPages(s),q=s.q;
+  if(pg!=null&&pg<P.length){const p=P[pg],last=pg===P.length-1;
+    return sheet(`<div class="segs sg">${P.map((_,k)=>`<i class="${k<=pg?'on':''}"></i>`).join('')}</div><h3>${esc(p.title||s.title)}</h3><div class="rd">${paras(p.text)}${p.ex?`<div class="exm"><small>${t('exm')}</small>${paras(p.ex)}</div>`:''}${p.key?`<div class="key">💡 ${esc(p.key)}</div>`:''}</div><div class="row">${pg?`<button class="btn l" style="flex:1" data-act="spg" data-i="${i}" data-pg="${pg-1}">${t('back')}</button>`:''}<button class="btn" style="flex:2" data-act="spg" data-i="${i}" data-pg="${pg+1}">${last?t('qtime'):t('next')}</button></div>`)}
+  const ans=pick!=null,ok=ans&&pick===q.a;
+  sheet(`<h3>${t('qtime')}</h3>${q.sc?`<div class="exm">${paras(q.sc)}</div>`:''}<div class="chh" style="margin-top:0">${esc(q.q)}</div>${q.o.map((o,j)=>`<button class="opt ${ans?(j===q.a?'ok':j===pick?'no':'dim'):''}" ${ans?'':`data-act="sans" data-i="${i}" data-j="${j}"`}>${esc(o)}</button>`).join('')}${ans?`<div class="fb ${ok?'ok':'no'}"><b>${ok?t('correct'):t('notq')}</b>${q.why?'<br>'+esc(q.why):''}</div><button class="btn ${ok?'g':''}" data-act="${ok?'sdone':'sretry'}" data-i="${i}">${ok?t('cont'):t('again')}</button>`:''}`)}
+A.spg=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],null,+el.dataset.pg)};
 A.sans=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],+el.dataset.j)};
 A.sretry=el=>{const i=+el.dataset.i;openStopSheet(i,CV.c.data.stops[i],null)};
 A.sdone=el=>{const i=+el.dataset.i;closeSheet();if(i===CV.st.done){CV.st.done++;CV.c.progress=Object.assign({},CV.c.progress,{done:CV.st.done});saveProgress(CV.c);draw()}};
