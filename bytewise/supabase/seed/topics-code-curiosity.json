@@ -1,0 +1,434 @@
+{
+ "categories": [
+  {
+   "id": "code",
+   "name": "Code Curiosity",
+   "blurb": "The surprising ideas and stories behind the software you use every day.",
+   "color": "code",
+   "icon": "code",
+   "sort": 10
+  }
+ ],
+ "topics": [
+  {
+   "id": "code-one-tap",
+   "category_id": "code",
+   "title": "What happens after you tap",
+   "hook": "You tap a button and the screen changes. In between, your request may cross a sea.",
+   "motif": "bolt",
+   "cards": [
+    {
+     "h": "A tap is only a message",
+     "t": "When you tap “Save”, your phone doesn’t do all the work itself. It writes a short message that says who you are, what you want, and what you typed. Then it sends that message away."
+    },
+    {
+     "h": "First, find the address",
+     "t": "Computers don’t find each other by name. So your phone asks a kind of phone book, called DNS, to turn a name such as “example.com” into a number. It usually remembers the answer for next time."
+    },
+    {
+     "h": "A very fast journey",
+     "t": "The message travels as radio waves to your router or a phone tower. Then it moves through cables, often as flashes of light. It may reach a computer in another country in less than a tenth of a second."
+    },
+    {
+     "h": "Someone checks your ticket",
+     "t": "That computer is called a server. Before it does anything, a careful server asks two questions: “Who is this?” and “Is this person allowed to do that?” If both answers are fine, it opens the database."
+    },
+    {
+     "h": "The way back",
+     "t": "The server saves your data and sends a short reply, such as “Done”. Your phone reads the reply and changes the screen. Everything has to go well in both directions before you see that small tick."
+    },
+    {
+     "h": "Why this helps you",
+     "t": "When an app fails, the problem is at one of these stops: the phone, the network, the server or the database. If you ask “Which stop is it?”, you’re already thinking like a programmer."
+    }
+   ],
+   "try_it": "Turn on airplane mode and open three apps. Notice which parts still work without a server.",
+   "source": "MDN Web Docs (Mozilla), How the web works.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&q=70&w=1080",
+    "by": "Jordan Harrison",
+    "page": "https://unsplash.com/photos/blue-utp-cord-40XgDxBfYXM"
+   },
+   "sort": 1,
+   "batch": 6
+  },
+  {
+   "id": "code-point-one",
+   "category_id": "code",
+   "title": "Why 0.1 + 0.2 isn’t 0.3",
+   "hook": "Ask many programming languages to add these two numbers. The answer is slightly wrong.",
+   "motif": "coin",
+   "cards": [
+    {
+     "h": "Try it on a computer",
+     "t": "Ask JavaScript or Python to add 0.1 and 0.2. The answer is 0.30000000000000004. Nothing is broken. The computer is doing exactly what it was designed to do."
+    },
+    {
+     "h": "We have this problem too",
+     "t": "Try to write one third as a decimal: 0.3333, and so on forever. At some point you have to stop, so your number is a tiny bit too small. We accept that and carry on."
+    },
+    {
+     "h": "Computers count in twos",
+     "t": "We use ten digits, but a computer uses only two: 0 and 1. In that system, one tenth never ends, just as one third never ends in ours. So the computer has to cut it off."
+    },
+    {
+     "h": "Tiny errors can grow",
+     "t": "One small error doesn’t matter. But if a program adds such numbers a million times, or asks whether two results are exactly equal, the small difference can cause real trouble."
+    },
+    {
+     "h": "How careful programs handle money",
+     "t": "Many programs don’t store 12.50 riyals as a decimal. They store 1,250 halalas, which is a whole number. Whole numbers of a normal size are stored exactly, so nothing gets lost."
+    },
+    {
+     "h": "What to ask for",
+     "t": "If your app works with prices, say this to your AI: “Store money as whole halalas, and round only when you show it.” That one sentence can prevent a total that is wrong by one halala."
+    }
+   ],
+   "try_it": "Open the console or ask an AI to run 0.1 + 0.2 in Python, and see the long answer yourself.",
+   "source": "Python documentation, Floating-Point Arithmetic: Issues and Limitations.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1773065763350-563c0125127a?auto=format&fit=crop&q=70&w=1080",
+    "by": "Alehandra",
+    "page": "https://unsplash.com/photos/a-collection-of-various-coins-scattered-on-a-white-surface-zvoNaZc3xW4"
+   },
+   "sort": 2,
+   "batch": 6
+  },
+  {
+   "id": "code-shortest-road",
+   "category_id": "code",
+   "title": "The shortest road, found over coffee",
+   "hook": "A programmer sat down in a café. Twenty minutes later, he had an idea that maps still build on.",
+   "motif": "globe",
+   "cards": [
+    {
+     "h": "A tired shopper",
+     "t": "In 1956, Edsger Dijkstra was shopping in Amsterdam with his fiancée. They got tired and sat down on a café terrace for a coffee. He began to think about how to find the shortest way between two cities."
+    },
+    {
+     "h": "Twenty minutes, no pencil",
+     "t": "He worked out the whole method in his head in about twenty minutes. Later he said that having no pencil and paper had helped, because it forced him to avoid everything complicated."
+    },
+    {
+     "h": "The slow way",
+     "t": "You could list every possible route and compare them all. But the number of routes grows terribly fast. With enough cities, even a very fast computer would never finish the list."
+    },
+    {
+     "h": "His way",
+     "t": "Start where you are, and always look next at the nearest place that you haven’t finished with yet. Write down the shortest distance to it. When you reach your goal, you know that no shorter way exists."
+    },
+    {
+     "h": "Sixty-four cities",
+     "t": "He wanted to show people what a new computer could do, so he chose a question that anyone could understand. The demonstration used a simplified map of 64 cities in the Netherlands."
+    },
+    {
+     "h": "Still at work",
+     "t": "Modern map apps add many clever shortcuts and live traffic, but the same basic idea is behind a lot of them. It also helps to choose paths for data on the internet."
+    }
+   ],
+   "try_it": "On your next familiar trip, ask yourself whether you take the shortest road or only the one you’re used to.",
+   "source": "Edsger Dijkstra, interview from 2001, published in Communications of the ACM, 2010.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1758608307012-a43924fa0f90?auto=format&fit=crop&q=70&w=1080",
+    "by": "David Kristianto",
+    "page": "https://unsplash.com/photos/aerial-view-of-a-busy-highway-interchange-at-dusk-zzM7voOp6Tk"
+   },
+   "sort": 3,
+   "batch": 6
+  },
+  {
+   "id": "code-rubber-duck",
+   "category_id": "code",
+   "title": "Explain it to the duck",
+   "hook": "Some programmers keep a rubber duck on the desk. It helps them find mistakes, and it never says a word.",
+   "motif": "heart",
+   "cards": [
+    {
+     "h": "A strange colleague",
+     "t": "The idea became famous through a book called The Pragmatic Programmer, published in 1999. It mentions a programmer who carried a rubber duck and explained his code to it, line by line."
+    },
+    {
+     "h": "Why it works",
+     "t": "In your head, you jump over the parts that you think you understand. When you explain something aloud, you can’t jump. You have to say every step, and one of the steps suddenly sounds wrong."
+    },
+    {
+     "h": "The question answers itself",
+     "t": "You’ve probably seen this at work. A colleague comes to ask you something, explains the problem, stops in the middle and says, “Never mind, I’ve got it.” You were the duck."
+    },
+    {
+     "h": "How to do it well",
+     "t": "Say what should happen. Then say what really happens at each step, as if the listener knew nothing. Don’t say “and then it just works.” That’s often the exact place where the mistake is hiding."
+    },
+    {
+     "h": "It isn’t only for code",
+     "t": "It works for a schedule that doesn’t add up, a contract clause that feels wrong, or a letter you can’t finish. If you can’t explain it simply, you’ve found the part to work on."
+    },
+    {
+     "h": "A duck that answers",
+     "t": "An AI can play the duck too. Write, “I’ll explain my problem step by step. Don’t solve it. Only tell me where my explanation is unclear.” Often you’ll see the answer before it replies."
+    }
+   ],
+   "try_it": "Take one thing you’re stuck on and explain it aloud, from the beginning, to an object on your desk.",
+   "source": "Andrew Hunt and David Thomas, The Pragmatic Programmer, 1999.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1582845512747-e42001c95638?auto=format&fit=crop&q=70&w=1080",
+    "by": "Timothy Dykes",
+    "page": "https://unsplash.com/photos/yellow-rubber-duck-on-white-background-LhqLdDPcSV8"
+   },
+   "sort": 4,
+   "batch": 6
+  },
+  {
+   "id": "code-forgotten-password",
+   "category_id": "code",
+   "title": "The website that doesn’t know your password",
+   "hook": "A good website can check your password, but it can’t tell you what it is.",
+   "motif": "star",
+   "cards": [
+    {
+     "h": "A small mystery",
+     "t": "You type your password and the website lets you in. So it must have your password written down somewhere, mustn’t it? In a well-built website, it doesn’t. It keeps something else."
+    },
+    {
+     "h": "A machine that works one way",
+     "t": "The website puts your password through a calculation called a hash. A long line of letters and numbers comes out. The same password always gives the same line, but you can’t turn the line back into the password."
+    },
+    {
+     "h": "Like mixing paint",
+     "t": "It’s easy to mix blue and yellow paint, and very hard to separate them again. The website keeps only the mixture. Next time, it mixes what you typed and checks whether the colour is the same."
+    },
+    {
+     "h": "A pinch of salt",
+     "t": "Two people may choose the same password. So the website adds a different random text to each one before the calculation. This is called a salt, and it makes the two results look completely different."
+    },
+    {
+     "h": "Slow on purpose",
+     "t": "The best methods for passwords are slow by design. You don’t notice a fraction of a second. But a thief who wants to try a billion guesses notices it very much."
+    },
+    {
+     "h": "A useful warning sign",
+     "t": "If a website sends you your old password by email, it has stored it in a way that people can read. Change that password, and don’t use it anywhere else. A good site only lets you choose a new one."
+    }
+   ],
+   "try_it": "Ask your AI: “How does my app store passwords?” The answer should mention hashing, or a login service that does it.",
+   "source": "OWASP, Password Storage Cheat Sheet.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1614797091730-e2a6121aaa60?auto=format&fit=crop&q=70&w=1080",
+    "by": "Mick Haupt",
+    "page": "https://unsplash.com/photos/brass-padlock-on-brown-wooden-door-DcpblPZ6fDA"
+   },
+   "sort": 5,
+   "batch": 6
+  },
+  {
+   "id": "code-moon-alarm",
+   "category_id": "code",
+   "title": "The alarm on the way to the Moon",
+   "hook": "Minutes before the landing, the computer said that it had too much to do. That saved the day.",
+   "motif": "mountain",
+   "cards": [
+    {
+     "h": "Alarm 1202",
+     "t": "On 20 July 1969, Neil Armstrong and Buzz Aldrin were flying down to the Moon. Suddenly their computer showed an alarm: 1202. Neither of them knew at once what it meant."
+    },
+    {
+     "h": "Too many jobs",
+     "t": "The computer was overloaded. A radar that wasn’t needed for the landing was sending it extra work. An ordinary program might have frozen at that moment, with the ground coming closer."
+    },
+    {
+     "h": "What matters most",
+     "t": "But this software had been built for bad days. Every job had a priority. When there was too much to do, the computer restarted, dropped the less important jobs, and kept the ones needed for landing."
+    },
+    {
+     "h": "The team behind it",
+     "t": "Margaret Hamilton led the team at MIT that wrote the flight software. She and her colleagues had spent years asking, “What if something goes wrong here?” The alarm itself was one of their answers."
+    },
+    {
+     "h": "“We’re go”",
+     "t": "In Houston, the engineers had studied these alarms before. They saw that the important jobs were still running, and told the crew to continue. The alarm came back several times, and Eagle landed safely."
+    },
+    {
+     "h": "For your own busy days",
+     "t": "Decide before the bad day what you’ll drop first. When everything arrives at once, a tired mind chooses badly. A short list made on a calm day chooses well."
+    }
+   ],
+   "try_it": "Write down your three most important jobs this week, and one that you’ll drop first if things get too busy.",
+   "source": "NASA, Apollo 11 records; MIT Instrumentation Laboratory; interviews with Margaret Hamilton.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1772415912163-bd5fe16b8ff0?auto=format&fit=crop&q=70&w=1080",
+    "by": "Dmytro Koplyk",
+    "page": "https://unsplash.com/photos/full-moon-glowing-in-the-dark-night-sky-7_q1mh7Ibvk"
+   },
+   "sort": 6,
+   "batch": 6
+  },
+  {
+   "id": "code-eighth-server",
+   "category_id": "code",
+   "title": "The eighth computer",
+   "hook": "Seven computers were updated and one was forgotten. It cost about 440 million dollars in 45 minutes.",
+   "motif": "chart",
+   "cards": [
+    {
+     "h": "An ordinary morning",
+     "t": "On 1 August 2012, Knight Capital was one of the biggest companies trading shares in America. That morning, it started using a new version of its software. The market opened at half past nine."
+    },
+    {
+     "h": "Something was wrong",
+     "t": "Within minutes, its computers were sending out millions of orders that nobody wanted. Prices of many shares jumped up and down. The staff could see the problem, but they couldn’t find the cause."
+    },
+    {
+     "h": "One was missed",
+     "t": "The software ran on eight computers. A technician had copied the new version to seven of them. Nobody noticed that the eighth still had the old one, and no second person was asked to check."
+    },
+    {
+     "h": "Old code woke up",
+     "t": "The old version contained a function that hadn’t been used for years. The new software reused the same switch for something else. So on the eighth computer, that switch started the forgotten function."
+    },
+    {
+     "h": "Forty-five minutes",
+     "t": "By the time they stopped it, the company had lost about 440 million dollars. It needed emergency money within days, and it was taken over by another company soon afterwards."
+    },
+    {
+     "h": "Three cheap habits",
+     "t": "Delete what you no longer use. Let a second person, or a checklist, confirm that every copy was updated. And decide in advance how to stop everything quickly. All three cost almost nothing."
+    }
+   ],
+   "try_it": "Find one old file, form or setting that nobody uses any more, and remove it safely.",
+   "source": "US Securities and Exchange Commission, order on Knight Capital, 2013.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1695668548342-c0c1ad479aee?auto=format&fit=crop&q=70&w=1080",
+    "by": "Kevin Ache",
+    "page": "https://unsplash.com/photos/a-rack-of-servers-in-a-server-room-2JJ3wBHu4_0"
+   },
+   "sort": 7,
+   "batch": 6
+  },
+  {
+   "id": "code-vague-but-exciting",
+   "category_id": "code",
+   "title": "“Vague but exciting”",
+   "hook": "A young man gave his boss an unclear proposal. We now call it the World Wide Web.",
+   "motif": "wave",
+   "cards": [
+    {
+     "h": "A practical problem",
+     "t": "In 1989, Tim Berners-Lee worked at CERN, a large physics laboratory near Geneva. Thousands of people came and went, and their information was spread over many computers that didn’t work together."
+    },
+    {
+     "h": "Three words on the cover",
+     "t": "He wrote a proposal for linking documents on different computers. His boss, Mike Sendall, read it and wrote on the front page, “Vague but exciting…” He didn’t say yes, but he didn’t say no either."
+    },
+    {
+     "h": "A little time",
+     "t": "It never became a big official project. But in 1990, Sendall let him buy a new computer and work on the idea. By the end of that year, the first web page, the first browser and the first web server existed."
+    },
+    {
+     "h": "The gift",
+     "t": "On 30 April 1993, CERN announced that anyone could use the web’s software for free. Nobody had to ask for permission or pay. That’s one big reason why it spread to the whole world."
+    },
+    {
+     "h": "What the boss did right",
+     "t": "Sendall didn’t understand everything in the proposal, and he said so. But he noticed that it was interesting, and gave it a little room. Many good ideas need only that much help at the beginning."
+    },
+    {
+     "h": "When it’s your turn",
+     "t": "One day, someone will bring you an idea that isn’t clear yet. You don’t have to approve it. You can say, “I don’t fully see it, but show me a small version.” That sentence costs very little."
+    }
+   ],
+   "try_it": "Think of an unclear idea that somebody told you recently. Ask that person to show you a small first version.",
+   "source": "CERN, A short history of the Web.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1791223441263-2e05beaed3e8?auto=format&fit=crop&q=70&w=1080",
+    "by": "Victoria Druc",
+    "page": "https://unsplash.com/photos/spider-web-with-dew-drops-bO1UGYdwzs0"
+   },
+   "sort": 8,
+   "batch": 6
+  },
+  {
+   "id": "code-twenty-questions",
+   "category_id": "code",
+   "title": "Twenty questions for a million names",
+   "hook": "You can find one name among a million by looking at only about twenty of them.",
+   "motif": "book",
+   "cards": [
+    {
+     "h": "Guess my number",
+     "t": "I’m thinking of a number from 1 to 100. After each guess, I’ll say “higher” or “lower”. If you start at 1 and count up, you may need a hundred guesses. There’s a much better way."
+    },
+    {
+     "h": "Start in the middle",
+     "t": "Guess 50. If I say “higher”, half of the numbers are gone at once. Then guess 75. Each answer removes half of what is left, so you’ll never need more than seven guesses."
+    },
+    {
+     "h": "Now a million",
+     "t": "Here’s the surprise. For a thousand numbers, you need about ten guesses. For a million, you need only about twenty. A thousand times more numbers cost you just ten more questions."
+    },
+    {
+     "h": "Order makes it possible",
+     "t": "It works only when things are sorted. In a mixed-up pile of names, you’d have to look at every one. This is why a database keeps an “index”, a sorted list that helps it to find things quickly."
+    },
+    {
+     "h": "When your app gets slow",
+     "t": "An app can be fast with 50 records and painfully slow with 50,000. Often, it’s reading every record from the first to the last. Ask your AI, “Does this search use an index?”"
+    },
+    {
+     "h": "Use it to find a fault",
+     "t": "A pipe, a cable or a long process has failed somewhere. Test it in the middle. If the first half is fine, the fault is in the second half. Keep halving, and you’ll find it in a few steps."
+    }
+   ],
+   "try_it": "Play the number game with a child tonight, from 1 to 100, and let them discover the trick of starting in the middle.",
+   "source": "Binary search, a standard method taught in every introduction to algorithms.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1683178862099-325f9b29e081?auto=format&fit=crop&q=70&w=1080",
+    "by": "Zetong Li",
+    "page": "https://unsplash.com/photos/a-long-row-of-books-in-a-library-hs9KUzMKNNg"
+   },
+   "sort": 9,
+   "batch": 6
+  },
+  {
+   "id": "code-just-a-hobby",
+   "category_id": "code",
+   "title": "“Just a hobby, won’t be big”",
+   "hook": "A student announced his small project with an apology. Today, it runs the world’s fastest computers.",
+   "motif": "sprout",
+   "cards": [
+    {
+     "h": "A message from Helsinki",
+     "t": "On 25 August 1991, a 21-year-old student named Linus Torvalds wrote to an online group. He said that he was making a free operating system, and called it “just a hobby”."
+    },
+    {
+     "h": "He built it for himself",
+     "t": "He had bought a new computer and wanted to understand it. The system he could use for his studies was limited, so he began to write his own, one small piece at a time."
+    },
+    {
+     "h": "He asked early",
+     "t": "He didn’t wait until it was perfect. He told people what he had, and asked what they would like to see in it. Then he put the code online, where anyone could read it and improve it."
+    },
+    {
+     "h": "Strangers joined in",
+     "t": "People he had never met found mistakes, sent repairs and added new parts. The project was named Linux. Over the years, thousands of programmers around the world have worked on it."
+    },
+    {
+     "h": "Where it is now",
+     "t": "Every one of the 500 fastest supercomputers in the world runs Linux. Android phones are built on it, and so is a large part of the internet. The hobby became rather big after all."
+    },
+    {
+     "h": "For your own small project",
+     "t": "You don’t need a grand plan or the word “professional”. Build something that you’d use yourself, show it to a few people early, and listen. You can’t know yet what it may become."
+    }
+   ],
+   "try_it": "Show one unfinished thing you’re building to one person today, and ask what they’d like to see in it.",
+   "source": "Linus Torvalds, message to comp.os.minix, 25 August 1991; TOP500 list, June 2026.",
+   "photo": {
+    "url": "https://images.unsplash.com/photo-1660810731526-0720827cbd38?auto=format&fit=crop&q=70&w=1080",
+    "by": "Boitumelo",
+    "page": "https://unsplash.com/photos/a-computer-on-a-desk-Ed2fRK5ify4"
+   },
+   "sort": 10,
+   "batch": 6
+  }
+ ]
+}
