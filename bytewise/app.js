@@ -34,6 +34,7 @@ const ICONS={
  pen:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2V5zM19 18v3H6a2 2 0 0 1-2-2"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',share:'<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="M15 5l-7 7 7 7"/>',
  gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',
+ shield:'<path d="M12 3l7.5 3v5.5c0 4.6-3 8-7.5 9.5-4.5-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M8.7 12l2.3 2.3 4.3-4.5"/>',star:'<path d="M12 3.5l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17.1 6.7 20l1.1-6L3.4 9.8l6-.8z"/>',
  bell:'<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'
 };
 const icon=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||ICONS.book}</svg>`;
@@ -104,11 +105,103 @@ async function loadTopics(){
 }
 function allTopics(){return topics.concat(S.customTopics.map(t=>({...t,mine:true})))}
 function allCats(){return cats.concat(S.customCats.map(c=>({...c,color:'custom',icon:'pen',blurb:''})))}
-const topicOf=id=>allTopics().find(t=>t.id===id);
+const topicOf=id=>allTopics().find(t=>t.id===id)||AD.archived.find(t=>t.id===id);
 const catOf=t=>allCats().find(c=>c.id===t.category_id)||{id:'',name:'Bytewise',color:'custom',icon:'book'};
 const cvar=c=>`--c:var(--c-${/^(health|econ|sci|psy|hist|agri|tech|arts|world|code)$/.test(c.color)?c.color:'custom'})`;
 const isDone=t=>!!S.done[t.id];
 const mins=t=>Math.max(1,Math.round((t.cards.map(c=>c.h+' '+c.t).join(' ')+' '+(t.try_it||'')).split(/\s+/).length/130));
+
+/* ---------- admin ---------- */
+// The server checks the session on every one of these calls. Hiding the buttons is only for looks.
+const REASONS=[['great-idea','Great idea'],['not-useful','Not useful'],['badly-written','Badly written']];
+const noAdmin=()=>({ready:false,reviews:{},archived:[]});
+let ADM=LS.get('adm')||'', AD=noAdmin(), admTab='new', admCat='', admBusy=false, admErr='', admSetup=false, admDel=null, admQ=Promise.resolve();
+const rev=id=>AD.reviews[id]||{reviewed:false,stars:null,reason:null};
+const adminOn=t=>!!ADM&&AD.ready&&!t.mine;
+const isArchived=id=>AD.archived.some(t=>t.id===id);
+const starText=n=>n?'\u2605'.repeat(n)+'\u2606'.repeat(5-n):'';
+function signedOut(msg){ADM='';LS.set('adm','');AD=noAdmin();if(R)drawReader();else render();if(msg)toast(msg)}
+async function loadAdmin(){
+  if(!ADM)return;const tok=ADM;
+  try{const d=await call('/rest/v1/rpc/bw_admin_data',{p_token:tok});if(tok!==ADM)return;
+    if(!d.ok)return signedOut('Please sign in as admin again.');
+    AD={ready:true,reviews:d.reviews,archived:d.archived};
+  }catch(e){/* offline: the admin tools come back with the connection */}
+}
+// One at a time, in the order they were tapped.
+function admAct(id,action,value={}){
+  return admQ=admQ.then(async()=>{
+    const d=await call('/rest/v1/rpc/bw_admin_act',{p_token:ADM,p_topic:id,p_action:action,p_value:value});
+    if(d.ok)return true;
+    if(d.error==='session')signedOut('Please sign in as admin again.');else if(d.error==='gone')toast('That article no longer exists.');else toast('That didn\u2019t work. Try again.');
+    return false;
+  }).catch(()=>{toast('Not saved. Check your connection and try again.');return false});
+}
+async function note(id,change,action,value){
+  const old=rev(id);AD.reviews[id]={...old,...change};drawReader();
+  if(!await admAct(id,action,value)&&ADM){AD.reviews[id]=old;if(R)drawReader();else render()}
+}
+const rate=(id,stars,reason)=>note(id,{stars,reason,...(stars?{reviewed:true}:{})},'rate',{stars,reason});
+async function setLive(id,live){
+  if(admBusy)return;admBusy=true;
+  try{
+    if(!await admAct(id,live?'restore':'archive'))return;
+    const t=topicOf(id);
+    if(live){AD.archived=AD.archived.filter(x=>x.id!==id);if(t&&!topics.some(x=>x.id===id))topics.push(t)}
+    else{topics=topics.filter(x=>x.id!==id);if(t)AD.archived.unshift(t);AD.reviews[id]={...rev(id),reviewed:true};if(todayId===id)pickNew()}
+    LS.set('topics',topics);toast(live?'Restored. Everyone can read it again.':'Archived. Readers can\u2019t see it any more.');
+    if(R&&R.id===id)closeReader();else render();
+  }finally{admBusy=false}
+}
+async function signIn(){
+  if(admBusy)return;
+  const pass=$('a-pass').value,setup=admSetup,who=setup?$('a-code').value.trim():$('a-user').value;
+  if(!who.trim()||!pass){admErr=setup?'Enter the setup code and a new password.':'Enter the user name and password.';return showErr()}
+  if(setup&&pass.length<12){admErr='Use at least 12 characters. A short sentence is easy to remember.';return showErr()}
+  admBusy=true;admErr='';showErr();
+  try{
+    const d=await call('/rest/v1/rpc/'+(setup?'bw_admin_setup':'bw_admin_login'),setup?{p_code:who,p_pass:pass}:{p_user:who,p_pass:pass});
+    if(d.ok){ADM=d.token;LS.set('adm',ADM);admSetup=false;await loadAdmin();admTab='new';
+      if(route.name==='signin'){route={name:'admin'};history.replaceState({r:route},'');render();scrollTo(0,0)}
+      toast(setup?'Password saved. You\u2019re signed in.':'Signed in as admin');return}
+    admErr={locked:'Too many wrong tries. Wait 15 minutes, then try again.',wrong:'The user name or password is wrong.',code:'That code is wrong, used or expired. Ask Claude for a new one.',short:'Use at least 12 characters.',nopass:'No password has been chosen yet. Tap “Use a setup code” below.'}[d.error]||'That didn\u2019t work. Try again.';
+  }catch(e){admErr='Couldn\u2019t reach the server. Check your connection and try again.'}
+  finally{admBusy=false;showErr()}
+}
+// Only the message and button change, so what was typed stays.
+function showErr(){const e=$('a-err'),b=$('a-go');if(e){e.textContent=admErr;e.hidden=!admErr}if(b)b.disabled=admBusy}
+function signInPage(){
+  const f=(id,label,attrs)=>`<div class="field"><label for="${id}">${label}</label><input id="${id}" ${attrs} autocapitalize="off" spellcheck="false"></div>`;
+  return `<button class="back" data-a="back">${icon('back')}Back</button><header class="head"><h1>${admSetup?'Choose your password':'Admin sign-in'}</h1>${admSetup?'<p>The setup code works once. Your user name is \u201cadmin\u201d.</p>':''}</header>
+  <form class="note" id="a-form" novalidate>${admSetup?f('a-code','Setup code','type="text" autocomplete="off" placeholder="XXXX-XXXX-XXXX"'):f('a-user','User name','type="text" autocomplete="username"')}
+  ${f('a-pass',admSetup?'New password (12 characters or more)':'Password',`type="password" maxlength="200" autocomplete="${admSetup?'new-password':'current-password'}"`)}
+  <button type="button" class="switch" role="switch" aria-checked="false" data-a="show-pass">Show password<span class="track"></span></button>
+  <p class="err" id="a-err" role="alert" ${admErr?'':'hidden'}>${esc(admErr)}</p>
+  <button type="submit" class="btn main" id="a-go">${admSetup?'Save password and sign in':'Sign in'}</button></form>
+  <button class="btn" data-a="adm-mode">${admSetup?'I already have a password':'Use a setup code'}</button>`;
+}
+const notReviewed=()=>topics.filter(t=>!rev(t.id).reviewed);
+function adminPage(){
+  if(!ADM)return signInPage();
+  const top=`<button class="back" data-a="back">${icon('back')}Back</button><header class="head"><h1>Admin</h1><p>Only you can see this page, the stars and the review notes.</p></header>`;
+  if(!AD.ready)return top+`<div class="empty">Couldn\u2019t load the admin list. Check your connection.<br><br><button class="btn" data-a="adm-retry">Try again</button></div>`;
+  const un=notReviewed(),done=topics.filter(t=>rev(t.id).reviewed).sort((a,b)=>(rev(b.id).stars||0)-(rev(a.id).stars||0)),all={new:un,done,arch:AD.archived};
+  const L=all[admTab].filter(t=>!admCat||t.category_id===admCat);
+  return top+`<div class="seg">${[['new','Not reviewed'],['done','Reviewed'],['arch','Archived']].map(([k,l])=>`<button data-a="adm-tab" data-v="${k}" aria-pressed="${admTab===k}">${l}<br>${all[k].length}</button>`).join('')}</div>
+  <select id="a-cat" aria-label="Category"><option value="">All categories</option>${cats.map(c=>`<option value="${esc(c.id)}" ${admCat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  ${L.length?`<div class="list">${L.map(t=>{const v=rev(t.id),why=(REASONS.find(x=>x[0]===v.reason)||[])[1];
+    const info=[v.stars?`<span class="stars-s" aria-label="${v.stars} of 5 stars">${starText(v.stars)}</span>`:admTab==='done'?'No stars':'',why].filter(Boolean).join(' · ');
+    return `<article class="saved" style="${cvar(catOf(t))}"><button class="arow" data-a="read" data-id="${esc(t.id)}"><span class="cn">${esc(catOf(t).name)}</span><h3>${esc(t.title)}</h3>${info?`<span class="small">${info}</span>`:''}</button>${admTab!=='arch'?'':admDel===t.id?`<p>Delete this article for good? This can\u2019t be undone. Its title is kept so the same idea isn\u2019t written again.</p><div class="row"><button class="btn danger" data-a="adm-del-yes" data-id="${esc(t.id)}">Delete for good</button><button class="btn" data-a="adm-del-no">Keep it</button></div>`:`<div class="row"><button class="btn" data-a="adm-restore" data-id="${esc(t.id)}">Restore</button><button class="btn danger" data-a="adm-del" data-id="${esc(t.id)}">Delete</button></div>`}</article>`}).join('')}</div>`
+   :`<p class="empty">${admTab==='new'?'Everything here is reviewed.':admTab==='done'?'Nothing reviewed yet. Give an article stars, or mark it as reviewed.':'No archived articles.'}</p>`}`;
+}
+function adminPanel(t){
+  const v=rev(t.id),arch=isArchived(t.id),id=esc(t.id);
+  return `<div class="adm"><div class="boxh"><span class="lbl">Your rating</span><span class="small">Only you see this</span></div>
+  <div class="stars" role="group" aria-label="Stars">${[1,2,3,4,5].map(n=>`<button data-a="star" data-v="${n}" class="${v.stars>=n?'on':''}" aria-pressed="${v.stars===n}" aria-label="${n} star${n>1?'s':''}">${icon('star')}</button>`).join('')}</div>
+  ${v.stars?`<div class="why">${REASONS.map(([k,l])=>`<button class="btn" data-a="why" data-v="${k}" aria-pressed="${v.reason===k}">${l}</button>`).join('')}</div>`:''}
+  <button class="switch" role="switch" aria-checked="${v.reviewed}" data-a="reviewed">${v.reviewed?'Reviewed':'Not reviewed'}<span class="track"></span></button>
+  ${arch?`<button class="btn" data-a="adm-restore" data-id="${id}">Restore for everyone</button>`:`<button class="btn danger" data-a="adm-archive" data-id="${id}">Archive this article</button>`}</div>`;
+}
 
 /* ---------- something new each time ---------- */
 let todayId=null;
@@ -132,9 +225,9 @@ const pushOn=()=>can()&&LS.get('push')===true&&Notification.permission==='grante
 const isIOS=/iPhone|iPad/.test(navigator.userAgent), standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 
 function render(){
-  const f={home,cat:catPage,saved:savedPage,create:()=>draft?editor():createPage(),settings:settingsPage}[route.name]||home;
+  const f={home,cat:catPage,saved:savedPage,admin:adminPage,signin:signInPage,create:()=>draft?editor():createPage(),settings:settingsPage}[route.name]||home;
   view.innerHTML=f();
-  const tab=route.name==='cat'||route.name==='settings'?'home':route.name;
+  const tab=/^(cat|settings|admin|signin)$/.test(route.name)?'home':route.name;
   nav.innerHTML=[['home','Learn','book'],['saved','Saved','mark'],['create','Create','pen']].map(([id,l,i])=>`<button data-a="tab" data-to="${id}" ${tab===id?'aria-current="page"':''}>${icon(i)}${l}</button>`).join('');
 }
 // Redraw after background news, but never while someone is typing.
@@ -142,7 +235,7 @@ function refresh(){const a=document.activeElement;if(R||(a&&/INPUT|TEXTAREA|SELE
 function go(r){route=r;history.pushState({r},'');render();scrollTo(0,0)}
 
 function home(){
-  const top=`<header class="top"><div class="brand">Byte<b>wise</b></div><button class="icon-btn" data-a="settings" aria-label="Settings">${icon('gear')}</button></header>`;
+  const top=`<header class="top"><div class="brand">Byte<b>wise</b></div><div class="row">${ADM?`<button class="icon-btn" data-a="admin" aria-label="Admin">${icon('shield')}</button>`:''}<button class="icon-btn" data-a="settings" aria-label="Settings">${icon('gear')}</button></div></header>`;
   if(!allTopics().length)return top+`<div class="empty">${loadErr?'Your topics couldn\u2019t load. Check your connection.<br><br><button class="btn" data-a="retry">Try again</button>':'Loading your topics…'}</div>`;
   let h=top;
   const t=todayId&&topicOf(todayId);
@@ -155,7 +248,7 @@ function home(){
     h+=`<button class="cat" style="${cvar(c)}" data-a="cat" data-id="${esc(c.id)}"><span class="mark">${icon(c.icon)}</span><h3>${esc(c.name)}</h3><span class="n">${n?`${n} to read`:'All read'}</span></button>`}
   return h+`</div>`;
 }
-const card=(t,c)=>`<button class="tcard" data-a="read" data-id="${esc(t.id)}">${pic(t,720)}<span class="tx"><h3>${esc(t.title)}</h3><p>${esc(t.hook)}</p><span class="small">${mins(t)} min${t.mine?' · written by you':''}</span></span></button>`;
+const card=(t,c)=>`<button class="tcard" data-a="read" data-id="${esc(t.id)}">${pic(t,720)}<span class="tx"><h3>${esc(t.title)}</h3><p>${esc(t.hook)}</p><span class="small">${mins(t)} min${t.mine?' · written by you':''}${adminOn(t)?' · '+(starText(rev(t.id).stars)||(rev(t.id).reviewed?'Reviewed':'Not reviewed')):''}</span></span></button>`;
 function catPage(){
   const c=allCats().find(x=>x.id===route.id);if(!c){route={name:'home'};return home()}
   const ts=allTopics().filter(t=>t.category_id===c.id),un=ts.filter(t=>!isDone(t)),dn=ts.filter(isDone);
@@ -187,7 +280,8 @@ function settingsPage(){
   <section class="note"><h2>Look</h2><div class="seg">${[['device','Device'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-a="theme" data-v="${k}" aria-pressed="${th===k}">${l}</button>`).join('')}</div></section>
   ${installEvt?`<section class="note"><h2>Install</h2><p>Put Bytewise on your home screen like any other app.</p><button class="btn main" data-a="install">Install Bytewise</button></section>`:''}
   <section class="note"><h2>Use on another device</h2><p>What you\u2019ve read and saved is stored online under a private code. Copy it here and paste it into Bytewise on the other device. Anyone with the code can see and change your list, so keep it to yourself.</p><button class="btn" data-a="copy-code">Copy my code</button><input id="code" class="selectable" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a code from another device" aria-label="Code from another device"><button class="btn" data-a="use-code">Use this code</button>${linkMsg?`<p>${esc(linkMsg)}</p>`:''}</section>
-  <p class="small">Photos from Unsplash.</p>`;
+  ${ADM?`<section class="note"><h2>Admin</h2><p>You\u2019re signed in as admin on this device.</p><div class="row"><button class="btn main" data-a="admin">Open admin</button><button class="btn" data-a="adm-out">Sign out</button></div></section>`:''}
+  <p class="small">Photos from Unsplash.${ADM?'':' <button class="link" data-a="admin">Admin sign-in</button>'}</p>`;
 }
 function editor(){
   const d=draft,L=allCats();
@@ -228,7 +322,7 @@ function closeReader(){history.back()}
 function steps(t){return 1+t.cards.length+(t.try_it?1:0)} // cover, cards, action; then the end screen
 function drawReader(){
   const t=topicOf(R.id);if(!t){R=null;reader.hidden=true;document.body.classList.remove('locked');render();return}
-  const c=catOf(t),n=steps(t),s=R.step,side=R.dir<0?' l':'';
+  const c=catOf(t),n=steps(t),s=R.step,side=R.dir<0?' l':R.dir?'':' still',at=R.dir?0:($('stage')||{}).scrollTop||0;
   reader.hidden=false;document.body.classList.add('locked');reader.style.cssText=cvar(c);
   const isCard=s>=1&&s<=t.cards.length,k=t.id+':'+(s-1);
   let body,bot='';
@@ -241,16 +335,17 @@ function drawReader(){
   }else if(s<n){
     body=`<article class="card try${side}"><span class="k">${icon('spark')}Try it today</span><p class="body">${esc(t.try_it)}</p></article>`;
     bot=`<button class="btn" data-a="prev">Back</button><button class="btn go" data-a="next">Finish</button>`;
-  }else{const v=S.votes[t.id],more=allTopics().some(x=>!isDone(x));
-    body=`<article class="card${side}"><span class="badge">${icon('check')}</span><h2>Done</h2><div class="col"><span class="small">Your answer decides what gets added next.</span><div class="vote"><button class="btn" data-a="vote" data-v="1" aria-pressed="${v===1}">More like this</button><button class="btn" data-a="vote" data-v="-1" aria-pressed="${v===-1}">Not for me</button></div></div><div class="col">${more?`<button class="btn c" data-a="read-next">Read another</button>`:''}<button class="btn" data-a="share" data-id="${esc(t.id)}">${icon('share')}Share this topic</button><button class="btn" data-a="close">That\u2019s enough for now</button><button class="btn" data-a="unread">Keep as unread</button></div>${t.source?`<p class="src"><b>Where this comes from:</b> ${esc(t.source)}</p>`:''}</article>`;
+  }else{const v=S.votes[t.id],more=allTopics().some(x=>!isDone(x)),next=route.name==='admin'&&notReviewed().some(x=>x.id!==t.id),shut=isArchived(t.id);
+    body=`<article class="card${side}"><span class="badge">${icon('check')}</span><h2>Done</h2>${adminOn(t)?adminPanel(t)+(next?`<button class="btn c" data-a="adm-next">Next not reviewed</button>`:''):`<div class="col"><span class="small">Your answer decides what gets added next.</span><div class="vote"><button class="btn" data-a="vote" data-v="1" aria-pressed="${v===1}">More like this</button><button class="btn" data-a="vote" data-v="-1" aria-pressed="${v===-1}">Not for me</button></div></div>`}<div class="col">${more&&!(next&&adminOn(t))?`<button class="btn c" data-a="read-next">Read another</button>`:''}${shut?'':`<button class="btn" data-a="share" data-id="${esc(t.id)}">${icon('share')}Share this topic</button>`}<button class="btn" data-a="close">That\u2019s enough for now</button><button class="btn" data-a="unread">Keep as unread</button></div>${t.source?`<p class="src"><b>Where this comes from:</b> ${esc(t.source)}</p>`:''}</article>`;
   }
   const saved=S.saved.some(x=>x.k===k);
-  rin.innerHTML=`<div class="rtop"><button class="icon-btn" data-a="close" aria-label="Close">${icon('close')}</button><div class="segs" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>${isCard?`<button class="icon-btn" data-a="bookmark" aria-pressed="${saved}" aria-label="${saved?'Remove bookmark':'Bookmark this card'}">${icon('mark')}</button>`:''}<button class="icon-btn" data-a="share" data-id="${esc(t.id)}" ${isCard?`data-i="${s-1}"`:''} aria-label="${isCard?'Share this card':'Share this topic'}">${icon('share')}</button></div><div class="stage" id="stage">${body}</div><div class="rbot">${bot}</div>`;
+  rin.innerHTML=`<div class="rtop"><button class="icon-btn" data-a="close" aria-label="Close">${icon('close')}</button><div class="segs" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>${adminOn(t)?`<button class="icon-btn" data-a="panel" aria-expanded="${!!R.panel}" aria-label="Admin tools">${icon('shield')}</button>`:''}${isCard?`<button class="icon-btn" data-a="bookmark" aria-pressed="${saved}" aria-label="${saved?'Remove bookmark':'Bookmark this card'}">${icon('mark')}</button>`:''}${isArchived(t.id)?'':`<button class="icon-btn" data-a="share" data-id="${esc(t.id)}" ${isCard?`data-i="${s-1}"`:''} aria-label="${isCard?'Share this card':'Share this topic'}">${icon('share')}</button>`}</div><div class="stage" id="stage">${body}</div><div class="rbot">${bot}</div>${R.panel&&adminOn(t)?`<button class="shade" data-a="panel" aria-label="Close admin tools"></button><div class="sheet" role="dialog" aria-label="Admin tools"><h2 class="h2">${esc(t.title)}</h2>${adminPanel(t)}<button class="btn" data-a="panel">Close</button></div>`:''}`;
+  if(at)$('stage').scrollTop=at;
 }
 function step(d){
   if(!R)return;const t=topicOf(R.id),n=steps(t);
   if(d>0&&R.step>=n||d<0&&(R.step===0||R.step>=n))return;
-  R.step+=d;R.dir=d;
+  R.step+=d;R.dir=d;R.panel=false;
   // Reaching the last page counts as read, even if you close it there.
   if(d>0&&R.step>=n-1&&!isDone(t)){S.done[t.id]=Date.now();save()}
   drawReader();
@@ -328,6 +423,20 @@ const A={
   unread:()=>{delete S.done[R.id];save();toast('Kept as unread');closeReader()},
   vote:d=>{const v=+d.v;if(S.votes[R.id]===v)delete S.votes[R.id];else S.votes[R.id]=v;save();R.dir=0;drawReader()},
   bookmark:()=>{const i=R.step-1,k=R.id+':'+i,j=S.saved.findIndex(x=>x.k===k);if(j<0)S.saved.push({k,t:R.id,i,at:Date.now()});else S.saved.splice(j,1);save();toast(j<0?'Saved':'Removed from saved');const b=rin.querySelector('[data-a="bookmark"]');b.setAttribute('aria-pressed',j<0);b.setAttribute('aria-label',j<0?'Remove bookmark':'Bookmark this card')},
+  admin:()=>{admErr='';admDel=null;go({name:ADM?'admin':'signin'})},
+  'adm-mode':()=>{admSetup=!admSetup;admErr='';render()},
+  'show-pass':(d,b)=>{const i=$('a-pass'),on=i.type==='password';i.type=on?'text':'password';b.setAttribute('aria-checked',on)},
+  'adm-retry':async()=>{await loadAdmin();render()},
+  'adm-out':async()=>{const t=ADM;signedOut('Signed out');try{await call('/rest/v1/rpc/bw_admin_logout',{p_token:t})}catch(e){}},
+  'adm-tab':d=>{admTab=d.v;admDel=null;render()},
+  'adm-archive':d=>setLive(d.id,false),'adm-restore':d=>setLive(d.id,true),
+  'adm-del':d=>{admDel=d.id;render()},'adm-del-no':()=>{admDel=null;render()},
+  'adm-del-yes':async d=>{if(admBusy)return;admBusy=true;try{if(await admAct(d.id,'delete')){AD.archived=AD.archived.filter(t=>t.id!==d.id);delete AD.reviews[d.id];admDel=null;render();toast('Deleted')}}finally{admBusy=false}},
+  'adm-next':()=>{const L=notReviewed().filter(t=>t.id!==R.id),n=L.find(t=>!admCat||t.category_id===admCat)||L[0];if(n)openReader(n.id,0,true);else closeReader()},
+  panel:()=>{R.panel=!R.panel;R.dir=0;drawReader()},
+  star:d=>{const v=rev(R.id),n=+d.v===v.stars?null:+d.v;R.dir=0;rate(R.id,n,n?v.reason:null)},
+  why:d=>{const v=rev(R.id);R.dir=0;rate(R.id,v.stars,v.reason===d.v?null:d.v)},
+  reviewed:()=>{const on=!rev(R.id).reviewed;R.dir=0;note(R.id,{reviewed:on},'reviewed',{on})},
   share:d=>share(d.id,d.i),
   unsave:d=>{S.saved=S.saved.filter(x=>x.k!==d.k);save();render()},
   'show-done':()=>{S.showCompleted=!S.showCompleted;save();render()},
@@ -350,7 +459,9 @@ const A={
       await syncing;KEY=v;LS.set('key',v);merge(s,0);LS.set('syncAt',0);save();if(pushOn()){const sub=await currentSub();if(sub)await register(sub)}linkMsg='Done. Both devices now share one list.';pickNew()}
     catch(e){linkMsg='Couldn\u2019t reach the server. Try again.'}render()},
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b.dataset)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&A[b.dataset.a])A[b.dataset.a](b.dataset,b)});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='a-form')signIn()});
+document.addEventListener('change',e=>{if(e.target.id==='a-cat'){admCat=e.target.value;e.target.blur();render()}});
 document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f||!draft)return;const p=f.split('.');let o=draft;while(p.length>1)o=o[p.shift()];o[p[0]]=e.target.value;keepDraft();if(f==='category_id')render()});
 document.addEventListener('change',e=>{
   if(e.target.id!=='f-img'||!draft)return;const file=e.target.files[0];if(!file)return;
@@ -372,7 +483,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(document.hidden){hiddenAt=Date.now();if(dirty)sync();return}
   if(Date.now()-hiddenAt<5*60e3)return;
   // Coming back after a while counts as opening the app: show something new.
-  await Promise.all([loadTopics(),sync()]);if(!R&&route.name==='home'){pickNew();render()}
+  await Promise.all([loadTopics(),sync(),loadAdmin()]);if(!R&&route.name==='home'){pickNew();render()}
 });
 
 /* ---------- start ---------- */
@@ -385,7 +496,7 @@ async function start(again){
   if(!again)history.replaceState({r:route},'',location.pathname);
   if(topics.length&&!again){if(want&&topicOf(want)){pickNew();render();openReader(want)}else if(!want){pickNew();render()}}
   const had=topics.length>0;
-  await Promise.all([loadTopics(),sync()]);
+  await Promise.all([loadTopics(),sync(),loadAdmin()]);
   if(!had||again||!todayId||!topicOf(todayId)||isDone(topicOf(todayId)))pickNew();
   if(!R){render();if(want&&topicOf(want))openReader(want)}
   if(pushOn())try{const s=await currentSub();if(s)await register(s);else{LS.set('push',false);refresh()}}catch(e){}

@@ -115,7 +115,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{text-wrap:balance;letter-spacing:-.02em;line-height
 
 /* forms */
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}.field>label,.lbl{font-weight:650;font-size:14px}
-input[type=text],textarea,select{width:100%;font:400 16px/1.45 var(--disp);padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+input[type=text],input[type=password],textarea,select{width:100%;font:400 16px/1.45 var(--disp);padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
 textarea{font-family:var(--read);resize:vertical;min-height:84px}
 .box{background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .boxh{display:flex;justify-content:space-between;align-items:center}
@@ -125,6 +125,20 @@ textarea{font-family:var(--read);resize:vertical;min-height:84px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:4px}
 .seg button{min-height:44px;border-radius:11px;text-align:center;font-weight:650;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+
+/* admin */
+.link{color:var(--accent);font-weight:650;min-height:44px;padding:0 6px}
+.arow{display:flex;flex-direction:column;gap:4px;width:100%;min-height:44px}
+.stars-s{color:var(--c);letter-spacing:1px}
+.adm{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px}
+.stars{display:flex;justify-content:space-between}
+.stars button{width:52px;height:52px;display:grid;place-items:center;color:var(--muted)}.stars .ico{width:34px;height:34px;stroke-width:1.5}
+.stars .on{color:var(--c)}.stars .on .ico{fill:currentColor}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.why .btn{padding:8px 4px;font-size:13.5px;line-height:1.2;text-align:center}
+.why .btn[aria-pressed="true"]{background:var(--c);color:var(--on-c);border-color:var(--c)}
+.adm .switch{justify-content:space-between;width:100%;font-size:15px;color:var(--ink)}
+.shade{position:fixed;inset:0;background:rgba(8,11,18,.55);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-radius:26px 26px 0 0;padding:20px var(--pr) calc(env(safe-area-inset-bottom,0px) + 16px) var(--pl);display:flex;flex-direction:column;gap:14px;max-height:88dvh;overflow-y:auto}
 
 /* bottom bar */
 .nav{position:fixed;inset:auto 0 0;z-index:20;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px var(--pr) calc(6px + env(safe-area-inset-bottom,0px)) var(--pl)}
@@ -142,7 +156,7 @@ textarea{font-family:var(--read);resize:vertical;min-height:84px}
 .stage>*{margin-block:auto;flex:none}
 .stage>.cover{margin:0;flex:1 0 auto}
 .card{background:color-mix(in srgb,var(--c) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 26%,var(--line));border-radius:26px;padding:26px 22px;display:flex;flex-direction:column;gap:16px;animation:inR .26s ease-out}
-.card.l{animation-name:inL}
+.card.l{animation-name:inL}.card.still{animation:none}
 @keyframes inR{from{transform:translateX(22px);opacity:.3}}@keyframes inL{from{transform:translateX(-22px);opacity:.3}}
 .card h2{font-size:clamp(1.6rem,6.8vw,2.1rem);font-weight:800}
 .card .body{font:400 1.19rem/1.62 var(--read);white-space:pre-line}
