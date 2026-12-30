@@ -5,7 +5,7 @@ ort.env.wasm.wasmPaths=new URL('ort/',self.location.href).href;
 ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,Math.max(1,(navigator.hardwareConcurrency||2)-1)):1;
 const BASE='https://huggingface.co/JayGBroMan/supertonic-3-w8-fp32/resolve/11155021e75922b4c1c0046c2b4c59ac207a0292/',STORE='nour-voice-1';
 const FILES=['onnx/tts.json','onnx/unicode_indexer.json','voice_styles/F4.json','onnx/duration_predictor.onnx','onnx/text_encoder.onnx','onnx/vocoder.onnx','onnx/vector_estimator.onnx'],TOTAL=105.5e6;
-const STEPS=5,SPEED=.76; /* slow here; the page plays it 1.35x faster, which makes it a small girl's voice */
+const STEPS=6,SPEED=.76; /* slow here; the page plays it 1.35x faster, which makes it a small girl's voice */
 let got=0,last=0,M;
 const tell=n=>{got+=n;const p=Math.min(99,Math.floor(got/TOTAL*100));if(p!==last){last=p;postMessage({progress:p})}};
 async function file(f){
