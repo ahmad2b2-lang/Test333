@@ -9,9 +9,9 @@ const IDEA='<svg viewBox="0 0 60 60"><path d="M30 5a19 19 0 0 1 11 34c-2 2-3 4-3
 const MIC=line('M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'),STOP='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor"/></svg>',SEND=line('M20 12H5M11 6l-6 6 6 6'),LOCK=line('M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z');
 
 /* ---------- saved on this device only ---------- */
-let S={mins:15,voice:'natural',who:'m',theme:'',day:'',used:0,extra:0};
+let S={mins:15,who:'m',theme:'',day:'',used:0,extra:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('nour-friend')||'{}'))}catch{}
-delete S.pin;if(!['natural','child'].includes(S.voice))S.voice='natural';
+delete S.pin;delete S.voice;
 const save=()=>{try{localStorage.setItem('nour-friend',JSON.stringify(S))}catch{}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const newDay=()=>{if(S.day!==today()){S.day=today();S.used=0;S.extra=0;save()}};newDay();
@@ -61,19 +61,26 @@ const tone=(f,t=.2,w=0,v=.12)=>{if(!ac)return;const o=ac.createOscillator(),k=ac
 
 /* ---------- speaking ---------- */
 let turn=0,ana=null,src=null;
-const arVoice=()=>{try{const v=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));return v.find(x=>/SA/.test(x.lang))||v[0]}catch{}};try{speechSynthesis.getVoices()}catch{}
+/* Her voice is a little girl's and is made by the page itself. The phone's own voice is never used: it can be a man's. */
+const PITCH=1.35,V=t=>t.replace(/[\u064b-\u0652\u0670]/g,'').replace(/^ه{3,}!?\s*/,'').trim();
+let lines={},W=null,voiceState='',jobs={},jid=0;const linesReady=fetch('voice.json').then(r=>r.json()).then(j=>lines=j).catch(()=>{});
+const pill=t=>{$('prep').textContent=t;$('prep').hidden=!t};
+function engine(){if(W)return;voiceState='loading';try{W=new Worker('voice-worker.js')}catch{voiceState='failed';return}
+ const fail=()=>{voiceState='failed';pill('');for(const k in jobs)jobs[k](null);jobs={}};
+ W.onerror=fail;W.onmessage=({data:d})=>{if(d.progress!=null)pill(`نور تجهّز صوتها… ${num(d.progress)}٪`);else if(d.ready){voiceState='ready';pill('')}else if(d.failed)fail();else if(jobs[d.id]){jobs[d.id](d.error?null:d);delete jobs[d.id]}}}
+const make=text=>new Promise(ok=>{if(voiceState!=='ready')return ok(null);const id=++jid;jobs[id]=ok;W.postMessage({id,text});setTimeout(()=>{if(jobs[id]){delete jobs[id];ok(null)}},25000)});
 const bubble=(t,me)=>{const b=$('say');b.textContent=t;b.classList.toggle('me',!!me);b.classList.toggle('off',!t)};
-const quiet=()=>{turn++;talking=false;if(src){const x=src;src=null;x.onended=null;try{x.stop()}catch{}}ana=null;try{speechSynthesis.cancel()}catch{}};
-function device(t){return new Promise((ok,no)=>{const v=arVoice();if(!v)return no();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.pitch=1.45;u.rate=1;u.onend=ok;u.onerror=no;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(ok,2500+t.length*130)})}
-const cache=new Map();
-function play(b64){return new Promise(async(ok,no)=>{const me=turn;try{wake();const b=await ac.decodeAudioData(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer);if(me!==turn)return ok();
- const x=ac.createBufferSource(),a=ac.createAnalyser();a.fftSize=512;x.buffer=b;x.connect(a).connect(ac.destination);src=x;ana=a;x.onended=()=>{if(src===x){src=null;ana=null}ok()};x.start();setTimeout(ok,b.duration*1000+1500);talking=true;mouthLoop()}catch(e){no(e)}})}
-async function speak(t,m='happy',remember=true,audio){
- quiet();const me=turn;turnTo(m);bubble(t);if(remember)log('assistant',t);
- if(audio===undefined&&token){const k=S.voice+t;audio=cache.get(k);if(!audio){const r=await api('say',{text:t,voice:S.voice},9000);audio=r.audio;if(audio)cache.set(k,audio)}}
- if(me!==turn)return;
- try{if(!audio)throw 0;await play(audio)}catch{if(me!==turn)return;talking=true;mouthLoop();try{if(!arVoice())throw 0;await device(t)}catch{await wait(Math.max(1100,t.length*75))}}
- if(me===turn)talking=false}
+const quiet=()=>{turn++;talking=false;if(src){const x=src;src=null;x.onended=null;try{x.stop()}catch{}}ana=null;};
+async function clip(x){ /* a recorded line (mp3 text) or freshly made sound -> something to play */
+ wake();if(typeof x==='string')return ac.decodeAudioData(Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer);
+ const b=ac.createBuffer(1,x.pcm.length,Math.round(x.sr*PITCH));b.copyToChannel(x.pcm,0);return b}
+function play(b,me){return new Promise(ok=>{if(me!==turn)return ok();const x=ac.createBufferSource(),a=ac.createAnalyser();a.fftSize=512;x.buffer=b;x.connect(a).connect(ac.destination);src=x;ana=a;x.onended=()=>{if(src===x)src=null;ok()};x.start();setTimeout(ok,b.duration*1000+1200);if(!talking){talking=true;mouthLoop()}})}
+async function speak(t,m='happy',remember=true){
+ quiet();const me=turn;if(remember)log('assistant',t);await Promise.race([linesReady,wait(2500)]);if(me!==turn)return;
+ const v=V(t),show1=()=>{turnTo(m);bubble(t)};
+ const parts=lines[v]?[Promise.resolve(lines[v])]:(v.match(/[^.!?؟…]+[.!?؟…]*/g)||[v]).map(x=>x.trim()).filter(x=>/[\u0621-\u064a]/.test(x)).map(make);
+ let shown=false;for(const p of parts){const x=await p;if(me!==turn)return;if(!shown){shown=true;show1()}if(!x)continue;try{const b=await clip(x);await play(b,me)}catch{}if(me!==turn)return}
+ if(!shown)show1();talking=false;ana=null}
 
 /* ---------- thinking ---------- */
 const hist=[];const log=(role,content)=>{const l=hist.at(-1);if(l&&l.role===role)l.content+=' '+content;else hist.push({role,content});while(hist.length>14)hist.shift()};
@@ -82,10 +89,10 @@ async function reply(text){
  text=text.trim().slice(0,200);if(!text||asleep||think)return;
  if(leftSec()<=0)return bed(true);
  quiet();log('user',text);bubble(text,true);feel('curious');think=1;$('mic').disabled=true;
- const me=turn;const r=await api('chat',{msgs:hist,who:S.who,voice:S.voice});think=0;$('mic').disabled=false;
+ const me=turn;const r=await api('chat',{msgs:hist,who:S.who});think=0;$('mic').disabled=false;
  if(!r.ok){hist.pop();if(me!==turn||r.e==='auth')return;return speak(r.e==='day'?'تكلّمنا كثيراً اليوم! هيّا نكمل غداً إن شاء الله.':'لم أسمع جيّداً. هل نحاول مرّة أخرى، من فضلك؟','care',false)}
  if(r.adult)$('help').hidden=false;if(me!==turn||asleep)return;
- return speak(r.text,MOODS.includes(r.mood)?r.mood:'happy',true,r.audio)}
+ return speak(r.text,MOODS.includes(r.mood)?r.mood:'happy')}
 
 /* ---------- listening ---------- */
 const SR=self.SpeechRecognition||self.webkitSpeechRecognition;let rec=null,typing=false;
@@ -150,10 +157,10 @@ async function entrance(){
   $('ok').onclick=async()=>{const v=$('gate').value;if(v.length<4)return err('نحتاج إلى ٤ أرقام على الأقلّ.');if(v!==$('gate2').value)return err('الرقمان مختلفان.');working(true);const r=await api('claim',{pin:v});working(false);if(!r.ok)return err(WHY[r.e]||WHY.net);keep(r.token);enter()}}
  else{open(`<h2>نور خلف الباب</h2><p>اكتبوا الرقم السرّي للدخول.</p>${pinBox()}<p class="err" id="er" hidden></p><button class="big" id="ok">دخول</button>`);
   $('ok').onclick=async()=>{working(true);const r=await api('unlock',{pin:$('gate').value});working(false);if(!r.ok){$('gate').value='';return err(WHY[r.e]||WHY.net)}keep(r.token);enter()};$('gate').onkeydown=e=>{if(e.key==='Enter')$('ok').click()}}}
-function enter(){door=false;$('dlg').hidden=true;newDay();if(leftSec()<=0){dream()}else hello()}
+function enter(){door=false;engine();$('dlg').hidden=true;newDay();if(leftSec()<=0){dream()}else hello()}
 function gate(){quiet();open(`<h2>للوالدين فقط</h2><p>اكتبوا الرقم السرّي.</p>${pinBox()}<p class="err" id="er" hidden></p><button class="big" id="ok">دخول</button><button class="plain" id="no">رجوع</button>`);
  $('ok').onclick=async()=>{working(true);const r=await api('unlock',{pin:$('gate').value});working(false);if(r.ok){keep(r.token);panel()}else{$('gate').value='';err(WHY[r.e]||WHY.net)}};$('no').onclick=()=>$('dlg').hidden=true;$('gate').focus()}
-function panel(){open(`<h2>إعدادات الوالدين</h2>${TIME()}<button class="plain" id="more">خمس دقائق إضافية اليوم</button>${WHO()}<div><div class="lab">صوت نور</div>${seg('v',[['natural','طبيعيّ'],['child','طفوليّ']],'voice')}</div><div><div class="lab">الألوان</div>${seg('t',[['','الجهاز'],['light','نهار'],['dark','ليل']],'theme')}</div><button class="plain" id="ty">${typing?'إخفاء الكتابة':'إظهار الكتابة'}</button><button class="big" id="ok">تمّ</button>`);
+function panel(){open(`<h2>إعدادات الوالدين</h2>${TIME()}<button class="plain" id="more">خمس دقائق إضافية اليوم</button>${WHO()}<div><div class="lab">الألوان</div>${seg('t',[['','الجهاز'],['light','نهار'],['dark','ليل']],'theme')}</div><button class="plain" id="ty">${typing?'إخفاء الكتابة':'إظهار الكتابة'}</button><button class="big" id="ok">تمّ</button>`);
  $('more').onclick=()=>{S.extra+=5;save();clock();$('more').textContent='أُضيفت خمس دقائق'};$('ty').onclick=()=>{showType(!typing);$('ty').textContent=typing?'إخفاء الكتابة':'إظهار الكتابة'};
  $('ok').onclick=()=>{$('dlg').hidden=true;if(asleep&&leftSec()>0)wakeUp()}}
 $('bPar').onclick=gate;
@@ -165,5 +172,5 @@ function dream(){asleep=true;document.body.classList.add('asleep');show('sleep0'
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();rec?.stop();save()}});
 clock();load('calm0').then(()=>{requestAnimationFrame(paint);Promise.all(NAMES.slice(1).map(load)).then(blinkLoop)});
-if(!token)entrance();else if(leftSec()<=0)dream();else bubble('المس الميكروفون، وتكلّم معي!');
+if(token)engine();if(!token)entrance();else if(leftSec()<=0)dream();else bubble('المس الميكروفون، وتكلّم معي!');
 }

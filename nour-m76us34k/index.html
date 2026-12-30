@@ -28,7 +28,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .ic{width:46px;height:46px;border-radius:50%;background:var(--card);display:grid;place-items:center}.ic svg{width:24px}
 #left{background:var(--card);border-radius:23px;padding:6px 16px;font-weight:700;font-size:17px}
 #say{position:absolute;inset:calc(66px + env(safe-area-inset-top)) 14px auto;z-index:3;background:var(--card);border-radius:26px;padding:12px 20px;font-size:21px;font-weight:700;line-height:1.55;text-align:center;max-height:27dvh;overflow:auto;transition:opacity .3s}
-#say.off{opacity:0}#say.me{background:var(--sun);color:var(--on)}
+#say.off{opacity:0}#prep{position:absolute;top:calc(17px + env(safe-area-inset-top));inset-inline:70px 120px;text-align:center;font-size:14px;font-weight:700;z-index:3;background:var(--sun);color:var(--on);border-radius:16px;padding:5px 8px}#say.me{background:var(--sun);color:var(--on)}
 #girl{position:absolute;inset:auto 0 0;height:min(84dvh,125vw,900px);display:flex;justify-content:center;transform-origin:50% 100%;cursor:pointer}
 #girl canvas{height:100%;width:auto;animation:breathe 4.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes breathe{50%{transform:scaleY(1.008) rotate(.35deg)}}
@@ -46,6 +46,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 <div id="room" aria-hidden="true"></div>
 <div id="app">
   <div id="top"><button class="ic" id="bPar" aria-label="للوالدين"></button><div id="left" aria-label="الوقت الباقي"></div></div>
+  <div id="prep" hidden></div>
   <div id="say" class="off" aria-live="polite"></div>
   <div id="girl" role="button" tabindex="0" aria-label="نور"><canvas id="cv"></canvas></div>
   <div id="fx"></div><div id="dim"></div>
