@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%231a1f3d'/%3E%3Cg%3E%3Crect x='8' y='3' width='12' height='3' fill='%23f4574b'/%3E%3Crect x='8' y='6' width='12' height='3' fill='%23f08a1d'/%3E%3Crect x='8' y='9' width='12' height='3' fill='%23e3b505'/%3E%3Crect x='8' y='12' width='12' height='3' fill='%2312a594'/%3E%3Crect x='8' y='15' width='12' height='3' fill='%231f6fd0'/%3E%3Crect x='8' y='18' width='12' height='3' fill='%236656d9'/%3E%3Crect x='8' y='21' width='12' height='3' fill='%23c2327f'/%3E%3C/g%3E%3C/svg%3E">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Seven Floors</title>
+<meta name="description" content="A game about the OSI model: you are a sentence travelling from one computer to another through seven floors, cables, a switch, a router and the internet.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15172e);--ink:light-dark(#1a1f3d,#f1f2ff);--soft:light-dark(#4c5377,#b9bde0);
+--tile:light-dark(#eaf5f8,#222546);--line:light-dark(#c4dbe3,#3a3e6b);--go:#cf3329;--go2:#97201a;
+--good:light-dark(#0b7568,#5fe0cf);--bad:light-dark(#b3261e,#ff9d94);--link:light-dark(#1f62bd,#8fc0ff);
+--l7:#f4574b;--l6:#f08a1d;--l5:#e3b505;--l4:#12a594;--l3:#1f6fd0;--l2:#6656d9;--l1:#c2327f;
+--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0;touch-action:manipulation}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;font:inherit;font-size:16px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0}h1{font-size:40px;line-height:1.05;font-weight:800}h2{font-size:22px;line-height:1.2;font-weight:700}h3{font-size:17px;line-height:1.3}
+b{font-weight:700}code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
+
+#app{height:100%;display:grid;grid-template-rows:auto minmax(170px,34%) auto minmax(0,1fr)}
+#app.run{grid-template-rows:auto minmax(0,1fr) auto}#app.run #coat{display:none}
+header{display:flex;align-items:center;gap:2px;padding:6px max(12px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px))}
+#sign{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:19px;flex:none;background:var(--c,var(--tile));color:var(--on,var(--ink))}
+#place{flex:1;line-height:1.2;padding-inline:8px 2px}#place b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#place span{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}.ic:hover{background:var(--tile)}.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#stage{position:relative;overflow:hidden;background:#49b9e6}#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#app.run #stage,#app.run #cv,#app.run #panel{touch-action:none}
+#lift{position:absolute;left:max(8px,env(safe-area-inset-left,0px));top:8px;display:grid;gap:3px;padding:5px;border-radius:14px;background:#1a1f3dd9;pointer-events:none}
+#lift i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 Rubik,sans-serif;background:#ffffff24;color:#ffffffb0}
+#lift i.on{background:var(--c);color:var(--on);box-shadow:0 0 0 2px #fff}
+#hud{position:absolute;right:max(10px,env(safe-area-inset-right,0px));left:max(10px,env(safe-area-inset-left,0px));top:10px;display:flex;gap:8px;align-items:center;color:#fff;font-weight:700;pointer-events:none}
+#hud .m{flex:1;height:14px;border-radius:9px;background:#0007;overflow:hidden}#hud .m i{display:block;height:100%;background:#ffd84a;border-radius:9px}#hud span{background:#0009;border-radius:9px;padding:3px 9px;font-size:14px}
+
+#coat{padding:8px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+#coat p{font-size:14px;color:var(--soft);margin-bottom:4px}#coat p b{color:var(--ink)}
+.wrap{display:flex;align-items:stretch;border-radius:9px;background:var(--c);color:var(--on);padding:3px 4px 3px 0;flex:1;font-weight:700;font-size:14px}
+.wrap>button{width:24px;flex:none;display:grid;place-items:center;min-height:30px}.wrap.tail{padding-right:0}.wrap .fcs{flex:none;padding:0 7px;display:grid;place-items:center;font-size:13px}
+.core{flex:1;background:#fff;color:#1a1f3d;border-radius:7px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:14px;line-height:1.4}
+#core0{border:1.5px solid var(--line)}.wrap.data{background:var(--tile);color:var(--ink);padding:3px;gap:3px}.wrap.data>button{background:var(--c);color:var(--on);border-radius:6px;width:22px}
+#info{font-size:14px;padding-top:6px;color:var(--ink)}
+
+#panel{overflow-y:auto;overscroll-behavior:contain;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));outline:0}
+#panel>*{max-width:640px;margin-inline:auto}#panel>*+*{margin-top:11px}
+.big{display:block;width:100%;min-height:52px;border-radius:15px;background:var(--go);color:#fff;font-weight:700;font-size:17px;box-shadow:0 4px 0 var(--go2);padding:10px 16px}
+.big:active,.opt:active{transform:translateY(3px);box-shadow:none}.big.alt{background:var(--tile);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.big:disabled{opacity:.45}
+.grid{display:grid;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}.grid.one{grid-template-columns:minmax(0,1fr)}
+.opt{min-height:54px;border-radius:14px;background:var(--tile);box-shadow:0 3px 0 var(--line);padding:9px 12px;text-align:start;font-weight:700;line-height:1.3}
+.opt small{display:block;font-weight:400;font-size:14px;color:var(--soft)}.opt:disabled{opacity:.42;box-shadow:none;cursor:default}
+.opt.sel{background:var(--l3);color:#fff;box-shadow:0 3px 0 #123f7c}.opt.sel small{color:#fff}.opt.yes{background:var(--l4);color:#0c1230;opacity:1}.opt.yes small{color:#0c1230}
+.job{background:var(--l3);color:#fff;border-radius:16px;padding:14px 16px;font-size:18px;line-height:1.35;font-weight:500}.job code{font-weight:700}
+.fb{font-weight:500}.fb:empty{display:none}.fb.g{color:var(--good)}.fb.b{color:var(--bad)}
+.cnt{font-size:14px;color:var(--soft)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label{font-weight:700;display:block;margin-bottom:5px}
+input[type=text]{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;font-size:18px}
+.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.bits button{display:grid;justify-items:center;gap:4px;font:700 13px/1 var(--mono);padding:6px 0;border-radius:11px;background:var(--tile)}
+.bits i{width:24px;height:44px;border-radius:13px;background:var(--line);position:relative;display:block}.bits i::after{content:"";position:absolute;left:3px;right:3px;height:18px;border-radius:50%;background:#fff;bottom:3px}
+.bits button[aria-pressed=true]{background:var(--l6);color:#1a1f3d}.bits button[aria-pressed=true] i{background:#1a1f3d}.bits button[aria-pressed=true] i::after{bottom:23px}.bits b{font-size:20px}
+.word{font:700 30px/1.2 var(--mono);text-align:center;letter-spacing:.12em;padding:12px 4px;background:var(--tile);border-radius:14px}
+input[type=range]{width:100%;height:48px;display:block;touch-action:none;-webkit-appearance:none;appearance:none;background:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:9px;background:var(--line)}input[type=range]::-moz-range-track{height:14px;border-radius:9px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-12px;border-radius:50%;background:var(--l6);border:4px solid #fff;box-shadow:0 2px 5px #0005}input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--l6);border:4px solid #fff;box-shadow:0 2px 5px #0005}
+.bar{position:relative;height:46px;border-radius:12px;background:var(--tile);overflow:hidden}.bar>i{position:absolute;inset:0 auto 0 0;background:var(--l5)}.bar>u{position:absolute;top:0;bottom:0;width:4px;background:#1a1f3d}.bar>u::after{content:"";position:absolute;left:4px;top:4px;border:9px solid transparent;border-left:15px solid var(--l1)}
+.lab{display:grid;gap:6px;background:var(--tile);border-radius:14px;padding:12px 14px}.lab div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.lab span{color:var(--soft);font-size:15px}.lab code{font-weight:700;text-align:end}.lab .hit{color:var(--good)}
+.tbl{border-collapse:collapse;width:100%;font-size:15px}.tbl td,.tbl th{padding:6px 8px;text-align:start;border-bottom:1px solid var(--line)}.tbl th{color:var(--soft);font-weight:500;font-size:14px}.tbl td{font-family:var(--mono);font-weight:500;font-size:14px}.tbl .new td{background:var(--tile)}
+.seg{display:flex;gap:7px;flex-wrap:wrap}.seg>*{flex:1 1 70px;min-height:52px;border-radius:12px;background:var(--l4);color:#0c1230;font:700 15px/1.25 var(--mono);display:grid;place-content:center;text-align:center;padding:5px}.seg .gap{background:none;border:2px dashed var(--line);color:var(--soft)}
+.stars{display:flex;gap:6px}.stars svg{width:34px;height:34px;fill:var(--line)}.stars svg.on{fill:var(--l5)}.stars.s svg{width:17px;height:17px}.stars.s{gap:1px}
+.fact{display:grid;gap:8px;padding:0;list-style:none}.fact li{padding-left:22px;position:relative}.fact li::before{content:"";position:absolute;left:2px;top:8px;width:10px;height:10px;border-radius:3px;background:var(--c,var(--l3))}
+.real{background:var(--tile);border-radius:14px;padding:12px 14px;font-size:15px}
+#net{width:100%;height:auto;display:block;touch-action:manipulation}#net text{font:700 13px Rubik,sans-serif;fill:var(--ink)}#net g[role=button]{cursor:pointer}
+
+.over{position:fixed;inset:0;background:var(--bg);z-index:5;overflow-y:auto;overscroll-behavior:contain;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.over>*{max-width:680px;margin-inline:auto}.over>*+*{margin-top:12px}.top{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding-block:4px;z-index:1}
+.stop{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;text-align:start;padding:6px 8px;border-radius:12px}.stop:hover:enabled{background:var(--tile)}.stop:disabled{opacity:.45;cursor:default}.stop em{font-style:normal;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;background:var(--c);color:var(--on);flex:none}.stop span{flex:1;font-weight:700;line-height:1.25}.stop small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+#stops>*+*{margin-top:2px}
+details{border-radius:14px;background:var(--tile);overflow:hidden}details+details{margin-top:8px}summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:9px 12px;font-weight:700;min-height:54px}summary::-webkit-details-marker{display:none}summary em{font-style:normal;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--c);color:var(--on);font-weight:800;flex:none}summary small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+dl{margin:0;padding:2px 14px 14px;display:grid;gap:9px}dt{font-weight:700;font-size:14px;color:var(--soft)}dd{margin:0}
+.pick{display:flex;gap:6px;background:var(--tile);border-radius:14px;padding:5px}.pick button{flex:1;min-height:44px;border-radius:11px;font-weight:700}.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#app.movie{grid-template:34px minmax(0,1fr) auto/minmax(0,1fr);background:#000}#app.movie>header,#app.movie>#coat,#app.movie>#panel,#app.movie #lift,#app.movie #hud{display:none}#app.movie #stage{grid-row:2;grid-column:1;background:#000}
+#film{grid-row:3;grid-column:1;color:#fff;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}#film p{min-height:3em;display:grid;place-items:center;text-align:center;font-size:19px;line-height:1.4;font-weight:500;max-width:640px;margin:0 auto 6px;text-wrap:balance}#film div{display:flex;justify-content:space-between}#film button{min-height:44px;min-width:88px;border-radius:12px;font-weight:700;color:#ffffffc0}#film button:hover{background:#ffffff22}
+@media(min-width:900px){#app{grid-template:auto auto minmax(0,1fr)/minmax(0,1.25fr) minmax(380px,1fr)}#app.run{grid-template:auto minmax(0,1fr)/minmax(0,1.9fr) minmax(300px,1fr)}#stage{grid-row:1/4;grid-column:1}#app.run #stage{grid-row:1/3}header,#coat,#panel{grid-column:2}#panel{padding-top:20px}.stop:hover{background:var(--tile)}}
+@media(max-height:640px) and (max-width:899px){#app{grid-template-rows:auto minmax(130px,30%) auto minmax(0,1fr)}#lift{display:none}}
+</style>
+
+</head>
+<body>
+<div id="app">
+  <header>
+    <div id="sign" aria-hidden="true"></div>
+    <div id="place"><b></b><span></span></div>
+    <button class="ic" id="bMap" aria-label="Journey map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.500v-13L15 7 9 4zM9 4v13M15 7v13"/></svg></button>
+    <button class="ic" id="bBook" aria-label="Floor guide"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.600-5-2-8-1.600V18c3-.4 6 0 8 1.600 2-1.600 5-2 8-1.600V4.400C17 4 14 4.400 12 6zM12 6v13.600"/></svg></button>
+    <button class="ic" id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.600"/><circle cx="9" cy="17" r="2.600"/></svg></button>
+  </header>
+  <div id="stage"><canvas id="cv" role="img" aria-label="A city cut open: two seven-floor computers joined by a switch, a router and an internet provider"></canvas><div id="lift" aria-hidden="true"></div><div id="hud" hidden></div></div>
+  <div id="coat"></div>
+  <main id="panel" tabindex="-1"></main>
+  <div id="film" hidden><p role="status"></p><div><button id="fPause">Pause</button><button id="fEnd">Close</button></div></div>
+</div>
+<div class="over" id="over" role="dialog" aria-modal="true" hidden></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),root=document.documentElement,app=$('#app'),panel=$('#panel'),over=$('#over'),cv=$('#cv'),g=cv.getContext('2d');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LC={7:'#f4574b',6:'#f08a1d',5:'#e3b505',4:'#12a594',3:'#1f6fd0',2:'#6656d9',1:'#c2327f'},on=l=>l>3?'#10152f':'#ffffff',lay=l=>`--c:var(--l${l});--on:${on(l)}`;
+const NAMES={7:'Application',6:'Presentation',5:'Session',4:'Transport',3:'Network',2:'Data link',1:'Physical'};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const calm=matchMedia('(prefers-reduced-motion: reduce)'),mq=matchMedia('(prefers-color-scheme: dark)'),hostTheme=root.dataset.theme;
+const dark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+
+/* ---------- saved state ---------- */
+const KEY='seven-floors';
+let S={text:'Hello Lina, are you there?',done:{},at:-1,coat:[],nat:false,theme:'device',music:true,sound:true};
+let mv=null; /* the movie, while it plays */
+const save=()=>{if(mv)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const bytes=()=>[...new TextEncoder().encode(S.text)];
+const first=()=>Array.from(S.text)[0]||'H';
+const hex=()=>bytes().map((b,i)=>((b^((i*73+41)&255))&255).toString(16).toUpperCase().padStart(2,'0'));
+
+/* ---------- sound: a tiny 8-bit player ---------- */
+let ac,gain,tune='tower',stepN=0,nextT=0;
+const TUNES={
+ tower:{bpm:104,bass:[45,45,52,45,41,41,48,41],lead:[69,0,72,76,0,72,69,0,65,0,69,72,0,76,74,72]},
+ love:{bpm:84,bass:[48,55,45,52,41,48,43,50],lead:[76,0,79,84,83,0,79,76,77,0,81,84,83,79,74,0]},
+ wire:{bpm:138,bass:[40,40,47,40,43,43,45,47],lead:[64,67,71,0,64,67,72,0,62,66,69,0,71,69,67,66]},
+ street:{bpm:112,bass:[43,50,43,50,48,55,50,57],lead:[67,0,71,74,79,0,74,71,72,0,76,79,74,0,78,0]},
+ light:{bpm:148,bass:[45,52,57,52,41,48,53,48],lead:[81,76,72,76,81,76,84,76,77,72,69,72,77,72,81,72]},
+ home:{bpm:116,bass:[48,55,52,55,53,60,55,59],lead:[72,76,79,0,84,0,79,76,77,81,84,0,83,79,74,0]}};
+const hz=n=>440*2**((n-69)/12);
+function note(f,t,d,type,v){const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(gain);o.start(t);o.stop(t+d+.02);return o}
+function wake(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();gain=ac.createGain();gain.gain.value=.5;gain.connect(ac.destination);nextT=ac.currentTime+.1;setInterval(tick,60)}if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tick(){if(!ac||document.hidden||!S.music||tune==='hush'||mv&&mv.paused){if(ac)nextT=ac.currentTime+.1;return}const T=TUNES[tune],d=60/T.bpm/2;if(nextT<ac.currentTime)nextT=ac.currentTime+.05;while(nextT<ac.currentTime+.18){const i=stepN%16,l=T.lead[i];if(l&&!(stepN%64>47&&i%2))note(hz(l),nextT,d*.9,'square',.035);if(i%2===0)note(hz(T.bass[i/2]),nextT,d*1.700,'triangle',.13);if(i%4===2)note(5200,nextT,.03,'square',.010);stepN++;nextT+=d}}
+function sfx(k){if(!ac||!S.sound)return;try{const t=ac.currentTime;
+ if(k==='good'){note(660,t,.1,'square',.09);note(990,t+.09,.16,'square',.09)}
+ if(k==='bad'){note(170,t,.2,'sawtooth',.1);note(120,t+.1,.22,'sawtooth',.09)}
+ if(k==='tap')note(520,t,.05,'square',.05);
+ if(k==='key')note(260+Math.random()*90,t,.03,'square',.05);
+ if(k==='flip')note(740,t,.05,'triangle',.16);
+ if(k==='bit')note(1180,t,.06,'square',.05);
+ if(k==='zap'){const o=note(900,t,.22,'sawtooth',.12);o.frequency.exponentialRampToValueAtTime(90,t+.2)}
+ if(k==='coat'){[440,554,659,880].forEach((f,i)=>note(f,t+i*.06,.14,'square',.07))}
+ if(k==='win'){[523,659,784,1047,784,1047].forEach((f,i)=>note(f,t+i*.09,.2,'square',.08))}}catch(e){}}
+
+/* ---------- drawing helpers ---------- */
+let cw=300,ch=300,dpr=1;
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const box=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+const dot=(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const line=(p,s,w,close)=>{g.strokeStyle=s;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(close)g.closePath();g.stroke()};
+const poly=(p,f)=>{g.fillStyle=f;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fill()};
+const txt=(s,x,y,z,f,al='center',w=700,fam='Rubik,sans-serif')=>{g.fillStyle=f;g.font=`${w} ${z}px ${fam}`;g.textAlign=al;g.textBaseline='middle';g.fillText(s,x,y)};
+const MONO='"JetBrains Mono",monospace';
+
+const FH=130,TW=320,feet=f=>-(f-1)*FH-7;
+const X={a:0,sw:620,ro:1190,isp:1760,sea:2170,b:3010};
+let trail=[],macT=[['…:10',1],['…:01',4]];
+let cam={x:160,y:-450,z:.3},view={x:160,y:-450,w:360,h:960},hero={x:215,y:feet(7),path:[],dir:1},bits=[],T=0,pan=null;
+
+/* rooms: local box 270 wide, FH high, floor line at y=123 */
+const ROOM={
+7(n,c,b){box(16,18,62,46,5,n?'#1c2350':'#8fdcf2');poly([[16,64],[16,50],[40,40],[78,54],[78,64]],n?'#2c3570':'#f2c48e');box(14,62,66,5,2,'#fff');
+ box(96,84,92,6,3,'#7a3f2b');box(102,90,5,33,1,'#5f2f20');box(177,90,5,33,1,'#5f2f20');
+ box(116,36,66,42,5,'#1a1f3d');box(120,40,58,34,3,'#f4fbff');box(124,44,30,8,4,'#c4dbe3');box(140,55,34,8,4,c);box(130,66,20,5,2,'#c4dbe3');box(144,78,10,6,1,'#1a1f3d');
+ box(58,82,26,41,9,b?'#6656d9':'#12a594');dot(72,68,14,b?'#e7b48f':'#c98a62');g.fillStyle=b?'#3a1f2e':'#231a2c';g.beginPath();g.arc(71,65,15,Math.PI*.9,Math.PI*2.02);g.fill();if(b)box(55,62,9,26,4,'#3a1f2e');line([[78,92],[104,83]],b?'#e7b48f':'#c98a62',6);dot(78,69,1.600,'#1a1f3d')},
+6(n,c){box(34,46,120,72,9,mix(c,'#1a1f3d',.62));box(38,50,112,30,6,'#fff6e4');txt('A',58,66,20,'#1a1f3d');line([[74,65],[92,65]],'#1a1f3d',3);poly([[92,59],[102,65],[92,71]],'#1a1f3d');txt('01',126,66,18,'#1a1f3d','center',700,MONO);
+ for(let i=0;i<4;i++){dot(52+i*24,99,8,'#fff6e4');const a=T*(calm.matches?0:.8)+i;line([[52+i*24,99],[52+i*24+6*Math.cos(a),99+6*Math.sin(a)]],'#1a1f3d',2.500)}
+ poly([[14,30],[54,30],[44,46],[24,46]],'#d9e2ea');line([[214,14],[214,30]],'#8a90b5',2);g.strokeStyle='#8a90b5';g.lineWidth=5;g.beginPath();g.arc(214,44,10,Math.PI,0);g.stroke();box(198,44,32,26,5,'#ffd84a');dot(214,55,4,'#1a1f3d');box(212.500,56,3,8,1,'#1a1f3d')},
+5(n,c){dot(48,40,21,'#fff');dot(48,40,17,n?'#e9ecff':'#f8fbff');const a=calm.matches?0:T*.5;line([[48,40],[48+12*Math.sin(a),40-12*Math.cos(a)]],'#1a1f3d',2.500);line([[48,40],[56,44]],'#1a1f3d',3);
+ box(20,92,150,7,3,'#7a3f2b');box(28,99,5,24,1,'#5f2f20');box(156,99,5,24,1,'#5f2f20');
+ [[40,'#f4574b'],[134,'#1f6fd0']].forEach(([x,k])=>{box(x-16,78,34,14,5,k);box(x-20,68,42,10,5,mix(k,'#1a1f3d',.3))});
+ g.strokeStyle='#1a1f3d';g.lineWidth=2.500;g.beginPath();for(let i=0;i<=60;i++)g.lineTo(62+i,82+4*Math.sin(i*.9));g.stroke();
+ line([[92,30],[232,30]],'#fff',4);[112,152,192].forEach((x,i)=>{line([[x,30],[x,52]],'#1a1f3d',2.500);poly([[x,52],[x,40],[x+18,46]],i<2?'#c2327f':'#fff')})},
+4(n,c){box(8,98,150,10,5,'#1a1f3d');[20,60,100,140].forEach(x=>dot(x+4,110,6,'#8a90b5'));const s=calm.matches?0:(T*14)%38;for(let i=0;i<4;i++){const x=6+i*38+s*.6;box(x,74,28,24,4,'#ffe3b3');box(x,82,28,5,0,'#f08a1d');txt(seq(i+1),x+14,90,12,'#1a1f3d')}
+ [['25',22],['53',76],['443',130]].forEach(([p,x],i)=>{box(x,14,38,48,[6,6,0,0],i===2?'#ffd84a':'#fff');txt(p,x+19,34,14,'#1a1f3d','center',700,MONO);dot(x+31,48,2.500,'#1a1f3d')});
+ line([[208,16],[222,44]],'#d9e2ea',5);line([[226,16],[212,44]],'#d9e2ea',5);g.strokeStyle='#f4574b';g.lineWidth=5;[207,227].forEach(x=>{g.beginPath();g.arc(x,53,8,0,7);g.stroke()})},
+3(n,c){box(14,16,116,66,6,'#fff');box(18,20,108,58,4,n?'#24507f':'#bfe6f5');[[38,38,13],[52,50,9],[86,36,15],[102,52,10],[74,62,7]].forEach(([x,y,r])=>dot(x,y,r,n?'#5d93bd':'#f2c48e'));g.setLineDash([4,5]);line([[36,40],[60,30],[84,44],[104,54]],'#c2327f',2.500);g.setLineDash([]);dot(36,40,4,'#c2327f');dot(104,54,4,'#c2327f');
+ line([[186,123],[186,34]],'#7a3f2b',6);[[30,1,'#f4574b','A'],[52,-1,'#ffd84a','B'],[74,1,'#12a594','C']].forEach(([y,d,k,l])=>{poly(d>0?[[164,y-8],[212,y-8],[222,y],[212,y+8],[164,y+8]]:[[208,y-8],[160,y-8],[150,y],[160,y+8],[208,y+8]],k);txt(l,186,y+1,12,'#1a1f3d')});
+ box(34,96,80,7,3,'#7a3f2b');box(42,103,5,20,1,'#5f2f20');box(102,103,5,20,1,'#5f2f20');box(52,84,40,12,2,'#fff');txt('TO:',62,90,9,'#1a1f3d')},
+2(n,c){box(28,34,18,89,3,mix(c,'#1a1f3d',.5));box(28,28,84,16,5,mix(c,'#1a1f3d',.5));const d=calm.matches?0:Math.max(0,Math.sin(T*2.400))*14;box(80,44,16,18+d,2,'#d9e2ea');box(70,60+d,36,12,3,'#ffd84a');box(22,106,116,17,4,mix(c,'#1a1f3d',.5));
+ box(64,92,48,14,2,'#fff');line([[64,92],[88,101],[112,92]],'#8a90b5',2);
+ for(let i=0;i<6;i++){const x=136+(i%3)*28,y=20+(i/3|0)*26;box(x,y,24,18,3,'#fff');txt(['10','01','33','57','2C','4E'][i],x+12,y+10,11,'#1a1f3d','center',700,MONO)}
+ g.strokeStyle='#ffd84a';g.lineWidth=4;g.beginPath();g.arc(160,88,12,0,7);g.stroke();line([[169,97],[180,110]],'#ffd84a',5)},
+1(n,c){box(18,28,150,78,6,'#0f6b5f');[40,54,68].forEach((y,i)=>line([[30,y],[62,y],[74,y+12+i*2],[150,y+12+i*2]],'#ffd84a',2));box(74,40,42,34,3,'#1a1f3d');txt('NIC',95,57,13,'#fff');for(let i=0;i<9;i++)box(28+i*14,100,9,14,1,'#ffd84a');[[36,84],[52,88],[140,46]].forEach(([x,y])=>box(x,y,10,7,2,'#d9e2ea'));
+ box(196,70,48,44,4,'#d9e2ea');box(203,82,34,26,2,'#1a1f3d');for(let i=0;i<6;i++)box(206+i*5,82,2.500,9,0,'#ffd84a');dot(205,76,3,Math.sin(T*9)>0?'#5dff9a':'#1c6b45');dot(235,76,3,Math.sin(T*13+1)>0?'#ffb53d':'#7d4e0f');box(236,94,34,9,3,'#1f6fd0')},
+p(n,c){for(let r=0;r<2;r++)for(let i=0;i<4;i++){const x=22+i*48,y=30+r*42;box(x,y,40,34,3,'#d9e2ea');box(x+6,y+11,28,20,2,'#1a1f3d');dot(x+8,y+6,2.500,Math.sin(T*(6+i)+r*2)>0?'#5dff9a':'#1c6b45');for(let k=0;k<5;k++)box(x+9+k*5,y+11,2,7,0,'#ffd84a')}},
+s(n,c){box(24,52,58,58,10,'#ffd84a');box(33,62,40,18,6,'#1a1f3d');dot(45,71,4,'#5dff9a');dot(62,71,4,'#5dff9a');line([[53,52],[53,40]],'#1a1f3d',3);dot(53,37,5,'#f4574b');line([[82,86],[108,74+4*Math.sin(T*3)]],'#ffd84a',7);
+ box(112,18,116,70,5,'#fff');txt('MAC table',170,30,11,'#1a1f3d');macT.slice(0,3).forEach((m,i)=>txt(m[0]+'  port '+m[1],170,46+i*15,12,'#4c5377','center',700,MONO));if(!macT.length)txt('(empty)',170,54,12,'#4c5377');box(36,110,12,13,2,'#1a1f3d');box(58,110,12,13,2,'#1a1f3d')},
+r(n,c){box(30,96,6,27,1,'#5f2f20');box(140,96,6,27,1,'#5f2f20');box(12,12,154,86,5,'#fff');txt('Routing table',89,25,12,'#1a1f3d');['192.168.1.0/24 G0/0','10.8.0.0/16    G0/1','10.8.4.0/24    G0/2','0.0.0.0/0      G0/3'].forEach((s,i)=>txt(s,20,42+i*14,11,'#4c5377','left',700,MONO))},
+q(n,c){['#2fc4c9','','','#ffcb1f'].forEach((k,i)=>{const x=22+i*52;box(x,42,42,38,4,'#d9e2ea');box(x+7,54,28,20,2,'#1a1f3d');dot(x+9,48,2.500,Math.sin(T*(6+i))>0?'#5dff9a':'#1c6b45');if(k){box(x+10,58,22,12,2,k);dot(x+16,64,2.500,'#1a1f3d');dot(x+26,64,2.500,'#1a1f3d')}else for(let q=0;q<5;q++)box(x+10+q*5,54,2,7,0,'#ffd84a');txt('G0/'+i,x+21,92,12,n?'#ffffff':'#1a1f3d','center',700,MONO)})},
+k(n,c){for(let i=0;i<4;i++){box(18+i*52,16,44,104,4,'#1a1f3d');for(let r=0;r<7;r++){box(22+i*52,22+r*14,36,9,2,'#343b6d');dot(27+i*52,26.500+r*14,2,Math.sin(T*(3+i)+r*1.700)>0?'#5dff9a':'#ffb53d')}}}
+};
+function building(x,floors,name,rooms,b,n){const top=-floors*FH;
+ box(x+18,8,TW+6,10,5,n?'#00000040':'#7d4a3a55');
+ for(let f=1;f<=floors;f++){const c=LC[f],y=-f*FH;g.save();g.translate(x,y);box(0,0,TW,FH,0,mix(c,n?'#12142e':'#ffffff',n?.6:.62));box(0,0,TW,FH*.42,0,mix(c,n?'#12142e':'#ffffff',n?.68:.72));
+  const k=rooms[f];ROOM[k](n,c,b);
+  box(272,0,48,FH,0,n?'#0d1024':'#2b3158');line([[296,0],[296,FH]],'#8a90b5',1.500);
+  box(0,FH-7,TW,8,0,n?'#c9cdea':'#ffffff');box(0,FH-7,272,2.500,0,n?'#e8eaff':'#ffffff');box(0,FH-1,TW,2,0,n?'#7c82ab':'#c4ccd8');
+  box(243,8,23,23,6,c);txt(f,254.500,20.500,15,on(f));g.restore()}
+ box(x-8,top,9,-top,0,n?'#c9cdea':'#ffffff');box(x+TW-1,top,9,-top-38,0,n?'#8d93bd':'#d4dce6');
+ box(x-14,top-15,TW+28,16,5,n?'#e8eaff':'#ffffff');box(x-14,top-3,TW+28,4,0,n?'#7c82ab':'#c4ccd8');
+ g.font='800 19px Rubik,sans-serif';const w=g.measureText(name).width+30;[-1,1].forEach(q=>line([[x+120+q*(w/2-12),top-14],[x+120+q*(w/2-12),top-30]],n?'#8d93bd':'#1a1f3d',4));box(x+120-w/2,top-58,w,32,8,n?'#ffd84a':'#1a1f3d');txt(name,x+120,top-41,19,n?'#1a1f3d':'#ffffff');
+}
+function palm(x,s,n){g.save();g.translate(x,0);g.scale(s,s);g.strokeStyle=n?'#3d2a3c':'#8d5638';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(0,2);g.quadraticCurveTo(10,-50,2,-104);g.stroke();
+ [[-46,-92],[-38,-126],[-8,-142],[30,-134],[50,-104],[40,-78]].forEach(([a,b],i)=>{g.strokeStyle=n?(i%2?'#1c5a54':'#237067'):(i%2?'#1c8f6a':'#2bb07f');g.lineWidth=10;g.beginPath();g.moveTo(2,-104);g.quadraticCurveTo(a*.5,b-18,a,b);g.stroke()});dot(-2,-98,5,'#f08a1d');dot(8,-97,5,'#f08a1d');g.restore()}
+function drawHero(x,y,z,run){g.save();g.translate(x,y);g.scale(z,z);const w=66,h=42,c=S.coat.filter(l=>l<5),k=c.length*7,walk=hero.path.length&&!calm.matches,b=walk?Math.abs(Math.sin(T*11))*3:calm.matches?0:Math.sin(T*2.200)*1.200,L=walk?Math.sin(T*11)*5:0;
+ if(!run){g.fillStyle='#0000002e';g.beginPath();g.ellipse(0,1,w/2+k,4,0,0,7);g.fill();line([[-11,-14],[-11+L,-2],[-6+L,-2]],'#1a1f3d',4);line([[11,-14],[11-L,-2],[16-L,-2]],'#1a1f3d',4)}
+ g.translate(0,-12-h-k-b);
+ for(let i=c.length;i>0;i--){const e=i*7;box(-w/2-e,-e,w+2*e,h+2*e,8+e*.7,LC[c[i-1]])}
+ box(-w/2,0,w,h,7,'#ffffff');poly([[w/2-12,0],[w/2,12],[w/2-12,12]],'#c4dbe3');
+ const bl=(T%3.600)<.12;[-12,8].forEach(q=>bl?line([[q-3,14],[q+3,14]],'#1a1f3d',2.500):dot(q,14,3.600,'#1a1f3d'));g.strokeStyle='#1a1f3d';g.lineWidth=2.300;g.beginPath();g.arc(-2,18,5,.25,Math.PI-.25);g.stroke();
+ if(S.coat.includes(6)){box(-w/2+4,7,9,7,1.500,'#e0a800');g.strokeStyle='#8a90b5';g.lineWidth=1.800;g.beginPath();g.arc(-w/2+8.500,7,3,Math.PI,0);g.stroke()}let s=S.coat.includes(6)&&!mv?hex().slice(0,4).join(' '):Array.from(S.text).slice(0,11).join('');g.direction=/[\u0590-\u08ff]/.test(s)?'rtl':'ltr';txt(s,0,33,9.500,'#4c5377','center',500);if(mv)dress(w,h,k);g.restore()}
+
+function world(dt){const n=dark();
+ let gr=g.createLinearGradient(0,0,0,ch);gr.addColorStop(0,n?'#10163f':'#2fa9de');gr.addColorStop(1,n?'#4a3f86':'#bdeeee');g.fillStyle=gr;g.fillRect(0,0,cw,ch);
+ const hx=cam.x*cam.z*.12;if(n){for(let i=0;i<50;i++)dot(((i*137.500-hx*.3)%cw+cw)%cw,(i*71)%(ch*.8),i%5?1:1.800,'#ffffffb0');dot(cw*.8,ch*.2,ch*.07,'#ffe9b0');dot(cw*.8-ch*.03,ch*.19,ch*.06,'#1b2050')}else dot(cw*.82,ch*.2,ch*.08,'#fff3b0');
+ const sy=y=>ch/2+(y-cam.y)*cam.z,gy=sy(0);
+ [[.18,.34,n?'#3a3a7d':'#8fdcdc',.006],[.3,.2,n?'#2c2b66':'#f6cf9d',.009]].forEach(([p,a,c,f])=>{g.fillStyle=c;g.beginPath();g.moveTo(0,ch);for(let i=0;i<=cw+12;i+=12){const u=(i+cam.x*cam.z*p)*f;g.lineTo(i,gy-a*Math.min(ch,420)*(.55+.3*Math.sin(u)+.15*Math.sin(u*2.300+1)))}g.lineTo(cw,ch);g.fill()});
+ g.save();g.translate(cw/2,ch/2);g.scale(cam.z,cam.z);g.translate(-cam.x,-cam.y);
+ const l=cam.x-cw/2/cam.z-40,r=cam.x+cw/2/cam.z+40,see=(a,b)=>b>l&&a<r;
+ if(!n)[[200,-1010,1],[900,-560,1.200],[1580,-640,.9],[2500,-520,1.300],[2860,-1000,1]].forEach(([x,y,s],i)=>{x+=calm.matches?0:Math.sin(T*.05+i)*60;[[0,0,34],[36,-14,42],[78,0,32]].forEach(([a,b,q])=>dot(x+a*s,y+b*s,q*s,'#ffffff'));box(x-34*s,y,146*s,34*s,17*s,'#ffffff')});
+ box(l,0,r-l,900,0,n?'#40274a':'#a9633f');box(l,0,r-l,14,0,n?'#6a4a6d':'#eeb176');for(let x=Math.floor(l/90)*90;x<r;x+=90){dot(x+20,90+(x*7%50+50)%50,7,n?'#543660':'#bf7850');dot(x+64,165+(x*3%40+40)%40,10,n?'#543660':'#bf7850')}
+ if(see(X.sea,X.sea+700)){const a=X.sea,b=a+700;g.fillStyle=n?'#1c3f7c':'#1f8fc9';g.beginPath();g.moveTo(a,6);g.bezierCurveTo(a+80,190,a+160,190,a+350,190);g.bezierCurveTo(b-160,190,b-80,190,b,6);g.fill();g.strokeStyle=n?'#5c86c9':'#c9f3fb';g.lineWidth=5;g.beginPath();for(let i=0;i<=700;i+=10)g.lineTo(a+i,8+3*Math.sin(i*.07+T*2));g.stroke();
+  const q=a+330,w=Math.sin(T*1.500)*2;poly([[q-70,-12+w],[q+90,-12+w],[q+66,18+w],[q-48,18+w]],'#f4574b');box(q-40,-40+w,64,28,4,'#ffffff');box(q-8,-66+w,20,28,3,'#ffd84a');[q-26,q-8,q+10].forEach(x=>dot(x,-26+w,4,'#1a1f3d'));
+  const p=a+430,u=-430;line([[p-60,u],[p+60,u]],'#8a90b5',5);[[p-92,u],[p+42,u]].forEach(([x,y])=>{box(x,y-18,50,36,3,'#2b62b8');for(let i=1;i<4;i++)line([[x+i*12.500,y-18],[x+i*12.500,y+18]],'#8fc0ff',1.500)});box(p-18,u-22,36,44,6,'#ffffff');dot(p,u+30,9,'#ffd84a')}
+ const cop='#1f6fd0',fib='#ffcb1f',cab=(p,c)=>{line(p.map(([x,y])=>[x,y+3]),'#0000003a',13);line(p,c,11);line(p.map(([x,y])=>[x,y-2.500]),'#ffffff66',2.500)};
+ cab([[TW-50,-30],[TW+30,-30],[TW+60,52],[X.sw-60,52],[X.sw-30,-30],[X.sw+16,-30]],cop);
+ cab([[X.sw+TW-50,-30],[X.sw+TW+30,-30],[X.sw+TW+60,52],[X.ro-60,52],[X.ro-30,-30],[X.ro+16,-30]],'#2fc4c9');
+ cab([[X.ro+TW-50,-30],[X.ro+TW+30,-30],[X.ro+TW+60,52],[X.isp-60,52],[X.isp-30,-30],[X.isp+16,-30]],fib);
+ cab([[X.isp+TW-50,-30],[X.isp+TW+30,-30],[X.isp+TW+50,60],[X.sea+30,70],[X.sea+110,196],[X.sea+590,196],[X.sea+670,70],[X.b-60,60],[X.b-30,-30],[X.b+16,-30]],fib);
+ txt('copper, UTP',(TW+X.sw)/2,28,15,n?'#ffffff':'#ffffff');txt('multi-mode fibre',(X.sw+TW+X.ro)/2,28,14,'#ffffff');txt('single-mode fibre',(X.ro+TW+X.isp)/2,28,14,'#ffffff');
+ [[-130,1.300],[-70,.9],[420,1.200],[520,.9],[1030,1.250],[1120,.85],[1600,1.300],[1690,.9],[2140,.9],[2960,1],[3420,1.300],[3500,.9]].forEach(([x,s])=>see(x-90,x+90)&&palm(x,s,n));
+ const a7={7:7,6:6,5:5,4:4,3:3,2:2,1:1};
+ if(see(-20,360))building(X.a,7,'Sami’s computer',a7,false,n);
+ if(see(X.sw-20,X.sw+360))building(X.sw,2,'Switch',{2:'s',1:'p'},false,n);
+ if(see(X.ro-20,X.ro+360))building(X.ro,3,'Router',{3:'r',2:2,1:'q'},false,n);
+ if(see(X.isp-20,X.isp+360)){building(X.isp,3,'Internet provider',{3:3,2:2,1:'k'},false,n);line([[X.isp+270,-405],[X.isp+270,-520]],'#8a90b5',6);[0,1,2].forEach(i=>{g.strokeStyle=n?'#8fc0ff':'#ffffff';g.lineWidth=5;g.globalAlpha=calm.matches?1:.3+.7*((Math.sin(T*3-i)+1)/2);g.beginPath();g.arc(X.isp+270,-524,18+i*15,-1,1);g.stroke();g.beginPath();g.arc(X.isp+270,-524,18+i*15,Math.PI-1,Math.PI+1);g.stroke()});g.globalAlpha=1;dot(X.isp+270,-524,8,'#f4574b')}
+ if(see(X.b-20,X.b+360))building(X.b,7,'Lina’s computer',a7,true,n);
+ const hb=[X.a,X.sw,X.ro,X.isp,X.b].find(x=>hero.x>=x&&hero.x<=x+TW);if(hb!==undefined&&hero.y<=-7){const cy=hero.y;box(hb+274,cy-92,44,96,4,'#ffd84a');box(hb+279,cy-86,34,86,2,n?'#4a4030':'#fff3c4');line([[hb+296,cy-92],[hb+296,cy-110]],'#8a90b5',3)}
+ const wired=hb===undefined;if(S.at>=0&&wired){trail.unshift([hero.x,hero.y]);trail.length=Math.min(trail.length,40);const lit=hero.x>X.sw+TW;for(let i=36;i>0;i-=6){const q=trail[i];if(q){box(q[0]-7,q[1]-9,14,14,3,lit?'#ff5c8a':'#ffd84a');txt(i/6%3?1:0,q[0],q[1]-1.500,10,'#10152f','center',700,MONO)}}pulse(hero.x,hero.y,lit?'#ff5c8a':'#ffd84a')}else trail=[];if(S.at>=0&&!wired)drawHero(hero.x,hero.y,1,false);if(mv&&mv.bub)bubble(mv.bub);
+ bits=bits.filter(p=>(p.t+=dt)<1);bits.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=320*dt;g.globalAlpha=1-p.t;box(p.x,p.y,8,8,2,p.c)});g.globalAlpha=1;
+ g.restore()}
+function burst(c){if(calm.matches)return;for(let i=0;i<26;i++)bits.push({x:hero.x,y:hero.y-45,vx:(Math.random()-.5)*340,vy:-Math.random()*260-40,t:0,c:c||Object.values(LC)[i%7]})}
+
+/* ---------- main loop ---------- */
+let scene=null,last=0;
+function frame(now){const dt=mv&&mv.paused?0:Math.min(.05,(now-last)/1000||0);last=now;T+=dt;if(mv)filmTick(dt);
+ if(hero.path.length){const [px,py]=hero.path[0],dx=px-hero.x,dy=py-hero.y,d=Math.hypot(dx,dy),v=(hero.v||(hero.trip?600:hero.fast?900:260))*dt;if(d<=v||calm.matches){hero.x=px;hero.y=py;hero.path.shift()}else{hero.x+=dx/d*v;hero.y+=dy/d*v}}
+ if(pan){pan.t+=dt;view.x=pan.a+(pan.b-pan.a)*(.5-.5*Math.cos(pan.t*pan.v))}
+ const V=hero.trip&&hero.path.length&&S.at>=0?{x:hero.x,y:hero.y-20,w:470,h:250}:view;const z=Math.min(cw/V.w,ch/V.h),k=calm.matches?1:1-Math.exp(-dt*3.200);cam.x+=(V.x-cam.x)*k;cam.y+=(V.y-cam.y)*k;cam.z+=(z-cam.z)*k;
+ g.setTransform(dpr,0,0,dpr,0,0);
+ if(scene)scene.step(dt);else world(dt);if(mv&&mv.f>0){g.globalAlpha=Math.min(1,mv.f);g.fillStyle='#000';g.fillRect(0,0,cw,ch);g.globalAlpha=1}
+ requestAnimationFrame(frame)}
+const size=()=>{const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);cw=Math.max(50,r.width);ch=Math.max(50,r.height);cv.width=cw*dpr;cv.height=ch*dpr;if(scene&&scene.fit)scene.fit()};
+const sizeWatch=new ResizeObserver(size);sizeWatch.observe($('#stage'));
+
+/* ---------- panel engine ---------- */
+let run=0,miss=0;
+const alive=v=>{const r=run;return r===v};
+const sleep=ms=>{const r=run;return new Promise(ok=>setTimeout(()=>{if(alive(r))ok()},ms))};
+function card(h,keep){const y=panel.scrollTop,f=document.activeElement,mine=f===document.body||panel.contains(f);panel.innerHTML=h;panel.scrollTop=keep?y:0;if(mine)panel.focus({preventScroll:true})}
+function pick(){return new Promise(ok=>{panel.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&!b.disabled){wake();ok(b.dataset.v)}}})}
+const next=(t='Next')=>`<button class="big" data-v="next">${t}</button>`;
+async function say(t,h,b){card(`<h2>${t}</h2>${h}${next(b)}`);await pick();sfx('tap')}
+const fb=(t,k)=>{const f=$('.fb',panel);if(f){f.className='fb '+(k||'');f.innerHTML=t;f.scrollIntoView({block:'nearest'})}};
+const FB='<p class="fb" role="status"></p>';
+function good(){sfx('good');burst()}function bad(){sfx('bad');miss++}
+const starSvg=(n,s='')=>`<div class="stars ${s}" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i=>`<svg class="${i<=n?'on':''}" viewBox="0 0 24 24"><path d="M12 1.800l3.100 6.600 7.100.9-5.200 5 1.300 7.100L12 17.900l-6.300 3.500L7 14.300l-5.200-5 7.100-.9z"/></svg>`).join('')}</div>`;
+
+/* one question at a time, wrong answers explain what that choice is for */
+async function sort({title,lead='',items,bins,one}){for(let k=0;k<items.length;k++){const it=items[k],bs=it.bins||bins;
+ card(`<h2>${title}</h2>${k===0?lead:''}<p class="cnt">${k+1} of ${items.length}</p><div class="job">${it.q}</div><div class="grid ${one?'one':''}">${bs.map((b,i)=>`<button class="opt" data-v="${i}">${b.n}${b.s?`<small>${b.s}</small>`:''}</button>`).join('')}</div>${FB}<div id="nx"></div>`);
+ for(;;){const v=+await pick(),b=panel.querySelector(`[data-v="${v}"]`);if(bs[v].k===it.a){b.classList.add('yes');panel.querySelectorAll('.opt').forEach(o=>o.disabled=true);good();fb(it.ok,'g');break}b.disabled=true;bad();fb(it.no?.[bs[v].k]||bs[v].no,'b')}
+ $('#nx').innerHTML=next();$('#nx').scrollIntoView({block:'nearest'});await pick();sfx('tap')}}
+/* pick what happens next, in order */
+async function order({title,lead,steps,onStep}){const mixd=shuffle(steps.map((s,i)=>i));let at=0,log=[];
+ while(at<steps.length){card(`<h2>${title}</h2>${lead}${steps.length>4?`<p class="cnt">${at} of ${steps.length} done</p>`:''}<div class="grid one">${mixd.filter(i=>steps.length<5||i>=at).map(i=>`<button class="opt ${i<at?'yes':''}" data-v="${i}" ${i<at?'disabled':''}>${i<at?(i+1)+'. ':''}${steps[i].t}${steps[i].s?`<small>${steps[i].s}</small>`:''}</button>`).join('')}</div>${FB}`);if(log.length)fb(...log);
+  const v=+await pick();if(v===at){good();log=[steps[v].ok,'g'];at++;if(onStep)await onStep(v)}else{bad();log=[steps[v].no,'b']}}
+ card(`<h2>${title}</h2><p class="fb g">${log[0]}</p>${next()}`);await pick();sfx('tap')}
+async function label({title,lead,slots}){const got={};for(const s of slots){for(;;){card(`<h2>${title}</h2>${lead}<div class="lab">${slots.map(q=>`<div><span>${q.n}</span><code class="${got[q.n]?'hit':''}">${got[q.n]||(q===s?'?':'')}</code></div>`).join('')}</div><p><b>${s.ask}</b></p><div class="grid one">${s.opts.map((o,i)=>`<button class="opt" data-v="${i}" ${o.x?'disabled':''}><code>${o.t}</code><small>${o.s}</small></button>`).join('')}</div>${FB}`);if(s.msg)fb(s.msg,'b');
+  const o=s.opts[+await pick()];if(o.ok){good();got[s.n]=o.t;break}o.x=true;s.msg=o.no;bad()}}
+ card(`<h2>${title}</h2><div class="lab">${slots.map(q=>`<div><span>${q.n}</span><code class="hit">${got[q.n]}</code></div>`).join('')}</div><p class="fb g">${slots.at(-1).done}</p>${next()}`);await pick();sfx('tap')}
+
+/* ---------- the coat you wear ---------- */
+const cutAt=i=>Math.floor(i*hex().length/4),seq=n=>cutAt(n-1)+1;
+const COAT={7:()=>'Floor 7: an HTTPS request, “put this message in Lina’s chat”. Part of the data, not a network header.',6:()=>'Floor 6: written as UTF-8 bytes and encrypted. It changes the data itself, not a header around it.',5:()=>'Floor 5: this belongs to conversation 7741. Also part of the data.',4:()=>`TCP header: source port 51514, destination port 443, sequence number 1. This is the first of four segments. The other three get their own headers.`,3:()=>`IP header: source ${S.nat?'198.51.100.7':'192.168.1.10'}, destination 203.0.113.25, TTL ${S.at>11?59:S.nat?63:64}.`,2:()=>S.at>11?'Ethernet header: from the last router’s MAC to Lina’s MAC. FCS at the end.':S.nat?'Ethernet header: new, from this router’s outgoing interface to the next router. FCS at the end.':'Ethernet header: from Sami’s MAC …:10 to the router’s MAC …:01. FCS at the end.'};
+const pdu=()=>S.bits?'a stream of bits':S.coat.includes(2)?'a frame':S.coat.includes(3)?'a packet':S.coat.includes(4)?'a segment':S.coat.length?'data':'a sentence';
+function coat(){const el=$('#coat');if(S.at<0||S.at>12){el.innerHTML='';return}const up=S.coat.filter(l=>l>4),one=S.coat.includes(4);
+ let h=`<div class="core" ${S.coat.length?'':'id="core0"'} dir="auto">${S.coat.includes(6)?(one?hex().slice(0,cutAt(1)):hex()).slice(0,14).join(' '):esc(S.text)}</div>`;
+ if(up.length)h=`<div class="wrap data">${up.map(l=>`<button data-c="${l}" style="${lay(l)}" aria-label="Floor ${l}, ${NAMES[l]}">${l}</button>`).join('')}${h}</div>`;
+ S.coat.filter(l=>l<5).forEach(l=>h=`<div class="wrap ${l===2?'tail':''}" style="${lay(l)}"><button data-c="${l}" aria-label="Floor ${l} header, ${NAMES[l]}">${l}</button>${h}${l===2?'<span class="fcs">FCS</span>':''}</div>`);
+ el.innerHTML=`<p>You are now <b>${pdu()}</b>${S.coat.length?'. Tap a number to read it.':'.'}</p><div style="display:flex">${h}</div><p id="info" hidden></p>`}
+$('#coat').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const i=$('#info'),t=COAT[b.dataset.c]();if(!i.hidden&&i.textContent===t)i.hidden=true;else{i.textContent=t;i.hidden=false}sfx('tap')};
+function wear(l){if(!S.coat.includes(l))S.coat.push(l);sfx('coat');burst(LC[l]);coat()}
+function shed(l){S.coat=S.coat.filter(x=>x!==l);burst(LC[l]);coat()}
+
+/* ---------- arcade scenes ---------- */
+function hud(v,t){const h=$('#hud');h.hidden=v===null;if(v!==null){if(!h.firstChild)h.innerHTML='<div class="m"><i></i></div><span></span>';h.querySelector('i').style.width=Math.max(0,v)+'%';h.querySelector('span').textContent=t}}
+let tapFn=null;const press=e=>{if(!tapFn)return;if(e.type==='keydown'&&(e.code!=='Space'&&e.code!=='ArrowUp'&&e.code!=='ArrowDown'||e.repeat))return;if(e.type==='keydown'&&e.target.closest('button,input'))return;e.preventDefault();wake();tapFn()};
+app.addEventListener('pointerdown',e=>{if(!e.target.closest('header'))press(e)});addEventListener('keydown',press);
+async function arcade(make,intro){app.classList.add('run');$('#lift').hidden=true;for(let tries=0;;tries++){
+  scene=make(true);card(`<h2>${intro.t}</h2>${intro.h}${next('Start')}`);await pick();wake();
+  card(`<p style="text-align:center"><b>${intro.tip}</b></p>`);const r=await new Promise(ok=>{const id=run;scene=make(false,v=>{if(alive(id))ok(v)})});tapFn=null;
+  if(r.ok){sfx('win');hud(null);scene=null;app.classList.remove('run');$('#lift').hidden=false;return r}
+  sfx('bad');miss++;card(`<h2>${intro.lost}</h2><p>${intro.lostH}</p><div class="grid"><button class="big" data-v="a">Send me again</button><button class="big alt" data-v="s">Skip, one star</button></div>`);if(await pick()==='s'){miss=9;hud(null);scene=null;app.classList.remove('run');$('#lift').hidden=false;return{ok:true,left:0,skip:true}}hud(null)}}
+const pulse=(x,y,c)=>{dot(x,y,25,c+'33');dot(x,y,19,c+'66');dot(x,y,14,'#ffffff');dot(x-4,y-2,2.400,'#1a1f3d');dot(x+5,y-2,2.400,'#1a1f3d');g.strokeStyle='#1a1f3d';g.lineWidth=2;g.beginPath();g.arc(x,y+2,4,.2,Math.PI-.2);g.stroke()};
+
+/* you are the receiver: read the difference, ignore the noise that lifts both wires */
+function copper(demo,done){const n=mv?7:16,D=mv?.9:.85,W=.3,bs=Array.from({length:n},()=>Math.random()<.5?1:0),st=bs.map(()=>0),ph=Math.random()*6,why=['motor','power cable','radio','welding'];bs[1]=1;bs[2]=0;let t=demo?-.6:-2.200,err=0,over=false,flash=0;
+ const noise=q=>.75*Math.sin(q*1.900+ph)+.55*Math.sin(q*3.300+ph*2),lev=q=>{const i=Math.floor(q/D+.5),v=k=>bs[k]===undefined?0:bs[k]?1:-1,f=q/D+.5-i,e=Math.min(1,f/.18);return v(i-1)+(v(i)-v(i-1))*e*e*(3-2*e)};
+ if(!demo){hud(0,`bit 0 of ${n}`);tapFn=()=>{let k=-1,bd=W;bs.forEach((b,i)=>{const d=Math.abs(i*D-t);if(!st[i]&&d<bd){bd=d;k=i}});flash=.15;if(k<0){sfx('tap');return}if(bs[k]){st[k]=1;sfx('good')}else{st[k]=-1;err++;sfx('bad')}}}
+ return{step(dt){if(demo)t=.35+.5*Math.sin(T*.5);else if(!over)t+=dt;flash=Math.max(0,flash-dt);const sp=Math.max(120,cw*.26),hx=cw*.3,m=ch*.43,A=ch*.055,K=ch*.115,by=ch*.82,B=Math.min(24,ch*.05),top=ch*.13,bot=ch*.7;
+  g.fillStyle='#121b45';g.fillRect(0,0,cw,ch);box(0,top-12,cw,12,0,'#1f6fd0');box(0,bot,cw,12,0,'#1f6fd0');
+  const at=x=>t+(x-hx)/sp;for(let i=Math.floor(at(0)/1.650);i<=at(cw)/1.650+1;i++){const q=i*1.650+.4,x=hx+(q-t)*sp,y=m+noise(q)*K;if(q<0||q>n*D)continue;const u=noise(q)>0;poly(u?[[x-15,top],[x+15,top],[x+4,(top+y)/2],[x+11,(top+y)/2],[x,y-A-10]]:[[x-15,bot],[x+15,bot],[x+4,(bot+y)/2],[x+11,(bot+y)/2],[x,y+A+10]],'#ffd84a70');txt(why[(i%4+4)%4],x,u?top-22:bot+24,14,'#ffd84a')}
+  const wire=(sd,c1,c2)=>{const p=[];for(let x=-6;x<=cw+6;x+=5){const q=at(x);p.push([x,m+noise(q)*K-lev(q)*A*sd])}line(p,'#00000060',12);line(p,c1,8);if(c2){g.setLineDash([12,12]);line(p,c2,8);g.setLineDash([])}};wire(-1,'#ffffff','#f08a1d');wire(1,'#f08a1d');
+  g.strokeStyle=flash?'#ffffff':'#ff5c8a';g.lineWidth=flash?6:4;g.beginPath();g.roundRect(hx-20,top+6,40,bot-top-12,14);g.stroke();
+  line([[-5,by],[cw,by]],'#ffffff30',1.500);const wv=[];bs.forEach((b,i)=>{if(!demo&&!st[i]){if(mv&&b&&t>=i*D){st[i]=1;sfx('good')}else if(t-i*D>W){if(b){st[i]=-1;err++;sfx('zap')}else st[i]=1}}const x=hx+(i*D-t)*sp;if((demo?i*D<t-.3:st[i])&&x>-90&&x<cw){const l=st[i]===-1?1-b:b;wv.push([x-D*sp/2,by-(l?B:-B)],[Math.min(hx+20,x+D*sp/2),by-(l?B:-B)]);txt(l,x,by+(l?-B-14:B+14),17,st[i]===-1?'#ff9d94':'#5dffd0','center',700,MONO)}});if(wv.length)line(wv,'#5dffd0',5);
+  txt('orange minus white: clean',cw-12,by+B+16,14,'#ffffffd0','right');
+  if(!demo&&!over){const k=st.filter(Boolean).length;hud(k/n*100,`bit ${k} of ${n}`);if(k===n){over=true;setTimeout(()=>done({ok:true,err,n}),500)}}}}}
+
+/* light goes straight; only the angle decides whether it stays in the core */
+function fibre(demo,done){const CR=26,need=mv?3:5;let c=0,ray=null,sent=0,err=0,over=false,lt=0;const ang=()=>50*Math.sin(c);
+ const geo=()=>({x0:cw*.17,m:ch*.5,h:Math.min(44,ch*.11),q:Math.min(62,ch*.14)});
+ const cast=a=>{const{x0,m,h,q}=geo(),k=Math.tan(Math.abs(a)*Math.PI/180),d=a<0?-1:1,p=[[x0,m]];if(Math.abs(a)>CR){p.push([x0+(h+q)/k,m+d*(h+q)]);return{p,leak:true}}let x=x0,y=m,v=d;while(x<cw+40&&k>.01){const nx=x+Math.abs(m+v*h-y)/k;x=nx;y=m+v*h;p.push([x,y]);v=-v}if(k<=.01)p.push([cw+60,m]);return{p,leak:false}};
+ const fire=()=>{if(ray||over)return;ray={...cast(ang()),l:0,a:ang()};sfx('flip')};if(!demo){tapFn=fire;hud(0,`0 of ${need} pulses`)}
+ return{fit(){ray=null},step(dt){const{x0,m,h,q}=geo();if(!ray)c+=dt*(demo?.7:1.500+sent*.25);if(mv&&!ray&&!over&&(lt+=dt)>.5&&Math.abs(ang())<21&&Math.abs(ang())>11){lt=0;fire()}
+  g.fillStyle='#5b3436';g.fillRect(0,0,cw,ch);for(let i=0;i<22;i++)dot((i*97)%cw,(i*61)%ch,5+i%4,'#74474a');
+  box(x0,m-h-q-16,cw,(h+q+16)*2,0,'#2fc4c9');box(x0,m-h-q,cw,(h+q)*2,0,'#b9e3ee');const gr=g.createLinearGradient(0,m-h,0,m+h);gr.addColorStop(0,'#0f4f86');gr.addColorStop(.5,'#0b2f63');gr.addColorStop(1,'#0f4f86');g.fillStyle=gr;g.fillRect(x0,m-h,cw,h*2);
+  txt('jacket',cw-10,m-h-q-8,13,'#0c1230','right');txt('cladding',cw-10,m-h-q/2,14,'#0c1230','right');txt('core',cw-10,m+h-13,14,'#ffffff','right');
+  if(err&&!ray){const k=Math.tan(CR*Math.PI/180)*110;poly([[x0,m],[x0+110,m-k],[x0+110,m+k]],'#5dffd030')}
+  box(-10,m-h-18,x0+10,(h+18)*2,6,'#d9e2ea');box(x0-14,m-12,16,24,3,'#1a1f3d');txt('SFP',x0/2-3,m,15,'#1a1f3d');
+  if(!ray){const a=ang()*Math.PI/180;g.setLineDash([7,8]);line([[x0,m],[x0+85*Math.cos(a),m+85*Math.sin(a)]],'#ff5c8a',4);g.setLineDash([])}
+  else{ray.l+=dt*(ray.leak?330:620);let l=ray.l,seg=[ray.p[0]],end=true;for(let i=1;i<ray.p.length;i++){const[a,b]=ray.p[i-1],[u,v]=ray.p[i],d=Math.hypot(u-a,v-b);if(l<d){seg.push([a+(u-a)*l/d,b+(v-b)*l/d]);end=false;break}l-=d;seg.push([u,v]);if(!ray['b'+i]&&!ray.leak){ray['b'+i]=1;sfx('tap')}}
+   const o=ray.leak?Math.max(.15,1-ray.l/260):1;g.globalAlpha=o;line(seg,'#ff5c8a55',15);line(seg,'#ff5c8a',6);line(seg,'#ffffff',2);const e=seg.at(-1);pulse(e[0],e[1],'#ff5c8a');g.globalAlpha=1;
+   if(end&&!demo){if(ray.leak){err++;sfx('bad')}else{sent++;sfx('good')}hud(sent/need*100,`${sent} of ${need} pulses`);ray=null;if(sent===need){over=true;setTimeout(()=>done({ok:true,err}),400)}}}
+  if(!demo&&err&&!ray)txt('Leaked: too steep. Stay in the green cone.',cw/2,Math.min(ch-16,m+h+q+40),14,'#ffffff')}}}
+
+function beat(demo,done){const bs=[...bytes().slice(0,2)].flatMap(b=>b.toString(2).padStart(8,'0').split('').map(Number)),D=.62,W=.23;let t=demo?-1.500:-2.200,over=false,err=0,flash=0;const st=bs.map(()=>0);
+ if(!demo){hud(0,'bit 0 of 16');tapFn=()=>{let k=-1,bd=W;bs.forEach((b,i)=>{const d=Math.abs(i*D-t);if(!st[i]&&d<bd){bd=d;k=i}});flash=.15;if(k<0){sfx('tap');return}if(bs[k]){st[k]=1;sfx('good')}else{st[k]=-1;err++;sfx('bad')}}}
+ return{step(dt){if(!demo&&!over)t+=dt;else if(demo)t=-.8+.05*Math.sin(T*2);flash=Math.max(0,flash-dt);const sp=Math.max(120,cw*.3),hx=cw*.27,y=ch*.4,by=ch*.76,A=Math.min(34,ch*.09);
+  g.fillStyle='#0d5a50';g.fillRect(0,0,cw,ch);for(let i=0;i<9;i++)line([[-10,ch*(i+.5)/9],[cw*(.2+.09*(i%4)),ch*(i+.5)/9],[cw*(.25+.09*(i%4)),ch*(i+1)/9],[cw+10,ch*(i+1)/9]],'#11806f',3);
+  box(-10,y-44,cw+20,88,0,'#1a1f3d');line([[-10,by-A],[cw,by-A]],'#ffffff30',1.500);line([[-10,by+A],[cw,by+A]],'#ffffff30',1.500);txt('high',cw-10,by-A-11,13,'#ffffffcc','right');txt('low',cw-10,by+A+12,13,'#ffffffcc','right');
+  const wv=[];bs.forEach((b,i)=>{const x=hx+(i*D-t)*sp;if(!demo&&!st[i]&&t-i*D>W){if(b){st[i]=-1;err++;sfx('zap')}else st[i]=1}
+   if(x>-60&&x<cw+60){box(x-24,y-26,48,52,9,st[i]===1?'#5dffd0':st[i]===-1?'#f4574b':b?'#ffd84a':'#5a6285');txt(b,x,y+2,28,st[i]||b?'#10152f':'#fff','center',700,MONO)}
+   if(st[i]||x<hx-10){const lv=st[i]===-1?1-b:b,x0=x-D*sp/2,x1=x+D*sp/2;wv.push([x0,by+(lv?-A:A)],[Math.min(x1,hx+24),by+(lv?-A:A)])}});
+  if(wv.length)line(wv,'#5dffd0',5);g.strokeStyle=flash?'#ffffff':'#ff5c8a';g.lineWidth=flash?8:5;g.beginPath();g.arc(hx,y,38,0,7);g.stroke();
+  if(!demo&&!over){const n=st.filter(Boolean).length;hud(n/bs.length*100,`bit ${n} of ${bs.length}`);if(n===bs.length){over=true;setTimeout(()=>done({ok:true,err,n:bs.length}),500)}}}}}
+
+/* ---------- the stops ---------- */
+const floorCam=(x,f)=>({x:x+160,y:-(f-.5)*FH-8,w:345,h:175}),inFloor=(x,f)=>[x+212,feet(f)];
+const liftTo=(x,f,from)=>[[x+296,feet(from)],[x+296,feet(f)],inFloor(x,f)];
+const climb=(x,a,b)=>{hero.trip=false;hero.path=liftTo(x,b,a);view=floorCam(x,b);lift(3,b);sign(b)};
+const STAR=m=>m===0?3:m<=2?2:1;
+async function finish(o){const s=STAR(miss),id=STOPS[S.at].id;S.done[id]=Math.max(S.done[id]||0,s);save();sfx('win');burst();
+ card(`<div class="row" style="justify-content:space-between"><h2>${o.t}</h2>${starSvg(s)}</div><ul class="fact" style="${lay(STOPS[S.at].l||3)}">${o.facts.map(f=>`<li>${f}</li>`).join('')}</ul><p class="real"><b>In real life.</b> ${o.real}</p>${next(o.b||'Go on')}`);
+ await pick();sfx('tap');go(S.at+1)}
+
+const STOPS=[
+{id:'app',l:7,n:'Application',s:'Sami’s computer',fl:7,tune:'tower',cam:()=>floorCam(0,7),at:inFloor(0,7),pre:[],
+async play(){await say('You are a sentence',`<p>Sami typed you and pressed Send. You have to reach Lina’s computer, far away.</p><p>This building is Sami’s computer, cut open. It has <b>seven floors</b>, and you are on the top one. The top three prepare you, the next three each add a header, and the bottom one sends you.</p>`);
+ await say('Floor 7 speaks for the program',`<p>A chat program cannot push words into a cable. It hands them to a <b>protocol</b>: an agreed way of talking that both computers know.</p><p>There is a different protocol for each kind of job. Read their full names and work out who does what.</p>`,'Try it');
+ await sort({title:'Who should carry it?',bins:[{k:'w',n:'HTTPS',s:'HyperText Transfer Protocol Secure',no:'HTTPS carries web pages and what you type into them. Look for another one.'},{k:'m',n:'SMTP',s:'Simple Mail Transfer Protocol',no:'SMTP moves email and nothing else.'},{k:'d',n:'DNS',s:'Domain Name System',no:'DNS answers one question only: which address belongs to this name?'},{k:'f',n:'FTP',s:'File Transfer Protocol',no:'FTP moves whole files to and from a file server.'}],
+ items:[{q:'Sami sends an email to his bank.',a:'m',ok:'Yes. Sending email is SMTP’s job.'},{q:'The computer knows the name <code>lina.example</code> but needs the number address behind it.',a:'d',ok:'Yes. DNS works like the contacts list on your phone: name in, number out.'},{q:'An engineer uploads 300 drawings to a file server.',a:'f',ok:'Yes. That is what FTP was made for.'},{q:'You: a message typed into a chat on a secure web page.',a:'w',ok:'Yes. HTTPS will carry you.'}]});
+ wear(7);await finish({t:'HTTPS has you',facts:['DNS answered: <code>lina.example</code> is <code>203.0.113.25</code>. Floor 3 will need that number.','HTTPS made you part of a request that says what to do with you when you arrive.','Floor 7 is not the program itself. It is the network language the program speaks.'],real:'Browsers, email apps and phone apps all start here. If a web page name “cannot be found” while everything else works, DNS on this floor is a good suspect.',b:'Take the lift down'})}},
+
+{id:'pres',l:6,n:'Presentation',s:'Sami’s computer',fl:7,tune:'tower',cam:()=>floorCam(0,6),at:inFloor(0,6),pre:()=>liftTo(0,6,7),
+async play(){const c=first(),b=bytes()[0],multi=new TextEncoder().encode(c).length;
+ await say('Letters mean nothing to a cable',`<p>Floor 6 makes sure both computers <b>read you the same way</b>. It has three jobs: translate, squeeze and lock.</p><p><b>Translate:</b> every letter becomes a number, and every number becomes eight switches that are on (1) or off (0). Eight switches make one <b>byte</b>.</p>`,'Try it');
+ let v=0,hint=false;const val=[128,64,32,16,8,4,2,1];
+ card(`<h2>Set the switches for your first ${multi>1?'byte':'letter'}</h2><p>${multi>1?`<b>${esc(c)}</b> needs ${multi} bytes in the UTF-8 alphabet. The first one is <b>${b}</b>.`:`<b>${esc(c)}</b> is number <b>${b}</b> in the shared alphabet (UTF-8).`} Switch on the values that add up to ${b}.</p><div class="bits">${val.map((n,i)=>`<button data-b="${i}" aria-pressed="false" aria-label="${n}"><b>0</b><i></i>${n}</button>`).join('')}</div><p>Your total: <b id="sum">0</b> of ${b}</p>${FB}<button class="big alt" id="hint">Give me one switch</button>`);
+ await new Promise(ok=>{const bt=[...panel.querySelectorAll('[data-b]')],set=(i,o)=>{bt[i].setAttribute('aria-pressed',o);bt[i].querySelector('b').textContent=o?1:0;v=bt.reduce((s,x,k)=>s+(x.getAttribute('aria-pressed')==='true'?val[k]:0),0);$('#sum').textContent=v;fb(v>b?'Too much. Which switch is bigger than what you need?':'','b');if(v===b){good();panel.onclick=null;fb(`<code>${b.toString(2).padStart(8,'0')}</code> is you, in binary.`,'g');$('#hint').remove();panel.insertAdjacentHTML('beforeend',next());ok()}};
+  panel.onclick=e=>{const x=e.target.closest('[data-b]');if(x){sfx('flip');set(+x.dataset.b,x.getAttribute('aria-pressed')!=='true')}else if(e.target.closest('#hint')){const i=val.findIndex((n,k)=>(bt[k].getAttribute('aria-pressed')==='true')!==!!(b&n));if(i>=0){if(!hint){miss++;hint=true}set(i,!!(b&val[i]))}}}});
+ await pick();const W=['CABLE','ROUTER','SIGNAL','SWITCH'][Math.random()*4|0],K=3+(Math.random()*8|0),sh=(w,k)=>[...w].map(q=>String.fromCharCode((q.charCodeAt(0)-65+k+260)%26+65)).join('');
+ const enc=sh(W,K);card(`<h2>Now lock yourself</h2><p>Anyone near the cable could read you. Lina sent a test word, locked by moving every letter forward by a secret number. <b>Turn the dial until it becomes a real word.</b></p><div class="word" id="w">${enc}</div><label for="dial">Move back by <span id="kv">0</span></label><input type="range" id="dial" min="0" max="25" value="0">${FB}<button class="big" data-v="lock">Use this key</button>`);
+ $('#dial').oninput=e=>{$('#kv').textContent=e.target.value;$('#w').textContent=sh(enc,-e.target.value)};
+ for(;;){await pick();if(+$('#dial').value===K){good();break}bad();fb('That is not a word yet. Keep turning, slowly.','b')}
+ wear(6);await finish({t:'Encoded and encrypted',facts:[`The word was <b>${W}</b> and the key was <b>${K}</b>. Look at the bar above: your letters are now locked bytes. Nothing was wrapped around you; you yourself changed.`,'Translate, squeeze (compression) and lock (encryption) all belong to this floor.','If the two sides use different alphabets, the words arrive but look like nonsense.'],real:'Moving letters by a number is a toy lock that a child can break. HTTPS uses TLS, with keys so large that guessing would take longer than the age of the universe.',b:'Take the lift down'})}},
+
+{id:'sess',l:5,n:'Session',s:'Sami’s computer',fl:7,tune:'tower',cam:()=>floorCam(0,5),at:inFloor(0,5),pre:()=>liftTo(0,5,6),
+async play(){await say('One conversation, start to end',`<p>Sami has many conversations open at once: chat, music, a shared document. Floor 5 <b>opens</b> each one, keeps them <b>apart</b>, and <b>closes</b> them politely.</p><p>It can also plant <b>checkpoints</b>, so that a broken line does not mean starting again from zero.</p>`);
+ card(`<h2>Plant checkpoints before the connection breaks</h2><p>A long file is going out in your conversation. The connection <b>will break twice</b>, and you do not know when. You have <b>3 flags</b>. After a break, sending goes back to the last flag.</p><div class="bar"><i style="width:0"></i></div><p>Sent <b id="pc">0</b>%, flags left <b id="fl">3</b>, sent twice <b id="ls">0</b>%</p>${FB}<button class="big" data-v="go">Open the session</button>`);
+ await pick();const btn=$('.big',panel);btn.textContent='Plant a flag';let p=0,left=3,lost=0,flag=0,cuts=[32+Math.random()*20,66+Math.random()*24];const bar=$('.bar',panel),fill=$('i',bar),id=run;
+ panel.onclick=e=>{if(e.target===btn&&left>0&&p>0){left--;flag=p;sfx('flip');bar.insertAdjacentHTML('beforeend',`<u style="left:${p}%"></u>`);$('#fl').textContent=left;if(!left)btn.disabled=true}};
+ await new Promise(ok=>{let t0=performance.now(),hold=0;const f=t=>{if(!alive(id))return;const d=Math.min(50,t-t0);t0=t;if(hold>0)hold-=d;else p+=d*.0105;if(cuts.length&&p>=cuts[0]){cuts.shift();lost+=p-flag;fb(`The line broke at ${Math.round(p)}%. Back to ${Math.round(flag)}%.`,'b');sfx('zap');p=flag;hold=900;$('#ls').textContent=Math.round(lost)}if(p>=100){p=100;fill.style.width='100%';$('#pc').textContent=100;ok();return}fill.style.width=p+'%';$('#pc').textContent=Math.round(p);requestAnimationFrame(f)};requestAnimationFrame(f)});
+ miss+=lost<=28?0:lost<=50?1:3;good();btn.disabled=false;btn.dataset.v='next';btn.textContent='Close the session';fb(`Everything arrived. You sent ${Math.round(lost)}% twice.`,'g');panel.onclick=null;await pick();wear(5);
+ await finish({t:'Conversation 7741 is open',facts:['Without flags, each break would send you back to zero. With them, you only repeat a little.','The session number keeps Sami’s chat from mixing with his music and his documents.','Open, keep going, close: that is the whole life of a session.'],real:'Video calls that reconnect by themselves and websites that keep you logged in are doing this floor’s work. On today’s internet it is usually handled inside the program, not by a separate piece of software.',b:'Take the lift down'})}},
+
+{id:'trans',l:4,n:'Transport',s:'Sami’s computer',fl:7,tune:'tower',cam:()=>floorCam(0,4),at:inFloor(0,4),pre:()=>liftTo(0,4,5),
+async play(){await say('Floor 4 promises delivery',`<p>This floor decides <b>how carefully</b> you travel. It offers two services.</p><div class="lab"><div><span><b>TCP</b></span><span style="text-align:end">Numbers every byte, waits for acknowledgements, sends lost pieces again.</span></div><div><span><b>UDP</b></span><span style="text-align:end">Sends and never looks back. No receipts, no waiting.</span></div></div>`,'Try it');
+ const no={u:'UDP would not notice a lost piece. Would that be a problem here?',t:'TCP would stop and wait for a lost piece. Is it still useful when it comes late?'};
+ await sort({title:'Careful or quick?',bins:[{k:'t',n:'TCP',s:'careful',no:no.t},{k:'u',n:'UDP',s:'quick',no:no.u}],items:[{q:'A live voice call.',a:'u',ok:'Yes. A word that arrives two seconds late is worse than a tiny gap.'},{q:'A contract being downloaded. One missing byte spoils it.',a:'t',ok:'Yes. Every piece must arrive.'},{q:'A player’s position in an online game, updated 30 times a second.',a:'u',ok:'Yes. By the time a lost update is sent again, it is old news.'},{q:'You: a sentence for Lina.',a:'t',ok:'Yes. Losing half of you would change what you mean.'}]});
+ await order({title:'TCP calls ahead',lead:'<p>Before sending you, Sami’s floor 4 and Lina’s floor 4 shake hands in <b>three short calls</b>. What comes first, then second, then third?</p>',steps:[{t:'SYN',s:'Sami: “Hello, can we talk?”',ok:'Sami starts. Who speaks now?',no:'Sami has already said that.'},{t:'SYN-ACK',s:'Lina: “I hear you. Do you hear me?”',ok:'Now Sami knows Lina hears him. Does Lina know that Sami hears her?',no:'Lina is answering here. Has anyone called her yet?'},{t:'ACK',s:'Sami: “I hear you too. Here it comes.”',ok:'Both sides know that both directions work. This is the three-way handshake.',no:'He says “I hear you too”. Has he heard her yet?'}]});
+ await sort({title:'Which door at Lina’s side?',lead:'<p>One computer runs many programs. Numbered doors, called <b>ports</b>, lead to the right one.</p>',items:[{q:'Floor 7 gave you to HTTPS. Which port do you need?',a:4,ok:'Yes. 443 is the door for HTTPS. Sami’s own side opens a random high door, 51514, for the reply.'}],bins:[{k:1,n:'Port 25',s:'email between servers',no:'You would land in the mail room.'},{k:2,n:'Port 53',s:'questions about names',no:'That is the DNS door.'},{k:3,n:'Port 80',s:'web, not locked',no:'Close. That is the old web door, without the lock you put on at floor 6.'},{k:4,n:'Port 443',s:'web, locked'}]});
+ const h=hex();wear(4);await say('Snip. Now you are four segments',`<p>Floor 4 cuts long data and gives <b>each piece its own TCP header</b>. The header does not say “piece 1, 2, 3”. It carries a <b>sequence number</b>: the position of the piece’s first <b>byte</b>.</p><div class="seg">${[1,2,3,4].map(i=>`<div>seq ${seq(i)}<br>${h.slice(cutAt(i-1),cutAt(i-1)+2).join(' ')}…</div>`).join('')}</div><p>From here on, each segment travels in its own packet and its own frame. We follow the first one.</p>`);
+ await finish({t:'You are a segment',facts:['TCP is careful, UDP is quick. Neither is better; it depends on the job.','The handshake is SYN, SYN-ACK, ACK. Those three also travelled this whole road, before any of your bytes left.','The port number picks the program. The address, on the next floor, picks the computer.'],real:'The true order in time is: DNS, then the TCP handshake, then TLS agrees on keys, and only then your message. One segment on Ethernet usually holds up to 1,460 bytes, so you would really fit in one. Real sequence numbers start from a random value, not from 1.',b:'Take the lift down'})}},
+
+{id:'net',l:3,n:'Network',s:'Sami’s computer',fl:7,tune:'tower',cam:()=>floorCam(0,3),at:inFloor(0,3),pre:()=>liftTo(0,3,4),
+async play(){await say('Floor 3 knows about far away',`<p>An <b>IP address</b> says where a computer is in the world of networks. Sami’s is <code>192.168.1.10</code>.</p><p>His <b>subnet mask</b> is <code>255.255.255.0</code>, also written <b>/24</b>. It says that the first three numbers are the <b>network</b> and the last one is the <b>host</b>. Same network: send directly. Another network: send to the default gateway, the router.</p>`,'Try it');
+ const bins=[{k:'l',n:'Same network',s:'send directly',no:'Compare the first three numbers with 192.168.1. Do all three match?'},{k:'r',n:'Another network',s:'through the router',no:'Look again at the first three numbers. Is anything different?'}];
+ await sort({title:'Near or far?',lead:'<p>Sami is <code>192.168.1.10 /24</code>.</p>',bins,items:[{q:'<code>192.168.1.33</code>, the printer',a:'l',ok:'Same network, host 33.'},{q:'<code>192.168.2.10</code>, an office upstairs',a:'r',ok:'Right. With /24 the third number is part of the network, and 2 is not 1. Being in the same building does not matter.'},{q:'<code>192.168.1.1</code>, the router itself',a:'l',ok:'Yes. The default gateway must be in your own network, otherwise you could not reach it to leave.'},{q:'<code>203.0.113.25</code>, Lina',a:'r',ok:'Far away. You will need routers.'}]});
+ await label({title:'Fill in your travel label',lead:'<p>With this label on, a segment becomes a <b>packet</b>.</p>',slots:[{n:'From',ask:'Who is sending you?',opts:[{t:'203.0.113.25',s:'Lina',no:'That is where you are going.'},{t:'192.168.1.10',s:'Sami',ok:1},{t:'192.168.1.1',s:'the router',no:'The router only helps on the way. It did not write you.'}]},{n:'To',ask:'You must pass through the router first. So what goes here?',opts:[{t:'192.168.1.1',s:'the router, your next step',no:'If this said the router, the router would think you were meant for it, and nobody would know about Lina.'},{t:'203.0.113.25',s:'Lina, the final goal',ok:1}],done:'The IP label always names the final destination, not the next step. Remember this: floor 2 does the opposite.'}]});
+ wear(3);await finish({t:'You are a packet',facts:['The IP label says From, To and TTL. TTL (time to live) starts at 64 here and drops by one at every router, so a lost packet cannot wander for ever.','Same network: go directly. Different network: go to the default gateway, the router.','The destination IP stays the same the whole way. The source IP will be rewritten once, by NAT at the office router.'],real:'The mask does not have to end between two numbers: /26, for example, splits the last one. That is subnetting, a big CCNA topic. The newer IPv6 uses much longer addresses because the world ran out of short ones.',b:'Take the lift down'})}},
+
+{id:'link',l:2,n:'Data link',s:'Sami’s computer',fl:7,tune:'tower',cam:()=>floorCam(0,2),at:inFloor(0,2),pre:()=>liftTo(0,2,3),
+async play(){await say('Floor 2 only sees the next step',`<p>Every network card has a <b>MAC address</b>, burned in at the factory like a serial number. Floor 2 uses it to hand you to the <b>next machine on the same network</b>, and no further.</p><p>You know the router’s IP address, <code>192.168.1.1</code>. You do not know its MAC. So Sami’s computer sends a frame to the <b>broadcast</b> address <code>FF:FF:FF:FF:FF:FF</code>, which every machine in this network must read: <b>“Who has 192.168.1.1?”</b> This is <b>ARP</b>.</p>`,'Shout it');
+ sfx('coat');await sort({title:'Everyone heard you. Who answers?',one:true,items:[{q:'“Who has <code>192.168.1.1</code>? Tell <code>192.168.1.10</code>.”',a:3,ok:'Only the owner answers: “That is me, my MAC ends in <code>:01</code>.” It answers Sami only, not everyone. Sami’s computer keeps the result in its ARP table for next time.'}],bins:[{k:1,n:'Printer',s:'192.168.1.33, MAC 0A:1B:2C:3D:4E:33',no:'The printer hears the question, sees it is not its address, and stays quiet.'},{k:2,n:'Laptop',s:'192.168.1.57, MAC 0A:1B:2C:3D:4E:57',no:'Not the laptop’s address, so it stays quiet.'},{k:3,n:'Router',s:'192.168.1.1, MAC 0A:1B:2C:3D:4E:01'}]});
+ await sort({title:'Now address the frame',one:true,items:[{q:'Whose MAC address is the destination?',a:'r',ok:'Yes. The IP header inside says Lina. The frame header outside says router. Both are right: one is the goal, one is the next step.'}],bins:[{k:'l',n:'Lina’s computer',s:'the final goal',no:'MAC addresses only work on your own network. Lina is far outside it, so nobody here knows her card.'},{k:'s',n:'The switch',s:'the box you pass through next',no:'You will pass through it, but a switch only reads frames that pass by. They are not addressed to it.'},{k:'r',n:'The router',s:'the way out of this network'}]});
+ const mk=()=>[0,0,0,0].map(()=>1+Math.random()*9|0),fr=shuffle([0,1,2]).map(i=>{const a=mk(),s=a.reduce((x,y)=>x+y);return i?{a,s}:{a,s:s+(Math.random()<.5?1:-2),bad:1}});
+ card(`<h2>Spot the damaged frame</h2><p>Floor 2 adds up your bytes and writes the result at the end, the <b>FCS</b>. The next machine adds again. Which of these three was damaged on the way?</p><div class="grid one">${fr.map((f,i)=>`<button class="opt" data-v="${i}"><code>${f.a.join(' + ')}</code><small>check says ${f.s}</small></button>`).join('')}</div>${FB}`);
+ for(;;){const v=await pick(),b=panel.querySelector(`[data-v="${v}"]`);if(fr[v].bad){b.classList.add('yes');good();fb(`Those add up to ${fr[v].a.reduce((x,y)=>x+y)}, not ${fr[v].s}. A damaged frame is thrown away.`,'g');break}b.disabled=true;bad();fb('This one adds up correctly.','b')}
+ panel.insertAdjacentHTML('beforeend',next());await pick();wear(2);
+ await finish({t:'You are a frame',facts:['Destination IP: the final goal, never changes. Destination MAC: the next router or host in this network, replaced at every router. Switches do not replace it.','ARP finds the MAC address behind a known IP address, but only inside your own network.','The check at the end is the FCS (frame check sequence). It finds damage but does not repair it. TCP, up on floor 4, sends the piece again.'],real:'The true check is a CRC, a smarter sum that catches almost every error. A full MAC has six pairs, and the first three pairs usually tell you the maker of the card.',b:'Take the lift down'})}},
+
+{id:'phy',l:1,n:'Physical',s:'network card',fl:7,tune:'tower',cam:()=>floorCam(0,1),at:inFloor(0,1),pre:()=>liftTo(0,1,2),
+async play(){await say('The network card',`<p>Bottom floor. No names, no addresses, no meaning. Only <b>ones and zeros</b>, turned into something that can physically move:</p><div class="lab"><div><span>Copper cable</span><b>electric voltage</b></div><div><span>Fibre</span><b>flashes of light</b></div><div><span>Wi-Fi</span><b>radio waves</b></div></div><p>This happens in the <b>network card</b>, or NIC.</p>`,'Be the network card');
+ const r=await arcade(beat,{t:'Send your own bits',h:`<p>These are the first 16 bits of you. <b>Tap on every 1</b> as it enters the ring. <b>Do nothing on a 0.</b> Watch the voltage line you draw underneath.</p>`,tip:'Tap on 1. Leave 0 alone.',lost:'',lostH:''});
+ miss=r.err<=1?0:r.err<=4?1:3;S.bits=true;coat();const n=(bytes().length+60)*8,sec=Math.round(n*.62);
+ await finish({t:`${r.n-r.err} of ${r.n} bits right`,facts:['Your bits left as changes in voltage. The card at the other end recovers the beat from the signal itself, so both sides stay in step.','Cables, plugs, voltages, light, radio and speed all belong to floor 1.','Floor 1 does not know what you mean. It only moves you.'],real:`With all your headers you are about ${n.toLocaleString('en')} bits. At your tapping speed that takes about ${Math.round(sec/60)||1} minutes. A 1 gigabit card needs about a millionth of a second. It also does not use plain high and low: it uses five voltage levels on four pairs at once.`,b:'Jump into the cable'})}},
+
+{id:'utp',l:1,n:'The copper cable',s:'Computer to switch',fl:0,tune:'wire',cam:()=>({x:480,y:-20,w:420,h:220}),at:[470,46],pre:()=>[[350,-24],[380,46],[470,46]],
+async play(){S.bits=true;coat();const r=await arcade(copper,{t:'Read the twisted pair',h:'<p>You are voltage now, on <b>two wires at once</b>: the orange wire carries you, the white-orange wire carries your <b>mirror image</b>. Noise from outside pushes <b>both wires together</b>.</p><p>Be the receiver. In the reading frame, orange <b>above</b> white is a 1: <b>tap</b>. Orange below is a 0: leave it. Do not be fooled by how high the pair sits.</p>',tip:'Orange above white: tap. Below: leave it.',lost:'',lostH:''});
+ miss=r.err<=1?0:r.err<=4?1:3;
+ await finish({t:`${r.n-r.err} of ${r.n} bits read`,facts:['You are the <b>difference</b> between the two wires. Noise adds nearly the same to both, so subtracting one from the other removes it. This is differential signalling.','The wires are <b>twisted</b> so that both catch the same noise, and so that the four pairs in the cable disturb each other less.','UTP means unshielded twisted pair: 8 wires, 4 pairs, RJ45 plug. One copper Ethernet run may be at most <b>100 metres</b>.'],real:'100 megabit Ethernet uses one pair for each direction. Gigabit uses all four pairs in both directions. On a building site, keep data cables away from power cables: subtraction removes most of the noise, not all of it.',b:'Enter the switch'})}},
+
+{id:'sw',l:2,n:'The switch',s:'Works at layer 2',fl:2,tune:'street',cam:()=>floorCam(X.sw,2),at:inFloor(X.sw,2),pre:()=>[[X.sw-60,46],[X.sw+30,-20],[X.sw+296,feet(1)],[X.sw+296,feet(2)],inFloor(X.sw,2)],
+async play(){S.bits=false;coat();macT=[];await say('The switch reads frames',`<p>This building has <b>two floors</b>. The switch reads the MAC addresses on your frame and stops there. It does not look at your IP addresses.</p><p>It keeps a <b>MAC address table</b>: which MAC is behind which port. Nobody types it in. It learns from the <b>source</b> MAC of every frame that comes in.</p><p>Let’s go back one second, to Sami’s ARP question. The switch has just been turned on and its table is empty.</p>`,'Be the switch');
+ const M={s:'…:10',p:'…:33',l:'…:57',r:'…:01',a:'FF:FF:FF:FF:FF:FF'},P={s:1,p:2,l:3,r:4},tab={};
+ const rounds=[['s','a','ARP request: who has 192.168.1.1?','This is the broadcast address. Who should receive a broadcast?','Yes. A broadcast goes out of every port except the one it came in on. And you learned that …:10 is on port 1.'],
+  ['r','s','ARP reply: that is me','Look for …:10 in the table.','Yes, only port 1. And from this reply you learned that …:01 is on port 4.'],
+  ['s','r','This one is you','The router has already spoken once, in the ARP reply. Look for …:01.','Straight out of port 4. Nobody else sees you.'],
+  ['l','p','The laptop prints a page','Is …:33 in the table? If you do not know where it is, how can you make sure that it arrives?','Yes. The printer has never sent anything, so its port is unknown. The switch floods: this is called unknown unicast flooding. The machines it is not meant for drop it.'],
+  ['p','l','The printer answers','Look for …:57 in the table.','Yes, port 3. And now you know the printer too, so the next page will not be flooded.']];
+ for(let k=0;k<rounds.length;k++){const [a,b,what,hint,ok]=rounds[k],isNew=!tab[a];tab[a]=P[a];macT=Object.keys(tab).slice(-3).map(x=>[M[x],tab[x]]);const known=tab[b];
+  card(`<h2>Where does it go out?</h2><p class="cnt">Frame ${k+1} of ${rounds.length}. ${what}</p><div class="job">Came in on port ${P[a]}<br>Source <code>${M[a]}</code><br>Destination <code>${M[b]}</code></div><table class="tbl"><tr><th>MAC address</th><th>Port</th></tr>${Object.keys(tab).map(x=>`<tr class="${x===a&&isNew?'new':''}"><td>${M[x]}</td><td>${tab[x]}${x===a&&isNew?' (just learned)':''}</td></tr>`).join('')}</table><div class="grid">${[1,2,3,4].map(n=>`<button class="opt" data-v="${n}" ${n===P[a]?'disabled':''}>Port ${n}</button>`).join('')}<button class="opt" data-v="0" style="grid-column:1/-1">All ports except port ${P[a]}</button></div>${FB}`);
+  for(;;){const v=+await pick(),bt=panel.querySelector(`[data-v="${v}"]`);if(v===(known||0)){bt.classList.add('yes');panel.querySelectorAll('.opt').forEach(o=>o.disabled=true);good();fb(ok,'g');break}bt.disabled=true;bad();fb(known&&v===0?'The table already knows the port. Flooding would send it to machines that do not need it.':hint,'b')}
+  panel.insertAdjacentHTML('beforeend',next());panel.lastElementChild.scrollIntoView({block:'nearest'});await pick();sfx('tap')}
+ await finish({t:'Switched',facts:['Learn from the <b>source</b> MAC. Forward by the <b>destination</b> MAC.','Known destination: one port. Broadcast or unknown destination: every port except the one it came from.','The switch changed nothing on you: same MACs, same IPs, same TTL. A switch is not a hop.'],real:'A Cisco switch forgets a MAC after 300 seconds of silence and learns it again next time. With VLANs, flooding stays inside one VLAN. There are also layer 3 switches, which can route as well; this one is a plain layer 2 switch.',b:'Turn into light'})}},
+
+{id:'fib',l:1,n:'The fibre',s:'Switch to router',fl:0,tune:'light',cam:()=>({x:1060,y:-20,w:420,h:220}),at:[1060,46],pre:()=>[[X.sw+296,feet(2)],[X.sw+296,feet(1)],[X.sw+350,-24],[X.sw+380,46],[1060,46]],
+async play(){S.bits=true;coat();const r=await arcade(fibre,{t:'Aim the light',h:'<p>A plug-in module on the switch, an <b>SFP</b>, turns voltage into light. Light goes straight and cannot steer. Only its <b>angle</b> keeps it in the core: hit the wall at a low angle and all of it reflects, too steep and it leaks out.</p><p>The beam is swinging. <b>Tap to send a pulse</b> when the angle is low enough. Five must reach the router.</p>',tip:'Tap when the beam is flat enough.',lost:'',lostH:''});
+ miss=r.err<=1?0:r.err<=4?1:3;
+ await finish({t:'Five pulses arrived',facts:['Light stays in the core by <b>total internal reflection</b>, because the cladding around it bends light less than the core does.','<b>Multi-mode</b> fibre (here, aqua jacket) has a wide core, so light takes many angles. Good for hundreds of metres.','<b>Single-mode</b> fibre (yellow jacket, towards the provider) has a core so thin, about 9 micrometres, that light has only one path and does not zigzag. Good for many kilometres.'],real:'Electrical noise does not touch light. Dirty connectors, sharp bends and mixing single-mode with multi-mode parts do cause trouble. The angles here are drawn larger than in real glass, and most links use two fibres, one for each direction.',b:'Enter the router'})}},
+
+{id:'ro',l:3,n:'The router',s:'Works at layer 3',fl:3,tune:'street',cam:()=>floorCam(X.ro,2),at:inFloor(X.ro,2),pre:()=>[[X.ro-60,46],[X.ro+30,-20],[X.ro+296,feet(1)],[X.ro+296,feet(2)],inFloor(X.ro,2)],
+async play(){S.bits=false;S.nat=false;S.coat=[7,6,5,4,3,2];coat();lift(3,2);sign(2);await say('This frame is addressed to the router',`<p>Destination MAC …:01. That is this router, so its floor 2 checks the FCS, <b>removes the whole frame</b> and passes the packet up to floor 3.</p><p>A switch passes frames through one network. A router stands <b>between</b> networks: each of its <b>interfaces</b> has its own MAC and IP address and belongs to a different network.</p>`,'Up to floor 3');shed(2);climb(X.ro,2,3);
+ const R=[{k:'a',n:'<code>192.168.1.0/24</code>',s:'connected, out G0/0'},{k:'b',n:'<code>10.8.0.0/16</code>',s:'via 10.255.1.2, out G0/1'},{k:'c',n:'<code>10.8.4.0/24</code>',s:'via 10.255.2.2, out G0/2'},{k:'d',n:'<code>0.0.0.0/0</code>',s:'default route, via 198.51.100.1, out G0/3'}],no={a:'/24 means that the first three numbers must be 192.168.1.',b:'/16 means that only the first two numbers must match. Check them, then check whether a longer match exists.',c:'/24 means that the first three numbers must be 10.8.4.',d:'/0 matches everything, so it is used only when nothing longer matches.'};R.forEach(r=>r.no=no[r.k]);
+ await sort({title:'Which route is used?',lead:'<p>This is the routing table. The number after the slash says <b>how many bits must match</b>: /24 is the first three numbers, /16 the first two, /0 nothing at all.</p>',one:true,bins:R,items:[{q:'Destination <code>192.168.1.33</code>',a:'a',ok:'Yes. A directly connected network, so the router delivers it there itself.'},{q:'Destination <code>10.8.9.2</code>',a:'b',ok:'Yes. The first two numbers match. The third is not 4, so the /24 route does not apply.'},{q:'Destination <code>10.8.4.17</code>',a:'c',no:{b:'This route matches, but another one matches more bits.'},ok:'Yes. Both 10.8 routes match and the longer prefix wins. This rule is called longest prefix match.'},{q:'You: destination <code>203.0.113.25</code>',a:'d',ok:'Only the default route matches. Next hop: 198.51.100.1, the provider’s router.'}]});
+ const Q=[['Source IP',1,'Changed. 192.168.1.10 is a private address, so NAT replaces it with the router’s public one, 198.51.100.7. Whole offices share one address by also tracking the source port (PAT), so that port may change too.'],['Destination IP',0,'Same. It is still Lina.'],['TTL',1,'Changed, from 64 to 63. Every router takes one off.'],['Source and destination MAC',1,'Changed. A new frame: from the router’s own G0/3 interface to the next router. If it does not know that MAC, it uses ARP, as Sami did.'],['Your encrypted data',0,'Same. The router neither needs nor is able to read it.']];const sel=new Set();
+ card(`<h2>What will be different when you leave?</h2><p>This office router sits at the edge and also does NAT. Choose <b>everything</b> that changes.</p><div class="grid one">${Q.map((q,i)=>`<button class="opt" data-q="${i}" aria-pressed="false">${q[0]}</button>`).join('')}</div>${FB}<button class="big" data-v="ok">These change</button>`);
+ await new Promise(ok=>{panel.onclick=e=>{const b=e.target.closest('[data-q]');if(b){const i=+b.dataset.q;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('sel',sel.has(i));b.setAttribute('aria-pressed',sel.has(i));sfx('flip')}else if(e.target.closest('[data-v]')){if(sel.size)ok();else fb('Choose at least one.','b')}}});
+ const wrong=Q.filter((q,i)=>sel.has(i)!==!!q[1]).length;miss+=wrong;wrong?sfx('bad'):good();S.nat=true;climb(X.ro,3,2);wear(2);
+ card(`<h2>${wrong?`${5-wrong} of 5 right`:'All five right'}</h2><ul class="fact" style="${lay(3)}">${Q.map((q,i)=>`<li><b>${q[0]}.</b> ${q[2]}${sel.has(i)!==!!q[1]?' <b>(you missed this one)</b>':''}</li>`).join('')}</ul>${next()}`);await pick();
+ await finish({t:'Routed',facts:['A switch forwards <b>frames</b> inside one network by MAC. A router forwards <b>packets</b> between networks by IP.','At a router: frame off on floor 2, routing decision on floor 3, new frame on floor 2, out through floor 1.','Routers do not pass broadcasts on. That is why Sami’s ARP question never left the office.'],real:'Only routers at the edge do NAT. The routers in the middle of the internet leave both IP addresses alone. The box at home is usually a router, a switch, a Wi-Fi access point and NAT in one case.',b:'On to the provider'})}},
+
+{id:'isp',l:3,n:'Internet provider',s:'Router to router',fl:3,tune:'street',cam:()=>floorCam(X.isp,2),at:inFloor(X.isp,2),pre:()=>[[X.ro+296,feet(2)],[X.ro+296,feet(1)],[X.ro+350,-24],[X.ro+380,46],[X.isp-60,46],[X.isp+30,-20],[X.isp+296,feet(1)],[X.isp+296,feet(2)],inFloor(X.isp,2)],
+async play(){S.bits=false;S.nat=true;S.coat=[7,6,5,4,3,2];coat();lift(3,2);sign(2);await say('A network of networks',`<p>Your <b>ISP</b>, the internet service provider, has many routers. At <b>every one</b> the same thing happens: frame off, read the destination IP, TTL minus one, new frame on. That is one <b>hop</b>.</p><p>You do not choose the way. The routers do. They tell each other about their links and each one works out the best routes <b>before</b> you arrive.</p>`,'Up to floor 3');shed(2);climb(X.isp,2,3);
+ const N={S:[36,130,'Way in'],N:[118,46,'R1'],M:[140,140,'R2'],D:[104,226,'R3'],T:[212,22,'R4'],C:[232,92,'R5'],H:[222,200,'R6'],E:[322,136,'Way out']};
+ const best={0:21,1:27};for(let k=0;k<2;k++){const L=[['S','N',10],['S','M',5],['S','D',4],['N','C',12],['N','M',6],['N','T',100],['T','E',100],['M','C',14],['M','H',9],['D','M',3],['D','H',22],['C','E',8],['C','H',5],['H','E',7]];const cut=k?'MH':'';let path=['S'];
+  for(;;){const at=path.at(-1),lk=(a,b)=>L.find(l=>(l[0]===a&&l[1]===b)||(l[1]===a&&l[0]===b)),ms=path.slice(1).reduce((s,p,i)=>s+lk(path[i],p)[2],0),end=at==='E';
+   const used=(a,b)=>path.some((p,i)=>i&&((path[i-1]===a&&p===b)||(path[i-1]===b&&p===a)));
+   card(`<h2>${k?'Link R2 to R6 is down':'Be the routing protocol'}</h2><p>${k?'The routers noticed and told all the others. <b>Work out the best path again.</b>':'You are <b>OSPF</b>. Every link has a <b>cost</b>: the faster the link, the lower the cost. Tap routers to find the path with the <b>lowest total cost</b>.'}</p><svg id="net" viewBox="0 0 360 262">${L.map(([a,b,m])=>{const A=N[a],B=N[b],x=(A[0]+B[0])/2,y=(A[1]+B[1])/2,c=a+b===cut,u=used(a,b);return`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${c?'var(--bad)':u?'var(--l3)':'var(--line)'}" stroke-width="${u?7:4}" ${c?'stroke-dasharray="3 9"':''}/><rect x="${x-15}" y="${y-10}" width="30" height="20" rx="6" fill="var(--bg)"/><text x="${x}" y="${y+5}" text-anchor="middle" ${c?'style="fill:var(--bad)"':''}>${c?'down':m}</text>`}).join('')}${Object.entries(N).map(([i,[x,y,n]])=>{const can=!end&&lk(at,i)&&at+i!==cut&&i+at!==cut,h=path.includes(i);return`<g ${can?`role="button" tabindex="0" data-v="${i}" aria-label="${n}"`:''}><circle cx="${x}" cy="${y}" r="24" fill="transparent"/><circle cx="${x}" cy="${y}" r="15" fill="${i===at?'var(--l7)':h?'var(--l3)':i==='E'?'var(--l5)':'var(--tile)'}" stroke="${can?'var(--ink)':'var(--line)'}" stroke-width="${can?3:2}"/><text x="${Math.min(326,Math.max(36,x))}" y="${y+30}" text-anchor="middle">${n}</text></g>`}).join('')}</svg><p>Total cost <b>${ms}</b>, hops <b>${path.length-1}</b></p>${FB}${end?next(ms===best[k]?'Next':'Accept this path'):''}${path.length>1&&!(end&&ms===best[k])?'<button class="big alt" data-v="undo">Start this path again</button>':''}`,path.length>1);
+   if(end){if(ms===best[k]){good();fb(k?'Yes, 27. OSPF finds this by itself, usually within seconds.':'Yes, 21, the lowest possible. This goes into the routing tables.','g')}else fb(ms>150?'Few hops, but over slow links. OSPF counts cost, not hops.':'It works, but a path with a lower total cost exists.','b')}
+   const v=await pick();if(v==='next'){if(ms!==best[k])miss++;break}if(v==='undo'){path=['S'];continue}sfx('flip');path.push(v)}}
+ climb(X.isp,3,2);wear(2);
+ await finish({t:'Across the internet',facts:['Routers forward hop by hop: each one only decides the <b>next hop</b>, from its own routing table.','<b>OSPF</b> finds paths inside one organisation’s network. <b>BGP</b> connects the networks of different organisations, and there business agreements often count more than speed.','TTL stops a packet from circling for ever when a routing mistake makes a loop.'],real:'Segments of one conversation normally follow the same path. They can still arrive out of order, for example when a route changes in the middle, and that is about to happen to you. The “traceroute” tool uses TTL on purpose to list the routers on the way.',b:'Arrive at Lina’s computer'})}},
+
+{id:'up',l:1,n:'Lina’s computer',s:'Seven floors, going up',fl:7,tune:'home',cam:()=>floorCam(X.b,1),at:inFloor(X.b,1),pre:()=>[[X.isp+296,feet(2)],[X.isp+296,feet(1)],[X.isp+370,54],[X.sea+110,190],[X.sea+590,190],[X.b-60,54],[X.b+30,-20],inFloor(X.b,1)],
+async play(){S.bits=true;S.nat=true;S.coat=[7,6,5,4,3,2];coat();await say('Now everything in reverse',`<p>You crossed the sea as light and reached Lina’s network card. The frame you wear is not the one Sami’s computer made: the <b>last router</b> made it, with Lina’s MAC address on it.</p><p>Now each floor checks its own part and passes the rest up. What was added last comes off first.</p>`,'Go up');
+ const up=async f=>{hero.trip=false;hero.path=liftTo(X.b,f,f-1);view=floorCam(X.b,f);lift(7,f);sign(f)};
+ const st=[{t:'Turn light and voltage into bits',ok:'Floor 1 done. You are ones and zeros again. What reads them?',no:'Not yet. Has anything been turned into bits?'},{t:'Check the FCS and the MAC, remove the frame',ok:'Floor 2 done: undamaged, and addressed to this card.',no:'Look at the bar above. Is the frame the outermost part now?'},{t:'Check the destination IP, remove the IP header',ok:'Floor 3 done: 203.0.113.25 is Lina.',no:'The IP header is still inside the frame.'},{t:'Put the segments in order, remove the TCP headers',ok:'Floor 4 done. Port 443 also told it which program to hand you to.',no:'The TCP header is deeper inside. What is still around it?'},{t:'Find the conversation it belongs to',ok:'Floor 5 done: conversation 7741, still open.',no:'You cannot tell which conversation until all the pieces are together.'},{t:'Unlock the bytes and turn them into letters',ok:'Floor 6 done. Look at the bar above: you can read yourself again.',no:'Only a complete message, in the right conversation, can be unlocked.'},{t:'Hand the message to the chat program',ok:'Floor 7 done.',no:'The program would only see locked bytes.'}];
+ await order({title:'What happens next?',lead:'<p>Choose the next thing Lina’s computer must do.</p>',steps:st,onStep:async i=>{const id=run;
+  if(i===0){S.bits=false;coat();up(2)}if(i===1){shed(2);up(3)}if(i===2){shed(3);up(4);await sleep(500);
+   const h=hex(),arr=[2,4,1],bt=n=>h.slice(cutAt(n-1),cutAt(n-1)+2).join(' ');let put=[];for(;;){card(`<h2>Segments are arriving out of order</h2><p>A route changed while they were travelling. Tap them in the right order.</p><div class="seg">${arr.map(n=>`<button data-v="${n}" ${put.includes(n)?'disabled style="opacity:.3"':''}>seq ${seq(n)}<br>${bt(n)}…</button>`).join('')}</div><p>In order:</p><div class="seg">${[1,2,3,4].map(n=>put.includes(n)?`<div>seq ${seq(n)}</div>`:`<div class="gap">?</div>`).join('')}</div>${FB}`);if(put.length===3)break;const v=+await pick(),w=arr.filter(n=>!put.includes(n)).sort()[0];if(v===w){put.push(v);sfx('good')}else{bad();fb('A smaller sequence number is still waiting.','b');await sleep(900)}}
+   panel.insertAdjacentHTML('beforeend',`<p><b>One segment never came.</b> TCP answers with the number of the <b>next byte it is waiting for</b>. Which ACK does Lina’s computer send?</p><div class="grid">${[1,2,3,4].map(n=>`<button class="opt" data-v="r${n}">ACK ${seq(n)}</button>`).join('')}</div>`);panel.lastElementChild.scrollIntoView({block:'nearest'});
+   for(;;){const v=await pick();if(v==='r3'){good();break}if(v[0]==='r'){panel.querySelector(`[data-v="${v}"]`).disabled=true;bad();fb('She already has that byte. Where is the first gap?','b')}}
+   fb(`ACK ${seq(3)} means “I have everything before byte ${seq(3)}”. Sami’s side kept a copy and sends that segment again.`,'g');panel.insertAdjacentHTML('beforeend',next());panel.lastElementChild.scrollIntoView({block:'nearest'});await pick()}
+  if(i===3){shed(4);up(5)}if(i===4){shed(5);up(6)}if(i===5){shed(6);up(7)}if(i===6)shed(7)}});
+ burst();await say('Lina reads you',`<div class="job" dir="auto">${esc(S.text)}</div><p>Not one letter is different. All of it took a fraction of a second.</p>`);
+ await finish({t:'Delivered',facts:['Adding headers on the way down is <b>encapsulation</b>. Removing them on the way up is <b>decapsulation</b>.','Floors 4 to 7 talk <b>end to end</b>: Lina’s floor 4 reads what Sami’s floor 4 wrote. Floor 3 is read at every router. Floors 2 and 1 only reach the next device.','Names on the way: data, segment, packet, frame, bits.'],real:'Because the floors are separate, you can swap one without touching the others. Changing from cable to Wi-Fi replaces floors 1 and 2, and your chat program never notices.',b:'One last job'})}},
+
+{id:'fix',l:0,n:'Fault finder',s:'Which floor is broken?',fl:7,tune:'home',cam:()=>({x:X.b+160,y:-455,w:420,h:1010}),at:inFloor(X.b,7),pre:()=>[],
+async play(){S.coat=[];S.bits=false;coat();await say('You are the technician now',`<p>This is what the seven floors are really used for: when something breaks, you ask <b>which floor</b> it broke on, and you stop guessing.</p><p>Seven complaints are waiting, one for each floor. No floor is used twice.</p>`,'Take the first call');
+ const C=[{f:1,q:'“No internet. The little light next to the cable is off.”',ok:'No light means no signal. Check the plug, the cable and the card.'},{f:2,q:'“The light is on and my IP settings are right. But my switch port was put in the wrong VLAN, so I cannot reach even the printer beside me.”',ok:'VLANs split a switch into separate networks. Switches and frames: floor 2.'},{f:3,q:'“I can print in the office, but I cannot reach anything outside. Someone typed the wrong default gateway.”',ok:'The local network works, but the way out is wrong. IP and routing: floor 3.'},{f:4,q:'“The server answers when I ping its IP address. But the firewall blocks port 443.”',ok:'Ping proves that floors 1 to 3 work. Ports belong to floor 4.'},{f:5,q:'“The connection is fine, but the system forgets our conversation every few minutes and we have to open it again from the beginning.”',ok:'Opening, keeping and closing a conversation: floor 5.'},{f:6,q:'“The message arrived complete, but instead of Arabic I see Ù…Ø±Ø­Ø¨Ø§.”',ok:'The bytes are right, but they were read with the wrong alphabet. Translation: floor 6.'},{f:7,q:'“The site opens if I type its number address. If I type its name, it cannot be found.”',ok:'The road is fine, but DNS does not answer. DNS lives on floor 7.'}];
+ const free=new Set([7,6,5,4,3,2,1]);let k=0;for(const c of shuffle(C)){k++;lift(7,0);sign(0);card(`<h2>Which floor?</h2><p class="cnt">Call ${k} of 7</p><div class="job">${c.q}</div><div class="grid">${[7,6,5,4,3,2,1].map(f=>`<button class="opt" data-v="${f}" ${free.has(f)?'':'disabled'}>${f}<small>${NAMES[f]}</small></button>`).join('')}</div>${FB}`);
+  for(;;){const v=+await pick(),b=panel.querySelector(`[data-v="${v}"]`);if(v===c.f){b.classList.add('yes');panel.querySelectorAll('.opt').forEach(o=>o.disabled=true);free.delete(v);lift(7,v);sign(v);hero.trip=false;hero.fast=true;hero.path=[[X.b+296,hero.y],[X.b+296,feet(v)],inFloor(X.b,v)];good();fb(c.ok,'g');break}b.disabled=true;bad();fb(v<c.f?`Floor ${v} is about ${ABOUT[v]}. The trouble is higher up.`:`Floor ${v} is about ${ABOUT[v]}. The trouble is lower down.`,'b')}
+  panel.insertAdjacentHTML('beforeend',next());panel.lastElementChild.scrollIntoView({block:'nearest'});await pick();sfx('tap')}
+ hero.fast=false;miss=miss<=1?0:miss<=5?1:3;
+ await finish({t:'Everything is running',facts:['Start at floor 1 and go up: light, then local network, then gateway, then ports, then the program.','If ping to an address works, floors 1, 2 and 3 are fine, so look higher.','To remember the order from 7 to 1: <b>A</b>ll <b>P</b>eople <b>S</b>eem <b>T</b>o <b>N</b>eed <b>D</b>ata <b>P</b>rocessing.'],real:'Technicians really do speak this way. “It is a layer 1 problem” means: check the cable first.',b:'See the whole journey'})}},
+
+{id:'end',l:0,n:'Journey complete',s:'Sami to Lina',fl:0,tune:'home',cam:()=>({x:160,y:-440,w:380,h:980}),at:[X.b+150,-7*FH-15],pre:[],
+async play(){S.done.end=0;save();pan={a:160,b:X.b+160,t:0,v:.16};S.coat=[];coat();const t=STOPS.reduce((s,x)=>s+(S.done[x.id]||0),0),max=(STOPS.length-1)*3;
+ card(`<h1>You made it</h1><div class="job" dir="auto">${esc(S.text)}</div><p><b>${t} of ${max} stars.</b> ${t>=max-4?'You could explain this to someone else now. Try it, that is the best test.':'Open the journey map to play any stop again and pick up more stars.'}</p>
+ <h3>The whole trip on one page</h3><table class="tbl"><tr><th>Floor</th><th>What it does</th><th>You are called</th></tr>${[[7,'makes the request','data'],[6,'encodes, encrypts','data'],[5,'keeps the conversation','data'],[4,'adds ports, sequence numbers','segment'],[3,'adds IP addresses, TTL','packet'],[2,'adds MACs and FCS','frame'],[1,'sends the signal','bits']].map(([f,a,b])=>`<tr><td><b>${f}</b></td><td style="font-family:inherit">${a}</td><td style="font-family:inherit">${b}</td></tr>`).join('')}</table>
+ <p><b>Computer</b> 7 floors, <b>router</b> 3, <b>switch</b> 2, <b>cable</b> 1. The floors show which headers a device normally uses to forward you.</p>
+ <div class="real"><b>What the game made simpler.</b> The internet really runs on a shorter model, TCP/IP, where floors 5, 6 and 7 are one floor. OSI is the map people use to learn, to talk and to find faults. TLS does not sit neatly on one OSI floor either. Floors 5, 6 and 7 are drawn as three rooms, but on the internet they are usually one program and add no separate headers. DNS, ARP and the TCP handshake really happen before your message leaves. And chat apps usually pass your message through a server in the middle.</div>
+ <div class="grid"><button class="big" data-v="map">Journey map</button><button class="big alt" data-v="new">Send a new sentence</button></div>`);
+ const v=await pick();if(v==='map'){openMap();this.play()}else home()}}
+];
+const ABOUT={1:'cables, plugs and signals',2:'MAC addresses, frames, VLANs and switches',3:'IP addresses and routers',4:'ports, TCP and UDP',5:'keeping a conversation open',6:'alphabets, compression and locks',7:'the languages programs speak, such as HTTPS and DNS'};
+
+/* ---------- moving between stops ---------- */
+function lift(n,at){$('#lift').innerHTML=n?Array.from({length:n},(_,i)=>n-i).map(f=>`<i class="${f===at?'on':''}" style="${lay(f)}">${f}</i>`).join(''):'';$('#lift').style.display=n?'':'none'}
+function sign(l){const s=$('#sign');s.hidden=!l;s.textContent=l||'';s.style.cssText=l?lay(l):''}
+const NEED={app:[],pres:[7],sess:[7,6],trans:[7,6,5],net:[7,6,5,4],link:[7,6,5,4,3]};
+function go(i,jump){run++;miss=0;scene=null;tapFn=null;pan=null;hero.fast=false;app.classList.remove('run');$('#lift').hidden=false;hud(null);closeOver();const p=STOPS[i];S.at=i;S.coat=[...(NEED[p.id]||[7,6,5,4,3,2])];S.bits=false;S.nat=i>10;macT=[['…:10',1],['…:01',4]];save();tune=p.tune;
+ view=p.cam();if(jump||!p.pre.length&&typeof p.pre!=='function'){hero.x=p.at[0];hero.y=p.at[1];hero.path=[]}else hero.path=(typeof p.pre==='function'?p.pre():p.pre).slice();hero.trip=hero.path.length>3;
+ $('#place b').textContent=p.n;$('#place span').textContent=(i<7?`Floor ${p.l}, `:'')+p.s;sign(p.l);lift(p.fl,p.l);coat();p.play()}
+function home(){run++;scene=null;tapFn=null;app.classList.remove('run');hud(null);closeOver();const seen=Object.keys(S.done).length,at=S.last??S.at;S.at=-1;tune='tower';view={x:160,y:-430,w:380,h:1010};pan=null;$('#place b').textContent='Seven Floors';$('#place span').textContent='A trip through the OSI model';sign(0);lift(0);coat();
+ const nx=STOPS.findIndex(s=>S.done[s.id]===undefined);
+ card(`<h1>Seven Floors</h1><p>You are a sentence. Someone typed you on one computer, and you have to arrive on another. Every computer is a building with seven floors, and those floors are the <b>OSI model</b>.</p><div><label for="tx">What do you say?</label><input type="text" id="tx" maxlength="60" autocomplete="off" dir="auto" value="${esc(S.text)}"></div><p class="fb b" role="status"></p><button class="big" data-v="new">${seen?'Send from the start':'Send me'}</button>${seen&&nx>0?`<button class="big alt" data-v="go">Continue: ${STOPS[nx].n}</button>`:''}<button class="big alt" data-v="film">Watch the movie</button>`);
+ const loop=async()=>{for(;;){const v=await pick();if(v==='film'){film();return}const t=$('#tx').value.replace(/\s+/g,' ').trim();if(Array.from(t).length<8){fb('Give yourself at least 8 letters, so there is something to cut up later.','b');sfx('bad');continue}S.text=t;save();sfx('coat');document.activeElement?.blur?.();go(v==='go'?nx:0,true);return}};loop()}
+
+/* ---------- map, guide, settings ---------- */
+let back=null;
+function openOver(t,h){back=document.activeElement;over.innerHTML=`<div class="top"><h2>${t}</h2><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${h}`;over.hidden=false;over.scrollTop=0;$('[data-x]',over).focus({preventScroll:true})}
+function closeOver(){if(!over.hidden){over.hidden=true;back?.focus?.({preventScroll:true})}}
+function openMap(){const open=STOPS.findIndex(s=>S.done[s.id]===undefined),lim=open<0?STOPS.length:open;openOver('Journey map',`<p>Tap any stop you have reached to play it again. Your best stars are kept.</p><div id="stops">${STOPS.map((s,i)=>`<button class="stop" data-go="${i}" ${i>lim?'disabled':''} style="${lay(s.l||5)}"><em>${s.l||(s.id==='fix'?'?':'✓')}</em><span>${s.n}<small>${s.s}</small></span>${s.id==='end'?'':starSvg(S.done[s.id]||0,'s')}</button>`).join('')}</div>`)}
+const GUIDE={7:['Speaks the language of the program: asks for a page, sends an email, looks up a name.','data','HTTPS, DNS, SMTP, FTP, SSH','Browser, email app, web server','Name not found, wrong web address, the program itself is down.'],
+6:['Makes both sides read the data the same way: alphabet, compression, encryption.','data','UTF-8, JPEG, TLS (by its job)','Software inside the computer','Strange characters, a file that will not open, certificate warnings.'],
+5:['Opens a conversation, keeps it separate from others, and closes it.','data','Session numbers, logins, RPC, NetBIOS','Software inside the computer','You are logged out again and again, or a call drops and cannot resume.'],
+4:['Cuts data into segments with sequence numbers and picks the right program with a port number. Careful with TCP, quick with UDP.','segment (TCP) or datagram (UDP)','TCP, UDP, ports 25, 53, 80, 443','The two end computers. Firewalls look at floors 3 and 4, and some up to 7','A blocked port, a service that is not listening, lost pieces sent again and again.'],
+3:['Finds the way between different networks with IP addresses.','packet','IP, ICMP (ping), OSPF, NAT','Router','Wrong IP address, wrong gateway, no route.'],
+2:['Hands you to the next machine on the same network with MAC addresses, and checks for damage.','frame','Ethernet, Wi-Fi, VLAN, and ARP, which links floors 2 and 3','Switch, network card','Wrong VLAN, two devices with the same MAC, damaged frames.'],
+1:['Moves ones and zeros as voltage, light or radio.','bits','UTP, fibre, radio, RJ45, SFP','Cable, plug, hub, repeater','Unplugged or broken cable, dirty fibre, too far, no power.']};
+function openGuide(){const cur=S.at>=0?STOPS[S.at].l:7;openOver('Floor guide',`<p>Down when sending, up when receiving. From 7 to 1: <b>All People Seem To Need Data Processing.</b></p><div>${[7,6,5,4,3,2,1].map(f=>{const x=GUIDE[f];return`<details style="${lay(f)}" ${f===cur?'open':''}><summary><em>${f}</em><span>${NAMES[f]}<small>${x[1]}</small></span></summary><dl><div><dt>Its job</dt><dd>${x[0]}</dd></div><div><dt>Examples</dt><dd>${x[2]}</dd></div><div><dt>Who works here</dt><dd>${x[3]}</dd></div><div><dt>When it breaks</dt><dd>${x[4]}</dd></div></dl></details>`}).join('')}</div>`)}
+function openSet(sure){const P=(k,o)=>`<div class="pick" role="group">${o.map(([v,n])=>`<button data-s="${k}:${v}" aria-pressed="${String(S[k])===String(v)}">${n}</button>`).join('')}</div>`;openOver('Settings',`<h3>Colours</h3>${P('theme',[['device','Device'],['light','Light'],['dark','Dark']])}<h3>Music</h3>${P('music',[[true,'On'],[false,'Off']])}<h3>Sounds</h3>${P('sound',[[true,'On'],[false,'Off']])}<h3>Journey</h3><button class="big alt" data-film>Watch the movie</button><button class="big alt" data-home>Back to the first screen</button>${sure?'<p>This removes all stars. Are you sure?</p><div class="grid"><button class="big" data-wipe>Yes, erase</button><button class="big alt" data-keep>Keep them</button></div>':'<button class="big alt" data-ask>Erase my progress</button>'}`)}
+function theme(){if(S.theme==='device'){if(hostTheme)root.dataset.theme=hostTheme;else delete root.dataset.theme}else root.dataset.theme=S.theme}
+over.onclick=e=>{const q=s=>e.target.closest(s);wake();if(q('[data-x]'))closeOver();else if(q('[data-go]')){const b=q('[data-go]');if(!b.disabled)go(+b.dataset.go,true)}else if(q('[data-s]')){const[k,v]=q('[data-s]').dataset.s.split(':');S[k]=v==='true'?true:v==='false'?false:v;theme();save();sfx('tap');openSet()}else if(q('[data-film]'))film();else if(q('[data-home]'))home();else if(q('[data-ask]'))openSet(true);else if(q('[data-keep]'))openSet();else if(q('[data-wipe]')){S.done={};S.at=-1;save();home()}};
+$('#bMap').onclick=()=>{wake();sfx('tap');openMap()};$('#bBook').onclick=()=>{wake();sfx('tap');openGuide()};$('#bSet').onclick=()=>{wake();sfx('tap');openSet()};
+addEventListener('keydown',e=>{if(mv){if(e.key==='Escape')endFilm();else if(e.key===' '&&!e.target.closest?.('button')){e.preventDefault();pauseFilm()}return}if(e.key==='Escape')closeOver();if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('g[role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key==='Enter'&&e.target.id==='tx')$('.big',panel).click()});
+['gesturestart','gesturechange','gestureend'].forEach(v=>document.addEventListener(v,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+
+/* ---------- movie mode ---------- */
+const ASK='I love you, would you be my wife?',NO1='I am happy to hear this! ',NO2='But NO!';
+const heart=(x,y,s,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x,y+s);g.bezierCurveTo(x-s*1.700,y-s*.2,x-s*.8,y-s*1.300,x,y-s*.4);g.bezierCurveTo(x+s*.8,y-s*1.300,x+s*1.700,y-s*.2,x,y+s);g.fill()};
+function rows(s,w,z,wt=500){g.font=`${wt} ${z}px Rubik,sans-serif`;const out=[''];for(const q of s.split(' ')){const t=out.at(-1)?out.at(-1)+' '+q:q;if(out.at(-1)&&g.measureText(t).width>w)out.push(q);else out[out.length-1]=t}return out}
+/* the proposal wears a bow tie and brings flowers */
+function dress(w,h,k){const y=h+k+1,x=w/2+k+9;poly([[0,y],[-13,y-8],[-13,y+8]],'#cf3329');poly([[0,y],[13,y-8],[13,y+8]],'#cf3329');dot(0,y,4.500,'#97201a');
+ line([[x-6,h*.9],[x+3,h*.35]],'#1c8f6a',3);line([[x-6,h*.9],[x-4,h*.3]],'#1c8f6a',3);line([[x-6,h*.9],[x+9,h*.5]],'#1c8f6a',3);[[x-5,h*.25],[x+5,h*.22],[x+11,h*.45],[x+2,h*.45]].forEach(([a,b],i)=>{dot(a,b,6,i%2?'#ff5c8a':'#f4574b');dot(a,b,2,'#ffd84a')})}
+function bubble(b){const L=rows(b.t,215,14,700),w=Math.max(...L.map(q=>g.measureText(q).width))+26,h=L.length*18+15;box(b.x-w/2,b.y-h,w,h,12,'#ffffff');poly([[b.x-9,b.y-1],[b.x+9,b.y-1],[b.x,b.y+10]],'#ffffff');L.forEach((q,i)=>txt(q,b.x,b.y-h+17+i*18,14,'#1a1f3d'))}
+function face(x,y,k,b,m,hit){g.save();g.translate(x,y+(hit?2:0));g.scale(k,k);const sk=b?'#e7b48f':'#c98a62',hr=b?'#3a1f2e':'#231a2c',sh=mix(sk,'#1a1f3d',.2),ik='#1a1f3d';
+ if(b)box(-63,-60,126,172,58,hr);box(-98,80,196,220,62,b?'#6656d9':'#12a594');box(-17,38,34,56,15,sh);if(!b){dot(-51,6,10,sk);dot(51,6,10,sk)}dot(0,0,52,sk);
+ g.fillStyle=hr;g.beginPath();g.arc(0,-3,55,Math.PI*.98,Math.PI*2.020);if(b){g.quadraticCurveTo(24,-14,-14,-40);g.quadraticCurveTo(-30,-14,-54,4)}else{g.quadraticCurveTo(40,-30,10,-27);g.quadraticCurveTo(-34,-22,-54,1)}g.fill();
+ [-1,1].forEach(q=>{const X=q*19;dot(q*33,23,9,m==='calm'?'#f4574b22':'#f4574b66');
+  if(m==='joy'){g.strokeStyle=ik;g.lineWidth=4.500;g.lineCap='round';g.beginPath();g.arc(X,8,8,Math.PI*1.120,Math.PI*1.880);g.stroke()}
+  else if((C_t()%3.100)<.11)line([[X-8,4],[X+8,4]],ik,4);else{const R=m==='wow'?15:11;dot(X,3,R,'#ffffff');dot(X+(m==='nerv'?3*Math.sin(C_t()*5):0),4,m==='wow'?5:6.500,ik)}
+  const u=m==='wow'?-24:m==='joy'?-19:-17;line(m==='nerv'?[[X-q*9,u-5],[X+q*9,u+3]]:[[X-9,u+1],[X,u-3],[X+9,u+1]],hr,4);if(b&&m!=='joy')line([[X+q*10,-4],[X+q*16,-9]],ik,3)});
+ if(m==='joy'){g.fillStyle='#7a1f2b';g.beginPath();g.arc(0,20,16,0,Math.PI);g.fill();box(-12,20,24,5,1,'#ffffff')}else if(m==='wow'){g.fillStyle='#7a1f2b';g.beginPath();g.ellipse(0,29,7,10,0,0,7);g.fill()}else if(m==='nerv')line([[-15,28],[-8,24],[0,29],[8,24],[15,28]],'#7a1f2b',4);else{g.strokeStyle='#7a1f2b';g.lineWidth=4;g.beginPath();g.arc(0,18,12,.4,Math.PI-.4);g.stroke()}
+ if(m==='nerv')[[-46,-22,0],[49,-14,.5]].forEach(([a,c,o])=>{const p=(C_t()*.7+o)%1;g.globalAlpha=1-p;poly([[a,c-9+p*40],[a+6,c+3+p*40],[a-6,c+3+p*40]],'#8fdcf2');dot(a,c+4+p*40,6,'#8fdcf2')});g.globalAlpha=1;g.restore()}
+const C_t=()=>T;
+/* close-up: the chat on one side, the face on the other */
+function chat(C){return{step(dt){const P=ch>cw*1.020,n=dark(),a=P?{x:0,y:0,w:cw,h:ch*.54}:{x:cw*.42,y:0,w:cw*.58,h:ch},f=P?{x:0,y:ch*.54,w:cw,h:ch*.46}:{x:0,y:0,w:cw*.42,h:ch};C.hit=Math.max(0,C.hit-dt);if(C.no)C.no+=dt;
+ g.fillStyle=C.b?(n?'#33285c':'#cdc5f6'):(n?'#4a2733':'#fbc3bb');g.fillRect(0,0,cw,ch);
+ g.save();g.beginPath();g.rect(f.x,f.y,f.w,f.h);g.clip();if(C.love)for(let i=0;i<10;i++){const p=((calm.matches?0:C.no?C.stop:T)*.11+i*.137)%1,q=C.no||0;heart(f.x+f.w*((i*.37+.07)%1)+Math.sin(p*9+i)*9,f.y+f.h*(1.050-p*1.100)+q*q*f.h*.9,7+i%4*3,C.no?'#8a90b5':i%2?'#f4574b':'#ff5c8a')}
+ face(f.x+f.w/2,f.y+f.h*.42,Math.min(f.w/215,f.h/215),C.b,C.mood,C.hit>0);g.restore();
+ const m=Math.max(9,Math.min(a.w,a.h)*.03),x=a.x+m,y=a.y+m,w=a.w-m*2,h=a.h-m*2;box(x,y+5,w,h,18,'#00000033');box(x,y,w,h-3,18,'#1a1f3d');const X=x+9,Y=y+9,W=w-18,H=h-21,hh=Math.max(40,Math.min(60,H*.15)),z=Math.max(17,Math.min(28,W*.052)),lh=z*1.350;
+ box(X,Y,W,H,10,'#f4fbff');box(X,Y,W,hh,[10,10,0,0],'#1f6fd0');dot(X+hh*.55,Y+hh/2,hh*.32,C.b?'#12a594':'#6656d9');txt(C.b?'S':'L',X+hh*.55,Y+hh/2+1,hh*.36,'#ffffff');txt(C.b?'Sami':'Lina',X+hh*1.100,Y+hh/2+1,Math.min(20,z),'#ffffff','left');
+ if(C.msg){const L=rows(C.msg,W*.66,z),bw=Math.max(...L.map(q=>g.measureText(q).width))+28,bh=L.length*lh+18,bx=C.b?X+14:X+W-14-bw,by=Y+hh+16;box(bx,by,bw,bh,16,C.b?'#d5e6f1':'#1f6fd0');L.forEach((q,i)=>txt(q,bx+14,by+9+lh*(i+.52),z,C.b?'#1a1f3d':'#ffffff','left',500))}
+ const s=22,iw=W-s*2-34,L=rows(C.typed,iw-26,z),ih=Math.max(1,L.length)*lh+18,iy=Y+H-12-ih;box(X+12,iy,iw,ih,14,'#9fb6c6');box(X+13.500,iy+1.500,iw-3,ih-3,12.500,'#ffffff');if(C.typed)L.forEach((q,i)=>txt(q,X+25,iy+9+lh*(i+.52),z,'#1a1f3d','left',500));else txt('Message',X+25,iy+9+lh*.52,z,'#5c6a7c','left',400);
+ if(C.hit>0||T%1<.55){g.font=`500 ${z}px Rubik,sans-serif`;const cx=X+26+(C.typed?g.measureText(L.at(-1)+(C.typed.endsWith(' ')?' ':'')).width:0);box(cx,iy+9+lh*(L.length-1)+lh*.12,2.500,lh*.8,1,'#cf3329')}
+ const bx=X+W-12-s,by=Y+H-12-s-Math.max(0,(lh+18-s*2)/2),r=s*(C.press?.82:1);dot(bx,by,r,C.typed?'#cf3329':'#9fb6c6');poly([[bx-8,by-9],[bx+11,by],[bx-8,by+9],[bx-4,by]],'#ffffff');
+ if(C.ptr){const q=calm.matches||C.press?0:3,px=bx+2+Math.sin(T*31)*q,py=by+4+Math.cos(T*27)*q;poly([[px,py],[px,py+25],[px+6,py+19],[px+11,py+29],[px+16,py+27],[px+11,py+17],[px+19,py+17]],'#1a1f3d');poly([[px+2,py+5],[px+2,py+20],[px+6.500,py+16],[px+12,py+26],[px+13,py+25.500],[px+8,py+15],[px+14,py+15]],'#ffffff')}}}}
+
+function filmTick(dt){const m=mv;m.t+=dt;m.f+=Math.max(-dt/.3,Math.min(dt/.3,m.ft-m.f));for(const w of m.w.filter(w=>w.t<=m.t)){m.w.splice(m.w.indexOf(w),1);w.ok()}if(m.a&&!hero.path.length){const a=m.a;m.a=null;a()}}
+function pauseFilm(){if(!mv)return;mv.paused=!mv.paused;$('#fPause').textContent=mv.paused?'Play':'Pause'}
+function endFilm(){if(!mv)return;S=mv.keep;mv=null;scene=null;hero.v=0;hero.trip=false;hero.path=[];app.classList.remove('movie');$('#film').hidden=true;home()}
+$('#fPause').onclick=pauseFilm;$('#fEnd').onclick=endFilm;$('#stage').addEventListener('click',()=>{if(mv)pauseFilm()});
+async function film(){closeOver();run++;tapFn=null;pan=null;hud(null);app.classList.remove('run');wake();const keep=JSON.parse(JSON.stringify(S));mv={keep,t:0,w:[],a:null,f:1,ft:0,bub:null,paused:false};S.text=ASK;S.coat=[];S.bits=false;S.nat=false;S.at=-1;app.classList.add('movie');$('#film').hidden=false;$('#fPause').textContent='Pause';
+ const wait=s=>new Promise(ok=>mv.w.push({t:mv.t+s,ok})),there=()=>new Promise(ok=>mv.a=ok),cap=t=>{$('#film p').textContent=t},read=t=>{cap(t);return wait(Math.max(1.900,t.length*.055))};
+ const cut=async f=>{mv.ft=1;await wait(.34);f();mv.ft=0;await wait(.3)},snap=v=>{view=v;cam={x:v.x,y:v.y,z:Math.min(cw/v.w,ch/v.h)}},put=(x,y)=>{hero.x=x;hero.y=y;hero.path=[]};
+ const type=async(C,s,d)=>{for(const c of s){C.typed+=c;C.hit=.09;sfx('key');await wait(c===','||c==='!'?d*4:d*(.7+Math.random()*.6))}};
+ const ride=async(make)=>{let d;const p=new Promise(ok=>d=ok);await cut(()=>{scene=make(false,()=>d());tapFn=null});await p};
+ const speak=(x,f,t)=>{mv.bub={x:x+120,y:-f*FH-68,t};sfx('good')},stand=(x,f)=>({x:x+150,y:-(f-.5)*FH-55,w:360,h:300}),tall=x=>({x:x+150,y:-322,w:360,h:372});
+
+ /* he types */
+ const A={b:false,typed:'',msg:'',mood:'nerv',hit:0,love:true};scene=chat(A);tune='love';await read('One evening, a man opened a chat window.');
+ await type(A,'I love you,',.11);cap('Hands shaking. Cable plugged in.');await wait(.7);await type(A,' would you be my wife?',.11);
+ A.ptr=true;await read('He looks at the Send button. The Send button looks back.');A.press=true;sfx('coat');await wait(.18);A.press=false;A.msg=ASK;A.typed='';A.mood='wow';A.ptr=false;await read('Sent. This app has no undo.');
+ /* down the seven floors */
+ await cut(()=>{scene=null;S.at=0;put(...inFloor(0,7));snap(floorCam(0,7));tune='tower'});hero.v=430;
+ const D={7:'Floor 7, Application. One marriage proposal, to go.',6:'Floor 6, Presentation. Encrypted, so his mother cannot read it.',5:'Floor 5, Session. The session is open. Now it is getting serious.',4:'Floor 4, Transport. TCP, of course. He wants a confirmation.',3:'Floor 3, Network. To: 203.0.113.25, the love of his life.',2:'Floor 2, Data link. A frame for the router, with a checksum. Mistakes here would be awkward.',1:'Floor 1, Physical. Only ones and zeros now. Very romantic ones.'};
+ for(const l of [7,6,5,4,3,2,1]){if(l<7){view=floorCam(0,l);hero.path=liftTo(0,l,l+1);await there()}if(l>1)wear(l);await read(D[l])}
+ /* copper, switch */
+ cap('Copper. Noise shoves both wires. The far end subtracts it. He feels nothing.');tune='wire';await ride(copper);
+ await cut(()=>{scene=null;tune='street';put(X.sw-60,46);snap({x:X.sw-60,y:26,w:470,h:250});view=stand(X.sw,2);cap('The switch.')});hero.trip=true;hero.path=[[X.sw+30,-20],[X.sw+296,feet(1)],[X.sw+296,feet(2)],inFloor(X.sw,2)];await there();hero.trip=false;await wait(.5);
+ speak(X.sw,2,'For the router? Port 4. What is inside? Not my floor.');await wait(2.400);await read('A switch reads the MAC address and minds its own business.');mv.bub=null;
+ /* fibre, router */
+ cap('Fibre. Two thirds of the speed of light. He was hoping for all of it.');tune='light';await ride(fibre);
+ await cut(()=>{scene=null;tune='street';put(X.ro-60,46);snap({x:X.ro-60,y:26,w:470,h:250});view=tall(X.ro);cap('The router.')});hero.trip=true;hero.path=[[X.ro+30,-20],[X.ro+296,feet(1)],[X.ro+296,feet(2)],inFloor(X.ro,2)];await there();hero.trip=false;
+ shed(2);await read('Old frame off, on floor 2.');hero.path=liftTo(X.ro,3,2);await there();speak(X.ro,3,'Private source address? NAT! Out there he uses mine.');await wait(2.600);S.nat=true;await read('TTL 64 becomes 63. He already feels older.');mv.bub=null;hero.path=liftTo(X.ro,2,3);await there();wear(2);await read('New frame, same shaking knees.');
+ /* provider, sea */
+ cap('The internet provider. Another router, another frame.');view=tall(X.isp);hero.v=620;hero.trip=true;hero.path=[[X.ro+296,feet(2)],[X.ro+296,feet(1)],[X.ro+350,-24],[X.ro+380,46],[X.isp-60,46],[X.isp+30,-20],[X.isp+296,feet(1)],[X.isp+296,feet(2)],inFloor(X.isp,2)];await there();hero.trip=false;shed(2);await wait(.5);hero.path=liftTo(X.isp,3,2);await there();
+ speak(X.isp,3,'I read the destination IP. The rest is encrypted. But I can guess.');await wait(3);mv.bub=null;hero.path=liftTo(X.isp,2,3);await there();wear(2);await wait(.6);
+ cap('Under the sea. He could still swim back.');hero.v=430;hero.trip=true;view=floorCam(X.b,1);hero.path=[[X.isp+296,feet(2)],[X.isp+296,feet(1)],[X.isp+370,54],[X.sea+110,190],[X.sea+590,190],[X.b-60,54],[X.b+30,-20],inFloor(X.b,1)];await there();hero.trip=false;
+ /* up the seven floors */
+ tune='home';await read('Her computer. Seven more floors, going up.');
+ const U={2:'Her MAC address, written by the last router. Checksum fine, heartbeat not.',4:'All segments in order. Even the knees.',6:'Unlocked. No more hiding.',7:'Floor 7. Deep breath.'};
+ for(const l of [2,3,4,5,6,7]){view=floorCam(X.b,l);hero.path=liftTo(X.b,l,l-1);await there();shed(l);sfx('coat');if(U[l])await read(U[l]);else await wait(.35)}
+ /* she answers */
+ const B={b:true,typed:'',msg:'',mood:'calm',hit:0,love:false};await cut(()=>{scene=chat(B);tune='hush';cap('')});await wait(.7);B.msg=ASK;sfx('good');B.mood='wow';await read('She reads it.');
+ B.mood='joy';B.love=true;tune='love';await read('She is smiling!');cap('She is typing…');await wait(1.200);tune='hush';
+ await type(B,NO1,.2);await wait(1.300);cap('');await type(B,'But ',.34);await wait(.5);await type(B,'NO',.42);B.typed+='!';B.stop=T;B.no=.001;sfx('bad');
+ await wait(3.200);mv.ft=1;await wait(.9);endFilm()}
+
+/* ---------- start ---------- */
+function start(d){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s&&typeof s==='object')S={...S,...s};if(d&&d.S)S={...S,...d.S};if(typeof S.text!=='string'||!S.done)S.text='Hello Lina, are you there?',S.done={};theme();size();cam={x:160,y:-430,z:Math.min(cw/380,ch/1010)};requestAnimationFrame(frame);if(d&&d.S&&S.at>=0&&S.at<STOPS.length)go(S.at,true);else home()}
+window.claude?.hot?.snapshot?.(()=>({S:mv?mv.keep:S}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
