@@ -35,3 +35,4 @@ async function speak(text){
  return {pcm:w,sr}}
 let q=load().then(()=>postMessage({ready:true,threads:ort.env.wasm.numThreads}),e=>{postMessage({failed:String(e?.message||e)});throw e});
 onmessage=e=>{const {id,text}=e.data;q=q.then(async()=>{try{const r=await speak(text);postMessage({id,...r},[r.pcm.buffer])}catch(x){postMessage({id,error:String(x?.message||x)})}},()=>{postMessage({id,error:'no voice'});throw 0});q.catch(()=>{})};
+q.catch(()=>{});
