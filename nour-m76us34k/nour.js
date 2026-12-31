@@ -56,7 +56,7 @@ const hop=c=>{const e=$('girl');e.classList.remove('wig','hop');void e.offsetWid
 
 /* ---------- small sounds ---------- */
 let ac;const wake=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
-document.addEventListener('pointerdown',wake,true);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('#mic')||!ac)wake()},true);
 const tone=(f,t=.2,w=0,v=.12)=>{if(!ac)return;const o=ac.createOscillator(),k=ac.createGain(),s=ac.currentTime+w;o.type='triangle';o.frequency.value=f;k.gain.setValueAtTime(0,s);k.gain.linearRampToValueAtTime(v,s+.02);k.gain.exponentialRampToValueAtTime(.001,s+t);o.connect(k).connect(ac.destination);o.start(s);o.stop(s+t+.05)};
 
 /* ---------- speaking ---------- */
@@ -98,16 +98,34 @@ async function reply(text){
 const SR=self.SpeechRecognition||self.webkitSpeechRecognition;let rec=null,typing=false;
 const showType=v=>{typing=v;$('type').hidden=!v};if(!SR)showType(true);
 const micUI=on=>{$('mic').classList.toggle('hear',on);$('mic').innerHTML=on?STOP:MIC;$('mic').setAttribute('aria-label',on?'توقّف':'تكلّم مع نور')};
+/* iPhone: Safari often never says that the words are final and never stops by itself, and any sound the page is
+   making can block the microphone. So the page goes silent first, keeps the last words it saw, and decides by
+   itself when the child has finished: 1.5 seconds without a new word. A second tap also sends at once. */
+const HINT={'service-not-allowed':'الاستماع مغلق في الهاتف. افتحوا: الإعدادات، ثمّ عامّ، ثمّ لوحة المفاتيح، ثمّ فعّلوا الإملاء.','not-allowed':'الميكروفون غير مسموح لهذه الصفحة. اضغطوا الزرّ بجانب العنوان في المتصفّح، ثمّ اسمحوا بالميكروفون.','audio-capture':'الميكروفون مشغول. أغلقوا التطبيقات الأخرى، ثمّ حاولوا مرّة أخرى.','network':'لا يوجد اتّصال للاستماع. نحاول مرّة أخرى.','language-not-supported':'الاستماع بالعربيّة غير متاح في هذا الهاتف.'};
 function listen(){
- if(asleep)return wakeUp();if(rec){rec.stop();return}
- if(leftSec()<=0)return bed(true);
+ if(asleep)return wakeUp();if(rec){rec.finish();return}
+ if(think)return;if(leftSec()<=0)return bed(true);
  if(!SR){showType(true);$('msg').focus();return}
- quiet();tone(660,.12);feel('curious');bubble('أنا أسمعك…');
- let fin='',heard='';const r=rec=new SR();r.lang='ar-SA';r.interimResults=true;r.maxAlternatives=1;
- r.onresult=e=>{let a='';for(const x of e.results)a+=x[0].transcript;heard=a;if(e.results[e.results.length-1].isFinal)fin=a;bubble(a,true)};
- r.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){showType(true);bubble('الميكروفون لا يعمل هنا. هيّا نكتب!');heard='';fin='';r.bad=1}};
- r.onend=()=>{rec=null;micUI(false);const t=fin||heard;if(t)reply(t);else if(!r.bad){bubble('');feel('calm')}};
- try{r.start();micUI(true)}catch{rec=null;showType(true)}}
+ quiet();try{ac?.suspend()?.catch?.(()=>{})}catch{}
+ feel('curious');bubble('أنا أسمعك…');
+ let words='',done=false,idle=0,started=false;const r=new SR();
+ r.lang='ar-SA';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+ const end=async why=>{if(done)return;done=true;clearTimeout(idle);clearTimeout(limit);rec=null;micUI(false);
+  r.onresult=r.onerror=null;const closed=new Promise(k=>{r.onend=k;setTimeout(k,500)});try{words?r.stop():r.abort()}catch{}await closed;
+  try{await Promise.race([ac?.resume(),wait(500)])}catch{}
+  if(words)return reply(words);
+  if(HINT[why]){showType(true);feel('calm');bubble(HINT[why]+' أو اكتبوا في الصندوق.');return}
+  if(why==='tap'){bubble('');return feel('calm')}
+  showType(true);speak('لم أسمع جيّداً. هل نحاول مرّة أخرى، من فضلك؟','care',false)};
+ const limit=setTimeout(()=>end('silence'),12000);
+ r.finish=()=>end('tap');
+ r.onstart=r.onaudiostart=()=>{started=true};
+ r.onresult=e=>{started=true;let a='';for(const x of e.results)a+=(a&&!/\s$/.test(a)?' ':'')+x[0].transcript;a=a.trim();if(!a)return;
+  if(a!==words){words=a;bubble(a,true);clearTimeout(idle);idle=setTimeout(()=>end('pause'),1500)}
+  if(e.results[e.results.length-1].isFinal){clearTimeout(idle);idle=setTimeout(()=>end('final'),250)}};
+ r.onerror=e=>{if(e.error==='aborted'&&words)return end('pause');end(e.error||'error')};
+ r.onend=()=>end('end');
+ rec=r;try{r.start();micUI(true)}catch{end('audio-capture')}}
 $('mic').onclick=listen;
 $('type').onsubmit=e=>{e.preventDefault();const v=$('msg').value;$('msg').value='';reply(v)};
 
@@ -170,7 +188,7 @@ function dream(){asleep=true;document.body.classList.add('asleep');show('sleep0'
 /* ---------- behave like an app ---------- */
 ['gesturestart','gesturechange','gestureend'].forEach(v=>document.addEventListener(v,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();rec?.stop();save()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();rec?.finish();save()}});
 clock();load('calm0').then(()=>{requestAnimationFrame(paint);Promise.all(NAMES.slice(1).map(load)).then(blinkLoop)});
 if(token)engine();if(!token)entrance();else if(leftSec()<=0)dream();else bubble('المس الميكروفون، وتكلّم معي!');
 }
